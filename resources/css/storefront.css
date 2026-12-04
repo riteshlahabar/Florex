@@ -1,0 +1,25 @@
+/*
+ | FLOREX storefront stylesheet entry.
+ |
+ | The three files below are the client's hand-written prototype CSS from
+ | FLOREX.zip, ported unchanged except for one transform: every `font-size`
+ | declaration is scaled by 1.2. The prototype achieved that scale with a
+ | runtime script in js/main.js that walked the DOM and wrote inline font
+ | sizes on every text-bearing element. Baking the scale into the stylesheet
+ | reproduces it exactly - every prototype font size is px, with no rem or em
+ | anywhere - without the flash of unscaled text, the layout thrash or the
+ | inline styles that made the original impossible to override.
+ |
+ | Tailwind is deliberately NOT imported here. It ships with the Laravel
+ | skeleton and is used by the admin panel, but its preflight reset would
+ | collide with this stylesheet's own base element styling. See
+ | docs/04-storefront/design-source.md.
+ |
+ | Load order matches the prototype: style, then pages, then shop.
+ */
+@import './storefront/style.css';
+@import './storefront/pages.css';
+@import './storefront/shop.css';
+
+/* Additive only - form validation, breadcrumbs and discount styling the demo never needed. */
+@import './storefront/extensions.css';

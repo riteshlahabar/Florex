@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Florex\Admin\Enums;
+
+/**
+ * What an admin may do, named once.
+ *
+ * Routes are gated on these rather than on roles, so adding a role never means
+ * editing a route file, and "which role can confirm an order" is answered in
+ * exactly one place (AdminRole::abilities()).
+ */
+enum AdminAbility: string
+{
+    // Orders - business rule 5 lives behind ConfirmOrders.
+    case ViewOrders = 'orders.view';
+    case ConfirmOrders = 'orders.confirm';
+    case FulfilOrders = 'orders.fulfil';
+
+    case ManageCatalog = 'catalog.manage';
+    case ModerateReviews = 'catalog.reviews';
+    case ManageDelivery = 'delivery.manage';
+    case ManageOffers = 'offers.manage';
+    case ManageContent = 'content.manage';
+    case ViewCustomers = 'customers.view';
+    case ManageSettings = 'settings.manage';
+    case ManageAdmins = 'admins.manage';
+}

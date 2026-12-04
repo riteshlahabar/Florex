@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Florex\Delivery\Database\Seeders;
+
+use Florex\Delivery\Models\DeliverySlot;
+use Florex\Delivery\Models\ServicePincode;
+use Illuminate\Database\Seeder;
+
+/**
+ * Serviceable PIN codes and the prototype delivery slots.
+ *
+ * The PIN rows below are Nashik city PIN codes with their localities as a
+ * starting point - the authoritative list, charges and area names come from the
+ * client and are edited in admin. Adding a fourth slot needs no code change.
+ */
+class DeliverySeeder extends Seeder
+{
+    public function run(): void
+    {
+        foreach ($this->pincodes() as [$pincode, $areaName, $chargePaise]) {
+            ServicePincode::query()->updateOrCreate(
+                ['pincode' => $pincode],
+                ['area_name' => $areaName, 'delivery_charge_paise' => $chargePaise, 'is_active' => true],
+            );
+        }
+
+        foreach ($this->slots() as $index => [$label, $startTime, $endTime, $capacity]) {
+            DeliverySlot::query()->updateOrCreate(
+                ['label' => $label],
+                [
+                    'start_time' => $startTime,
+                    'end_time' => $endTime,
+                    'capacity' => $capacity,
+                    'sort_order' => $index,
+                    'is_active' => true,
+                ],
+            );
+        }
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: string, 2: int|null}>
+     */
+    private function pincodes(): array
+    {
+        return [
+            ['422001', 'Nashik City', 5000],
+            ['422002', 'Nashik Road', 5000],
+            ['422003', 'Deolali Camp', 6000],
+            ['422004', 'Panchavati', 5000],
+            ['422005', 'Satpur', 6000],
+            ['422006', 'Gangapur Road', 5000],
+            ['422007', 'Nashik West', 6000],
+            ['422008', 'Indira Nagar', 5000],
+            ['422009', 'CIDCO', 5000],
+            ['422010', 'Ambad', 6000],
+            ['422011', 'Pathardi Phata', 6000],
+            ['422013', 'Adgaon', 7000],
+        ];
+    }
+
+    /**
+     * The three prototype slots. Capacity is per date, enforced by the locked
+     * slot_bookings counter.
+     *
+     * @return array<int, array{0: string, 1: string, 2: string, 3: int}>
+     */
+    private function slots(): array
+    {
+        return [
+            ['9:00 AM - 12:00 PM', '09:00:00', '12:00:00', 25],
+            ['12:00 PM - 3:00 PM', '12:00:00', '15:00:00', 25],
+            ['3:00 PM - 6:00 PM', '15:00:00', '18:00:00', 25],
+        ];
+    }
+}

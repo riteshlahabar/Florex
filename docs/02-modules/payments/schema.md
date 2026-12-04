@@ -1,0 +1,52 @@
+# Payments - Schema
+
+## `payments`
+
+| Column | Notes |
+|---|---|
+| `order_id` | FK |
+| `razorpay_order_id` | string, indexed - created before the customer pays |
+| `razorpay_payment_id` | string, nullable, **unique** - arrives on success |
+| `razorpay_signature` | string, nullable - the signature that was verified |
+| `amount_paise` | integer - **Razorpay also works in paise**, so no conversion |
+| `status` | `created`, `authorized`, `captured`, `failed`, `refunded` |
+| `method` | `upi`, `card`, `netbanking` - as reported by the gateway |
+| `raw_payload` | json - the full gateway response |
+| `verified_at` | timestamp, nullable - set only after server-side verification |
+| timestamps | UTC |
+
+`verified_at` being null means **not paid**, regardless of what any client claimed.
+
+`raw_payload` is retained for reconciliation and chargeback disputes.
+
+## `refunds`
+
+| Column | Notes |
+|---|---|
+| `payment_id` | FK |
+| `razorpay_refund_id` | string, nullable, unique |
+| `amount_paise` | integer - taken from the payment, never recalculated |
+| `status` | `pending`, `processed`, `failed` |
+| `reason` | text - mirrors the order rejection or cancellation reason |
+| `processed_at` | timestamp, nullable |
+
+## `webhook_events`
+
+| Column | Notes |
+|---|---|
+| `event_id` | string, **unique** - the Razorpay event id |
+| `event_type` | string |
+| `payload` | json |
+| `processed_at` | timestamp, nullable |
+
+The unique `event_id` is what makes webhook handling **idempotent**. Razorpay retries
+deliveries, and a replay must not refund or capture twice.
+
+## Models
+
+`Payment`, `Refund`, `WebhookEvent`. Casts and relationships only.
+
+## A note on units
+
+Razorpay denominates in paise, and so does FLOREX. There is no conversion step and no
+rounding - one less place for money to go wrong.

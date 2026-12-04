@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+use Florex\Cart\Http\Controllers\Web\CartController;
+use Florex\Cart\Http\Controllers\Web\WishlistController;
+use Florex\Catalog\Http\Controllers\Web\ProductController;
+use Florex\Catalog\Http\Controllers\Web\ShopController;
+use Florex\Content\Http\Controllers\Web\ContactController;
+use Florex\Content\Http\Controllers\Web\FaqController;
+use Florex\Content\Http\Controllers\Web\HomeController;
+use Florex\Content\Http\Controllers\Web\PageController;
+use Florex\Customers\Http\Controllers\Web\AccountController;
+use Florex\Customers\Http\Controllers\Web\AddressController;
+use Florex\Customers\Http\Controllers\Web\LoginController;
+use Florex\Customers\Http\Controllers\Web\ProfileController;
+use Florex\Offers\Http\Controllers\Web\OfferController;
+use Florex\Orders\Http\Controllers\Web\CheckoutController;
+use Florex\Orders\Http\Controllers\Web\OrderController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Storefront routes
+|--------------------------------------------------------------------------
+|
+| The customer-facing surface, mapped from the FLOREX.zip prototype in
+| docs/04-storefront/pages.md. The API lives in routes/api/v1/ and both
+| delegate to the same Actions, so the web and the app can never disagree
+| about what is deliverable.
+|
+| A route is added here in the same change that creates its controller, so
+| the application always boots.
+|
+*/
+
+// ------------------------------------------------------------------ shopping
+
+Route::get('/', HomeController::class)->name('home');
+
+Route::get('/shop', [ShopController::class, 'index'])->name('shop');
+Route::get('/search', [ShopController::class, 'search'])->name('search');
+Route::get('/category/{slug}', [ShopController::class, 'category'])->name('category');
+Route::get('/product/{slug}', [ProductController::class, 'show'])->name('product');
+
+Route::get('/offers', [OfferController::class, 'index'])->name('offers');
+Route::get('/offers/{slug}', [OfferController::class, 'show'])->name('offer');
+
+// -------------------------------------------------------------- order journey
+
+Route::controller(CartController::class)->group(function (): void {
+    Route::get('/cart', 'index')->name('cart');
+    Route::post('/cart', 'store')->name('cart.store');
+    Route::patch('/cart/{item}', 'update')->name('cart.update');
+    Route::delete('/cart/{item}', 'destroy')->name('cart.destroy');
+});
+
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+
+Route::get('/order/{orderNumber}/success', [OrderController::class, 'success'])
+    ->middleware('auth')
+    ->name('order.success');
+
+// --------------------------------------------------------------------- auth
+
+/*
+ | One flow serves sign-in and sign-up: verify the phone, then collect a name
+ | if the customer is new. There are no passwords - phone is the identifier.
+ | The prototype's email-and-password screens are deliberately not carried
+ | over. See docs/00-overview/decisions.md D4.
+ */
+Route::middleware('guest')->controller(LoginController::class)->group(function (): void {
+    Route::get('/login', 'create')->name('login');
+    Route::post('/login', 'store')->name('login.store');
+    Route::get('/login/verify', 'verify')->name('login.verify');
+    Route::post('/login/verify', 'confirm')->name('login.confirm');
+
+    // The prototype's separate registration screen is merged into the OTP flow.
+    Route::redirect('/register', '/login')->name('register');
+});
+
+Route::post('/logout', [LoginController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
+
+// ------------------------------------------------------------------- account
+
+Route::middleware('auth')->prefix('account')->name('account.')->group(function (): void {
+    Route::get('/', AccountController::class)->name('dashboard');
+
+    Route::controller(ProfileController::class)->group(function (): void {
+        Route::get('/profile', 'edit')->name('profile');
+        Route::patch('/profile', 'update')->name('profile.update');
+    });
+
+    Route::controller(AddressController::class)->group(function (): void {
+        Route::get('/addresses', 'index')->name('addresses');
+        Route::post('/addresses', 'store')->name('addresses.store');
+        Route::patch('/addresses/{address}', 'update')->name('addresses.update');
+        Route::patch('/addresses/{address}/default', 'makeDefault')->name('addresses.default');
+        Route::delete('/addresses/{address}', 'destroy')->name('addresses.destroy');
+    });
+
+    Route::controller(WishlistController::class)->group(function (): void {
+        Route::get('/wishlist', 'index')->name('wishlist');
+        Route::post('/wishlist', 'store')->name('wishlist.store');
+        Route::delete('/wishlist/{product}', 'destroy')->name('wishlist.destroy');
+    });
+
+    Route::controller(OrderController::class)->group(function (): void {
+        Route::get('/orders', 'index')->name('orders.index');
+        Route::get('/orders/{orderNumber}', 'show')->name('orders.show');
+        Route::post('/orders/{orderNumber}/cancel', 'cancel')->name('orders.cancel');
+    });
+});
+
+// --------------------------------------------------------- information pages
+
+Route::get('/faq', FaqController::class)->name('faq');
+
+Route::get('/contact', [ContactController::class, 'create'])->name('contact');
+
+/*
+ | A public form with no limiter is an open door to flooding the client's
+ | inbox, so the write is throttled. The read is not.
+ */
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('contact.store');
+
+/*
+ | CMS catch-all. Resolves about, delivery-information, policies and anything
+ | else the client adds later from the `pages` table, so a new information
+ | page needs no code change. Registered last so it never shadows a real
+ | route above.
+ */
+Route::get('/{slug}', PageController::class)->name('page')->where('slug', '[a-z0-9-]+');

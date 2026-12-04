@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Florex\Cart\Actions;
+
+use Florex\Cart\Models\Cart;
+use Florex\Cart\Models\CartItem;
+use Florex\Cart\Repositories\CartRepository;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+
+/**
+ * Quantity change, minimum one. The item must belong to the caller's cart -
+ * the ownership guard the security checklist requires on /{id} routes.
+ */
+class UpdateCartItemAction
+{
+    public function __construct(private readonly CartRepository $carts) {}
+
+    public function handle(Cart $cart, int $cartItemId, int $quantity): CartItem
+    {
+        $item = $this->ownedItem($cart, $cartItemId);
+
+        $this->carts->setItemQuantity($item, max(1, $quantity));
+
+        return $item->refresh();
+    }
+
+    private function ownedItem(Cart $cart, int $cartItemId): CartItem
+    {
+        $item = $cart->items()->whereKey($cartItemId)->first();
+
+        if (! $item instanceof CartItem) {
+            throw (new ModelNotFoundException)->setModel(CartItem::class, [$cartItemId]);
+        }
+
+        return $item;
+    }
+}

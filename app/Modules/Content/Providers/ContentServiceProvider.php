@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Florex\Content\Providers;
+
+use App\Support\Modules\ModuleServiceProvider;
+use Florex\Content\Http\View\Composers\StorefrontChromeComposer;
+use Illuminate\Support\Facades\View;
+
+class ContentServiceProvider extends ModuleServiceProvider
+{
+    protected string $module = 'Content';
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        /*
+         | The storefront's navigation is attached to the layout itself, so no
+         | page can render without it. Bound to the layout component rather
+         | than with a wildcard, so an admin or API view never pays for a menu
+         | query it does not use.
+         */
+        View::composer('components.layouts.storefront', StorefrontChromeComposer::class);
+    }
+}

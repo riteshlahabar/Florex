@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Florex\Orders\Repositories;
+
+use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Models\Order;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+class OrderRepository
+{
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function create(array $attributes): Order
+    {
+        return Order::query()->create($attributes);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
+    public function createItems(Order $order, array $items): void
+    {
+        $order->items()->createMany($items);
+    }
+
+    /**
+     * Writes server-computed columns, the lifecycle ones included:
+     * confirmed_at, rejected_at, cancelled_at, delivered_at, rejection_reason,
+     * confirmed_by and rejected_by. Those are deliberately absent from the
+     * model's $fillable so that no request payload can ever set them - which is
+     * exactly why this write has to bypass the guard.
+     *
+     * Only ever pass an explicit, server-built array here, never request data.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public function update(Order $order, array $attributes): void
+    {
+        $order->forceFill($attributes)->save();
+    }
+
+    /**
+     * Scoped to the owner: an order the caller does not own must look missing,
+     * not forbidden, so /{id} routes leak nothing.
+     */
+    public function findForUser(int $orderId, int $userId): ?Order
+    {
+        return Order::query()
+            ->with(['items', 'statusHistory', 'slot'])
+            ->whereKey($orderId)
+            ->where('user_id', $userId)
+            ->first();
+    }
+
+    public function findByNumberForUser(string $orderNumber, int $userId): ?Order
+    {
+        return Order::query()
+            ->with(['items', 'statusHistory', 'slot'])
+            ->where('order_number', $orderNumber)
+            ->where('user_id', $userId)
+            ->first();
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, Order>
+     */
+    public function paginateForUser(int $userId, int $perPage = 10): LengthAwarePaginator
+    {
+        return Order::query()
+            ->with(['items', 'slot'])
+            ->where('user_id', $userId)
+            ->orderByDesc('placed_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
+    }
+
+    /**
+     * The admin confirmation queue - the oldest order first, because an
+     * unattended queue means paying customers waiting.
+     *
+     * @return LengthAwarePaginator<int, Order>
+     */
+    public function paginateAwaitingConfirmation(int $perPage = 20): LengthAwarePaginator
+    {
+        return Order::query()
+            ->with(['items', 'slot', 'user'])
+            ->where('status', OrderStatus::AwaitingConfirmation)
+            ->orderBy('placed_at')
+            ->paginate($perPage);
+    }
+
+    public function lockForUpdate(int $orderId): ?Order
+    {
+        return Order::query()->whereKey($orderId)->lockForUpdate()->first();
+    }
+
+    /**
+     * The most recent delivered order in which this customer received this
+     * product, or null. Backs the verified-review badge.
+     *
+     * Order items record a variant, so this joins through product_variants to
+     * reach the product. Scoped to the customer, and to Delivered only - having
+     * paid is not the same as having received the flowers.
+     */
+    public function deliveredOrderIdContainingProduct(int $userId, int $productId): ?int
+    {
+        $id = Order::query()
+            ->where('user_id', $userId)
+            ->where('status', OrderStatus::Delivered)
+            ->whereHas(
+                'items',
+                fn ($items) => $items->whereHas(
+                    'variant',
+                    fn ($variant) => $variant->where('product_id', $productId)
+                )
+            )
+            ->orderByDesc('delivered_at')
+            ->orderByDesc('id')
+            ->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+}

@@ -1,0 +1,131 @@
+# API v1 - Complete Endpoint Surface
+
+Prefix `/api/v1`. `P` public, `A` requires a Sanctum token, `G` works either way.
+
+## Auth and profile
+
+| | Method | Path |
+|---|---|---|
+| P | `POST` | `/auth/firebase` |
+| A | `POST` | `/auth/refresh` |
+| A | `POST` | `/auth/logout` |
+| A | `GET` | `/me` |
+| A | `PATCH` | `/me` |
+
+## Content - drives the app home screen
+
+| | Method | Path |
+|---|---|---|
+| P | `GET` | `/content/bootstrap` |
+| P | `GET` | `/content/home` |
+| P | `GET` | `/content/settings` |
+| P | `GET` | `/content/menus/{location}` |
+| P | `GET` | `/content/pages/{slug}` |
+| P | `GET` | `/content/faqs` |
+| P | `POST` | `/content/contact` |
+
+## Catalog
+
+| | Method | Path |
+|---|---|---|
+| P | `GET` | `/categories` |
+| P | `GET` | `/colours` |
+| P | `GET` | `/products` |
+| P | `GET` | `/products/{slug}` |
+| P | `GET` | `/products/{slug}/related` |
+| P | `GET` | `/products/{slug}/reviews` |
+| A | `POST` | `/products/{slug}/reviews` |
+| P | `GET` | `/search` |
+
+## Delivery - business rules 1, 2, 4
+
+| | Method | Path |
+|---|---|---|
+| P | `GET` | `/delivery/check/{pincode}` |
+| P | `GET` | `/delivery/dates` |
+| P | `GET` | `/delivery/slots` |
+
+## Cart and wishlist
+
+| | Method | Path |
+|---|---|---|
+| G | `GET` | `/cart` |
+| G | `POST` | `/cart/items` |
+| G | `PATCH` | `/cart/items/{id}` |
+| G | `DELETE` | `/cart/items/{id}` |
+| G | `DELETE` | `/cart` |
+| G | `POST` | `/cart/coupon` |
+| G | `DELETE` | `/cart/coupon` |
+| A | `POST` | `/cart/merge` |
+| A | `GET` | `/wishlist` |
+| A | `POST` | `/wishlist` |
+| A | `DELETE` | `/wishlist/{productId}` |
+
+## Addresses
+
+| | Method | Path |
+|---|---|---|
+| A | `GET` | `/addresses` |
+| A | `POST` | `/addresses` |
+| A | `PATCH` | `/addresses/{id}` |
+| A | `DELETE` | `/addresses/{id}` |
+| A | `POST` | `/addresses/{id}/default` |
+
+## Offers
+
+| | Method | Path |
+|---|---|---|
+| P | `GET` | `/offers` |
+| P | `GET` | `/offers/{slug}` |
+| A | `POST` | `/coupons/validate` |
+
+## Orders
+
+| | Method | Path |
+|---|---|---|
+| A | `POST` | `/orders/quote` |
+| A | `POST` | `/orders` |
+| A | `GET` | `/orders` |
+| A | `GET` | `/orders/{orderNumber}` |
+| A | `GET` | `/orders/{orderNumber}/tracking` |
+| A | `POST` | `/orders/{orderNumber}/cancel` |
+
+## Payments
+
+| | Method | Path |
+|---|---|---|
+| A | `POST` | `/payments/verify` |
+| A | `GET` | `/payments/{orderNumber}` |
+| P | `POST` | `/webhooks/razorpay` |
+
+The webhook is public but **signature-verified** - that is its authentication.
+
+## Notifications and devices
+
+| | Method | Path |
+|---|---|---|
+| A | `GET` | `/notifications` |
+| A | `GET` | `/notifications/unread-count` |
+| A | `POST` | `/notifications/{id}/read` |
+| A | `POST` | `/notifications/read-all` |
+| A | `DELETE` | `/notifications/{id}` |
+| A | `GET` | `/notifications/preferences` |
+| A | `PATCH` | `/notifications/preferences` |
+| A | `POST` | `/devices` |
+| A | `DELETE` | `/devices/{token}` |
+
+## App meta
+
+| | Method | Path |
+|---|---|---|
+| P | `GET` | `/app/version` |
+
+Returns the minimum supported and latest version per platform, so an outdated app can
+prompt an update.
+
+## IDOR surfaces
+
+`/addresses/{id}`, `/cart/items/{id}`, `/orders/{orderNumber}`, `/notifications/{id}`.
+
+Every one resolves through a **caller-scoped Repository method**, never a bare
+`Model::find($id)`, and returns **404** rather than 403 when not owned.

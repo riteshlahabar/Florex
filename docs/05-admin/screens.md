@@ -1,0 +1,102 @@
+# Admin Screens
+
+Every screen, grouped by sidebar section. Detail lives in each module `admin.md`.
+
+## Dashboard
+
+Orders awaiting confirmation (**the number that matters**), orders today, revenue this
+period, upcoming deliveries by slot, low-capacity slots, pending reviews, new enquiries.
+
+## Orders
+
+| Screen | Module |
+|---|---|
+| **Confirmation queue** | [orders](../02-modules/orders/admin.md) |
+| Orders list | orders |
+| Order detail | orders |
+| Delivery day view | orders |
+| Reports | orders |
+
+The confirmation queue carries a **live sidebar badge** - business rule 5 means paid
+customers are waiting in it.
+
+## Catalogue
+
+| Screen | Module |
+|---|---|
+| Categories tree | [catalog](../02-modules/catalog/admin.md) |
+| Colours | catalog |
+| Products list and form | catalog |
+| Reviews moderation | catalog |
+
+## Delivery
+
+| Screen | Module |
+|---|---|
+| Serviceable PIN codes | [delivery](../02-modules/delivery/admin.md) |
+| Delivery slots | delivery |
+| **Delivery calendar** | delivery |
+| Delivery settings | delivery |
+
+## Offers
+
+| Screen | Module |
+|---|---|
+| Coupons | [offers](../02-modules/offers/admin.md) |
+| Coupon usage report | offers |
+| Offer collections | offers |
+
+## Customers
+
+| Screen | Module |
+|---|---|
+| Customers list and detail | [customers](../02-modules/customers/admin.md) |
+| Abandoned carts | [cart](../02-modules/cart/admin.md) |
+| Wishlist report | cart |
+
+## Content
+
+| Screen | Module |
+|---|---|
+| Site settings | [content](../02-modules/content/admin.md) |
+| **Homepage builder** | content |
+| Banners | content |
+| Menus | content |
+| Pages | content |
+| FAQs | content |
+| Media library | content |
+| Contact submissions | content |
+
+## Payments
+
+| Screen | Module |
+|---|---|
+| Payments list and detail | [payments](../02-modules/payments/admin.md) |
+| Refunds | payments |
+| Reconciliation | payments |
+
+## Notifications
+
+| Screen | Module |
+|---|---|
+| Templates | [notifications](../02-modules/notifications/admin.md) |
+| Notification log | notifications |
+| Scheduled notifications | notifications |
+| Campaigns | notifications |
+
+## System
+
+Admin users and roles (`spatie/laravel-permission`), activity log, integration status
+showing whether Firebase, Razorpay and SMS are configured and in which mode.
+
+## Roles
+
+| Role | Access |
+|---|---|
+| Super admin | Everything, including settings and admin users |
+| Manager | Orders, catalogue, delivery, offers, content |
+| Operations | Confirmation queue, orders, delivery calendar only |
+| Content editor | Content and media only |
+
+Every route is permission-gated. Missing endpoint authorization is on the security
+checklist, and an admin panel is exactly where it tends to be forgotten.

@@ -1,0 +1,165 @@
+/*
+ | Styling the prototype never had.
+ |
+ | FLOREX.zip was a clickable demo: its forms never failed validation, it had
+ | no breadcrumb trail, and its prices were written as literal strings rather
+ | than rendered from a discount. Everything here is additive and written in
+ | the prototype's own visual language, reusing its custom properties rather
+ | than introducing a second palette. Nothing above this file was edited.
+ */
+
+/* ---------------------------------------------------------------- utilities */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ------------------------------------------------------------- breadcrumbs */
+
+.breadcrumbs {
+    padding: 14px 0;
+    font-size: 13.2px;
+    color: var(--muted);
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+}
+
+.breadcrumbs a:hover {
+    color: var(--wine);
+    text-decoration: underline;
+}
+
+.breadcrumbs span {
+    margin: 0 8px;
+}
+
+.breadcrumbs [aria-current="page"] {
+    color: var(--ink, var(--text));
+    font-weight: 600;
+}
+
+/* -------------------------------------------------------------------- forms */
+
+.form-field {
+    margin-bottom: 18px;
+}
+
+.form-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14.4px;
+    font-weight: 600;
+    color: var(--ink, var(--text));
+}
+
+/* The required marker. Red, per the project form standard. */
+.required-mark {
+    margin-left: 3px;
+    color: #c0392b;
+    font-weight: 700;
+}
+
+.form-control {
+    width: 100%;
+    padding: 11px 13px;
+    font-size: 15.6px;
+    color: var(--ink, var(--text));
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    transition: border-color .18s, box-shadow .18s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(216, 62, 130, .14);
+}
+
+.field-help {
+    display: block;
+    margin-top: 5px;
+    font-size: 13.2px;
+    color: var(--muted);
+}
+
+/* Per-field message, inline and beside its own field. */
+.field-error {
+    display: block;
+    margin-top: 5px;
+    font-size: 13.2px;
+    font-weight: 600;
+    color: #c0392b;
+}
+
+.form-field[data-invalid="true"] .form-control {
+    border-color: #c0392b;
+    background: #fdf6f5;
+}
+
+/*
+ | The highlight the form-error script adds to the first invalid field after
+ | it scrolls there. It fades on the next edit of that field.
+ */
+.form-field.field-invalid .form-control {
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, .16);
+}
+
+.form-error-summary {
+    margin-bottom: 22px;
+    padding: 14px 16px;
+    font-size: 14.4px;
+    color: #8c2b20;
+    background: #fdf1ef;
+    border: 1px solid #f0cfc9;
+    border-left: 4px solid #c0392b;
+    border-radius: 6px;
+}
+
+.form-error-summary ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+}
+
+.form-error-summary a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------ pricing */
+
+/*
+ | Rendered by x-product.price from a real MRP-versus-price comparison. The
+ | prototype hardcoded its own "10% OFF" strings into the markup.
+ */
+.discount-badge {
+    display: inline-block;
+    margin-left: 7px;
+    padding: 2px 7px;
+    font-size: 10.8px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #fff;
+    background: var(--green);
+    border-radius: 3px;
+    vertical-align: middle;
+}
+
+.stars .rating-value {
+    margin-left: 6px;
+    font-weight: 600;
+    color: var(--ink, var(--text));
+}
+
+.stars .rating-count {
+    margin-left: 4px;
+    color: var(--muted);
+}

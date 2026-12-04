@@ -1,0 +1,88 @@
+# Notes for the Flutter Client
+
+The app design is pending, but the contract is not. This is what the backend guarantees so
+the app can be built against it.
+
+## State management
+
+Pick **one** of Riverpod, BLoC or GetX for the project and use it consistently. Per the
+global standard, this is an app-side decision; the backend is unaffected.
+
+## Dio setup
+
+- Base URL per environment
+- `Authorization: Bearer <sanctum token>` interceptor
+- `X-Cart-Token` header for the guest cart before sign-in
+- An interceptor that catches 401, calls `POST /auth/refresh` once, and retries - with a
+  guard so a failed refresh does not loop
+
+## Error mapping
+
+Switch on `error.code`, **never** on `error.message` - messages are admin-editable.
+
+```
+PIN_NOT_SERVICEABLE  -> show on the PIN field
+DATE_NOT_ELIGIBLE    -> clear the date, refetch /delivery/dates
+SLOT_UNAVAILABLE     -> refetch /delivery/slots, prompt a new choice
+COUPON_*             -> show on the coupon field with the server message
+PRICE_CHANGED        -> show the new total, require fresh confirmation
+```
+
+`errors` is keyed by field name, so inline field highlighting works the same way as the
+web forms.
+
+## Money
+
+Never compute totals on the client. Every money value arrives as `{ paise, display }` -
+render `display`, keep `paise` for comparisons only.
+
+## Dates
+
+Every timestamp arrives both as `dd-mm-yyyy HH:mm` in **IST** and as an ISO value. Render
+the formatted one, use the ISO one for pickers. Do not apply a timezone offset - the
+server has already done it.
+
+## Home screen is server-driven
+
+`GET /content/home` returns ordered, typed sections with resolved data. Switch on `type`
+and render.
+
+**Skip an unknown `type` silently.** A new section type added in admin must not crash an
+older app version in the store.
+
+## Cold start
+
+Call `GET /content/bootstrap` once - settings, menus, banners and home sections in one
+round trip, with an `ETag` so a warm start is a 304.
+
+## Images
+
+Images arrive as a size map. Pick by display size; never load the full-resolution webp
+over mobile data.
+
+## Auth
+
+Firebase SDK handles the OTP. The app sends only the **Firebase ID token** to
+`POST /auth/firebase` and receives a Sanctum token. Never send a raw phone number as
+identity - the backend ignores it and reads the verified claims. See
+[authentication.md](authentication.md).
+
+## Push
+
+Register the FCM token at `POST /devices` after sign-in, deregister on logout. Push
+payloads carry an `action` object for deep-linking from a cold start.
+
+## Order state wording
+
+Use the `status_label` the API returns, not a locally mapped string. The label for
+`awaiting_confirmation` must never read as confirmed - business rule 5.
+
+## Version gate
+
+`GET /app/version` returns the minimum supported version per platform. Prompt or force an
+update when below it.
+
+## Guest flow
+
+Browsing, PIN checking and cart building work without auth. Sign in at checkout, then call
+`POST /cart/merge` to carry the guest cart over.

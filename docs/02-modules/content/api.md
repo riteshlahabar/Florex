@@ -1,0 +1,48 @@
+# Content - API
+
+Prefix `/api/v1`. All public, all cached.
+
+These endpoints exist because the **Flutter home screen is admin-driven too**. The app and
+the website render the same content rows.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/content/bootstrap` | One call: settings, menus, banners, home sections |
+| `GET` | `/content/home` | Resolved home sections only |
+| `GET` | `/content/settings` | Public settings map |
+| `GET` | `/content/menus/{location}` | A navigation menu |
+| `GET` | `/content/pages/{slug}` | A CMS page |
+| `GET` | `/content/faqs` | FAQs grouped by category |
+| `POST` | `/content/contact` | Submit the enquiry form - rate-limited |
+
+## `GET /content/bootstrap`
+
+The app calls this once on launch. Returning settings, menus, banners and home sections
+together avoids four round trips on a cold start over mobile data.
+
+Carries an `ETag`, so a warm app start is a `304` rather than a payload.
+
+## `GET /content/home`
+
+Sections come back **resolved and ordered**, each with its type and ready-to-render data:
+
+```
+type   -> "product_carousel"
+title  -> "Featured Flowers"
+items  -> [ ...ProductListResource... ]
+```
+
+The client switches on `type` and renders. Adding a section in admin changes the app home
+screen with no app release - which is the point of D6.
+
+An unknown `type` must be **skipped silently** by the client, so a new section type does
+not break older app versions.
+
+## Public settings only
+
+`/content/settings` exposes a whitelisted subset. Internal keys are never serialised, and
+Razorpay and Firebase credentials are not settings at all - they live in `.env`.
+
+## Images
+
+Every image is a size map, so the app never pulls a full-resolution webp over mobile data.

@@ -1,0 +1,49 @@
+{{--
+ | Storefront layout. Every string, image and link below comes from the
+ | settings table or a menu row - nothing customer-facing is hardcoded here.
+ |
+ | Chrome data (menus) is passed in by the storefront view composer rather
+ | than queried here: a Blade view never touches the database.
+ --}}
+@props([
+    'title' => null,
+    'metaDescription' => null,
+    'bodyClass' => null,
+])
+
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ $title ? $title.' | '.setting('brand.name') : setting('seo.default_title') }}</title>
+    <meta name="description" content="{{ $metaDescription ?? setting('seo.default_description') }}">
+
+    @if (setting('brand.favicon'))
+        <link rel="icon" href="{{ asset(setting('brand.favicon')) }}">
+    @endif
+
+    @vite(['resources/css/storefront.css', 'resources/js/storefront.js'])
+    @stack('head')
+</head>
+<body @class([$bodyClass])>
+    <x-storefront.top-strip />
+
+    <header>
+        <x-storefront.header :cart-count="$cartCount ?? 0" />
+        <x-storefront.nav :items="$headerMenu ?? null" />
+    </header>
+
+    <main>
+        {{ $slot }}
+    </main>
+
+    <x-storefront.footer :menus="$footerMenus ?? []" />
+
+    {{-- Single toast target for the whole storefront; see resources/js/storefront/toast.js --}}
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    @stack('scripts')
+</body>
+</html>

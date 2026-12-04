@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Florex\Content\Database\Seeders;
+
+use Florex\Content\Enums\SettingType;
+use Florex\Content\Models\Setting;
+use Illuminate\Database\Seeder;
+
+/**
+ * The prototype copy, loaded as editable rows. Dynamic does not mean empty: a
+ * fresh install must render like FLOREX.zip while every word stays editable in
+ * admin. See decision D6.
+ *
+ * Razorpay and Firebase credentials are deliberately absent - those live in .env.
+ */
+class ContentSettingsSeeder extends Seeder
+{
+    public function run(): void
+    {
+        foreach ($this->settings() as [$key, $value, $group, $type]) {
+            Setting::query()->updateOrCreate(
+                ['key' => $key],
+                ['value' => $value, 'group' => $group, 'type' => $type],
+            );
+        }
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function settings(): array
+    {
+        return [
+            ...$this->brand(),
+            ...$this->contact(),
+            ...$this->delivery(),
+            ...$this->shopAndCheckout(),
+            ...$this->orderStatusLabels(),
+        ];
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function brand(): array
+    {
+        return [
+            ['brand.name', 'FLOREX', 'brand', SettingType::String],
+            ['brand.tagline', 'Every Flower. Every Market. One Platform.', 'brand', SettingType::String],
+            ['brand.logo', 'images/florex/florex-logo.webp', 'brand', SettingType::Image],
+            ['brand.favicon', 'images/florex/florex-logo.webp', 'brand', SettingType::Image],
+            ['brand.copyright', '(c) 2026 FLOREX. All rights reserved.', 'brand', SettingType::String],
+            ['brand.footer_blurb', 'A thoughtful flower-shopping experience for meaningful moments.', 'brand', SettingType::Text],
+            ['topstrip.enabled', '1', 'topstrip', SettingType::Boolean],
+            ['topstrip.text', 'FLOREX FLOWER EXCHANGE | ADVANCE PRE-BOOKING FOR SELECT NASHIK DELIVERY PIN CODES', 'topstrip', SettingType::String],
+            ['seo.default_title', 'FLOREX | Flower Exchange', 'seo', SettingType::String],
+            ['seo.default_description', 'Pre-book fresh flowers, bouquets and garlands for scheduled delivery across serviceable Nashik PIN codes.', 'seo', SettingType::Text],
+        ];
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function contact(): array
+    {
+        return [
+            ['contact.address', 'Nashik, Maharashtra, India', 'contact', SettingType::String],
+            ['contact.email', 'hello@florex.example', 'contact', SettingType::String],
+            ['contact.phone', null, 'contact', SettingType::String],
+            ['contact.whatsapp', null, 'contact', SettingType::String],
+            ['contact.map_embed', null, 'contact', SettingType::Text],
+            ['contact.delivery_area', 'Configured Nashik PIN codes', 'contact', SettingType::String],
+            ['contact.topics', (string) json_encode([
+                'Product enquiry', 'Order support', 'Delivery enquiry', 'Payment enquiry', 'Other',
+            ]), 'contact', SettingType::Json],
+            ['social.facebook', null, 'social', SettingType::String],
+            ['social.instagram', null, 'social', SettingType::String],
+            ['social.youtube', null, 'social', SettingType::String],
+        ];
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function delivery(): array
+    {
+        return [
+            // Rule 1: no same-day delivery, so the earliest selectable date is tomorrow.
+            ['delivery.min_lead_days', '1', 'delivery', SettingType::Integer],
+            ['delivery.max_advance_days', '30', 'delivery', SettingType::Integer],
+            ['delivery.default_charge_paise', '5000', 'delivery', SettingType::Integer],
+            ['delivery.badge_text', 'Nashik delivery - selected serviceable PIN codes', 'delivery', SettingType::String],
+            ['delivery.pin_check_help', 'Delivery is available only in configured Nashik service areas.', 'delivery', SettingType::String],
+            ['delivery.earliest_delivery_text', 'Earliest delivery: schedule your preferred future date at checkout.', 'delivery', SettingType::String],
+        ];
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function shopAndCheckout(): array
+    {
+        return [
+            ['shop.per_page', '12', 'shop', SettingType::Integer],
+            // The prototype price-sort labels reading "Approved only" are gone: prices are public.
+            ['shop.sort_options', (string) json_encode([
+                'featured' => 'Featured',
+                'newest' => 'Newest',
+                'name_asc' => 'Name: A to Z',
+                'name_desc' => 'Name: Z to A',
+                'price_asc' => 'Price: Low to High',
+                'price_desc' => 'Price: High to Low',
+            ]), 'shop', SettingType::Json],
+            ['shop.empty_state_title', 'No flowers found', 'shop', SettingType::String],
+            ['shop.empty_state_text', 'Try changing your search or clearing some filters.', 'shop', SettingType::Text],
+            ['shop.help_card_title', 'Need help choosing?', 'shop', SettingType::String],
+            ['shop.help_card_text', 'Contact the FLOREX team for assistance with flower selection and advance booking.', 'shop', SettingType::Text],
+            ['shop.search_placeholder', 'Search flowers, bouquets, garlands...', 'shop', SettingType::String],
+            ['checkout.notice_text', 'Advance booking only. Same-day / instant delivery is not available. Delivery is limited to FLOREX configured Nashik PIN codes.', 'checkout', SettingType::Text],
+            ['checkout.prepaid_notice', 'Online prepaid orders only. Cash on Delivery is not available.', 'checkout', SettingType::Text],
+            ['checkout.confirmation_notice', 'Final stock and date availability are confirmed by FLOREX before order acceptance.', 'checkout', SettingType::Text],
+            ['checkout.payment_methods', (string) json_encode([
+                'upi' => 'UPI',
+                'card' => 'Credit / Debit Card',
+                'netbanking' => 'Net Banking',
+            ]), 'checkout', SettingType::Json],
+            ['cart.expiry_days', '30', 'cart', SettingType::Integer],
+            ['orders.cancellation_cutoff_hours', '24', 'orders', SettingType::Integer],
+        ];
+    }
+
+    /**
+     * Customer-facing status wording. awaiting_confirmation must never read as
+     * confirmed - that is business rule 5 in the customer language.
+     *
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function orderStatusLabels(): array
+    {
+        $labels = [
+            'pending_payment' => 'Awaiting payment',
+            'paid' => 'Payment received',
+            'awaiting_confirmation' => 'Order received - awaiting FLOREX confirmation',
+            'confirmed' => 'Confirmed by FLOREX',
+            'preparing' => 'Being prepared',
+            'out_for_delivery' => 'Out for delivery',
+            'delivered' => 'Delivered',
+            'payment_failed' => 'Payment failed',
+            'rejected' => 'Could not be accepted',
+            'cancelled' => 'Cancelled',
+            'refunded' => 'Refunded',
+        ];
+
+        return array_values(array_map(
+            fn (string $status, string $label): array => [
+                "orders.status_label.{$status}", $label, 'orders', SettingType::String,
+            ],
+            array_keys($labels),
+            $labels,
+        ));
+    }
+}

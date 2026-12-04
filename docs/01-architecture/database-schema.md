@@ -1,0 +1,126 @@
+# Database Schema
+
+All tables grouped by module. MySQL, database `florex`.
+
+**Money columns are always `*_paise` integers.** Timestamps are UTC, displayed IST.
+
+---
+
+## Customers
+
+| Table | Key columns |
+|---|---|
+| `users` | `phone` (unique), `firebase_uid` (unique), `name`, `email` (nullable), `is_active`, `last_login_at` |
+| `addresses` | `user_id`, `label`, `recipient_name`, `recipient_phone`, `pincode`, `area`, `landmark` (nullable), `full_address`, `is_default` |
+| `device_tokens` | `user_id`, `token`, `platform`, `app_version`, `last_seen_at` |
+
+**No password column.** Phone is the identity; Firebase verifies it. See
+[D4](../00-overview/decisions.md).
+
+## Catalog
+
+| Table | Key columns |
+|---|---|
+| `categories` | `parent_id` (nullable), `name`, `slug`, `image`, `description`, `sort_order`, `show_in_menu`, `is_active`, SEO fields |
+| `colours` | `name`, `slug`, `hex`, `sort_order`, `is_active` |
+| `products` | `category_id`, `name`, `slug`, `sku`, `description`, `care_instructions`, `contains` (json), `is_featured`, `is_active`, `rating_avg`, `rating_count`, `sort_order`, SEO fields |
+| `product_images` | `product_id`, `path`, `alt`, `sort_order` |
+| `product_variants` | `product_id`, `name`, `sku`, **`price_paise`**, **`mrp_paise`**, `is_default`, `is_active`, `sort_order` |
+| `product_colour` | pivot `product_id`, `colour_id` |
+| `related_products` | pivot `product_id`, `related_product_id`, `sort_order` |
+| `reviews` | `product_id`, `user_id`, `order_id` (nullable), `rating`, `body`, `is_verified`, `status`, `approved_at`, `approved_by` |
+
+**Price lives on the variant**, never on the product. Discount percent is derived from
+`mrp_paise` and `price_paise`, never stored.
+
+`reviews.status` is `pending` / `approved` / `rejected` - moderated in admin.
+
+## Delivery
+
+| Table | Key columns |
+|---|---|
+| `service_pincodes` | `pincode` (unique), `area_name`, `delivery_charge_paise`, `is_active` |
+| `delivery_slots` | `label`, `start_time`, `end_time`, `capacity`, `sort_order`, `is_active` |
+| `delivery_blackout_dates` | `date` (unique), `reason` |
+| `slot_bookings` | `date`, `delivery_slot_id`, `booked_count`, unique on (`date`, `delivery_slot_id`) |
+
+`slot_bookings` is the **capacity counter**. It is locked (`lockForUpdate`) inside the
+order transaction so two simultaneous checkouts cannot both take the last place.
+Deriving capacity by counting orders is not acceptable - it races.
+
+## Cart
+
+| Table | Key columns |
+|---|---|
+| `carts` | `user_id` (nullable), `session_token`, `coupon_id` (nullable), `expires_at` |
+| `cart_items` | `cart_id`, `product_variant_id`, `quantity`, `unit_price_paise` (snapshot) |
+
+`unit_price_paise` is snapshotted so a mid-session price change does not silently alter
+what the customer saw. Prices are re-validated at placement.
+
+## Orders
+
+| Table | Key columns |
+|---|---|
+| `orders` | `order_number` (`FX…`, unique), `user_id`, `status`, `payment_status`, `subtotal_paise`, `discount_paise`, `delivery_charge_paise`, `tax_paise`, `total_paise`, `coupon_id`, `delivery_date`, `delivery_slot_id`, address snapshot columns, `special_instructions`, `placed_at`, `confirmed_at`, `rejected_at`, `rejection_reason`, `cancelled_at`, `delivered_at` |
+| `order_items` | `order_id`, `product_variant_id`, `product_name`, `variant_name`, `sku`, `quantity`, `unit_price_paise`, `line_total_paise` |
+| `order_status_history` | `order_id`, `from_status`, `to_status`, `note`, `changed_by`, `created_at` |
+
+Address and product details are **snapshotted onto the order**, so later edits to an
+address or product never rewrite order history.
+
+`order_status_history` drives the customer-facing tracking page.
+
+## Payments
+
+| Table | Key columns |
+|---|---|
+| `payments` | `order_id`, `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`, `amount_paise`, `status`, `method`, `raw_payload` (json), `verified_at` |
+| `refunds` | `payment_id`, `razorpay_refund_id`, `amount_paise`, `status`, `reason`, `processed_at` |
+
+`raw_payload` retains the gateway response for reconciliation and dispute handling.
+
+## Offers
+
+| Table | Key columns |
+|---|---|
+| `coupons` | `code` (unique), `type` (percent/fixed), `value`, `min_order_paise`, `max_discount_paise`, `usage_limit`, `per_user_limit`, `starts_at`, `ends_at`, `is_active` |
+| `coupon_redemptions` | `coupon_id`, `user_id`, `order_id`, `discount_paise` |
+| `offers` | `title`, `slug`, `banner`, `description`, `selection_type`, `selection_config` (json), `starts_at`, `ends_at`, `is_active` |
+
+## Content
+
+| Table | Key columns |
+|---|---|
+| `settings` | `key` (unique), `value`, `group`, `type` - cached |
+| `pages` | `slug` (unique), `title`, `body`, `is_published`, SEO fields |
+| `faqs` | `category`, `question`, `answer`, `sort_order`, `is_active` |
+| `banners` | `title`, `subtitle`, `image`, `cta_text`, `cta_link`, `sort_order`, `starts_at`, `ends_at`, `is_active` |
+| `home_sections` | `type`, `title`, `config` (json), `sort_order`, `is_active` |
+| `menus` | `location` (header/footer), `name` |
+| `menu_items` | `menu_id`, `parent_id`, `label`, `url`, `sort_order`, `is_active` |
+| `media` | `path`, `disk`, `mime`, `size`, `alt`, `uploaded_by` |
+| `contact_submissions` | `name`, `contact`, `topic`, `order_number`, `message`, `status`, `handled_by` |
+
+`home_sections.type` is one of a fixed set - hero slider, category grid, product carousel,
+CTA strip, testimonials. See [D7](../00-overview/decisions.md).
+
+## Notifications
+
+| Table | Key columns |
+|---|---|
+| `notification_templates` | `event`, `channel`, `subject`, `body`, `is_active`, unique on (`event`, `channel`) |
+| `notifications` | Laravel database-channel table, powers the in-app notification centre |
+
+---
+
+## Laravel defaults kept
+
+`cache`, `jobs`, `job_batches`, `failed_jobs`, `sessions`, `password_reset_tokens`
+(unused but harmless), `personal_access_tokens` (Sanctum).
+
+## Users table rework
+
+The default Laravel migration assumes `email` unique plus `password` required. It is
+rewritten **before** anything depends on it: `phone` becomes the unique identifier,
+`email` nullable, `password` dropped.

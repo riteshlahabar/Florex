@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Api;
+
+/**
+ * Every stable error code the API can return.
+ *
+ * The Flutter client and the Blade storefront switch on these strings, never on
+ * the message - messages are admin-editable and translatable. A code is never
+ * renamed or reused once shipped; a new failure gets a new code.
+ *
+ * Domain codes are declared by the exception that throws them
+ * (see App\Support\Exceptions\DomainRuleException) and mirrored here so the
+ * whole surface is readable in one place and referenced without typing literals.
+ */
+final class ErrorCode
+{
+    // Transport and framework failures.
+    public const string UNAUTHENTICATED = 'UNAUTHENTICATED';
+
+    public const string TOKEN_EXPIRED = 'TOKEN_EXPIRED';
+
+    public const string FORBIDDEN = 'FORBIDDEN';
+
+    public const string NOT_FOUND = 'NOT_FOUND';
+
+    public const string METHOD_NOT_ALLOWED = 'METHOD_NOT_ALLOWED';
+
+    public const string VALIDATION_FAILED = 'VALIDATION_FAILED';
+
+    public const string RATE_LIMITED = 'RATE_LIMITED';
+
+    public const string SERVER_ERROR = 'SERVER_ERROR';
+
+    public const string SERVICE_UNAVAILABLE = 'SERVICE_UNAVAILABLE';
+
+    // Auth path (see docs/03-api/authentication.md).
+    public const string FIREBASE_TOKEN_INVALID = 'FIREBASE_TOKEN_INVALID';
+
+    public const string PHONE_CLAIM_MISSING = 'PHONE_CLAIM_MISSING';
+
+    public const string CUSTOMER_DISABLED = 'CUSTOMER_DISABLED';
+
+    // Delivery - business rules 1, 2 and 4.
+    public const string PIN_NOT_SERVICEABLE = 'PIN_NOT_SERVICEABLE';
+
+    public const string DATE_NOT_ELIGIBLE = 'DATE_NOT_ELIGIBLE';
+
+    public const string SLOT_UNAVAILABLE = 'SLOT_UNAVAILABLE';
+
+    // Cart and offers.
+    public const string CART_EMPTY = 'CART_EMPTY';
+
+    public const string VARIANT_UNAVAILABLE = 'VARIANT_UNAVAILABLE';
+
+    public const string COUPON_INVALID = 'COUPON_INVALID';
+
+    /**
+     * The cart was re-priced and the total moved between quote and pay. The
+     * client must show the new total and ask for fresh confirmation, so this is
+     * a 409 rather than a 422.
+     */
+    public const string PRICE_CHANGED = 'PRICE_CHANGED';
+
+    // Reviews. Submission lands pending for moderation, so these are the only
+    // two ways it can be refused.
+    public const string REVIEW_ALREADY_SUBMITTED = 'REVIEW_ALREADY_SUBMITTED';
+
+    public const string INVALID_REVIEW_RATING = 'INVALID_REVIEW_RATING';
+
+    // Content. The offered contact topics are an admin-editable setting, so an
+    // off-list topic is refused rather than stored.
+    public const string INVALID_CONTACT_TOPIC = 'INVALID_CONTACT_TOPIC';
+
+    // Orders and payments - business rules 3 and 5.
+    public const string ILLEGAL_STATUS_TRANSITION = 'ILLEGAL_STATUS_TRANSITION';
+
+    public const string ORDER_NOT_CANCELLABLE = 'ORDER_NOT_CANCELLABLE';
+
+    public const string PAYMENT_VERIFICATION_FAILED = 'PAYMENT_VERIFICATION_FAILED';
+
+    public const string WEBHOOK_SIGNATURE_INVALID = 'WEBHOOK_SIGNATURE_INVALID';
+
+    // App meta.
+    public const string APP_UPDATE_REQUIRED = 'APP_UPDATE_REQUIRED';
+
+    /**
+     * Codes that mean "the state moved under you, confirm again" and so answer
+     * 409 instead of the default 422 for a refused business rule.
+     *
+     * @var list<string>
+     */
+    public const array CONFLICT_CODES = [
+        self::PRICE_CHANGED,
+    ];
+
+    private function __construct() {}
+}

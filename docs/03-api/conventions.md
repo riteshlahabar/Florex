@@ -1,0 +1,187 @@
+# API Conventions
+
+Prefix `/api/v1`. Versioned from day one - the Flutter app ships to stores and old
+versions keep calling the contract they were built against.
+
+## Response envelope
+
+Success:
+
+```
+{ "data": { ... }, "meta": { ... } }
+```
+
+Paginated:
+
+```
+{ "data": [ ... ], "meta": { "current_page": 1, "per_page": 20, "total": 134, "last_page": 7 } }
+```
+
+Error:
+
+```
+{ "error": { "code": "SLOT_UNAVAILABLE", "message": "That slot is full.", "errors": { "delivery_slot_id": ["That slot is full."] } } }
+```
+
+`code` is a **stable string**, never renumbered. The Flutter client switches on `code`,
+never on `message` - messages are admin-editable and translatable.
+
+## HTTP status usage
+
+| Status | Used for |
+|---|---|
+| 200 | Success |
+| 201 | Resource created |
+| 401 | Missing or invalid Sanctum token |
+| 403 | Authenticated but not permitted |
+| 404 | Not found, or not owned by the caller |
+| 409 | Conflict needing fresh confirmation, for example `PRICE_CHANGED` |
+| 422 | Validation or business-rule failure |
+| 429 | Rate limited |
+
+A resource the caller does not own returns **404, not 403** - a 403 confirms the record
+exists, which leaks information on `/{id}` routes.
+
+## Money
+
+Never a bare number. Always paise plus a display string, so the client does no currency
+maths:
+
+```
+{ "paise": 79500, "display": "INR 795" }
+```
+
+## Dates
+
+- Human fields: `dd-mm-yyyy` and `dd-mm-yyyy HH:mm`, already in **IST**
+- Machine fields: an ISO value alongside, for date pickers and sorting
+
+Both are provided, so the client never parses or shifts a timezone.
+
+## Pagination
+
+Page-based, `page` and `per_page`. `per_page` is capped server-side.
+
+## Rate limiting
+
+Throttles on auth, PIN lookup, coupon validation and the contact form. Responses carry
+standard rate-limit headers.
+
+## Field errors
+
+`errors` is keyed by field name so the client can highlight the offending input - the same
+per-field requirement the web forms follow.
+
+---
+
+## Stable error codes
+
+The complete list lives in `App\Support\Api\ErrorCode`. A code is never renamed or
+reused once shipped; a new failure gets a new code. Switch on these, never on `message`.
+
+| Code | Status | Meaning |
+|---|---|---|
+| `VALIDATION_FAILED` | 422 | One or more fields are invalid; see `errors` |
+| `UNAUTHENTICATED` | 401 | Missing, expired or revoked Sanctum token |
+| `FORBIDDEN` | 403 | Authenticated but not permitted |
+| `NOT_FOUND` | 404 | No such record, **or** not owned by the caller |
+| `METHOD_NOT_ALLOWED` | 405 | Wrong verb for the path |
+| `RATE_LIMITED` | 429 | Throttled; honour `Retry-After` |
+| `SERVER_ERROR` | 500 | Unexpected; the real message is never exposed |
+| `SERVICE_UNAVAILABLE` | 503 | A dependency is not configured or is down |
+| `FIREBASE_TOKEN_INVALID` | 422 | Signature, audience, issuer or expiry failed |
+| `PHONE_CLAIM_MISSING` | 422 | Token verified but carried no `phone_number` |
+| `CUSTOMER_DISABLED` | 422 | An admin has disabled this customer |
+| `PIN_NOT_SERVICEABLE` | 422 | Rule 2 — the PIN is not an admin-configured one |
+| `DATE_NOT_ELIGIBLE` | 422 | Rule 1 — outside the lead time / advance window, or blacked out |
+| `SLOT_UNAVAILABLE` | 422 | Rule 4 — the slot is full or inactive |
+| `CART_EMPTY` | 422 | Nothing to place |
+| `VARIANT_UNAVAILABLE` | 422 | A line's variant went inactive or out of stock |
+| `COUPON_INVALID` | 422 | Not found, not started, expired, or a limit was reached |
+| `REVIEW_ALREADY_SUBMITTED` | 422 | One review per customer per product |
+| `INVALID_REVIEW_RATING` | 422 | Rating outside 1-5 |
+| `INVALID_CONTACT_TOPIC` | 422 | Topic is not on the admin-configured list |
+| `PRICE_CHANGED` | **409** | The total moved since the quote — show both totals, re-confirm |
+| `ILLEGAL_STATUS_TRANSITION` | 422 | The order is not in a state that allows this |
+| `ORDER_NOT_CANCELLABLE` | 422 | Past the cancellation cutoff, or already progressed |
+| `PAYMENT_VERIFICATION_FAILED` | 422 | The Razorpay signature did not verify |
+| `WEBHOOK_SIGNATURE_INVALID` | 422 | The webhook signature did not verify |
+
+`PRICE_CHANGED` is the one business-rule failure that is **not** a 422. It carries two
+extra keys so the client can show the old and the new amount side by side:
+
+```
+{ "error": { "code": "PRICE_CHANGED", "message": "...",
+             "expected_total": { "paise": 79500, "display": "₹795" },
+             "actual_total":   { "paise": 84500, "display": "₹845" } } }
+```
+
+## Throttles
+
+Defined in `App\Support\Api\RateLimits`. An authenticated caller is counted as a person;
+everyone else by IP, so one busy network cannot throttle a whole building of customers.
+
+| Limiter | Limit | Applied to |
+|---|---|---|
+| `api` | 90 / min | every `/api/v1` route |
+| `auth` | 8 / min | `POST /auth/firebase`, `POST /auth/refresh` |
+| `pincode` | 30 / min | `GET /delivery/check/{pincode}` |
+| `coupon` | 10 / min | `POST /coupons/validate`, `POST /cart/coupon` |
+| `contact` | 3 / 10 min | `POST /content/contact` |
+| `webhook` | 120 / min | `POST /webhooks/razorpay` |
+
+## Where this is implemented
+
+| Concern | File |
+|---|---|
+| The envelope, built in one place | `app/Support/Api/ApiResponse.php` |
+| Stable codes | `app/Support/Api/ErrorCode.php` |
+| Exception → envelope, registered once | `app/Support/Api/ApiExceptionRenderer.php` |
+| Throttles | `app/Support/Api/RateLimits.php` |
+| The `api/v1` prefix and the renderer | `bootstrap/app.php` |
+| Routes, split per module | `routes/api.php` → `routes/api/v1/*.php` |
+
+## Guest carts — the `X-Cart-Token` header
+
+Catalogue browsing and cart building work unauthenticated, and the API is stateless (no
+session cookie), so a guest cart cannot be identified from the request alone. The client
+carries an opaque token:
+
+1. A guest's first cart call creates a cart and returns the token in `meta.cart_token`
+   **and** the `X-Cart-Token` response header.
+2. The client sends it back as `X-Cart-Token` on every later cart call.
+3. After sign-in, `POST /cart/merge` (authenticated, token still in the header) folds
+   that guest cart into the customer's own.
+
+The token is 40 random alphanumeric characters. It is the only thing protecting a guest
+cart, so it is not derived from anything predictable; a malformed header is ignored and a
+fresh cart issued rather than trusted.
+
+**An authenticated caller's cart is always found by user id and the header is ignored.** A
+stale token kept from before sign-in cannot redirect a signed-in customer's reads or
+writes to a guest cart.
+
+### Implementation note for guest-capable routes
+
+`/cart*` carries no `auth:sanctum` middleware, because guests must reach it. That has a
+trap: without the middleware the **default guard is the session one**, so a bare
+`$request->user()` returns `null` for a bearer token and a signed-in customer is treated
+as a guest. Name the guard — `$request->user('sanctum')` — on any route that is public or
+guest-capable. `CartResolver` and `App\Support\Api\RateLimits` both do.
+
+## Cart totals are a preview
+
+`GET /cart` and every cart mutation return the whole cart, including `totals`. Those are
+**not binding**:
+
+- The delivery charge is only included when the caller passes `?pincode=`, because it
+  depends on the PIN.
+- Lines report both `unit_price` (snapshotted when added) and `current_unit_price` (what
+  the variant costs now), with `price_changed` when they differ. The line total and the
+  subtotal use the **live** price, so a customer is never shown a total placement would
+  refuse.
+- `is_available` is false for a variant withdrawn after it was added, and
+  `has_unavailable_items` flags it at cart level.
+
+Orders recalculates everything at placement, and a total that moved since the quote is
+answered as `PRICE_CHANGED` (409).
