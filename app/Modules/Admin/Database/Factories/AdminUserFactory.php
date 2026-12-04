@@ -42,6 +42,15 @@ class AdminUserFactory extends Factory
             if ($admin->role === null) {
                 $admin->forceFill(['role' => AdminRole::Operations]);
             }
+
+            // `is_active` has a database default, which does NOT populate the
+            // in-memory model - it would read back null until a refresh, and
+            // `can()` tests it, so every ability check would fail closed for a
+            // freshly created admin. Set it here rather than relying on the
+            // default.
+            if ($admin->is_active === null) {
+                $admin->forceFill(['is_active' => true]);
+            }
         });
     }
 

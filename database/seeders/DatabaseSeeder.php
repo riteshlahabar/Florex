@@ -10,6 +10,8 @@ use Florex\Content\Database\Seeders\ContentMenusSeeder;
 use Florex\Content\Database\Seeders\ContentPagesSeeder;
 use Florex\Content\Database\Seeders\ContentSettingsSeeder;
 use Florex\Delivery\Database\Seeders\DeliverySeeder;
+use Florex\Notifications\Database\Seeders\NotificationSettingsSeeder;
+use Florex\Notifications\Database\Seeders\NotificationTemplateSeeder;
 use Florex\Offers\Database\Seeders\OffersSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -34,6 +36,11 @@ class DatabaseSeeder extends Seeder
             CatalogProductsSeeder::class,
             DeliverySeeder::class,
             OffersSeeder::class,
+
+            // Last: the template rows are the default channel matrix as well as
+            // the default wording, and an active row is what enables a channel.
+            NotificationSettingsSeeder::class,
+            NotificationTemplateSeeder::class,
         ]);
     }
 }

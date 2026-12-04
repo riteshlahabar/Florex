@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Florex\Catalog\Http\Controllers\Web;
 
 use Florex\Catalog\Actions\FindCategoryAction;
+use Florex\Catalog\Actions\ListCategoriesWithCountsAction;
 use Florex\Catalog\Actions\ListColoursAction;
 use Florex\Catalog\Actions\ListProductsAction;
 use Florex\Catalog\Data\ProductFilters;
-use Florex\Catalog\Repositories\CategoryRepository;
 use Florex\Content\Repositories\SettingsRepository;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -24,9 +24,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * pagination and its sort could never agree with each other.
  *
  * `SettingsRepository` is read directly on purpose - it is a shared primitive
- * in CLAUDE.md, and the `setting()` helper wraps the same object.
- * `CategoryRepository` is here only for the sidebar's product counts, which
- * has no Action yet; everything else goes through one.
+ * in CLAUDE.md, and the `setting()` helper wraps the same object. Everything
+ * else goes through an Action, the sidebar counts included: they come from
+ * `ListCategoriesWithCountsAction`, which applies the same sellable predicate
+ * the product listing does, so a count and the grid it links to cannot
+ * disagree about what can be bought.
  */
 class ShopController
 {
@@ -34,7 +36,7 @@ class ShopController
         private readonly ListProductsAction $listProducts,
         private readonly FindCategoryAction $findCategory,
         private readonly ListColoursAction $listColours,
-        private readonly CategoryRepository $categories,
+        private readonly ListCategoriesWithCountsAction $listCategoriesWithCounts,
         private readonly SettingsRepository $settings,
     ) {}
 
@@ -99,7 +101,7 @@ class ShopController
     private function sidebar(): array
     {
         return [
-            'filterCategories' => $this->categories->activeWithProductCounts(),
+            'filterCategories' => $this->listCategoriesWithCounts->handle(),
             'filterColours' => $this->listColours->handle(),
             'sortOptions' => $this->settings->json('shop.sort_options'),
             'intro' => null,

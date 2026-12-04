@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Actions;
 
+use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Exceptions\IllegalStatusTransitionException;
 use Florex\Orders\Models\Order;
@@ -33,6 +34,7 @@ class TransitionOrderStatusAction
         ?string $note = null,
         ?int $changedBy = null,
         array $extraAttributes = [],
+        ?OrderActorType $actorType = null,
     ): Order {
         $from = $order->status;
 
@@ -41,7 +43,7 @@ class TransitionOrderStatusAction
         }
 
         $this->orders->update($order, ['status' => $to, ...$extraAttributes]);
-        $this->history->record($order, $from, $to, $note, $changedBy);
+        $this->history->record($order, $from, $to, $note, $changedBy, $actorType);
 
         return $order->refresh();
     }

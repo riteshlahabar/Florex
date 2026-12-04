@@ -129,9 +129,21 @@ Route::post('/contact', [ContactController::class, 'store'])
     ->name('contact.store');
 
 /*
- | CMS catch-all. Resolves about, delivery-information, policies and anything
- | else the client adds later from the `pages` table, so a new information
- | page needs no code change. Registered last so it never shadows a real
- | route above.
+ | CMS catch-all. Resolves about, delivery, policies and anything else the
+ | client adds later from the `pages` table, so a new information page needs
+ | no code change. Registered last so it never shadows a real route above.
+ |
+ | "Above" is the limit of that protection, and it is not the whole story:
+ | route files loaded *after* this one lose to it. routes/admin.php is loaded
+ | from the `then:` callback in bootstrap/app.php, which runs after the web
+ | file, so a bare `/admin` matched this route and 404'd as "no such page"
+ | while `admin.home` sat unreachable behind it.
+ |
+ | So the reserved first segments are excluded here rather than left to
+ | registration order. `{slug}` never matches a `/`, so only the exact
+ | segment needs excluding - a sub-path like `/admin/dashboard` was never at
+ | risk. A new top-level surface on its own route file belongs in this list.
  */
-Route::get('/{slug}', PageController::class)->name('page')->where('slug', '[a-z0-9-]+');
+Route::get('/{slug}', PageController::class)
+    ->name('page')
+    ->where('slug', '(?!admin$)[a-z0-9-]+');

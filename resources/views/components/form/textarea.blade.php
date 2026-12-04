@@ -7,6 +7,6 @@
         id="{{ $name }}"
         rows="{{ $rows }}"
         @required($required)
-        @if ($errors->has($name)) aria-invalid="true" @endif
+        @if ($errors->has($name)) aria-invalid="true" aria-describedby="{{ $name }}-error" @endif
     >{{ old($name, $value) }}</textarea>
 </x-form.field>

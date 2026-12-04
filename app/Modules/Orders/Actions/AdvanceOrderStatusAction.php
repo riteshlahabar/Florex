@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Actions;
 
+use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Events\OrderStatusAdvanced;
 use Florex\Orders\Exceptions\IllegalStatusTransitionException;
@@ -38,6 +39,7 @@ class AdvanceOrderStatusAction
                 $note,
                 $adminId,
                 $to === OrderStatus::Delivered ? ['delivered_at' => Carbon::now()] : [],
+                OrderActorType::Admin,
             );
 
             event(new OrderStatusAdvanced($order, $from, $to));

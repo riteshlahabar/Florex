@@ -45,6 +45,12 @@ final class RateLimits
         // Razorpay's webhook. Generous - it is signature-verified and the
         // gateway legitimately retries - but not unbounded.
         RateLimiter::for('webhook', fn (Request $request): Limit => Limit::perMinute(120)->by($request->ip() ?? 'unknown'));
+
+        // Admin sign-in: the only password in FLOREX, and the one credential
+        // worth brute-forcing. Keyed by email AND ip so one attacker cannot
+        // lock a known admin out of their own panel by failing on purpose.
+        RateLimiter::for('admin-login', fn (Request $request): Limit => Limit::perMinutes(5, 5)
+            ->by(strtolower((string) $request->input('email')).'|'.($request->ip() ?? 'unknown')));
     }
 
     /**

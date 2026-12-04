@@ -9,10 +9,11 @@ content - no hardcoded copy.
 |---|---|---|---|
 | `index.html` | `/` | `home` | `storefront.home` |
 | `pages/shop.html` | `/shop` | `shop` | `storefront.shop.index` |
-| `pages/category.html` | `/category/{slug}` | `category` | `storefront.shop.category` |
-| `pages/search.html` | `/search` | `search` | `storefront.shop.search` |
+| `pages/category.html` | `/category/{slug}` | `category` | `storefront.shop.index` |
+| `pages/search.html` | `/search` | `search` | `storefront.shop.index` |
 | `pages/product-details.html` | `/product/{slug}` | `product` | `storefront.product.show` |
 | `pages/offers.html` | `/offers` | `offers` | `storefront.offers.index` |
+| `pages/offers.html` | `/offers/{slug}` | `offer` | `storefront.offers.show` |
 
 ## Order journey
 
@@ -33,7 +34,7 @@ rule 5.
 | `pages/profile.html` | `/account/profile` | `account.profile` | `storefront.account.profile` |
 | `pages/addresses.html` | `/account/addresses` | `account.addresses` | `storefront.account.addresses` |
 | `pages/wishlist.html` | `/account/wishlist` | `account.wishlist` | `storefront.account.wishlist` |
-| `pages/my-orders.html` | `/account/orders` | `account.orders` | `storefront.account.orders.index` |
+| `pages/my-orders.html` | `/account/orders` | `account.orders.index` | `storefront.account.orders.index` |
 | `pages/order-details.html` | `/account/orders/{orderNumber}` | `account.orders.show` | `storefront.account.orders.show` |
 
 Order routes use `order_number`, not `id` - it is what the customer sees, and it avoids

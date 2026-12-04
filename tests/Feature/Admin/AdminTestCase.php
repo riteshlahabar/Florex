@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Admin;
+
+use Florex\Admin\Enums\AdminRole;
+use Florex\Admin\Models\AdminUser;
+use Florex\Content\Models\Setting;
+use Florex\Content\Repositories\SettingsRepository;
+use Florex\Delivery\Models\DeliverySlot;
+use Florex\Orders\Models\Order;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Shared fixture for the admin panel tests.
+ */
+abstract class AdminTestCase extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->setSettings([
+            'delivery.min_lead_days' => '1',
+            'delivery.max_advance_days' => '30',
+            'orders.cancellation_cutoff_hours' => '24',
+        ]);
+    }
+
+    protected function admin(AdminRole $role = AdminRole::Manager): AdminUser
+    {
+        return AdminUser::factory()->role($role)->create();
+    }
+
+    /**
+     * An order sitting in the confirmation queue - paid, waiting on a human.
+     */
+    protected function queuedOrder(): Order
+    {
+        $slot = DeliverySlot::factory()->withCapacity(5)->create();
+
+        return Order::factory()->awaitingConfirmation()->create([
+            'delivery_slot_id' => $slot->id,
+        ]);
+    }
+
+    /**
+     * @param  array<string, string>  $values
+     */
+    protected function setSettings(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            Setting::query()->updateOrCreate(['key' => $key], ['value' => $value, 'group' => 'test']);
+        }
+
+        app(SettingsRepository::class)->forget();
+    }
+}

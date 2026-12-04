@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Orders;
 
-use Florex\Customers\Models\User;
+use Florex\Admin\Models\AdminUser;
 use Florex\Delivery\Models\DeliverySlot;
 use Florex\Delivery\Models\SlotBooking;
 use Florex\Orders\Actions\AdvanceOrderStatusAction;
@@ -28,13 +28,13 @@ use Tests\Feature\DomainTestCase;
  */
 class OrderLifecycleTest extends DomainTestCase
 {
-    private User $admin;
+    private AdminUser $admin;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create();
+        $this->admin = AdminUser::factory()->manager()->create();
     }
 
     public function test_a_verified_payment_moves_the_order_to_awaiting_confirmation(): void

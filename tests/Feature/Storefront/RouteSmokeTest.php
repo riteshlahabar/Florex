@@ -8,6 +8,7 @@ use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Product;
 use Florex\Content\Models\Page;
 use Florex\Offers\Models\Offer;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 
@@ -106,6 +107,28 @@ class RouteSmokeTest extends StorefrontTestCase
             ->assertOk()
             ->assertSee('Shop All Flowers')
             ->assertDontSee('A CMS page that must never win');
+    }
+
+    /**
+     * The other half of the shadowing problem, and the one that actually
+     * shipped: a route file loaded *after* routes/web.php loses to the
+     * catch-all. routes/admin.php is loaded from the `then:` callback in
+     * bootstrap/app.php, so a bare `/admin` matched the CMS route and 404'd
+     * as "no such page" with `admin.home` unreachable behind it.
+     *
+     * Asserted as "the catch-all does not claim it", not as "the admin panel
+     * works" - what that route does is Phase 4's business, and this suite
+     * must not go red when they change it.
+     */
+    public function test_the_catch_all_does_not_claim_a_reserved_top_level_segment(): void
+    {
+        $matched = Route::getRoutes()->match(Request::create('/admin', 'GET'));
+
+        $this->assertNotSame(
+            'page',
+            $matched->getName(),
+            'The CMS catch-all is swallowing /admin. Add the segment to its `where` exclusion.'
+        );
     }
 
     public function test_the_product_page_answers_the_pin_check_on_both_branches(): void

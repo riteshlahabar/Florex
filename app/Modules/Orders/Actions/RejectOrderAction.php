@@ -6,6 +6,7 @@ namespace Florex\Orders\Actions;
 
 use Florex\Delivery\Actions\ReleaseSlotAction;
 use Florex\Offers\Actions\ReleaseCouponRedemptionAction;
+use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Events\OrderRejected;
@@ -49,6 +50,7 @@ class RejectOrderAction
                     'rejection_reason' => $reason,
                     'payment_status' => $refund !== null ? PaymentStatus::Refunded : $order->payment_status,
                 ],
+                OrderActorType::Admin,
             );
 
             event(new OrderRejected($order, $reason));

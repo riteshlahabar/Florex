@@ -7,7 +7,7 @@
         name="{{ $name }}"
         id="{{ $name }}"
         @required($required)
-        @if ($errors->has($name)) aria-invalid="true" @endif
+        @if ($errors->has($name)) aria-invalid="true" aria-describedby="{{ $name }}-error" @endif
     >
         @if ($placeholder)
             <option value="">{{ $placeholder }}</option>

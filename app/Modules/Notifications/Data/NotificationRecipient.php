@@ -9,27 +9,38 @@ use Florex\Customers\Models\User;
 /**
  * Where one notification is going.
  *
- * A customer recipient carries the User, so the database channel has something
- * to attach a row to and the FCM channel has device tokens to look up. An
- * operations recipient carries only an email address - FLOREX staff have no
- * customer account, no handset registered and no in-app centre.
+ * Deliberately **primitives, not a User model**. The context travels through a
+ * queue payload, and a serialized model would either bloat the payload or be
+ * rehydrated hours later holding a stale email address. The id, email and phone
+ * are captured at the moment the event fired, which is the state the
+ * notification is about.
+ *
+ * A customer recipient has a user id, so the in-app centre has something to
+ * attach a row to and FCM has device tokens to look up. An operations recipient
+ * has an email address and nothing else - FLOREX staff have no customer
+ * account, no registered handset and no in-app centre.
  */
 final class NotificationRecipient
 {
     private function __construct(
-        public readonly ?User $user,
+        public readonly ?int $userId,
         public readonly ?string $email,
         public readonly ?string $phone,
     ) {}
 
     public static function customer(User $user): self
     {
-        return new self($user, $user->email, $user->phone);
+        return new self((int) $user->getKey(), $user->email, $user->phone);
     }
 
     public static function operator(string $email): self
     {
         return new self(null, $email, null);
+    }
+
+    public function isCustomer(): bool
+    {
+        return $this->userId !== null;
     }
 
     /**
@@ -42,8 +53,8 @@ final class NotificationRecipient
     public function notifiableAttributes(): array
     {
         return [
-            'notifiable_type' => $this->user === null ? null : $this->user->getMorphClass(),
-            'notifiable_id' => $this->user?->getKey(),
+            'notifiable_type' => $this->userId === null ? null : (new User)->getMorphClass(),
+            'notifiable_id' => $this->userId,
         ];
     }
 
@@ -53,8 +64,8 @@ final class NotificationRecipient
      */
     public function keyFragment(): string
     {
-        return $this->user === null
+        return $this->userId === null
             ? 'operator:'.$this->email
-            : 'user:'.$this->user->getKey();
+            : 'user:'.$this->userId;
     }
 }

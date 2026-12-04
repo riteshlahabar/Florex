@@ -8,6 +8,7 @@ use App\Support\Dates;
 use Florex\Content\Repositories\SettingsRepository;
 use Florex\Delivery\Actions\ReleaseSlotAction;
 use Florex\Offers\Actions\ReleaseCouponRedemptionAction;
+use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Events\OrderCancelled;
@@ -45,7 +46,7 @@ class CancelOrderAction
             $this->assertWithinCutoff($order);
         }
 
-        return DB::transaction(function () use ($order, $cancelledBy, $reason): Order {
+        return DB::transaction(function () use ($order, $cancelledBy, $reason, $byAdmin): Order {
             $refund = $this->issueRefund->handle($order->id, $reason ?? 'Order cancelled.');
 
             $this->releaseSlot->handle($order->delivery_date->toImmutable(), $order->delivery_slot_id);
@@ -60,6 +61,9 @@ class CancelOrderAction
                     'cancelled_at' => Carbon::now(),
                     'payment_status' => $refund !== null ? PaymentStatus::Refunded : $order->payment_status,
                 ],
+                // The one transition either side can make, so the actor type
+                // follows who actually made it.
+                $byAdmin ? OrderActorType::Admin : OrderActorType::Customer,
             );
 
             event(new OrderCancelled($order, $reason));

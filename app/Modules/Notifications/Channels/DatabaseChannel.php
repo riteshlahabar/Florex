@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Notifications\Channels;
 
+use Florex\Customers\Models\User;
 use Florex\Notifications\Contracts\NotificationChannelDriver;
 use Florex\Notifications\Data\NotificationContext;
 use Florex\Notifications\Data\RenderedMessage;
@@ -28,16 +29,16 @@ class DatabaseChannel implements NotificationChannelDriver
 
     public function send(NotificationContext $context, RenderedMessage $message): ?string
     {
-        $user = $context->recipient->user;
+        $userId = $context->recipient->userId;
 
-        if ($user === null) {
+        if ($userId === null) {
             throw new RuntimeException('The in-app centre needs a customer; operations alerts have none.');
         }
 
         $notification = $this->notifications->create(
             $context->event->value,
-            $user->getMorphClass(),
-            (int) $user->getKey(),
+            (new User)->getMorphClass(),
+            $userId,
             [
                 'event' => $context->event->value,
                 'title' => $message->subject ?? '',

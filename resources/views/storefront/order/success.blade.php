@@ -38,8 +38,22 @@
                 {{ $order->area }}<br>{{ $order->pincode }}
             </p>
 
+            {{--
+             | The money line must not claim a payment that has not happened.
+             | This is a bookmarkable GET, so an order still at
+             | pending_payment really does reach this page - and rule 3 is
+             | prepaid-only with server-side verification, so such an order
+             | has paid nothing.
+             --}}
             <div class="summary-row summary-total">
-                <span>Total paid</span><span>{{ $order->total_paise->format() }}</span>
+                <span>
+                    @if ($order->payment_status === \Florex\Orders\Enums\PaymentStatus::Paid)
+                        {{ setting('orders.total_paid_label', 'Total paid') }}
+                    @else
+                        {{ setting('orders.total_due_label', 'Order total') }}
+                    @endif
+                </span>
+                <span>{{ $order->total_paise->format() }}</span>
             </div>
 
             <div class="order-success-actions">

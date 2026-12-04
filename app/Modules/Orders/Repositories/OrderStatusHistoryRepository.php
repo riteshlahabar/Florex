@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Repositories;
 
+use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Models\OrderStatusHistory;
@@ -11,18 +12,32 @@ use Illuminate\Database\Eloquent\Collection;
 
 class OrderStatusHistoryRepository
 {
+    /**
+     * `$actorType` says which id space `$changedBy` belongs to - customers and
+     * admins are separate tables, so the id on its own is ambiguous. It is the
+     * last parameter so existing positional callers keep working.
+     *
+     * An id with no type is recorded as a customer, which is what every row
+     * written before admins existed actually was.
+     */
     public function record(
         Order $order,
         ?OrderStatus $from,
         OrderStatus $to,
         ?string $note = null,
         ?int $changedBy = null,
+        ?OrderActorType $actorType = null,
     ): OrderStatusHistory {
         return $order->statusHistory()->create([
             'from_status' => $from,
             'to_status' => $to,
             'note' => $note,
             'changed_by' => $changedBy,
+            'changed_by_type' => match (true) {
+                $actorType !== null => $actorType,
+                $changedBy !== null => OrderActorType::Customer,
+                default => OrderActorType::System,
+            },
         ]);
     }
 

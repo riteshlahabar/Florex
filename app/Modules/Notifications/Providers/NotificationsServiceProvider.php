@@ -5,8 +5,108 @@ declare(strict_types=1);
 namespace Florex\Notifications\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
+use Florex\Notifications\Channels\ChannelRegistry;
+use Florex\Notifications\Channels\DatabaseChannel;
+use Florex\Notifications\Channels\FcmChannel;
+use Florex\Notifications\Channels\MailChannel;
+use Florex\Notifications\Channels\SmsChannel;
+use Florex\Notifications\Console\DispatchDueNotificationsCommand;
+use Florex\Notifications\Contracts\PushSender;
+use Florex\Notifications\Contracts\SmsGateway;
+use Florex\Notifications\Listeners\NotifyOrderAwaitingConfirmation;
+use Florex\Notifications\Listeners\NotifyOrderCancelled;
+use Florex\Notifications\Listeners\NotifyOrderConfirmed;
+use Florex\Notifications\Listeners\NotifyOrderRejected;
+use Florex\Notifications\Listeners\NotifyOrderStatusAdvanced;
+use Florex\Notifications\Repositories\PushTokenRepository;
+use Florex\Notifications\Services\FirebasePushSender;
+use Florex\Notifications\Services\LogPushSender;
+use Florex\Notifications\Services\LogSmsGateway;
+use Florex\Orders\Events\OrderAwaitingConfirmation;
+use Florex\Orders\Events\OrderCancelled;
+use Florex\Orders\Events\OrderConfirmed;
+use Florex\Orders\Events\OrderRejected;
+use Florex\Orders\Events\OrderStatusAdvanced;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
+use Kreait\Firebase\Factory;
 
 class NotificationsServiceProvider extends ModuleServiceProvider
 {
     protected string $module = 'Notifications';
+
+    public function register(): void
+    {
+        $this->app->singleton(SmsGateway::class, LogSmsGateway::class);
+        $this->app->singleton(PushSender::class, fn () => $this->pushSender());
+        $this->app->singleton(ChannelRegistry::class, fn () => new ChannelRegistry([
+            $this->app->make(DatabaseChannel::class),
+            $this->app->make(FcmChannel::class),
+            $this->app->make(MailChannel::class),
+            $this->app->make(SmsChannel::class),
+        ]));
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        $this->registerListeners();
+        $this->registerSchedule();
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([DispatchDueNotificationsCommand::class]);
+        }
+    }
+
+    /**
+     * Push is **not** sent when Firebase credentials are absent.
+     *
+     * Resolving the real sender would throw on a local install and on CI, and a
+     * throwing push channel would mark every push log row failed - which looks
+     * exactly like a broken FCM project. The log sender makes the gap visible
+     * in the log instead, and the rest of the notification path still runs.
+     */
+    private function pushSender(): PushSender
+    {
+        $credentials = config('services.firebase.credentials');
+
+        if (! is_string($credentials) || ! is_file($credentials)) {
+            return $this->app->make(LogPushSender::class);
+        }
+
+        return new FirebasePushSender(
+            messaging: (new Factory)->withServiceAccount($credentials)->createMessaging(),
+            tokens: $this->app->make(PushTokenRepository::class),
+        );
+    }
+
+    /**
+     * One listener per event, each a single class with one reason to change.
+     */
+    private function registerListeners(): void
+    {
+        Event::listen(OrderAwaitingConfirmation::class, NotifyOrderAwaitingConfirmation::class);
+        Event::listen(OrderConfirmed::class, NotifyOrderConfirmed::class);
+        Event::listen(OrderRejected::class, NotifyOrderRejected::class);
+        Event::listen(OrderCancelled::class, NotifyOrderCancelled::class);
+        Event::listen(OrderStatusAdvanced::class, NotifyOrderStatusAdvanced::class);
+    }
+
+    /**
+     * The schedule entry lives with the module that owns the job, not in
+     * bootstrap/app.php, so Phase 5 stays self-contained.
+     *
+     * `withoutOverlapping` is not optional: a slow tick overlapping the next
+     * one would dispatch the same due rows twice, and the customer would get
+     * two reminders.
+     */
+    private function registerSchedule(): void
+    {
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command(DispatchDueNotificationsCommand::class)
+                ->everyFiveMinutes()
+                ->withoutOverlapping();
+        });
+    }
 }

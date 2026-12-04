@@ -16,7 +16,7 @@ Last updated: **04-12-2026**
 | 1 | Schema + domain Actions | `[x]` completed — suite green at 360 tests |
 | 2 | API v1 | `[~]` 48 endpoints live — everything but Razorpay, which is blocked on client keys |
 | 3 | Storefront Blade | `[~]` in progress — 62 routes, 16 controllers, 43 views; Livewire blocked |
-| 4 | Cuba admin | `[ ]` pending |
+| 4 | Cuba admin | `[~]` in progress — auth, roles and the rule-5 confirmation queue live; Cuba skin blocked |
 | 5 | Notifications | `[ ]` pending |
 
 ---
@@ -572,13 +572,15 @@ render — there are no approved reviews on a fresh install.
 
 ## Phase 4 — Cuba admin
 
-- [ ] Extract Cuba layout, prune assets (skip ~1,311 demo images)
-- [ ] Wire SCSS through Vite, `layouts/admin.blade.php`
+- [ ] Extract Cuba layout, prune assets (skip ~1,311 demo images) — **blocked**, see below
+- [ ] Wire SCSS through Vite — **blocked**: needs a second entry in `vite.config.js`, which
+      belongs to the storefront session
 - [ ] Rebuild sidebar to FLOREX menu
-- [ ] Admin auth + roles
-- [ ] Dashboard
+- [x] Admin auth + roles
+- [~] Dashboard — the rule-5 count only; the rest arrives with the screens that own
+      those numbers
 - [ ] Catalog CRUD (products, variants, galleries, taxonomy)
-- [ ] **Order confirmation queue** (business rule 5)
+- [x] **Order confirmation queue** (business rule 5)
 - [ ] Serviceable PIN codes
 - [ ] Delivery slot calendar + capacity
 - [ ] Coupons and offers
@@ -589,6 +591,74 @@ render — there are no approved reviews on a fresh install.
 - [ ] Contact submissions
 - [ ] Livewire tables: highlighted header, server-side pagination, sortable
 - [ ] CSV / XLSX / XLS import + export on every list screen
+
+33 admin tests under `tests/Feature/Admin/`, full suite green.
+
+Delivered:
+
+- **A 10th module, `Admin`** (`Florex\Admin`), PSR-4 registered with its own
+  ServiceProvider. It owns admin accounts, roles and panel chrome only — a per-feature
+  screen belongs to its own module (`Orders\Http\Controllers\Admin\…`), as
+  [`05-admin/screens.md`](05-admin/screens.md) maps them.
+- **`admin_users`, separate from `users`.** Customers are phone-keyed with no password
+  column at all (D4); staff sign in with email and password. Sharing the table would
+  reopen exactly what D4 closed. `role` and `is_active` are deliberately not mass
+  assignable, and `role` defaults to the narrowest value so a row written without one
+  grants least access.
+- **Four roles gating on abilities, not on roles.** `AdminAbility` names what a route
+  needs (`orders.confirm`); `AdminRole::abilities()` is the single place that answers who
+  holds it. Every authenticated admin route carries an `admin.can:` middleware — an
+  unknown ability string is a 403, so a typo fails closed. Sign-in is throttled 5 per
+  5 minutes keyed by **email and IP**, so one attacker cannot lock an admin out of their
+  own panel by failing on purpose.
+- **The rule-5 confirmation queue**, with confirm and reject. Rejection's reason is
+  **required** — the customer has already paid and is told it. The screen decides
+  nothing: the refund, the slot release and the coupon release are all
+  `RejectOrderAction`'s.
+
+### Bugs found and fixed while building it
+
+1. **Admin actions would have been attributed to random customers.** Six columns across
+   four modules record an admin actor (`orders.confirmed_by`/`rejected_by`,
+   `order_status_history.changed_by`, `reviews.approved_by`, `media.uploaded_by`,
+   `contact_submissions.handled_by`) and all foreign-keyed `users`, because phase 1
+   assumed staff lived there. With staff in `admin_users`, admin #7 confirming an order
+   would read back as **customer #7** having done it — wrong silently, in the audit
+   trail. Fixed for Orders: `confirmed_by`/`rejected_by` now reference `admin_users`, and
+   `order_status_history` gained `changed_by_type` (`Orders\Enums\OrderActorType`:
+   customer, admin or system) because that column legitimately holds either — a customer
+   cancels their own order, an admin confirms it. Six phase 1 tests were passing a
+   customer id as the admin and the new foreign key caught every one.
+   **Still outstanding:** `reviews.approved_by`, `media.uploaded_by` and
+   `contact_submissions.handled_by` keep the old `users` key until the screens that write
+   them are built. Repoint each one then.
+2. **A refused business rule reached staff as a 500.** `DomainRuleException` was only
+   rendered for JSON, so two admins clicking Confirm on the same order showed the second
+   a crash page. Blade requests now redirect back with the message where a form error
+   goes, keyed by the exception's `field()` when it has one. This also means the
+   storefront checkout gets `CART_EMPTY`, `SLOT_UNAVAILABLE` and `PRICE_CHANGED` as
+   inline errors for free.
+3. **A guest-redirect regression I caused in `bootstrap/app.php`.** Adding the admin
+   branch to `redirectGuestsTo` replaced Laravel's default else-branch with `/`, which
+   sent storefront guests to the homepage instead of the sign-in form and discarded the
+   intended URL. Caught by three phase 3 tests within minutes. `redirectGuestsTo` is
+   all-or-nothing — there is no way to add one surface and leave the rest alone.
+
+### Blocked
+
+- **The Cuba skin.** `Cuba design/laravel.zip` is still a zip inside a 363 MB folder, and
+  wiring its SCSS needs a second Vite entry in `vite.config.js`, which the storefront
+  session owns. The panel therefore ships with a self-contained `<style>` block today: it
+  renders and works with no build step, and the Cuba skin replaces that block rather than
+  the markup.
+- **`/admin` (bare) 404s.** The storefront's one-segment CMS catch-all
+  (`routes/web.php` `/{slug}`) matches `admin` and is registered first. The dashboard is
+  at `/admin/dashboard`; a redirect at `/admin` is registered and unreachable until the
+  storefront excludes the prefix. Asked.
+- **`spatie/laravel-permission` is NOT installed.** `05-admin/cuba-integration.md` names
+  it, but the four roles are fixed and specified up front, so they are an enum here
+  rather than editable rows — and a dependency change needs the owner's approval.
+  `AdminRole::abilities()` is the seam to replace if roles must become admin-editable.
 
 ## Phase 5 — Notifications
 
