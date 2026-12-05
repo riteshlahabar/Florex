@@ -31,6 +31,17 @@ class ShopPagesMarkupTest extends StorefrontTestCase
         );
     }
 
+    public function test_the_categories_page_links_each_category_in_prototype_cards(): void
+    {
+        Category::factory()->create(['name' => 'Zz Orchids', 'slug' => 'zz-orchids', 'description' => null]);
+
+        $this->get(route('categories'))
+            ->assertOk()
+            ->assertSee('Flower Categories')
+            ->assertSee('class="simple-card card-link" href="'.route('category', 'zz-orchids').'"', false)
+            ->assertSee('Explore zz orchids and related FLOREX collections.');
+    }
+
     public function test_search_uses_the_prototype_results_grid(): void
     {
         $product = Product::factory()->create(['name' => 'Zz Sunburst Gerbera']);

@@ -42,7 +42,7 @@ class ContentMenusSeeder extends Seeder
             MenuLocation::Header->value => ['Header navigation', [
                 ['Home', '/'],
                 ['Shop Flowers', '/shop'],
-                ['Categories', '/shop'],
+                ['Categories', '/categories'],
                 ['Offers', '/offers'],
                 ['About FLOREX', '/about'],
                 ['Contact', '/contact'],
@@ -56,7 +56,7 @@ class ContentMenusSeeder extends Seeder
             MenuLocation::FooterExplore->value => ['Explore', [
                 ['Home', '/'],
                 ['Shop Flowers', '/shop'],
-                ['Categories', '/shop'],
+                ['Categories', '/categories'],
                 ['Offers', '/offers'],
             ]],
             MenuLocation::FooterService->value => ['Customer Service', [

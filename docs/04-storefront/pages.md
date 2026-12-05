@@ -20,7 +20,8 @@ content - no hardcoded copy - inside **the prototype page's own markup and class
 |---|---|---|---|
 | `index.html` | `/` | `home` | `storefront.home` |
 | `pages/shop.html` | `/shop` | `shop` | `storefront.shop.index` |
-| `pages/category.html` | `/category/{slug}` | `category` | `storefront.shop.index` |
+| `pages/category.html` | `/categories` | `categories` | `storefront.shop.categories` |
+| (category listing) | `/category/{slug}` | `category` | `storefront.shop.index` |
 | `pages/search.html` | `/search` | `search` | `storefront.shop.search` |
 | `pages/product-details.html` | `/product/{slug}` | `product` | `storefront.product.show` |
 | `pages/offers.html` | `/offers` | `offers` | `storefront.offers.index` |
@@ -83,23 +84,20 @@ rather than having one each — `route('page', 'about')`.
 with it, which is the intended behaviour — so nothing should hardcode these paths. Links
 to them belong in the admin-managed menus, and that is where they are.
 
-### No `/categories` index
+### `/categories` - Flower Categories
 
-There is no category index page. The prototype had none: its category tiles linked
-straight into the shop. Categories are reachable through `/category/{slug}`, the home
-page's `category_grid` section and the shop sidebar.
+The prototype's `category.html` is a category **index**: a card per category, each linking
+into that category's products. An earlier revision of this doc said the prototype had no
+such page and pointed the seeded "Categories" menu items at `/shop`; that was wrong.
+**Fixed 05-12-2026**: `/categories` (`CategoriesController`, `ListCategoriesAction`) renders
+the prototype markup, and `ContentMenusSeeder` points both "Categories" items at it. On an
+existing database re-run `php artisan db:seed --class=ContentMenusSeeder`, or edit the two
+menu items in admin.
 
-This mattered because the seeded header and footer menus both used to link to
-`/categories`, which 404'd — the one broken link on a fresh install. **Fixed**:
-`ContentMenusSeeder` now points both "Categories" items at `/shop`. The fix belonged in
-the seeder rather than in a new route, because the prototype had no such page and
-`CLAUDE.md` forbids speculative code; if the client ever asks for a category index it
-becomes a real route and the menu row follows it.
-
-`SeededMenusHaveNoDeadLinksTest` guards this by **requesting** every seeded menu URL. An
-earlier version matched them against the route table instead and passed with the dead link
-in place — `/categories` matched the `/{slug}` catch-all perfectly well and still 404'd,
-because no `categories` row exists in `pages`.
+`StorefrontLinkCrawlTest` signs in, starts from the home page and **requests every link**
+it finds on the seeded storefront, asserting each answers 200 or a redirect. Matching
+hrefs against the route table is not enough: `/categories` once matched the `/{slug}`
+catch-all and still 404'd.
 
 ## Dropped
 
@@ -107,6 +105,8 @@ because no `categories` row exists in `pages`.
 |---|---|
 | `pages/all-pages.html` | Prototype navigation index |
 | `pages/approval-status.html` | The approval workflow was removed |
+| `pages/register.html` | `/register` redirects to `/login`: one phone-OTP flow signs in and signs up |
+| Prototype header mega-menu | It listed every demo page (Checkout, Order Confirmation, Registration...). The header uses the admin-managed menu instead |
 
 ## Write routes
 

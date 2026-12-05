@@ -41,7 +41,7 @@ class RouteSmokeTest extends StorefrontTestCase
      * @var array<int, string>
      */
     private const COVERED_GET_ROUTES = [
-        'home', 'shop', 'search', 'category', 'product',
+        'home', 'shop', 'categories', 'search', 'category', 'product',
         'offers', 'offer', 'cart', 'checkout',
         'login', 'login.verify', 'register',
         'account.dashboard', 'account.profile', 'account.addresses',
@@ -63,6 +63,7 @@ class RouteSmokeTest extends StorefrontTestCase
         $paths = [
             '/',
             '/shop',
+            '/categories',
             '/shop?sort=price_low&page=1',
             '/search',
             '/search?q=rose',

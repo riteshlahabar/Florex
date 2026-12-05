@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Florex\Cart\Http\Controllers\Web\CartController;
 use Florex\Cart\Http\Controllers\Web\WishlistController;
+use Florex\Catalog\Http\Controllers\Web\CategoriesController;
 use Florex\Catalog\Http\Controllers\Web\ProductController;
 use Florex\Catalog\Http\Controllers\Web\ShopController;
 use Florex\Content\Http\Controllers\Web\ContactController;
@@ -40,6 +41,7 @@ Route::get('/', HomeController::class)->name('home');
 
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
 Route::get('/search', [ShopController::class, 'search'])->name('search');
+Route::get('/categories', CategoriesController::class)->name('categories');
 Route::get('/category/{slug}', [ShopController::class, 'category'])->name('category');
 Route::get('/product/{slug}', [ProductController::class, 'show'])->name('product');
 
