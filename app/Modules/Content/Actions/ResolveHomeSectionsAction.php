@@ -12,6 +12,7 @@ use Florex\Content\Data\ResolvedHomeSection;
 use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Models\HomeSection;
 use Florex\Content\Repositories\BannerRepository;
+use Florex\Content\Repositories\FaqRepository;
 use Illuminate\Support\Collection;
 
 /**
@@ -35,6 +36,7 @@ class ResolveHomeSectionsAction
         private readonly CategoryRepository $categories,
         private readonly ReviewRepository $reviews,
         private readonly BannerRepository $banners,
+        private readonly FaqRepository $faqs,
     ) {}
 
     /**
@@ -70,6 +72,7 @@ class ResolveHomeSectionsAction
             HomeSectionType::CategoryGrid => $this->gridCategories($config),
             HomeSectionType::ProductCarousel => $this->carouselProducts($config),
             HomeSectionType::Testimonials => $this->testimonials($config),
+            HomeSectionType::FaqList => $this->faqs->groupedActive()->flatten(1)->take($this->limit($config, 5))->values(),
             default => new Collection,
         };
     }

@@ -59,6 +59,7 @@ final class HomeSectionResource extends JsonResource
             HomeSectionType::CategoryGrid => CategoryResource::collection($items)->resolve($request),
             HomeSectionType::ProductCarousel => ProductCardResource::collection($items)->resolve($request),
             HomeSectionType::Testimonials => ReviewResource::collection($items)->resolve($request),
+            HomeSectionType::FaqList => FaqResource::collection($items)->resolve($request),
             HomeSectionType::CtaStrip,
             HomeSectionType::UspBadges,
             HomeSectionType::RichText => [],

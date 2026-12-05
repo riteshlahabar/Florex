@@ -37,6 +37,10 @@
                 <x-sections.testimonials :section="$section" :reviews="$section->items" />
                 @break
 
+            @case(HomeSectionType::FaqList)
+                <x-sections.faq-list :section="$section" :faqs="$section->items" />
+                @break
+
             @case(HomeSectionType::RichText)
                 <x-sections.rich-text :section="$section" />
                 @break

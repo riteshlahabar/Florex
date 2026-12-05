@@ -132,6 +132,16 @@ class ContentHomeSeeder extends Seeder
                 'subtitle' => 'A few kind words from people who chose FLOREX.',
                 'config' => ['selection' => 'auto_by_rating', 'limit' => 3, 'review_ids' => []],
             ],
+            [
+                'type' => HomeSectionType::FaqList,
+                'title' => 'Frequently Asked Questions',
+                'subtitle' => 'Quick answers to help you shop with confidence.',
+                'config' => [
+                    'intro_title' => 'We are here to help your flowers find their way.',
+                    'intro_text' => 'Have a question about products, advance booking or delivery? Find useful information here or reach out to our customer support team.',
+                    'limit' => 5,
+                ],
+            ],
         ];
     }
 }

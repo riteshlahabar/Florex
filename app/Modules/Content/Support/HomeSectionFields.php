@@ -63,6 +63,11 @@ final class HomeSectionFields
             HomeSectionType::RichText => [
                 'body' => ['Body', 'html', 'Simple HTML. Scripts and styles are removed on save.'],
             ],
+            HomeSectionType::FaqList => [
+                'intro_title' => ['Side card heading', 'text'],
+                'intro_text' => ['Side card text', 'textarea'],
+                'limit' => ['How many questions', 'int', 'Taken from the active FAQs, in FAQ order.'],
+            ],
         };
     }
 
@@ -130,6 +135,10 @@ final class HomeSectionFields
             ],
             HomeSectionType::UspBadges => ['badges' => self::parseBadges((string) ($input['badges'] ?? ''))],
             HomeSectionType::RichText => ['body' => SafeHtml::clean($text('body'))],
+            HomeSectionType::FaqList => [
+                'intro_title' => $text('intro_title'), 'intro_text' => $text('intro_text'),
+                'limit' => max(1, min(20, $int('limit', 5))),
+            ],
         };
     }
 

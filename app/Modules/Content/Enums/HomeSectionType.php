@@ -17,6 +17,7 @@ enum HomeSectionType: string
     case Testimonials = 'testimonials';
     case UspBadges = 'usp_badges';
     case RichText = 'rich_text';
+    case FaqList = 'faq_list';
 
     /**
      * Whether this type draws rows from another module, or is self-contained in
@@ -36,13 +37,14 @@ enum HomeSectionType: string
             self::Testimonials => 'Customer reviews',
             self::UspBadges => 'Why-us badges',
             self::RichText => 'Text block',
+            self::FaqList => 'FAQ block',
         };
     }
 
     public function resolvesItems(): bool
     {
         return match ($this) {
-            self::HeroSlider, self::CategoryGrid, self::ProductCarousel, self::Testimonials => true,
+            self::HeroSlider, self::CategoryGrid, self::ProductCarousel, self::Testimonials, self::FaqList => true,
             self::CtaStrip, self::UspBadges, self::RichText => false,
         };
     }
