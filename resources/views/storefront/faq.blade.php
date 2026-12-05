@@ -1,32 +1,33 @@
+{{-- FAQs, in the prototype's pages/faq.html markup: one card per FAQ group of <details> rows. --}}
 <x-layouts.storefront title="Frequently Asked Questions">
-    <x-storefront.breadcrumbs :trail="[['label' => 'FAQs']]" />
-
-    <section class="inner-hero">
+    <section class="flow-hero">
         <div class="container">
+            <div class="crumb"><a href="{{ route('home') }}">Home</a> &nbsp;&rsaquo;&nbsp; Frequently Asked Questions</div>
             <h1>Frequently Asked Questions</h1>
+            <p>Quick answers to help you shop, book and plan your FLOREX delivery with confidence.</p>
         </div>
     </section>
 
-    <section class="section">
-        <div class="container">
+    <section class="flow-section">
+        <div class="container faq-container">
             @forelse ($faqGroups as $category => $faqs)
-                <div class="faq-group">
-                    <h2>{{ $category }}</h2>
-
-                    <div class="faq-list">
-                        @foreach ($faqs as $faq)
-                            <div class="faq-item">
-                                <button type="button" class="faq-question" aria-expanded="false">
-                                    {{ $faq->question }} <span aria-hidden="true">+</span>
-                                </button>
-                                <div class="faq-answer">{{ $faq->answer }}</div>
-                            </div>
-                        @endforeach
-                    </div>
+                <div class="flow-card faq-list">
+                    <span class="flow-eyebrow">{{ mb_strtoupper($category) }}</span>
+                    @foreach ($faqs as $faq)
+                        <details @if ($loop->parent->first && $loop->first) open @endif>
+                            <summary>{{ $faq->question }}</summary>
+                            <p>{{ $faq->answer }}</p>
+                        </details>
+                    @endforeach
                 </div>
             @empty
-                <p>{{ setting('shop.empty_state_text') }}</p>
+                <div class="flow-card"><p>{{ setting('shop.empty_state_text') }}</p></div>
             @endforelse
+
+            <div class="faq-more">
+                <p>Still need help? We're happy to assist.</p>
+                <a class="flow-btn" href="{{ route('contact') }}">CONTACT FLOREX</a>
+            </div>
         </div>
     </section>
 </x-layouts.storefront>
