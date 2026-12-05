@@ -72,4 +72,18 @@ final class Dates
 
         return $date;
     }
+
+    /**
+     * Parse a dd-mm-yyyy HH:mm string from an admin form or import, as IST.
+     */
+    public static function parseDateTime(string $value): CarbonImmutable
+    {
+        $moment = CarbonImmutable::createFromFormat('!'.self::DATE_TIME, $value, self::TIMEZONE);
+
+        if ($moment === null || $moment->format(self::DATE_TIME) !== $value) {
+            throw new InvalidArgumentException("Date-time [{$value}] is not in dd-mm-yyyy HH:mm format.");
+        }
+
+        return $moment;
+    }
 }

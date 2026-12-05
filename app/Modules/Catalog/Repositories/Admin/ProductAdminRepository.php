@@ -26,6 +26,31 @@ class ProductAdminRepository implements TableSource
     /**
      * @return LengthAwarePaginator<int, Product>
      */
+    /**
+     * Product ids for a list of SKUs, keyed by SKU. A SKU with no product is
+     * simply absent, so the caller can name what was not found.
+     *
+     * @param  array<int, string>  $skus
+     * @return array<string, int>
+     */
+    public function idsBySku(array $skus): array
+    {
+        return $skus === [] ? [] : Product::query()->whereIn('sku', $skus)->pluck('id', 'sku')->all();
+    }
+
+    /**
+     * SKUs for a list of product ids, in the order given.
+     *
+     * @param  array<int, int>  $ids
+     * @return array<int, string>
+     */
+    public function skusFor(array $ids): array
+    {
+        $skus = $ids === [] ? [] : Product::query()->whereIn('id', $ids)->pluck('sku', 'id')->all();
+
+        return array_values(array_filter(array_map(fn (int $id): ?string => $skus[$id] ?? null, $ids)));
+    }
+
     public function paginateForTable(TableQuery $query): LengthAwarePaginator
     {
         return $this->forTable($query)->paginate($query->perPage);

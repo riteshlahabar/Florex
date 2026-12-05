@@ -97,6 +97,24 @@ return [
     ],
 
     [
+        'label' => 'Promotions',
+        'items' => [
+            [
+                'label' => 'Coupons',
+                'route' => 'admin.offers.coupons.index',
+                'ability' => AdminAbility::ManageOffers->value,
+                'active' => ['admin.offers.coupons.*'],
+            ],
+            [
+                'label' => 'Offers',
+                'route' => 'admin.offers.collections.index',
+                'ability' => AdminAbility::ManageOffers->value,
+                'active' => ['admin.offers.collections.*'],
+            ],
+        ],
+    ],
+
+    [
         'label' => 'Delivery',
         'items' => [
             [
