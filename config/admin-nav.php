@@ -136,6 +136,24 @@ return [
         'label' => 'Content',
         'items' => [
             [
+                'label' => 'Pages',
+                'route' => 'admin.content.pages.index',
+                'ability' => AdminAbility::ManageContent->value,
+                'active' => ['admin.content.pages.*'],
+            ],
+            [
+                'label' => 'FAQs',
+                'route' => 'admin.content.faqs.index',
+                'ability' => AdminAbility::ManageContent->value,
+                'active' => ['admin.content.faqs.*'],
+            ],
+            [
+                'label' => 'Banners',
+                'route' => 'admin.content.banners.index',
+                'ability' => AdminAbility::ManageContent->value,
+                'active' => ['admin.content.banners.*'],
+            ],
+            [
                 'label' => 'Media library',
                 'route' => 'admin.content.media.index',
                 'ability' => AdminAbility::ManageContent->value,

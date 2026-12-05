@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Florex\Content\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
+use Florex\Content\Http\Livewire\Admin\BannersTable;
+use Florex\Content\Http\Livewire\Admin\FaqsTable;
 use Florex\Content\Http\Livewire\Admin\MediaTable;
+use Florex\Content\Http\Livewire\Admin\PagesTable;
 use Florex\Content\Http\View\Composers\StorefrontChromeComposer;
 use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
@@ -27,5 +30,8 @@ class ContentServiceProvider extends ModuleServiceProvider
         View::composer('components.layouts.storefront', StorefrontChromeComposer::class);
 
         Livewire::component('admin.content.media-table', MediaTable::class);
+        Livewire::component('admin.content.pages-table', PagesTable::class);
+        Livewire::component('admin.content.faqs-table', FaqsTable::class);
+        Livewire::component('admin.content.banners-table', BannersTable::class);
     }
 }
