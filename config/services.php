@@ -50,6 +50,12 @@ return [
         'project_id' => env('FIREBASE_PROJECT_ID'),
 
         'fcm_server_key' => env('FCM_SERVER_KEY'),
+
+        /*
+         * Local development only: sign in with code 123456 and no Firebase
+         * project. Honoured only when APP_ENV=local (LocalFakeFirebaseVerifier).
+         */
+        'local_fake' => (bool) env('FIREBASE_LOCAL_FAKE', false),
     ],
 
     'sms' => [

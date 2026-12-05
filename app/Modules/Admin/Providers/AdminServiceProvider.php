@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Admin\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
+use Florex\Admin\Console\CreateAdminUserCommand;
 use Florex\Admin\Models\AdminUser;
 use Florex\Admin\Support\AdminNavigation;
 use Illuminate\Support\Facades\View;
@@ -30,6 +31,10 @@ class AdminServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CreateAdminUserCommand::class]);
+        }
 
         /*
          * The sidebar renders on every admin screen, so it cannot be a

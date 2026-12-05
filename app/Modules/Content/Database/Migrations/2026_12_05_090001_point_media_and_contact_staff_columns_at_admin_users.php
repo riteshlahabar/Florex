@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -33,6 +34,13 @@ return new class extends Migration
             Schema::table($on, function (Blueprint $blueprint) use ($column): void {
                 $blueprint->dropForeign([$column]);
             });
+
+            // An id that has no row in the new target (a customer id written
+            // before this fix) would make the new key fail on an existing
+            // database. It was a wrong attribution anyway, so it becomes null.
+            DB::table($on)->whereNotNull($column)
+                ->whereNotIn($column, DB::table($table)->select('id'))
+                ->update([$column => null]);
 
             Schema::table($on, function (Blueprint $blueprint) use ($column, $table): void {
                 $blueprint->foreign($column)->references('id')->on($table)->nullOnDelete();

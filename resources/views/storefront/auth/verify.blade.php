@@ -32,5 +32,15 @@
         <button type="submit" class="auth-submit">VERIFY &nbsp; &rarr;</button>
     </form>
 
+    @if (\Florex\Customers\Services\LocalFakeFirebaseVerifier::enabled())
+        <p class="auth-note">Local test mode: enter <strong>{{ \Florex\Customers\Services\LocalFakeFirebaseVerifier::CODE }}</strong>.</p>
+        <script>
+            document.getElementById('otpForm').addEventListener('submit', function () {
+                document.getElementById('firebaseToken').value =
+                    'local-otp:' + @json($phone) + ':' + document.getElementById('otp').value;
+            });
+        </script>
+    @endif
+
     <p class="auth-switch"><a href="{{ route('login') }}">Use a different number</a></p>
 </x-auth.shell>

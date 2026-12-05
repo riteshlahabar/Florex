@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Support\Api\RateLimits;
 use Florex\Customers\Contracts\VerifiesFirebaseTokens;
 use Florex\Customers\Services\KreaitFirebaseVerifier;
+use Florex\Customers\Services\LocalFakeFirebaseVerifier;
 use Illuminate\Support\ServiceProvider;
 use Kreait\Firebase\Factory;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
@@ -38,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
     private function registerFirebaseVerifier(): void
     {
         $this->app->singleton(VerifiesFirebaseTokens::class, function (): VerifiesFirebaseTokens {
+            if (LocalFakeFirebaseVerifier::enabled()) {
+                return new LocalFakeFirebaseVerifier;
+            }
+
             $credentials = config('services.firebase.credentials');
 
             if (! is_string($credentials) || ! is_file($credentials)) {

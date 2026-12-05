@@ -72,6 +72,33 @@ Seeding loads the prototype copy, images, categories, products and variants, so 
 storefront renders identical to `FLOREX.zip` on a fresh install. See
 [D6](../00-overview/decisions.md).
 
+## 4a. First admin account
+
+There is no admin sign-up screen. Create the first one from the console (the password is
+asked with hidden input, minimum 12 characters):
+
+```
+php artisan florex:admin:create you@example.com --name="Your Name" --role=super_admin
+```
+
+Then sign in at `/admin/login`. Roles: `super_admin`, `manager`, `operations`,
+`content_editor`.
+
+## 4b. Customer sign-in without Firebase (local only)
+
+Set in `.env`:
+
+```
+APP_ENV=local
+FIREBASE_LOCAL_FAKE=true
+```
+
+Then `/login` takes any valid 10-digit mobile number and the code **123456**. The verify
+page shows a "Local test mode" note when this is on. `LocalFakeFirebaseVerifier` is bound
+only when `APP_ENV` is `local` **and** the flag is true; any other environment ignores the
+flag (tested). Without it, the web login cannot complete yet: the browser-side Firebase
+client is not wired until the client's Firebase project exists.
+
 ## 5. Integration credentials
 
 Not needed to boot, but needed for the matching feature:
