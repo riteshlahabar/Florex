@@ -14,10 +14,10 @@ Last updated: **04-12-2026**
 |---|---|---|
 | 0 | Groundwork | `[x]` completed |
 | 1 | Schema + domain Actions | `[x]` completed — suite green at 360 tests |
-| 2 | API v1 | `[~]` 48 endpoints live — everything but Razorpay, which is blocked on client keys |
-| 3 | Storefront Blade | `[~]` in progress — 62 routes, 16 controllers, 43 views; Livewire blocked |
-| 4 | Cuba admin | `[~]` in progress — auth, roles and the rule-5 confirmation queue live; Cuba skin blocked |
-| 5 | Notifications | `[ ]` pending |
+| 2 | API v1 | `[~]` 55 endpoints live — only Razorpay left, blocked on client keys |
+| 3 | Storefront Blade | `[~]` 38 routes, 16 controllers, 45 views, 130 tests; Livewire blocked, cart badge open |
+| 4 | Cuba admin | `[~]` orders, delivery and reviews live; catalogue, offers and content screens left; Cuba skin blocked |
+| 5 | Notifications | `[~]` all four channels, 7 API endpoints and the day-before reminder live; 5 of 6 admin alerts await events in other modules |
 
 ---
 
@@ -46,7 +46,9 @@ Groundwork delivered:
 - `app/Support/Dates.php` — `dd-mm-yyyy` / `dd-mm-yyyy HH:mm` formats, IST conversion,
   IST `today()` and a `dd-mm-yyyy` parser.
 - Database: MySQL (MariaDB 10.4 via XAMPP), `florex`, `utf8mb4_unicode_ci`. Connection
-  timezone `+05:30` so `timestamp` columns are stored UTC and read back as IST.
+  timezone `+05:30`, matching `app.timezone` — so datetimes are stored as **IST wall
+  clock**, not UTC. See the timezone note in `00-overview/conventions.md`: the earlier
+  claim here that columns "are stored UTC" was wrong and caused a real bug.
 - 12 unit tests cover Money and Dates.
 
 ## Phase 1 — Schema + domain Actions
@@ -298,21 +300,21 @@ failed cross-customer promotion leaves the victim's default untouched.
 - [x] Address endpoints (list, create, update, delete, set default)
 - [x] Order endpoints (quote, place, list, track, cancel)
 - [!] Razorpay endpoints (create, verify, webhook) — **blocked**: waiting on client API keys
-- [ ] Notification-centre endpoints — `GET /notifications`, `/unread-count`,
-      `POST /notifications/{id}/read`, `/read-all`, `DELETE /notifications/{id}`,
-      `GET|PATCH /notifications/preferences`. Listed in
-      [`03-api/endpoints.md`](03-api/endpoints.md) but **not built**: the Notifications
-      module has migrations, models and enums only — no Actions or repositories yet, so
-      there is nothing to delegate to. Belongs with phase 5, which owns that module.
+- [x] Notification-centre endpoints — all seven live, **built by the phase 5 session**,
+      which owns that module. They were blocked here because Notifications had migrations
+      and models but no Actions to delegate to; phase 5 built both and the endpoints with
+      them. Verified: `route:list --path=api/v1/notifications` shows 7, and the API
+      surface is now 55 routes.
 - [x] Review endpoints (list, submit — lands pending for moderation)
 - [x] Content endpoints (home sections, banners, pages, FAQs, settings, bootstrap, contact)
 - [x] FCM device-token registration
 - [x] App-version gate
 - [x] API Resources for every response
 
-48 endpoints live, 146 feature tests under `tests/Feature/Api/`, full suite green at 380.
-Two groups remain: Razorpay (blocked on client keys) and the notification centre (needs
-phase 5 Actions). Everything else in `03-api/endpoints.md` is built and tested.
+55 endpoints live (7 of them the phase 5 notification centre). 146 feature tests under
+`tests/Feature/Api/`; full suite green.
+**Razorpay is the only group left**, and it is blocked on the client's keys. Everything
+else in `03-api/endpoints.md` is built and tested.
 
 Delivered:
 
@@ -424,15 +426,296 @@ order must reach `awaiting_confirmation` even if the browser never came back.
 - [x] Dynamic menu, banners — header nav and all three footer columns live, headings included
 - [x] Home, shop, category, search, product detail
 - [x] Offers page — listing and collection detail (see the offers bug below)
-- [~] Cart, checkout — cart done incl. writes; checkout renders, placing an order is blocked
+- [~] Cart, checkout — add-to-cart, quantity and wishlist forms now exist (they did not); checkout renders and is covered; placing an order is blocked
 - [x] Firebase OTP login/verify screens in FLOREX visual language
 - [x] Account: dashboard, profile, addresses (incl. promote-to-default), wishlist, orders, tracking
 - [x] CMS pages: about, delivery, policies, FAQ via the `/{slug}` catch-all
 - [x] Contact page — enquiry form on `SubmitContactFormAction`, `throttle:6,1` on the POST
 - [x] Remove prototype remnants (`all-pages`, `approval-status`, "Approved only" labels)
 - [x] Form UX: red `*`, per-field messages, scroll to first invalid
+- [x] Address editing — the `PATCH /addresses/{address}` route had no UI; now has `/edit`
+- [x] **Automated tests** — `tests/Feature/Storefront/**`, 130 tests over 20 files plus two base cases and a shared concern
 - [ ] Six Livewire components — **blocked**, see below
+- [ ] Cart badge in the header always reads `0` — needs one Cart-module read, see below
 - [ ] Content cache invalidation on admin save (Phase 4 owns the admin write side)
+
+### Tests — the gap this phase shipped with
+
+Phase 3 was handed over with **no automated tests at all**. Its verification was a set of
+by-hand requests against a seeded database, which is why three of the defects below sat in
+code that had been declared working. The suite is now `tests/Feature/Storefront/**`:
+
+| File | Subject |
+|---|---|
+| `StorefrontTestCase` | Base: `withoutVite()`, `signIn()`, `setSettings()`, `seedStorefront()` |
+| `RouteSmokeTest` | Every GET route against the seeded install, guest redirects, completeness guard |
+| `RouteResolutionTest` | Which route claims a URL, and what counts as missing |
+| `AddressScopingTest` | IDOR on `/account/addresses/{address}` — every verb |
+| `OrderScopingTest` | IDOR on `/account/orders/{orderNumber}` and `/order/{n}/success` |
+| `CartItemScopingTest` | IDOR on `/cart/{item}` — guest-token *and* user-id ownership |
+| `WishlistScopingTest` | Scoping on `/account/wishlist/{product}` |
+| `FormValidationMessagesTest` | Exact per-field wording for all eight Form Requests |
+| `FormStandardRenderingTest` | Asterisk, inline message, `data-invalid`, error summary, aria association |
+| `FormRequestAccessorNamesTest` | No accessor silently overrides an inherited Request method |
+| `FlashMessagesAreSeenTest` | Every write confirmation reaches the page the customer lands on |
+| `EveryWriteRouteIsReachableTest` | Every write route is pointed at by a form in a view |
+| `CartJourneyTest` | The order journey driven through the rendered forms, not by posting |
+| `BrowserShapedPayloadsTest` | Writes driven with the string types a browser actually sends |
+| `RenderedFormsMatchTheirRoutesTest` | Every rendered form resolves to its route on the verb it submits |
+| `OrderSuccessIsNotConfirmationTest` | Business rule 5 on the order-received page |
+| `ApprovedReviewsRenderTest` | The review branches of the product page and home testimonials |
+| `DateDisplayConventionTest` | `dd-mm-yyyy`, `dd-mm-yyyy HH:mm`, and the IST wall clock the customer booked |
+| `CheckoutPageTest` | The checkout screen composing: cart lines, notices, payment methods, address book |
+| `CheckoutDeliveryChargeTest` | What delivery charge is quoted, and against which address |
+| `CheckoutDeliveryDatesTest` | Business rule 1 as rendered: lead time, advance window, blackouts, no-slot |
+
+Four conventions, each there because the obvious version of the test proves nothing:
+
+- **Every guard was watched go red before being called done.** Each IDOR case was re-run
+  with the scoping removed from the repository or Action, confirmed failing, then restored
+  and diffed. This caught one of my own weak guards: `assertSee('received')` on the
+  success page was satisfied by the layout's `<title>Order received</title>`, so it stayed
+  green with the heading rewritten to "Your order is confirmed!". It now asserts against
+  `<main>` only.
+- **IDOR asserts both halves** — the 404 *and* the victim's row unchanged afterwards. The
+  404 alone also passes when a controller 404s because of a typo in its lookup.
+- **Only `RouteSmokeTest` and `RouteResolutionTest` seed.** Their subject *is* the seeded
+  install. Everything else states the rows it needs, so a changed seed value cannot
+  quietly change what a test proves — and the rule-5 tests use sentinel setting values,
+  because the copy they assert on is admin-editable and would otherwise be testing the
+  seeder.
+- **Vite is off** in the base case. `/public/build` is gitignored, so a checkout that has
+  not run `npm run build` would fail every view test on a missing manifest — a failure
+  about bundling, not about the route under test.
+
+One test deliberately submits a **scraped** payload rather than a hand-written one:
+`test_editing_the_default_address_leaves_it_the_default` reads the controls out of the
+rendered page, because a hand-written payload carrying `is_default => 1` passes whatever
+the form actually renders — and what the form renders was the bug.
+
+Two of the guards here were weak on the first attempt and only the break-it-on-purpose
+pass found them. Both are recorded in the test files, because the shape repeats:
+
+1. `assertSee('received')` on the success page was satisfied by the layout's
+   `<title>Order received</title>`, so it stayed green with the heading rewritten to
+   "Your order is confirmed!". **A whole-page assertion can be satisfied by the chrome.**
+2. "A pending review is not shown" had only a pending review, so the section fell to its
+   empty state and the review *list* was never reached — removing the `status` filter from
+   `ReviewRepository::approvedFor()` left it green. **An assertion behind a gate that is
+   closed proves nothing about what is behind the gate.** It now approves one review to
+   open the gate and asserts the pending one still does not show through it.
+
+### Found and fixed by the tests
+
+- **`/order/{n}/success` claimed a payment that may not have happened.** The money line
+  hardcoded "Total paid" regardless of `payment_status`. It is a bookmarkable GET, so an
+  order still at `pending_payment` reaches it, and rule 3 is prepaid-with-server-
+  verification — such an order has paid nothing. Now `Total paid` only when
+  `payment_status === Paid`, else `Order total`, both through `setting()` with fallbacks.
+  Two new keys for the admin content screens: `orders.total_paid_label`,
+  `orders.total_due_label`.
+- **The inline error message was announced to nobody.** `x-form.input` emitted
+  `aria-describedby="{name}-error"` while `x-form.field` rendered the message with no `id`
+  at all, so the attribute referenced a non-existent element: a screen-reader user got
+  `aria-invalid` and no message. `x-form.select` and `x-form.textarea` omitted the
+  attribute entirely. The message now carries `id="{name}-error"` and all three controls
+  point at it. Phase 4's admin forms reuse the same shape rather than inventing a second.
+- **`/admin` resolved to the CMS page controller.** "Registered last so it never shadows a
+  real route" only protects routes *above* it in the same file; a route file loaded
+  **after** `routes/web.php` loses to it. `routes/admin.php` is loaded from the `then:`
+  callback in `bootstrap/app.php`, so a bare `/admin` matched `/{slug}` and 404'd as "no
+  such page" with `admin.home` unreachable behind it. The constraint is now
+  `'(?!admin$)[a-z0-9-]+'`. Reported by Phase 4; guarded by asserting on the *matched
+  route*, not the status, since both readings answer 404.
+- **Editing the default address would have demoted it — and the web and API disagreed.**
+  `UpdateAddressAction` writes whatever `is_default` it is handed, and an unchecked
+  checkbox sends nothing at all. The web `AddressRequest::addressAttributes()` turned that
+  absence into `false`, so a customer fixing a typo in their default address ended up with
+  no default. The API's `StoreAddressRequest` has always used `array_intersect_key`, so an
+  absent field stays absent and the same edit behaved **differently on the two clients** —
+  the divergence shared Actions exist to prevent. Fixed at the root: the web request now
+  intersects too, so an omitted field means "leave it alone" on both.
+
+  Worth recording how it was nearly mis-fixed. The first attempt was a disabled checkbox
+  in the view, which submits nothing either and so had the same bug; the second was a
+  hidden `is_default=1`, which worked but only papered over a request that was wrong for
+  every caller. Both were caught because the test posts the payload **scraped from the
+  rendered page** rather than a hand-written one — a hand-written payload carrying
+  `is_default => 1` passes whatever the form renders, which is the thing under test.
+- **Guest redirects went to `/`, not the sign-in screen.** A Phase 4 change to
+  `redirectGuestsTo` in `bootstrap/app.php` replaced Laravel's default else-branch with
+  `'/'`, so every guest hitting `/account*` or `/order/{n}/success` landed on the homepage
+  with the intended URL thrown away. Found by three of these tests going red between
+  runs; fixed by Phase 4 in their own file. Worth knowing: `redirectGuestsTo` writes a
+  **static** on `AuthenticationException`, set once when the HTTP kernel first resolves,
+  so it leaks across tests in a process and a single-test run can mask it.
+- **`ShopController` reached past an Action to a repository.** The sidebar's product
+  counts called `CategoryRepository::activeWithProductCounts()` directly, which
+  `CLAUDE.md`'s layering forbids. `Catalog\Actions\ListCategoriesWithCountsAction` was
+  built after that controller was written; the controller now uses it, so the counts and
+  the grid they link to apply the same sellable predicate.
+
+- **Nothing in the storefront could add anything to the cart.** `POST /cart`,
+  `PATCH /cart/{item}` and `POST /account/wishlist` all existed — route, controller, Form
+  Request, Action, and tests of each — and **no view anywhere posted to them**. The
+  product page listed its active variants with their prices as plain text and offered no
+  way to choose one; the cart printed `Qty 2` as text beside a Remove button. So the cart
+  was permanently empty, `/checkout` always redirected away, and the entire order journey
+  was unreachable from the UI while every test passed.
+
+  This phase's handover claimed "Cart, checkout — cart done incl. writes" and listed
+  "POST cart writes" among the working server-rendered paths that made Livewire *an
+  upgrade, not a prerequisite*. That claim was false in the way that matters: the
+  controllers accept the writes, and no screen offers them. The variant list carried the
+  comment "until the variant-picker Livewire component lands this is a plain priced
+  list" — so add-to-cart had been deferred to a blocked dependency, which is the same
+  mistake as the cart badge and far more consequential.
+
+  **Why every test passed, which is the lesson rather than the oversight:** a test that
+  posts to a route proves the route works, not that anyone can get there. Every write
+  test in this suite calls `$this->post(route('cart.store'), [...])` directly. That is
+  right for validation and scoping and **blind by construction** to a missing form — the
+  test *is* the missing form.
+
+  Fixed in `resources/views/`:
+
+  - the product page now has an add-to-cart form, with the variant choice *inside* it as
+    radio inputs rather than beside it as text. The pre-selected option is
+    `GetDisplayPriceAction::displayVariant()` — the same variant the headline price
+    quotes — so the price the customer read is the price in the cart if they change
+    nothing. No active variant renders no form at all, since there is no price and
+    nothing to add;
+  - a wishlist form beside it for a signed-in customer, and a sign-in link for a guest,
+    because posting to the auth-guarded route would bounce them and lose the intent;
+  - the cart page's quantity is an editable field posting to `cart.update`, where it was
+    text — a customer who wanted two of something had to remove the line and add it
+    again.
+
+  Two guards, because the gap needed both halves:
+
+  - `EveryWriteRouteIsReachableTest` reads the route table, reads the views, and asserts
+    every storefront write route is pointed at by a form — the mirror of
+    `RouteSmokeTest`'s GET completeness guard. It would have caught this on day one.
+    `login.confirm` is allow-listed with its reason (the Firebase script posts it), and a
+    second test asserts that allow-list still names real routes.
+  - `CartJourneyTest` drives the journey through the rendered forms: it reads each page,
+    finds the form a customer would use, and submits the fields that form actually
+    contains. A form that disappears, loses its variant input or points at the wrong
+    route fails there rather than passing because the test knew the payload.
+
+  Both watched go red: removing the three new forms flagged `cart.store` and
+  `cart.update` as unreachable.
+
+  **Two holes found in my own guards while building them**, both the same shape as the
+  defect:
+
+  - the reachability guard's view discovery used `glob('storefront/**/*.blade.php')`.
+    PHP's `glob()` does not recurse, so `**` matched exactly one directory deep and
+    `storefront/account/orders/*` was never read — which made the guard report the cancel
+    form missing when it was there. Its discovery test passed throughout, because it
+    asserted only that the concatenated markup exceeded 20,000 characters: **a size
+    threshold cannot see a partial match.** It now walks recursively and names a file at
+    each nesting depth that must be present.
+  - the form scraper matched a form by its `action` alone. `cart.update` and
+    `cart.destroy` are both `/cart/{item}` and differ only by their spoofed `_method`, so
+    asking to remove a line submitted the quantity form. A form's verb is part of its
+    identity; `findForm()` takes it now.
+
+  The scraper is shared as `tests/Feature/Storefront/Concerns/SubmitsRenderedForms`, and
+  consolidating `AddressScopingTest`'s copy into it exposed a third: that copy ran
+  `//form//input` over the whole document, so it was also submitting the header's search
+  field. **Every storefront page carries the search form, so no page has exactly one** —
+  there is deliberately no "the single form on this page" helper.
+
+- **Four write confirmations were displayed by nothing at all.** `CartController`
+  flashed "Added to your cart." and "Item removed."; `WishlistController` flashed
+  "Saved to your wishlist." and "Removed from your wishlist." Five pages each carried
+  their own copy of the `session('status')` block, and the cart, product and shop pages
+  had none — so those four messages were written into the session and read by no view.
+  `resources/js/storefront/toast.js` was registered in `storefront.js` and **never called
+  by anything**, so there was no client-side path either: the only producers it documents
+  are a Livewire component (blocked) and a manual `window.florexToast(...)` call that
+  does not exist. A customer added a bouquet to their wishlist from the product page and
+  was told nothing.
+
+  `.flash-status` also had **no CSS**, so on the five pages that did render it, it was an
+  unstyled paragraph in the body text.
+
+  Fixed in one place: `x-storefront.flash` rendered by the storefront layout, the five
+  per-view copies removed, and the band styled in `storefront/extensions.css`. The same
+  argument as the chrome composer and `x-form.label` — a page cannot forget what the
+  layout renders, and these assertions now hold for pages nobody has written yet. The
+  toast module stays for transient client-side messages that have no page load behind
+  them; server-rendered markup is the right carrier for "this was saved", because it
+  survives a screen reader reaching it and does not vanish after 2.6 seconds.
+
+  Found by applying Phase 4's observation that **anything only a human reads is unguarded
+  by construction**: the write succeeds, the database is correct, the redirect is correct,
+  and the suite is green whether or not the customer is ever told.
+  `FlashMessagesAreSeenTest` follows each redirect and asserts the words on the rendered
+  page — `assertSessionHas('status')` alone passes against a page that renders nothing,
+  which is precisely what shipped. Verified by removing the component from the layout:
+  **9 of 10 went red**, and the one that stayed green asserts a message's *absence* on a
+  refused cancellation, which removing the renderer cannot break.
+
+### Found here, fixed by Phase 4 — admin-actor relations resolved to customers
+
+Found while covering the review branches, which Phase 4's moderation screens made
+reachable for the first time. Phase 4 had correctly repointed the *columns* at
+`admin_users` (`orders.confirmed_by`, `orders.rejected_by`,
+`order_status_history.changed_by` with a `changed_by_type` discriminator,
+`reviews.approved_by`). The **Eloquent relations had not moved with them** — all four were
+still `belongsTo(Customers\Models\User::class)`, so resolving one looked the id up in the
+**customers** table: null if no customer shared it, and otherwise *the wrong person*.
+Verified concretely — a history row recorded by admin #1 ("Priya the manager") resolved
+`changedBy` to customer #1 ("Alice the customer").
+
+Nothing rendered them, so it was latent rather than live. But it is the "correct-looking
+output that is wrong about *whose*" shape, and `changed_by_type` already existed to
+disambiguate — `changedBy()` simply ignored it.
+
+**Fixed by Phase 4**, and better than a repoint. `confirmedBy()`, `rejectedBy()` and
+`approver()` now point at `AdminUser`. `OrderStatusHistory::changedBy()` was **deleted**
+rather than repointed: `changed_by` holds a customer id on a self-cancellation and an
+`admin_users` id on a confirmation, so any single `belongsTo` is wrong half the time — and
+wrong by returning a real person from the other table. It is replaced by
+`OrderStatusHistory::actor(): User|AdminUser|null`, resolving through `changed_by_type`.
+
+The part that touched Phase 3: `OrderStatusHistoryRepository::timeline()` eager-loaded
+`changedBy`, and `timeline()` feeds the **customer-facing** order tracking page. Two things
+followed, and the second stood even once the relation was correct:
+
+- the actor was already loaded on that page and one Blade line from being rendered;
+- a customer has no business knowing which member of staff touched their order, so it
+  should not be loaded there at all.
+
+Phase 4 took both: `timeline()` no longer loads the actor, so the storefront is not handed
+a name it should not print rather than being handed a correct one it must remember not to.
+`OrderScopingTest::test_the_tracking_timeline_names_nobody_who_moved_the_order` is kept —
+it now asserts something the repository cannot supply even by accident, and it constrains
+the **view**, so the next person to add an actor line has to reach for `actor()`
+deliberately. Its fixture still collides a customer id with the admin id space, so a
+reintroduced `belongsTo(User)` would be caught handing back a real person rather than null.
+
+Still on `users` and not yet reached by any admin screen: `media.uploaded_by`,
+`contact_submissions.handled_by`. Same shape, not yet live; recorded in Phase 4's section.
+
+### Docs corrected against the code
+
+`docs/04-storefront/pages.md` and `components.md` both described a storefront that was not
+the one built:
+
+- `pages.md` gave `/category/{slug}` and `/search` separate views (`storefront.shop.category`,
+  `storefront.shop.search`). All three listings share `storefront.shop.index` — one code
+  path. `/offers/{slug}` was missing altogether, and `account.orders` is `account.orders.index`.
+- `pages.md` still reported the seeded `/categories` menu link as broken. It was fixed in
+  `ContentMenusSeeder`; both items point at `/shop`.
+- `components.md` listed `x-product.gallery`, `x-product.variant-picker`,
+  `x-product.pin-check` and `x-review.list` as components. **None of those files exist** —
+  all four are inline in `storefront/product/show.blade.php`, each appearing on one page.
+  It also omitted `x-form.field` and `x-form.textarea`, and credited the
+  scroll-to-first-invalid behaviour to `x-form.error-summary` when it belongs to
+  `resources/js/storefront/form-errors.js` keying off `data-invalid`.
 
 Delivered:
 
@@ -453,13 +736,22 @@ Delivered:
 - **8 Form Requests** under `Http/Requests/Web/**`, each with per-field messages. None
   uses an accessor name that collides with `Illuminate\Http\Request` (`date`, `json`,
   `file`, `input`, `cookie`, `header`, `user`) — such a collision fails at class load.
-- **43 Blade views and components** (19 pages, 24 components), including `x-product.price` as the single money
+- **44 Blade views and components** (20 pages, 24 components), including `x-product.price` as the single money
   formatter and `x-product.display-price` as the single "which variant do we quote" rule.
-- 62 web routes; a route is registered only in the change that creates its controller.
-  The one public write, `POST /contact`, is throttled.
+- **38 web routes** (every verb, counted as routes handled by a `Http\Controllers\Web`
+  class plus the `/register` redirect). A route is registered only in the change that
+  creates its controller. The one public write, `POST /contact`, is throttled.
 
-Verified by request against the seeded database: all 14 page routes return 200, a missing
-product and an unknown slug return 404, guest access to `/account` redirects, an empty
+  *An earlier version of these two lines said "43 views" and "62 web routes". The view
+  figure was one short of what was on disk and the route figure counted the whole route
+  table, API included. Both now state what they count, because a bare number nobody can
+  reproduce is not a fact.*
+
+Originally verified **by hand** against the seeded database — which is the gap the test
+section above closes, and why several of the defects listed there sat in code already
+declared working. The by-hand findings, now all under automated test: all 14 page routes
+return 200, a missing product and an unknown slug return 404, guest access to `/account`
+redirects, an empty
 cart redirects off `/checkout`, the PIN check renders both the serviceable and the
 non-serviceable branch, money renders as `₹1,095` with real discount percentages, and the
 homepage renders all six seeded sections in admin order. Testimonials correctly do not
@@ -478,6 +770,32 @@ render — there are no approved reviews on a fresh install.
 - **Firebase service-account JSON** — the OTP screens and the token-exchange path are
   built against the `VerifiesFirebaseTokens` seam, but a real sign-in cannot complete
   until the credentials land.
+
+### Open — the cart badge always reads 0
+
+Not blocked on anything external; left undone because the fix is outside this phase's
+ownership. `x-storefront.header` takes `cartCount` as a prop and the layout defaults it to
+`0`. **Nothing supplies it**, so the badge reads `0` on every page for every visitor,
+including a customer with a full cart.
+
+The header's comment says it waits on the `CartManager` Livewire component, but it does
+not need one: Livewire would make the badge update without a page load, and a count that
+is always wrong is worse than no badge. What it needs is one read the Cart module does not
+expose yet —
+
+- `CartRepository` has no count method; `findForUser` / `findForSession` both eager-load
+  `items.variant.product`, far too much for a badge.
+- `GetCartAction` **creates** a cart when there is none, so it must never be called from
+  the chrome — that would write a `carts` row for every visit, bots included.
+
+so a `Cart\Actions\CountCartItemsAction` over a new `CartRepository::countItems()` taking
+the user id or the guest session token and returning an int without creating anything,
+plus a composer on `components.layouts.storefront` registered by `CartServiceProvider` —
+in the Cart module rather than in Content, so Content takes no dependency on Cart.
+
+The route, the view and the prop are all in place; this is one Action and one composer
+away. Written up at the foot of the chrome section in
+[components.md](04-storefront/components.md).
 
 ### Fixed in this phase's own code
 
@@ -581,10 +899,13 @@ render — there are no approved reviews on a fresh install.
       those numbers
 - [ ] Catalog CRUD (products, variants, galleries, taxonomy)
 - [x] **Order confirmation queue** (business rule 5)
-- [ ] Serviceable PIN codes
-- [ ] Delivery slot calendar + capacity
+- [x] Orders list + order detail, with fulfilment steps (preparing, out for delivery,
+      delivered)
+- [x] Serviceable PIN codes
+- [~] Delivery slots + capacity — slots and capacity done; the month-view calendar and
+      blackout dates are not
 - [ ] Coupons and offers
-- [ ] Review moderation
+- [x] Review moderation
 - [ ] Content: settings, pages, FAQs, banners, home sections, menus
 - [ ] Media library
 - [ ] Customers
@@ -592,7 +913,97 @@ render — there are no approved reviews on a fresh install.
 - [ ] Livewire tables: highlighted header, server-side pagination, sortable
 - [ ] CSV / XLSX / XLS import + export on every list screen
 
-33 admin tests under `tests/Feature/Admin/`, full suite green.
+93 admin tests under `tests/Feature/Admin/`, full suite green.
+
+- **Orders list and detail** — the panel's last operational hole. The confirmation queue
+  reads only `awaiting_confirmation`, so an order **disappeared from the panel the moment
+  it was confirmed**: staff had no way to look up an order a customer phoned about. That
+  is rule 5 read backwards — confirmation is a step, not an end state. The list is
+  unfiltered by default with the status filter as the admin's choice, searchable by order
+  number, phone or recipient, and the detail screen carries the address, the special
+  instructions, the charge breakdown, the status history and the rejection reason the
+  customer was given. Fulfilment steps are offered **only where the transition is legal**,
+  so the screen cannot show a button the domain will refuse, and the advance form
+  validates against fulfilment statuses only — confirming, rejecting and cancelling carry
+  their own abilities and, for rejection, a refund.
+  Verified by scoping the list to `awaiting_confirmation` on purpose: 5 of 14 tests red,
+  and the 9 that stayed green are the detail, authorization and fulfilment ones, which do
+  not depend on the list's scope.
+  The reachability guard was run **as this was built rather than after**, which is the
+  point of having it — `admin.orders.advance` was covered before it was claimed.
+
+`EveryAdminWriteRouteIsReachableTest` asserts that every admin write route is pointed at
+by a form in an admin view — lifted from the phase 3 session, who built it after finding
+that **nothing in the storefront could add anything to the cart**: routes, controllers,
+Form Requests and tests all present, and no view posting to any of them. It caught the
+same shape here on its first run — `admin.delivery.pincodes.update` had a route, a
+controller, a Form Request and a passing test, and no form, so an admin could add a PIN
+code and toggle it but **could not rename an area or change a delivery charge**, while
+this file said PIN codes were done.
+
+The lesson is why the tests passed: a test that posts to a route proves the route works,
+not that anyone can reach it. `$this->patch(route(...))` is right for validation and
+authorization and blind by construction to a missing form — the test *is* the missing
+form. The guard walks views **recursively** (`glob()` with `**` reads one directory deep
+and silently skips the rest) and its discovery test names a file at each nesting depth,
+because a size threshold cannot see a partial match.
+
+Building the form then exposed a **live 500**: a browser submits `"7500"`, the `integer`
+rule accepts a numeric string without converting it, and `MoneyCast` refuses one — so
+every delivery charge entered through the form would have thrown from inside Eloquent.
+The earlier test passed an int, which is exactly why it was invisible. Fixed by casting at
+the **boundary accessor** rather than relying on the persistence cast: `chargePaise(): ?int`
+now both converts and, if the conversion is ever removed, fails at the request naming the
+method instead of several layers deep in a model. Both are 500s; only one says where to
+look. Boolean assertions in the delivery tests were also tightened from
+`assertTrue((bool) $x)` to `assertSame(true, $x)` — the cast made them pass for `"1"` and
+`1` alike.
+
+`AdminFlashMessagesTest` follows each write's redirect and asserts the words on the
+**rendered page**, because `assertSessionHas('status', ...)` alone — which is all the
+toggle tests originally had — passes against a layout that renders nothing. The phase 3
+session shipped exactly that on the storefront: four confirmations written to the session
+and read by no view. Verified by breaking the renderer: 6 of 7 red, and the one that
+stayed green asserts the *errors* block and an absence, so a missing success renderer
+cannot affect it.
+
+Writing it surfaced a small real defect in the `DomainRuleException` web renderer:
+`back()` falls back to `/` when a request carries no referer, which would bounce a member
+of staff out of the panel and onto the customer storefront carrying an admin error
+message. It now falls back to the dashboard for `admin*` requests.
+
+`FormRequestAccessorNamesTest` guards the `Requests/Admin/` and API-level `Requests/`
+directories against an accessor overriding something it inherits — lifted from the phase 3
+session's storefront version, which is deliberately scoped to `Requests/Web/` so a failure
+in one lane does not redden the other's suite. It exists because of the PIN-code bug below.
+The collision has three shapes and only the last two are catchable: a **signature-
+incompatible** name (`date()`, `json()`, `user()`, `input()`, `validated()`) is a fatal at
+class load and needs no guard — it cannot ship quietly; a **signature-compatible** name is
+silent, and `method()` is the realistic one here, since an accessor returning a payment or
+dispatch method would replace the HTTP verb for every caller including middleware; and
+`attributes()` is a documented hook used by accident. Both guards verified red — by
+reintroducing `attributes()`, and by adding a `method()` accessor.
+
+- **Delivery administration** — serviceable PIN codes and slot capacity, rules 2 and 4.
+  Until these screens existed, serving a new locality or widening a slot for a busy
+  weekend meant an `INSERT` by hand. The interesting part is **cache invalidation**:
+  `PincodeRepository::active()` and `SlotRepository::active()` are cached forever, so
+  `SavePincodeAction`/`SaveSlotAction` forget their key on every write — otherwise a PIN
+  added in admin stays invisible to the storefront's serviceable list. Rule 2's and rule
+  4's *authoritative* checks (`findActive`) already read live, so a deactivated PIN or
+  slot is refused at checkout regardless; the cache only affects what a customer is
+  *offered*, which is the difference between a lost order and a wrong one.
+  Neither screen offers a delete. Deactivating is the reversible version of the same
+  decision, and `orders.delivery_slot_id` restricts on delete anyway.
+
+Date display on the admin screens is guarded by `AdminDateDisplayTest`, prompted by the
+phase 3 session noticing the storefront had an equivalent guard and the admin did not.
+The stake here is operational rather than cosmetic: the confirmation queue is what someone
+reads before accepting an order, so a delivery date shown a day out means flowers prepared
+for the wrong day, with nothing erroring. Every fixture date is deliberately
+**midnight-adjacent**, because between 00:00 and 05:30 IST is the only window where a UTC
+reading lands on the previous calendar day. Verified red by changing `Dates::ist()` to
+`->utc()`: the delivery date shifted to `04-12-2026` and 18:00 became 12:30.
 
 Delivered:
 
@@ -615,6 +1026,17 @@ Delivered:
   **required** — the customer has already paid and is told it. The screen decides
   nothing: the refund, the slot release and the coupon release are all
   `RejectOrderAction`'s.
+- **Review moderation**, which closed a loop phase 2 had left open: submission lands
+  everything `pending` and nothing else in FLOREX could publish a review, so every review
+  a customer wrote was invisible forever and the home testimonials section could never
+  fill. Added `Catalog\Actions\{ApproveReviewAction, RejectReviewAction}` plus the
+  moderation reads and writes on `ReviewRepository`. Three things worth knowing:
+  `rating_avg`/`rating_count` are denormalised onto the product and move **only** on
+  moderation, recomputed from approved rows inside the same transaction; turning down a
+  published review removes its effect on the average rather than just hiding it; and a
+  rejected review is **kept**, because the unique index on (product, customer) is what
+  stops one customer reviewing twice, so deleting it would hand them an unlimited retry.
+  Both Actions are idempotent, so a double-click cannot double-count.
 
 ### Bugs found and fixed while building it
 
@@ -629,9 +1051,27 @@ Delivered:
    customer, admin or system) because that column legitimately holds either — a customer
    cancels their own order, an admin confirms it. Six phase 1 tests were passing a
    customer id as the admin and the new foreign key caught every one.
-   **Still outstanding:** `reviews.approved_by`, `media.uploaded_by` and
-   `contact_submissions.handled_by` keep the old `users` key until the screens that write
-   them are built. Repoint each one then.
+   `reviews.approved_by` was repointed with the moderation screen.
+   **Still outstanding:** `media.uploaded_by` and `contact_submissions.handled_by` keep
+   the old `users` key until the screens that write them are built. Repoint each one then.
+4. **The columns moved; the Eloquent relations did not.** Found by the phase 3 session,
+   and it is the same bug one layer up from (1): `Order::confirmedBy()`,
+   `Order::rejectedBy()`, `Review::approver()` and `OrderStatusHistory::changedBy()` were
+   all still `belongsTo(User::class)` over columns now holding `admin_users` ids. That
+   does not error — it resolves to **whichever customer happens to share the id**, so
+   admin #1's confirmation read back as customer #1 having done it.
+   The first three now point at `AdminUser`. `changedBy()` was **removed entirely** rather
+   than repointed: `changed_by` holds a customer id on a self-cancellation and an admin id
+   on a confirmation, so *any* single `belongsTo` is wrong half the time. It is replaced by
+   `OrderStatusHistory::actor()`, which resolves through `changed_by_type` and returns null
+   for a system transition. A relation is the wrong shape for a column with two id spaces.
+   `OrderStatusHistoryRepository::timeline()` also stopped eager-loading the actor — that
+   timeline feeds the **customer's** order tracking, and a customer has no business knowing
+   which member of staff touched their order.
+   Guarded by `tests/Feature/Admin/ActorAttributionTest`, whose fixture deliberately gives
+   an admin and a customer the **same id** so a wrong relation returns a real person
+   rather than null — and which was verified red against each broken relation before being
+   called done.
 2. **A refused business rule reached staff as a 500.** `DomainRuleException` was only
    rendered for JSON, so two admins clicking Confirm on the same order showed the second
    a crash page. Blade requests now redirect back with the message where a form error
@@ -651,10 +1091,12 @@ Delivered:
   session owns. The panel therefore ships with a self-contained `<style>` block today: it
   renders and works with no build step, and the Cuba skin replaces that block rather than
   the markup.
-- **`/admin` (bare) 404s.** The storefront's one-segment CMS catch-all
-  (`routes/web.php` `/{slug}`) matches `admin` and is registered first. The dashboard is
-  at `/admin/dashboard`; a redirect at `/admin` is registered and unreachable until the
-  storefront excludes the prefix. Asked.
+- ~~**`/admin` (bare) 404s.**~~ **Resolved by the phase 3 session**: the storefront's CMS
+  catch-all now excludes the prefix (`->where('slug', '(?!admin$)[a-z0-9-]+')`), so
+  `/admin` reaches `admin.home` and redirects to the dashboard. Verified by matching the
+  route. Note for anyone adding a **third** top-level surface on its own route file: it
+  has to be added to that exclusion, because "registered last" only protects routes above
+  it in the same file.
 - **`spatie/laravel-permission` is NOT installed.** `05-admin/cuba-integration.md` names
   it, but the four roles are fixed and specified up front, so they are an enum here
   rather than editable rows — and a dependency change needs the owner's approval.
@@ -662,16 +1104,117 @@ Delivered:
 
 ## Phase 5 — Notifications
 
-- [ ] FCM push channel
-- [ ] Mail channel
-- [ ] SMS driver interface (WhatsApp left pluggable)
-- [ ] Database channel for in-app notification centre
-- [ ] Admin-editable templates per event per channel
-- [ ] Transactional events: placed, confirmed, rejected + refund, payment, out for
+- [x] FCM push channel
+- [x] Mail channel
+- [x] SMS driver interface (WhatsApp left pluggable)
+- [x] Database channel for in-app notification centre
+- [x] Admin-editable templates per event per channel
+- [x] Transactional events: placed, confirmed, rejected + refund, payment, out for
       delivery, delivered, cancelled, review request
-- [ ] **Scheduled day-before delivery reminder**
-- [ ] Admin alerts: confirmation queue, payment received, slot near capacity
-- [ ] Queue worker + scheduler configured
+- [x] **Scheduled day-before delivery reminder**
+- [~] Admin alerts — the mechanism, templates and recipients are live; the
+      **confirmation-queue alert is wired**, the other five wait on events in modules this
+      phase does not own
+- [x] Queue worker + scheduler configured
+- [x] **The 9 notification-centre API endpoints Phase 2 listed as not built** — 7 under
+      `/notifications` plus the 2 `/devices` ones, which Phase 2 had already shipped in the
+      Customers module
+
+67 feature tests under `tests/Feature/Notifications/`, full suite green at **538**.
+
+### The one decision that shaped everything else
+
+**An active `notification_templates` row is what enables a channel.** The event/channel
+matrix in [`02-modules/notifications/actions.md`](02-modules/notifications/actions.md) is
+what the seeder *writes*, not a rule in code.
+
+This replaced the planned `notify.<event>.<channel>` settings described in that module's
+`admin.md`. The templates table is already unique on (`event`, `channel`), so a boolean per
+event per channel would have been a second source of truth for the same fact — and they
+would eventually disagree, leaving a channel "enabled" with no copy to send, or "disabled"
+with an active template. One flag, on the row that holds the words. `admin.md` has been
+corrected, because Phase 4 builds that screen from it.
+
+### Delivered
+
+- `app/Modules/Notifications/` — 12 Actions, 5 repositories, 4 channel drivers behind
+  `Contracts\NotificationChannelDriver`, 5 listeners, one queued job, one artisan command.
+  Nothing over 300 lines.
+- **One queued job per channel**, not one job per notification. A bounced email must not
+  stop the SMS, and a single job covering every channel would, on retry, re-send the ones
+  that had already succeeded.
+- Idempotency is a **unique index, claimed before the job is queued** — not a
+  read-then-write, which two workers picking up the same retry would both pass. The key
+  carries the channel; without it the email would claim it and every other channel would be
+  skipped as a duplicate.
+- Transports sit behind `Contracts\SmsGateway` and `Contracts\PushSender`, so the whole
+  path — template, log row, idempotency — runs on a machine with no Firebase credentials
+  and no SMS account. `FirebasePushSender` **deletes** tokens FCM reports unknown or
+  invalid, which retires the planned weekly `PruneStaleDeviceTokensAction` sweep: it is
+  both sooner and more accurate than guessing which tokens are dead.
+- `notification_preferences` is a new table in this module rather than columns on `users`.
+  `users` is the Customers module's, and marketing consent is this module's concern —
+  columns there would have made Phase 5 un-removable. A customer with no row is opted in.
+- Mail renders the admin-edited body as an escaped `htmlString`, with **no Blade view**.
+  The copy lives in `notification_templates`; a view file would be a second place the same
+  words could live — and `resources/views/**` belongs to other phases.
+- The scheduler entry is registered from this module's own ServiceProvider via
+  `callAfterResolving(Schedule::class, ...)`, not `bootstrap/app.php`, so the entry lives
+  with the job that needs it and two phases never contend for that file.
+
+### Bug found and fixed: the reminder would have arrived at lunchtime
+
+`app.timezone` is `Asia/Kolkata`, so **Eloquent writes and reads every datetime in IST**,
+not UTC — despite what the Conventions table in `CLAUDE.md` says about storing UTC. The
+reminder was first computed as 18:00 IST and then converted with `->utc()` before storing,
+which wrote `12:30`; the model's `datetime` cast read that straight back as **12:30 IST**.
+
+Every customer would have been reminded at 12:30 the day before instead of 18:00, and
+nothing would have errored. The fix is to store the IST value as-is, which is also what
+every other datetime in the project does — `placed_at`, `confirmed_at` and the rest all
+come from `now()`, which is IST. Two tests pin the hour in IST, and
+`docs/02-modules/notifications/schema.md` records why.
+
+The Phase 4 session then verified the storage behaviour independently and wrote the
+project-wide rule up in [`00-overview/conventions.md`](00-overview/conventions.md) with the
+measured round trip, which is now the authoritative statement — **nothing already shipped
+was broken by it**, because the round trip is self-consistent and the API's ISO fields
+carry `+05:30`. The hazard is only the one hit here: converting before storing.
+
+**`CLAUDE.md`'s Conventions table still says "Store UTC, display IST", which is not what
+the application does.** Neither session edited it — it is the project owner's rules file.
+It is the line this bug was written against, so it is worth either correcting or turning
+into a deliberate decision to migrate.
+
+### Deliberately not retried
+
+A notification channel that fails is logged failed and the job **completes**. Letting the
+driver's exception bubble would retry a send whose idempotency key is already claimed — it
+could never deliver anything, and would only fill `failed_jobs` with work that cannot
+succeed. A notification that did not arrive is diagnosed from its `notification_logs` row
+and its `error` column.
+
+### Still to wire — needs events this phase does not own
+
+| Alert | Needs |
+|---|---|
+| `admin.payment.received` | a Payments event — blocked on Razorpay keys |
+| `admin.slot.near_capacity` | a Delivery event when a slot counter crosses a threshold |
+| `admin.stock.low` | a Catalog event on variant stock |
+| `admin.review.pending` | a Catalog event on review submission |
+| `admin.contact.submitted` | a Content event on the contact form |
+
+Each is one `Event::listen` in `NotificationsServiceProvider` once its event exists. The
+templates are already seeded and the recipients already resolve, so none of them needs
+anything else from this module.
+
+`notifications.admin_alert_emails` ships **empty**. Until an admin fills it in, no
+operations alert is sent — a placeholder address would make an unattended confirmation
+queue look attended, which is worse than sending none.
+
+> **Note for whoever closes Phase 2:** its notification-centre line still reads "not
+> built". All seven endpoints are live and tested; that line is now stale. Left untouched
+> here because this session's remit was its own section only.
 
 ---
 

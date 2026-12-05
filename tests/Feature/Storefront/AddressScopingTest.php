@@ -6,6 +6,7 @@ namespace Tests\Feature\Storefront;
 
 use Florex\Customers\Models\Address;
 use Florex\Customers\Models\User;
+use Tests\Feature\Storefront\Concerns\SubmitsRenderedForms;
 
 /**
  * IDOR on `/account/addresses/{address}`.
@@ -23,6 +24,8 @@ use Florex\Customers\Models\User;
  */
 class AddressScopingTest extends StorefrontTestCase
 {
+    use SubmitsRenderedForms;
+
     public function test_another_customers_address_cannot_be_edited(): void
     {
         [$owner, $victim] = $this->victimAddress();
@@ -91,6 +94,85 @@ class AddressScopingTest extends StorefrontTestCase
         $this->assertSame(0, Address::query()->where('user_id', $owner->id)->count());
     }
 
+    public function test_another_customers_address_cannot_be_opened_for_editing(): void
+    {
+        [, $victim] = $this->victimAddress();
+        $this->signIn();
+
+        // The edit screen reads the address out of the caller's own book, so
+        // an id that is not in it must 404 rather than render someone else's
+        // recipient name and phone number.
+        $this->get(route('account.addresses.edit', $victim->id))->assertNotFound();
+    }
+
+    public function test_a_customer_can_open_and_save_their_own_address(): void
+    {
+        $customer = $this->signIn();
+
+        /** @var Address $address */
+        $address = Address::query()->create($this->raw($customer->id, ['label' => 'Office']));
+
+        $this->get(route('account.addresses.edit', $address->id))
+            ->assertOk()
+            ->assertSee('Edit Office')
+            ->assertSee('value="9822001100"', false);
+
+        $this->patch(route('account.addresses.update', $address->id), $this->payload([
+            'label' => 'Office reception',
+            'area' => 'Gangapur Road',
+        ]))->assertRedirect(route('account.addresses'));
+
+        $fresh = Address::query()->find($address->id);
+
+        $this->assertSame('Office reception', $fresh->label);
+        $this->assertSame('Gangapur Road', $fresh->area);
+    }
+
+    /**
+     * Editing the default address must not demote it.
+     *
+     * `UpdateAddressAction` writes whatever `is_default` it is handed, and an
+     * unchecked checkbox sends nothing at all - so `addressAttributes()`
+     * defaulting an absent field to `false` meant a customer fixing a typo in
+     * their default address ended up with no default at all. It now leaves an
+     * absent field absent, matching the API's `StoreAddressRequest`, which had
+     * always intersected rather than defaulted.
+     *
+     * Asserted through the storefront because that is where the two halves
+     * meet: the form omits the field and the request has to read that
+     * omission as "unchanged".
+     */
+    public function test_editing_the_default_address_leaves_it_the_default(): void
+    {
+        $customer = $this->signIn();
+
+        /** @var Address $default */
+        $default = Address::query()->create($this->raw($customer->id, [
+            'label' => 'Home',
+            'is_default' => true,
+        ]));
+        Address::query()->create($this->raw($customer->id, ['label' => 'Office']));
+
+        // The payload is scraped out of the page the customer is actually
+        // served and submitted unchanged. A hand-written payload carrying
+        // `is_default => 1` would pass whatever the form rendered, which is
+        // precisely the thing under test.
+        $rendered = $this->get(route('account.addresses.edit', $default->id))->assertOk();
+
+        $this->submitForm($rendered, route('account.addresses.update', $default->id), verb: 'PATCH')
+            ->assertRedirect(route('account.addresses'));
+
+        $this->assertTrue(
+            (bool) Address::query()->find($default->id)->is_default,
+            'Editing the default address demoted it.'
+        );
+        $this->assertSame(
+            1,
+            Address::query()->where('user_id', $customer->id)->where('is_default', true)->count(),
+            'The customer should have exactly one default address.'
+        );
+    }
+
     public function test_every_address_route_turns_a_guest_away(): void
     {
         $owner = User::factory()->create();
@@ -98,6 +180,7 @@ class AddressScopingTest extends StorefrontTestCase
 
         $this->get(route('account.addresses'))->assertRedirect(route('login'));
         $this->post(route('account.addresses.store'), $this->payload())->assertRedirect(route('login'));
+        $this->get(route('account.addresses.edit', $victim->id))->assertRedirect(route('login'));
         $this->patch(route('account.addresses.update', $victim->id), $this->payload())->assertRedirect(route('login'));
         $this->patch(route('account.addresses.default', $victim->id))->assertRedirect(route('login'));
         $this->delete(route('account.addresses.destroy', $victim->id))->assertRedirect(route('login'));

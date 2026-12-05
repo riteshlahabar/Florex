@@ -19,10 +19,6 @@
 
     <section class="section">
         <div class="container order-detail">
-            @if (session('status'))
-                <p class="flash-status" role="status">{{ session('status') }}</p>
-            @endif
-
             <x-form.error-summary title="This order could not be cancelled" />
 
             <div class="order-main">

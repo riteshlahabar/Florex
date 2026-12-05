@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Florex\Catalog\Actions;
+
+use Florex\Catalog\Models\Product;
+use Florex\Catalog\Models\ProductVariant;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Adds or edits a variant - which is where a FLOREX price actually lives.
+ *
+ * The rule this Action exists for: **a product has at most one default
+ * variant.** `GetDisplayPriceAction` reads `firstWhere('is_default', true)`, so
+ * with two defaults the price a customer sees depends on load order - the same
+ * product quoting different prices on the grid and on its own page, with
+ * nothing erroring. Marking one default clears the others, in the same
+ * transaction, so there is no moment where two rows claim it.
+ *
+ * The reverse is left alone deliberately: un-defaulting the only default is
+ * allowed, because the display rule already falls back to the cheapest active
+ * variant. Refusing it would mean an admin could not change their mind without
+ * first creating a second variant.
+ */
+class SaveProductVariantAction
+{
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function handle(Product $product, ?ProductVariant $variant, array $attributes): ProductVariant
+    {
+        return DB::transaction(function () use ($product, $variant, $attributes): ProductVariant {
+            $variant ??= new ProductVariant(['product_id' => $product->id]);
+
+            $variant->fill($attributes);
+            $variant->product_id = $product->id;
+            $variant->save();
+
+            if ($variant->is_default) {
+                ProductVariant::query()
+                    ->where('product_id', $product->id)
+                    ->whereKeyNot($variant->id)
+                    ->update(['is_default' => false]);
+            }
+
+            return $variant->refresh();
+        });
+    }
+}

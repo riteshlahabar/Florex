@@ -36,6 +36,13 @@
     </header>
 
     <main>
+        {{--
+         | The status flash is rendered here rather than per page, so a new
+         | page cannot ship without it - the same reason the chrome composer
+         | attaches the navigation to this layout.
+         --}}
+        <x-storefront.flash />
+
         {{ $slot }}
     </main>
 

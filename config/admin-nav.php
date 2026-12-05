@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+use Florex\Admin\Enums\AdminAbility;
+
+/*
+|--------------------------------------------------------------------------
+| Admin navigation
+|--------------------------------------------------------------------------
+|
+| The sidebar, as data. Cuba ships a 712-line demo menu; replacing it with a
+| hand-written Blade menu would put the same ability check in two places - the
+| route and the link - and they drift. Here each item names the ability it
+| needs, and Florex\Admin\Support\AdminNavigation is the only thing that reads
+| it.
+|
+| `ability` is the enum's value, not the enum: this file is config, and
+| `config:cache` serialises it. Enum *instances* survive that, but the constant
+| expression is evaluated at load either way, so ->value keeps the cached file
+| plain.
+|
+| `active` lists the route patterns that light the item up - a detail screen
+| should keep its list item highlighted, so `admin.orders.*` rather than one
+| route name.
+|
+| An item whose route is not registered yet is skipped rather than fatal, so
+| this file can name a screen the week before it lands. AdminNavigationTest
+| asserts every route named here exists, so the skip cannot hide a typo.
+|
+*/
+
+return [
+
+    [
+        'label' => null,
+        'items' => [
+            [
+                'label' => 'Dashboard',
+                'route' => 'admin.dashboard',
+                'ability' => AdminAbility::ViewOrders->value,
+                'active' => ['admin.dashboard'],
+            ],
+        ],
+    ],
+
+    [
+        'label' => 'Orders',
+        'items' => [
+            [
+                // Rule 5. Paid customers are waiting in here, which is why it
+                // is the only item in the panel that carries a badge.
+                'label' => 'Confirmation queue',
+                'route' => 'admin.orders.queue',
+                'ability' => AdminAbility::ViewOrders->value,
+                'badge' => 'orders.awaiting_confirmation',
+                'active' => ['admin.orders.queue'],
+            ],
+            [
+                'label' => 'All orders',
+                'route' => 'admin.orders.index',
+                'ability' => AdminAbility::ViewOrders->value,
+                'active' => ['admin.orders.index', 'admin.orders.show'],
+            ],
+        ],
+    ],
+
+    [
+        'label' => 'Catalogue',
+        'items' => [
+            [
+                'label' => 'Products',
+                'route' => 'admin.catalog.products.index',
+                'ability' => AdminAbility::ManageCatalog->value,
+                'active' => ['admin.catalog.products.*'],
+            ],
+            [
+                'label' => 'Categories',
+                'route' => 'admin.catalog.categories.index',
+                'ability' => AdminAbility::ManageCatalog->value,
+                'active' => ['admin.catalog.categories.*'],
+            ],
+            [
+                'label' => 'Colours',
+                'route' => 'admin.catalog.colours.index',
+                'ability' => AdminAbility::ManageCatalog->value,
+                'active' => ['admin.catalog.colours.*'],
+            ],
+            [
+                'label' => 'Reviews',
+                'route' => 'admin.reviews.queue',
+                'ability' => AdminAbility::ModerateReviews->value,
+                'badge' => 'reviews.pending',
+                'active' => ['admin.reviews.*'],
+            ],
+        ],
+    ],
+
+    [
+        'label' => 'Delivery',
+        'items' => [
+            [
+                'label' => 'PIN codes',
+                'route' => 'admin.delivery.pincodes',
+                'ability' => AdminAbility::ManageDelivery->value,
+                'active' => ['admin.delivery.pincodes'],
+            ],
+            [
+                'label' => 'Slots',
+                'route' => 'admin.delivery.slots',
+                'ability' => AdminAbility::ManageDelivery->value,
+                'active' => ['admin.delivery.slots'],
+            ],
+        ],
+    ],
+];

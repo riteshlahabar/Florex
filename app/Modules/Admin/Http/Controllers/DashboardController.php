@@ -22,7 +22,7 @@ final class DashboardController extends Controller
     public function __invoke(OrderRepository $orders): View
     {
         return view('admin.dashboard', [
-            'awaitingConfirmation' => $orders->paginateAwaitingConfirmation(1)->total(),
+            'awaitingConfirmation' => $orders->awaitingConfirmationCount(),
         ]);
     }
 }

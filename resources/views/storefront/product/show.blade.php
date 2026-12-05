@@ -54,26 +54,88 @@
                 <x-product.display-price :product="$product" />
 
                 @php($activeVariants = $product->variants->where('is_active', true))
+                @php($displayVariant = app(\Florex\Catalog\Actions\GetDisplayPriceAction::class)->displayVariant($product))
 
                 {{--
-                 | Variants carry their own prices, so choosing one is choosing a
-                 | price. Until the variant-picker Livewire component lands this
-                 | is a plain priced list.
+                 | Add to cart.
+                 |
+                 | The variant choice lives inside this form rather than beside
+                 | it, because choosing a variant *is* choosing a price - a
+                 | priced list the customer cannot select from tells them the
+                 | options exist and then refuses them.
+                 |
+                 | The pre-selected option is `GetDisplayPriceAction`'s display
+                 | variant, the same one the headline price above quotes, so the
+                 | price the customer read is the price in the cart if they
+                 | change nothing. Asking that Action rather than taking the
+                 | first variant is what keeps the two in step.
+                 |
+                 | No active variant means no price and nothing to add, so the
+                 | form is not rendered at all - `x-product.display-price`
+                 | already says "Currently unavailable" above.
                  --}}
-                @if ($activeVariants->count() > 1)
-                    <div class="variant-options">
-                        <h4>Choose an option</h4>
-                        @foreach ($activeVariants as $variant)
-                            <div class="variant-option">
-                                <span>{{ $variant->name }}</span>
-                                {{-- No badge here: the headline above already states the saving. --}}
-                                <x-product.price
-                                    :paise="$variant->price_paise"
-                                    :mrp-paise="$variant->mrp_paise"
-                                />
-                            </div>
-                        @endforeach
-                    </div>
+                @if ($displayVariant !== null)
+                    <form method="post" action="{{ route('cart.store') }}" class="add-to-cart">
+                        @csrf
+
+                        <x-form.error-summary title="Please check your selection" />
+
+                        @if ($activeVariants->count() > 1)
+                            <fieldset class="variant-options">
+                                <legend><h4>Choose an option</h4></legend>
+
+                                @foreach ($activeVariants as $variant)
+                                    <label class="variant-option">
+                                        <input
+                                            type="radio"
+                                            name="variant_id"
+                                            value="{{ $variant->id }}"
+                                            @checked((int) old('variant_id', $displayVariant->id) === $variant->id)
+                                        >
+                                        <span>{{ $variant->name }}</span>
+                                        {{-- No badge here: the headline above already states the saving. --}}
+                                        <x-product.price
+                                            :paise="$variant->price_paise"
+                                            :mrp-paise="$variant->mrp_paise"
+                                        />
+                                    </label>
+                                @endforeach
+                            </fieldset>
+                        @else
+                            <input type="hidden" name="variant_id" value="{{ $displayVariant->id }}">
+                        @endif
+
+                        <x-form.input
+                            name="quantity"
+                            label="Quantity"
+                            type="number"
+                            :value="1"
+                            min="1"
+                            max="99"
+                            inputmode="numeric"
+                        />
+
+                        <button type="submit" class="primary-btn">ADD TO CART</button>
+                    </form>
+
+                    {{--
+                     | The wishlist holds products, not variants - it records
+                     | interest, not a priced choice - so it is a second form
+                     | rather than a second button on the one above.
+                     |
+                     | Its route is auth-guarded. A guest posting to it would be
+                     | bounced to sign-in and lose the intent, so a guest is sent
+                     | there deliberately instead.
+                     --}}
+                    @auth
+                        <form method="post" action="{{ route('account.wishlist.store') }}" class="add-to-wishlist">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+                            <button type="submit" class="link-button">&#9825; Save to wishlist</button>
+                        </form>
+                    @else
+                        <a class="link-button" href="{{ route('login') }}">&#9825; Sign in to save this</a>
+                    @endauth
                 @endif
 
                 {{-- Business rule 2: only admin-configured Nashik PIN codes are serviceable. --}}

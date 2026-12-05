@@ -4,12 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Notifications;
 
+use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\NotificationTemplate;
+use Florex\Content\Models\Setting;
+use Florex\Content\Repositories\SettingsRepository;
+use Florex\Customers\Enums\DevicePlatform;
+use Florex\Customers\Models\DeviceToken;
 use Florex\Customers\Models\User;
+use Florex\Notifications\Actions\SendAdminAlertAction;
+use Florex\Notifications\Actions\SendNotificationAction;
+use Florex\Notifications\Data\NotificationContext;
+use Florex\Notifications\Data\NotificationRecipient;
 use Florex\Notifications\Database\Seeders\NotificationTemplateSeeder;
 use Florex\Notifications\Enums\NotificationChannel;
 use Florex\Notifications\Enums\NotificationEvent;
+use Florex\Notifications\Models\NotificationPreference;
 use Florex\Notifications\Repositories\NotificationTemplateRepository;
+use Florex\Notifications\Support\OrderNotificationContext;
+use Florex\Orders\Models\Order;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Str;
@@ -59,6 +71,86 @@ abstract class NotificationTestCase extends TestCase
             ->update(['is_active' => false]);
 
         app(NotificationTemplateRepository::class)->forget();
+    }
+
+    /**
+     * Replace one seeded template, the way an admin editing copy would.
+     */
+    protected function editTemplate(
+        NotificationEvent $event,
+        NotificationChannel $channel,
+        string $subject,
+        string $body,
+    ): void {
+        NotificationTemplate::query()->updateOrCreate(
+            ['event' => $event->value, 'channel' => $channel->value],
+            ['subject' => $subject, 'body' => $body, 'is_active' => true],
+        );
+
+        app(NotificationTemplateRepository::class)->forget();
+    }
+
+    protected function sendFor(NotificationEvent $event, Order $order): void
+    {
+        app(SendNotificationAction::class)->handle(
+            OrderNotificationContext::for($event, $order),
+        );
+    }
+
+    /**
+     * A promotional campaign. Its words come from the campaign itself, not from
+     * an order - `offer.campaign` is the one event whose template is a pair of
+     * merge variables and nothing else.
+     */
+    protected function sendCampaign(User $user, string $title, string $message): void
+    {
+        app(SendNotificationAction::class)->handle(new NotificationContext(
+            event: NotificationEvent::OfferCampaign,
+            recipient: NotificationRecipient::customer($user),
+            variables: ['title' => $title, 'message' => $message],
+        ));
+    }
+
+    /**
+     * A customer every channel can actually reach: an email address and one
+     * registered handset. The factory leaves `email` null, because email is
+     * optional on a FLOREX account - the phone is the identity.
+     */
+    protected function reachableCustomer(): User
+    {
+        $user = User::factory()->create(['email' => fake()->unique()->safeEmail()]);
+
+        DeviceToken::query()->create([
+            'user_id' => $user->getKey(),
+            'token' => 'fcm-'.fake()->uuid(),
+            'platform' => DevicePlatform::Android,
+        ]);
+
+        return $user;
+    }
+
+    protected function optOutOfPromotions(int $userId): void
+    {
+        NotificationPreference::query()->create([
+            'user_id' => $userId,
+            'promotional_push' => false,
+            'promotional_email' => false,
+        ]);
+    }
+
+    protected function configureAlertRecipients(string $emails): void
+    {
+        $this->setSetting(SendAdminAlertAction::RECIPIENTS_SETTING, $emails, SettingType::String);
+    }
+
+    protected function setSetting(string $key, string $value, SettingType $type): void
+    {
+        Setting::query()->updateOrCreate(
+            ['key' => $key],
+            ['value' => $value, 'group' => 'notifications', 'type' => $type],
+        );
+
+        app(SettingsRepository::class)->forget();
     }
 
     protected function url(string $path): string

@@ -163,3 +163,36 @@
     margin-left: 4px;
     color: var(--muted);
 }
+
+/*
+ | Status flash, rendered by the layout above every page's content.
+ |
+ | It had no styling at all while five pages each carried their own copy of
+ | the markup - which is the other half of why "Added to your cart." was
+ | effectively invisible: on the pages that did render it, it was an unstyled
+ | paragraph in the body text.
+ |
+ | A full-width band rather than an inline note, so it reads as a response to
+ | the action just taken rather than as part of the page it landed on. Font
+ | sizes are px and already scaled, matching the ported prototype CSS.
+ */
+.flash-status {
+    background: #f3f8ef;
+    border-bottom: 1px solid #dfead6;
+    color: #4a6b38;
+    padding: 13px 0;
+    font-size: 15.6px;
+}
+
+.flash-status .container {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.flash-status .container::before {
+    content: '\2713';
+    font-size: 18px;
+    line-height: 1;
+    color: var(--green, #5f8a45);
+}

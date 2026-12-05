@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Florex\Admin\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
+use Florex\Admin\Models\AdminUser;
+use Florex\Admin\Support\AdminNavigation;
+use Illuminate\Support\Facades\View;
 
 /**
  * The admin panel's own module: admin accounts, their roles, and the panel
@@ -23,4 +26,27 @@ use App\Support\Modules\ModuleServiceProvider;
 class AdminServiceProvider extends ModuleServiceProvider
 {
     protected string $module = 'Admin';
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        /*
+         * The sidebar renders on every admin screen, so it cannot be a
+         * controller's job to pass it: every controller would have to remember,
+         * and the one that forgot would render a panel with no navigation. A
+         * composer on the layout means the chrome supplies its own.
+         *
+         * `sections()` is called on render, not here - the signed-in admin
+         * decides what is in it, and the badge counts must not be queried for
+         * a request that never shows the sidebar (the sign-in screen).
+         */
+        View::composer('components.admin.layout', function ($view): void {
+            $admin = auth('admin')->user();
+
+            $view->with('navSections', app(AdminNavigation::class)->sections(
+                $admin instanceof AdminUser ? $admin : null
+            ));
+        });
+    }
 }

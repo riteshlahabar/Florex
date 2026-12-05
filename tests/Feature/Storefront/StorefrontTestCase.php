@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Storefront;
 
 use Database\Seeders\DatabaseSeeder;
-use Florex\Customers\Models\User;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
+use Florex\Customers\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

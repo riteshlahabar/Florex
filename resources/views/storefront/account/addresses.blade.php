@@ -10,10 +10,6 @@
     <section class="section">
         <div class="container account-layout">
             <div class="account-main">
-                @if (session('status'))
-                    <p class="flash-status" role="status">{{ session('status') }}</p>
-                @endif
-
                 @if ($addresses->isEmpty())
                     <p>You have not saved an address yet.</p>
                 @else
@@ -36,6 +32,8 @@
                                 </p>
 
                                 <div class="address-actions">
+                                    <a href="{{ route('account.addresses.edit', $address->id) }}">Edit</a>
+
                                     {{-- Nothing to promote when it is already the default. --}}
                                     @unless ($address->is_default)
                                         <form method="post" action="{{ route('account.addresses.default', $address->id) }}">

@@ -11,9 +11,13 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Only approved reviews ever leave this class. A pending or rejected review
- * must never reach the storefront or the API, so the status filter lives here
- * rather than in each caller.
+ * Only approved reviews ever leave the public reads on this class. A pending or
+ * rejected review must never reach the storefront or the API, so the status
+ * filter lives here rather than in each caller.
+ *
+ * The moderation reads at the bottom are the deliberate exception: the admin
+ * queue exists precisely to see what is NOT approved yet. They are named so it
+ * is obvious which is which.
  */
 class ReviewRepository
 {
@@ -134,5 +138,74 @@ class ReviewRepository
             ->latest('approved_at')
             ->take($limit)
             ->get();
+    }
+
+    /**
+     * The moderation queue: everything still waiting on a decision, oldest
+     * first, because a customer who reviewed a week ago has waited longest.
+     *
+     * Deliberately NOT status-filtered to approved - this is the one read whose
+     * job is to show what the public reads hide.
+     *
+     * @return LengthAwarePaginator<int, Review>
+     */
+    public function paginatePending(int $perPage = 20): LengthAwarePaginator
+    {
+        return Review::query()
+            ->where('status', ReviewStatus::Pending)
+            ->with(['product:id,name,slug', 'user:id,name'])
+            ->oldest('created_at')
+            ->oldest('id')
+            ->paginate($perPage);
+    }
+
+    public function pendingCount(): int
+    {
+        return Review::query()->where('status', ReviewStatus::Pending)->count();
+    }
+
+    /**
+     * Moderation writes. `status`, `approved_at` and `approved_by` are
+     * deliberately NOT mass assignable - a client payload reaching them would
+     * let a customer publish their own review - so this forceFills values the
+     * Action has built, never request data.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public function applyModeration(Review $review, array $attributes): Review
+    {
+        $review->forceFill($attributes)->save();
+
+        return $review->refresh();
+    }
+
+    /**
+     * The product's public rating, recomputed from APPROVED reviews only.
+     *
+     * `rating_avg` and `rating_count` are denormalised onto the product so a
+     * listing of 12 cards does not aggregate reviews 12 times. They must move
+     * only on moderation: a pending one-star review that dragged the shown
+     * average would be publishing its effect before anyone approved it.
+     *
+     * @return array{avg: string, count: int}
+     */
+    public function recalculateProductRating(Product $product): array
+    {
+        // One aggregate query rather than a count() and an avg() off the same
+        // builder - two aggregates on one instance is a trap worth not setting.
+        $totals = Review::query()
+            ->where('product_id', $product->id)
+            ->where('status', ReviewStatus::Approved)
+            ->selectRaw('COUNT(*) as total, AVG(rating) as average')
+            ->first();
+
+        $count = (int) ($totals->total ?? 0);
+        $avg = $count === 0
+            ? '0.00'
+            : number_format((float) $totals->average, 2, '.', '');
+
+        $product->forceFill(['rating_avg' => $avg, 'rating_count' => $count])->save();
+
+        return ['avg' => $avg, 'count' => $count];
     }
 }

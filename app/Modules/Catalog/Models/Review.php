@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Models;
 
+use Florex\Admin\Models\AdminUser;
 use Florex\Catalog\Enums\ReviewStatus;
 use Florex\Customers\Models\User;
 use Florex\Orders\Models\Order;
@@ -51,9 +52,15 @@ class Review extends Model
         return $this->belongsTo(Order::class);
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * The moderator who published it - staff, so `admin_users`. Pointing this
+     * at `users` resolved to whichever customer shared the id, which would have
+     * credited a review's approval to a random shopper.
+     *
+     * @return BelongsTo<AdminUser, $this>
+     */
     public function approver(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'approved_by');
+        return $this->belongsTo(AdminUser::class, 'approved_by');
     }
 }

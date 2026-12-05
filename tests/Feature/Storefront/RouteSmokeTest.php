@@ -7,8 +7,8 @@ namespace Tests\Feature\Storefront;
 use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Product;
 use Florex\Content\Models\Page;
+use Florex\Customers\Models\Address;
 use Florex\Offers\Models\Offer;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +27,9 @@ use Illuminate\Support\Facades\Route;
  * `test_every_web_get_route_is_covered_by_this_suite` is the completeness
  * guard: a new GET route added without a smoke case fails here rather than
  * shipping unexercised.
+ *
+ * What counts as *missing*, and which route claims a given URL, is
+ * `RouteResolutionTest`'s subject rather than this one's.
  */
 class RouteSmokeTest extends StorefrontTestCase
 {
@@ -42,6 +45,7 @@ class RouteSmokeTest extends StorefrontTestCase
         'offers', 'offer', 'cart', 'checkout',
         'login', 'login.verify', 'register',
         'account.dashboard', 'account.profile', 'account.addresses',
+        'account.addresses.edit',
         'account.wishlist', 'account.orders.index', 'account.orders.show',
         'order.success',
         'faq', 'contact', 'page',
@@ -87,50 +91,6 @@ class RouteSmokeTest extends StorefrontTestCase
         }
     }
 
-    /**
-     * The CMS catch-all is registered last so it can never shadow a real
-     * route. Asserting the status alone would not prove that: `/shop` with a
-     * `shop` page row would answer 200 either way. So a page row is created
-     * at a slug that collides with a real route, and the real screen must
-     * still be what renders.
-     */
-    public function test_the_cms_catch_all_never_shadows_a_real_route(): void
-    {
-        Page::query()->create([
-            'slug' => 'shop',
-            'title' => 'A CMS page that must never win',
-            'body' => '<p>If you can read this, the catch-all has shadowed the shop.</p>',
-            'is_published' => true,
-        ]);
-
-        $this->get('/shop')
-            ->assertOk()
-            ->assertSee('Shop All Flowers')
-            ->assertDontSee('A CMS page that must never win');
-    }
-
-    /**
-     * The other half of the shadowing problem, and the one that actually
-     * shipped: a route file loaded *after* routes/web.php loses to the
-     * catch-all. routes/admin.php is loaded from the `then:` callback in
-     * bootstrap/app.php, so a bare `/admin` matched the CMS route and 404'd
-     * as "no such page" with `admin.home` unreachable behind it.
-     *
-     * Asserted as "the catch-all does not claim it", not as "the admin panel
-     * works" - what that route does is Phase 4's business, and this suite
-     * must not go red when they change it.
-     */
-    public function test_the_catch_all_does_not_claim_a_reserved_top_level_segment(): void
-    {
-        $matched = Route::getRoutes()->match(Request::create('/admin', 'GET'));
-
-        $this->assertNotSame(
-            'page',
-            $matched->getName(),
-            'The CMS catch-all is swallowing /admin. Add the segment to its `where` exclusion.'
-        );
-    }
-
     public function test_the_product_page_answers_the_pin_check_on_both_branches(): void
     {
         $slug = $this->seededProductSlug();
@@ -171,6 +131,9 @@ class RouteSmokeTest extends StorefrontTestCase
         $this->get('/account')->assertOk()->assertSee('Welcome, Asha Kulkarni');
         $this->get('/account/profile')->assertOk()->assertSee('My Profile');
         $this->get('/account/addresses')->assertOk()->assertSee('Saved Addresses');
+        $this->get('/account/addresses/'.$this->savedAddressId().'/edit')
+            ->assertOk()
+            ->assertSee('Edit Home');
         $this->get('/account/wishlist')->assertOk()->assertSee('My Wishlist');
         $this->get('/account/orders')->assertOk()->assertSee('My Orders');
     }
@@ -201,34 +164,6 @@ class RouteSmokeTest extends StorefrontTestCase
 
         $this->get('/login')->assertRedirect(route('home'));
         $this->get('/login/verify')->assertRedirect(route('home'));
-    }
-
-    public function test_a_missing_product_category_offer_or_page_is_a_404(): void
-    {
-        $this->get('/product/no-such-flower')->assertNotFound();
-        $this->get('/category/no-such-category')->assertNotFound();
-        $this->get('/offers/no-such-offer')->assertNotFound();
-        $this->get('/no-such-page')->assertNotFound();
-    }
-
-    public function test_an_unpublished_page_is_a_404_rather_than_a_preview(): void
-    {
-        Page::query()->create([
-            'slug' => 'draft-policy',
-            'title' => 'Draft policy',
-            'body' => '<p>Not ready for customers.</p>',
-            'is_published' => false,
-        ]);
-
-        $this->get('/draft-policy')->assertNotFound();
-    }
-
-    public function test_an_inactive_product_is_a_404_rather_than_a_dead_page(): void
-    {
-        $product = Product::query()->where('is_active', true)->firstOrFail();
-        $product->update(['is_active' => false]);
-
-        $this->get('/product/'.$product->slug)->assertNotFound();
     }
 
     /**
@@ -281,6 +216,24 @@ class RouteSmokeTest extends StorefrontTestCase
         }
 
         return str_contains($route->getActionName(), '\Http\Controllers\Web\\');
+    }
+
+    /**
+     * One saved address for the signed-in customer, so the edit screen has
+     * something to render.
+     */
+    private function savedAddressId(): int
+    {
+        return Address::query()->create([
+            'user_id' => auth()->id(),
+            'label' => 'Home',
+            'recipient_name' => 'Asha Kulkarni',
+            'recipient_phone' => '9822001100',
+            'pincode' => '422001',
+            'area' => 'College Road',
+            'full_address' => '12 Rose Villa, College Road, Nashik',
+            'is_default' => true,
+        ])->id;
     }
 
     private function seededCategorySlug(): string

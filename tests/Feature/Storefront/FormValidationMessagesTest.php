@@ -22,7 +22,9 @@ use Florex\Customers\Models\User;
  * rewritten FormRequest produces.
  *
  * One request per FormRequest under `Http/Requests/Web`, covering the
- * messages each one declares.
+ * messages each one declares. Whether the message then reaches the page
+ * usably - inline, beside its own field, associated with its control - is
+ * `FormStandardRenderingTest`'s subject rather than this one's.
  */
 class FormValidationMessagesTest extends StorefrontTestCase
 {
@@ -66,69 +68,6 @@ class FormValidationMessagesTest extends StorefrontTestCase
         ])->assertSessionHasErrors([
             'full_address' => 'Please keep the address under 500 characters.',
         ]);
-    }
-
-    /**
-     * The failed submission has to come back to a page that shows the message
-     * beside its own field and marks that field invalid - that is what the
-     * "scroll to the first invalid field" script keys off. A redirect holding
-     * the right errors is only half of the requirement.
-     */
-    public function test_a_failed_address_submission_renders_its_message_inline_and_marks_the_field(): void
-    {
-        $this->signIn();
-
-        $this->from(route('account.addresses'))
-            ->post(route('account.addresses.store'), ['pincode' => '42201'])
-            ->assertRedirect(route('account.addresses'));
-
-        $this->get(route('account.addresses'))
-            ->assertOk()
-            ->assertSee('A PIN code is exactly 6 digits.')
-            // The hook the form-error script scrolls to.
-            ->assertSee('data-invalid="true"', false)
-            // The inline message is associated with its control, not just
-            // printed near it.
-            ->assertSee('id="pincode-error"', false)
-            ->assertSee('aria-describedby="pincode-error"', false);
-    }
-
-    /**
-     * The same association has to hold for a select and a textarea, not only
-     * for a text input - the three control components build the attribute
-     * separately, so one of them drifting is invisible without this.
-     */
-    public function test_a_failed_select_or_textarea_is_associated_with_its_message_too(): void
-    {
-        $this->setSettings([
-            'contact.topics' => (string) json_encode(['Order support']),
-        ]);
-
-        $this->from(route('contact'))
-            ->post(route('contact.store'), $this->enquiry(['topic' => '', 'message' => '']))
-            ->assertRedirect(route('contact'));
-
-        $this->get(route('contact'))
-            ->assertOk()
-            // topic is a <select>, message is a <textarea>.
-            ->assertSee('id="topic-error"', false)
-            ->assertSee('aria-describedby="topic-error"', false)
-            ->assertSee('id="message-error"', false)
-            ->assertSee('aria-describedby="message-error"', false);
-    }
-
-    /**
-     * Required fields carry a red asterisk. It is rendered by x-form.label and
-     * nowhere else, so this also proves the forms go through that component.
-     */
-    public function test_required_fields_are_marked_with_an_asterisk(): void
-    {
-        $this->signIn();
-
-        $this->get(route('account.addresses'))
-            ->assertOk()
-            ->assertSee('<span class="required-mark" aria-hidden="true">*</span>', false)
-            ->assertSee('<span class="sr-only">(required)</span>', false);
     }
 
     // ----------------------------------------------------------------- profile

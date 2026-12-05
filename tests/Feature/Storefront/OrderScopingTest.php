@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Storefront;
 
 use Florex\Customers\Models\User;
+use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
+use Florex\Orders\Repositories\OrderStatusHistoryRepository;
 
 /**
  * IDOR on the order routes.
@@ -104,6 +106,51 @@ class OrderScopingTest extends StorefrontTestCase
         $this->get(route('order.success', $order->order_number))
             ->assertOk()
             ->assertSee($order->order_number);
+    }
+
+    /**
+     * The tracking timeline must not name whoever moved the order. A customer
+     * has no business knowing which member of staff touched it.
+     *
+     * The repository now holds that line too - `timeline()` deliberately does
+     * not load the actor, and `OrderStatusHistory::changedBy()` no longer
+     * exists at all (`changed_by` is a customer id on a self-cancellation and
+     * an `admin_users` id on a confirmation, so any single `belongsTo` was
+     * wrong half the time; `actor()` resolves it through `changed_by_type`
+     * instead). So this guard now asserts something the repository cannot
+     * supply even by accident - which is the right place for it to be.
+     *
+     * It is kept rather than retired because it constrains the **view**: the
+     * next person to add an actor line to this page has to call `actor()`
+     * explicitly, and this is what tells them not to.
+     *
+     * The fixture still uses a customer whose id collides with the admin id
+     * space, so the test would also catch a reintroduced `belongsTo(User)`
+     * handing back a real person rather than null.
+     */
+    public function test_the_tracking_timeline_names_nobody_who_moved_the_order(): void
+    {
+        $customer = $this->signIn();
+        $order = Order::factory()->awaitingConfirmation()->create(['user_id' => $customer->id]);
+
+        // A customer who collides with the admin id space. Distinctive names,
+        // so a match is unambiguous rather than a coincidence of words.
+        $collidingCustomer = User::factory()->create(['name' => 'Zz-Colliding-Customer']);
+
+        app(OrderStatusHistoryRepository::class)->record(
+            $order,
+            OrderStatus::Paid,
+            OrderStatus::AwaitingConfirmation,
+            'Stock checked.',
+            $collidingCustomer->id,
+            OrderActorType::Admin,
+        );
+
+        $this->get(route('account.orders.show', $order->order_number))
+            ->assertOk()
+            // The note is the customer's business and does render.
+            ->assertSee('Stock checked.')
+            ->assertDontSee('Zz-Colliding-Customer');
     }
 
     /**

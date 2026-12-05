@@ -35,6 +35,22 @@ needs telling when FLOREX accepts or rejects it.
 - Sends are **idempotent** - a queue retry must not double-send
 - WhatsApp is out of scope but the channel sits behind an interface, so it drops in later
 
+## The three decisions to know before changing anything here
+
+1. **An active `notification_templates` row is what enables a channel.** There is no
+   channel matrix in code and no per-channel setting. The matrix in
+   [actions.md](actions.md) is what the seeder writes, not a rule the code enforces.
+2. **One queued job per channel.** A bounced email must not stop the SMS, and a single job
+   covering every channel would, on retry, re-send the ones that had already succeeded.
+3. **A failed channel is logged, not retried.** The idempotency key is claimed before the
+   job is queued, so a retry could never deliver anything - it would only fill
+   `failed_jobs`. A notification that did not arrive is diagnosed from its
+   `notification_logs` row, not from `failed_jobs`.
+
+Email and a registered handset are both **optional** on a FLOREX account - the phone is
+the identity - so "no email address" and "no registered device" are ordinary logged
+failures on one channel, not bugs.
+
 ## Function docs
 
 | Doc | Contents |

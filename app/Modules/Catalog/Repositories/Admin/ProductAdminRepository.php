@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Florex\Catalog\Repositories\Admin;
+
+use App\Support\Admin\Contracts\TableSource;
+use App\Support\Admin\TableQuery;
+use Florex\Catalog\Models\Product;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\LazyCollection;
+
+/**
+ * Product queries for the admin list.
+ *
+ * Separate from `ProductRepository` rather than bolted onto it, for two
+ * reasons. The storefront's repository is 246 lines and the project's limit is
+ * 300, so this would not fit - but more importantly every query in there starts
+ * from `visible()`, which hides inactive products and those with no sellable
+ * variant. That is exactly the set an admin needs to see: a product nobody can
+ * buy is the one they are looking for.
+ */
+class ProductAdminRepository implements TableSource
+{
+    /**
+     * @return LengthAwarePaginator<int, Product>
+     */
+    public function paginateForTable(TableQuery $query): LengthAwarePaginator
+    {
+        return $this->forTable($query)->paginate($query->perPage);
+    }
+
+    /**
+     * @return LazyCollection<int, Product>
+     */
+    public function cursorForTable(TableQuery $query): LazyCollection
+    {
+        return $this->forTable($query)->cursor();
+    }
+
+    /**
+     * @return Builder<Product>
+     */
+    private function forTable(TableQuery $query): Builder
+    {
+        return Product::query()
+            ->with(['category:id,name', 'variants'])
+            ->when($query->hasSearch(), function (Builder $builder) use ($query): void {
+                $term = $query->searchTerm();
+
+                $builder->where(function (Builder $match) use ($term): void {
+                    $match->where('products.name', 'like', "%{$term}%")
+                        ->orWhere('products.slug', 'like', "%{$term}%")
+                        ->orWhere('products.sku', 'like', "%{$term}%")
+                        // A staff member looking up "FLO-ROSE-010" may be
+                        // holding a variant's SKU, not the product's.
+                        ->orWhereHas('variants', fn (Builder $variants) => $variants
+                            ->where('sku', 'like', "%{$term}%"));
+                });
+            })
+            ->when($query->filter('category') !== null, fn (Builder $builder) => $builder
+                ->where('category_id', (int) $query->filter('category')))
+            ->when($query->filter('status') !== null, fn (Builder $builder) => $builder
+                ->where('is_active', $query->filter('status') === 'active'))
+            ->when($query->filter('featured') !== null, fn (Builder $builder) => $builder
+                ->where('is_featured', $query->filter('featured') === 'featured'))
+            // The filter that earns its place: price lives on the variant, so a
+            // product with no active variant renders on the storefront as
+            // unavailable rather than as free. It is unbuyable and nothing on
+            // the shop says so.
+            ->when($query->filter('sellable') === 'no', fn (Builder $builder) => $builder
+                ->whereDoesntHave('variants', fn (Builder $variants) => $variants->where('is_active', true)))
+            ->when($query->filter('sellable') === 'yes', fn (Builder $builder) => $builder
+                ->whereHas('variants', fn (Builder $variants) => $variants->where('is_active', true)))
+            ->when(
+                $query->sortColumn !== null,
+                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection),
+                fn (Builder $builder) => $builder->orderBy('products.sort_order')->orderByDesc('products.id'),
+            );
+    }
+}

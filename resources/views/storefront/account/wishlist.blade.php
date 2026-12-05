@@ -9,10 +9,6 @@
 
     <section class="section">
         <div class="container">
-            @if (session('status'))
-                <p class="flash-status" role="status">{{ session('status') }}</p>
-            @endif
-
             @if ($wishlist->isEmpty())
                 <div class="empty-state">
                     <h3>Your wishlist is empty</h3>

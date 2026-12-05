@@ -92,6 +92,20 @@ class OrderRepository
             ->paginate($perPage);
     }
 
+    /**
+     * How many paid customers are waiting on a human (rule 5).
+     *
+     * A count, not `paginateAwaitingConfirmation(1)->total()`: that eager-loads
+     * items, slot and user for a row nobody reads, only to throw the row away
+     * and keep the number.
+     */
+    public function awaitingConfirmationCount(): int
+    {
+        return Order::query()
+            ->where('status', OrderStatus::AwaitingConfirmation)
+            ->count();
+    }
+
     public function lockForUpdate(int $orderId): ?Order
     {
         return Order::query()->whereKey($orderId)->lockForUpdate()->first();
@@ -122,5 +136,53 @@ class OrderRepository
             ->value('id');
 
         return $id === null ? null : (int) $id;
+    }
+
+    /**
+     * The admin orders list: every order, with an optional status filter the
+     * admin chooses.
+     *
+     * Deliberately **unfiltered by default**. The confirmation queue is a
+     * separate, deliberately narrow read; this one must not inherit its scope,
+     * because rule 5 makes confirmation a *step* and an order that has been
+     * confirmed would otherwise vanish from the panel entirely - leaving staff
+     * unable to look up an order a customer phones about.
+     *
+     * @return LengthAwarePaginator<int, Order>
+     */
+    public function paginateForAdmin(
+        ?OrderStatus $status = null,
+        ?string $search = null,
+        int $perPage = 25,
+    ): LengthAwarePaginator {
+        $query = Order::query()
+            ->with(['items', 'slot', 'user'])
+            ->when($status !== null, fn ($q) => $q->where('status', $status))
+            ->when($search !== null && $search !== '', function ($q) use ($search): void {
+                // Bound parameters throughout - an order number or a phone
+                // number typed by staff is still input.
+                $q->where(function ($inner) use ($search): void {
+                    $inner->where('order_number', 'like', '%'.$search.'%')
+                        ->orWhere('recipient_phone', 'like', '%'.$search.'%')
+                        ->orWhere('recipient_name', 'like', '%'.$search.'%');
+                });
+            })
+            ->orderByDesc('placed_at')
+            ->orderByDesc('id');
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+    /**
+     * One order for the admin detail screen - **not** scoped to a customer,
+     * unlike `findByNumberForUser`. Staff legitimately read any order; the
+     * route is gated on the orders.view ability instead.
+     */
+    public function findByNumberForAdmin(string $orderNumber): ?Order
+    {
+        return Order::query()
+            ->with(['items', 'slot', 'user', 'coupon', 'statusHistory'])
+            ->where('order_number', $orderNumber)
+            ->first();
     }
 }

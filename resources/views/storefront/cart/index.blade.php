@@ -37,7 +37,30 @@
                                  --}}
                                 <x-product.price :paise="$item->unit_price_paise" />
 
-                                <span class="cart-item-qty">Qty {{ $item->quantity }}</span>
+                                {{--
+                                 | The quantity is editable here. It used to
+                                 | render as text while `PATCH /cart/{item}`
+                                 | existed with nothing pointing at it, so a
+                                 | customer who wanted two of something had to
+                                 | remove the line and add it again.
+                                 --}}
+                                <form method="post" action="{{ route('cart.update', $item) }}" class="cart-item-qty">
+                                    @csrf
+                                    @method('PATCH')
+
+                                    <label for="quantity-{{ $item->id }}">Qty</label>
+                                    <input
+                                        type="number"
+                                        id="quantity-{{ $item->id }}"
+                                        name="quantity"
+                                        value="{{ $item->quantity }}"
+                                        min="1"
+                                        max="99"
+                                        inputmode="numeric"
+                                        class="form-control"
+                                    >
+                                    <button type="submit" class="link-button">Update</button>
+                                </form>
 
                                 <form method="post" action="{{ route('cart.destroy', $item) }}">
                                     @csrf

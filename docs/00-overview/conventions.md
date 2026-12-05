@@ -20,8 +20,37 @@ INR 0.50   ->  50
 ## Time
 
 - Application timezone: **`Asia/Kolkata`**.
-- **Store UTC in the database, display IST.**
 - Delivery dates are calendar dates in IST - a date must never shift by a timezone bug.
+
+### What is actually stored: IST, not UTC
+
+`CLAUDE.md` and earlier revisions of this file say "store UTC, display IST". **That is not
+what the application does**, and writing code against it produces datetimes that are
+silently wrong by 5h30m.
+
+Because `app.timezone` is `Asia/Kolkata`, Eloquent formats a datetime in IST on the way
+in and parses it as IST on the way out. The MySQL connection timezone is `+05:30` to
+match. Measured round trip:
+
+| Step | Value |
+|---|---|
+| Intended IST wall clock | `2026-12-05 18:00:00` |
+| Raw database column | `2026-12-05 18:00:00` |
+| Read back, formatted | `05-12-2026 18:00` |
+| Read back, ISO | `2026-12-05T18:00:00+05:30` |
+
+So the system is **self-consistent**, and the API's ISO fields carry `+05:30` — a client
+gets an unambiguous instant and needs no local knowledge. Nothing shipped is wrong.
+
+**The rule that follows: never convert a datetime before storing it.** `now()` and a
+Carbon instance in IST are already correct. Calling `->utc()` first writes the UTC wall
+clock into a column that will be read back as IST — 18:00 becomes 12:30, with no error
+anywhere. That shipped once, in the phase 5 day-before delivery reminder: every customer
+would have been reminded at lunchtime the day before.
+
+Whether storage *should* move to UTC is an open decision for the project owner, recorded
+in [`STATUS.md`](../STATUS.md). It would be a migration across every datetime column in
+the schema, so it is not a change to make in passing.
 
 ## Date formats
 

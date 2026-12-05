@@ -54,12 +54,18 @@ class ScheduleDeliveryReminderAction
         return $this->scheduled->schedule(
             NotificationEvent::DeliveryReminder,
             (int) $order->getKey(),
-            $sendAt->utc(),
+            $sendAt,
         );
     }
 
     /**
      * The day before the delivery date, at the configured IST hour.
+     *
+     * Returned in IST and stored as-is, because `app.timezone` is
+     * `Asia/Kolkata`: Eloquent writes and reads every datetime in that zone, so
+     * converting to UTC first would store 12:30 and have it read back as 12:30
+     * **IST** - the reminder would arrive at lunchtime. `due()` compares against
+     * `now()`, which is in the same zone, so the two agree.
      */
     private function sendAt(Order $order): CarbonImmutable
     {

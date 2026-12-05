@@ -1,4 +1,4 @@
-<x-admin.layout title="FLOREX admin" :queue-count="$awaitingConfirmation">
+<x-admin.layout title="FLOREX admin">
     <h1>Dashboard</h1>
     <p class="sub">Today at FLOREX.</p>
 

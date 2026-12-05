@@ -23,13 +23,27 @@ a log entry.
 
 ## Scheduled jobs
 
-| Job | Frequency | Purpose |
-|---|---|---|
-| `DispatchDueNotificationsAction` | every 5 min | Sends due reminders |
-| `ReconcilePaymentsAction` | hourly | Catches payments stuck in `created` |
-| `PruneAbandonedCartsAction` | daily | Removes expired carts |
-| `PruneStaleDeviceTokensAction` | weekly | Removes dead FCM tokens |
-| `RecalculateProductRatingsAction` | daily | Safety net for rating aggregates |
+| Job | Command | Frequency | Status |
+|---|---|---|---|
+| `DispatchDueNotificationsAction` | `florex:notifications:dispatch-due` | every 5 min | **live** |
+| `ReconcilePaymentsAction` | - | hourly | pending - blocked on Razorpay keys |
+| `PruneAbandonedCartsAction` | - | daily | pending |
+| `PruneStaleDeviceTokensAction` | - | weekly | superseded, see below |
+| `RecalculateProductRatingsAction` | - | daily | pending |
+
+`PruneStaleDeviceTokensAction` is no longer needed as a scheduled sweep.
+`FirebasePushSender` deletes tokens FCM reports unknown or invalid at the moment it is
+told, which is both sooner and more accurate than a weekly guess at which tokens are dead.
+
+### Where the schedule is registered
+
+In `NotificationsServiceProvider`, via `callAfterResolving(Schedule::class, ...)` - **not**
+in `bootstrap/app.php`. The schedule entry belongs with the module that owns the job, so
+Phase 5 stays self-contained and removable, and two sessions editing different modules
+never contend for the same file.
+
+`withoutOverlapping()` is not optional on the dispatcher: a slow tick overlapping the next
+one would dispatch the same due rows twice.
 
 ## Monitoring
 
@@ -45,11 +59,27 @@ Every queued notification carries an `idempotency_key` in `notification_logs`. A
 retry must not send a second SMS. Webhook processing is likewise keyed on the Razorpay
 `event_id`.
 
+The key is `event | recipient | order | channel`, claimed **before** the job is queued and
+enforced by a unique index, not by a read-then-write - two workers picking up the same
+retry would both pass an `exists()` check.
+
+One consequence worth knowing before you debug a `failed_jobs` entry that is not there: a
+notification channel that fails is **logged as failed and the job completes**. It is not
+retried, because the key is already claimed and a retry could never deliver anything. The
+place to look for a notification that did not arrive is the `notification_logs` row and its
+`error` column, not `failed_jobs`.
+
 ## Local
 
 ```
 php artisan queue:work
 php artisan schedule:work
+```
+
+To fire due reminders once, without waiting for a tick:
+
+```
+php artisan florex:notifications:dispatch-due
 ```
 
 ## Production

@@ -34,12 +34,29 @@ Operationally useful as a scheduler health check - a growing pile of overdue row
 
 ## Channel settings
 
-| Setting | Meaning |
-|---|---|
-| `notify.<event>.push` | Enable push for an event |
-| `notify.<event>.mail` | Enable email |
-| `notify.<event>.sms` | Enable SMS |
-| `notify.reminder_hour` | Hour, IST, the day-before reminder sends |
+**There are no per-channel settings. The template row's `is_active` flag *is* the switch.**
+
+This replaced a planned set of `notify.<event>.<channel>` settings. `notification_templates`
+is already unique on (`event`, `channel`), so a boolean per event per channel would have
+been a second source of truth for the same fact - and the two would eventually disagree,
+leaving a channel that is "enabled" with no copy to send or "disabled" with an active
+template. One flag, on the row that holds the words, cannot drift.
+
+So the templates screen above is also the channel matrix: the `active` column decides
+whether an event reaches that channel at all. Phase 5 seeds the documented default matrix
+as active rows; see [actions.md](actions.md).
+
+Two settings do exist, in Content's `settings` table under group `notifications`:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `notifications.reminder_hour` | `18` | Hour, **IST**, the day-before reminder sends |
+| `notifications.admin_alert_emails` | *(empty)* | Comma-separated operations recipients |
+
+`admin_alert_emails` ships empty and **must be filled in on install**, or no
+confirmation-queue alert is sent. It needs to be prominent on the screen rather than a
+quiet blank field: an unconfigured value means staff find out an order is waiting only by
+opening the confirmation queue.
 
 SMS provider and Firebase credentials live in `.env`, not here. The screen shows only
 whether each channel is configured.

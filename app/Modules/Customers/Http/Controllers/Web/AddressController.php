@@ -10,9 +10,11 @@ use Florex\Customers\Actions\ListAddressesAction;
 use Florex\Customers\Actions\SetDefaultAddressAction;
 use Florex\Customers\Actions\UpdateAddressAction;
 use Florex\Customers\Http\Requests\Web\AddressRequest;
+use Florex\Customers\Models\Address;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The customer's address book.
@@ -36,6 +38,32 @@ class AddressController
         $createAddress->handle($request->user()->id, $request->addressAttributes());
 
         return $this->backToBook('Address saved.');
+    }
+
+    /**
+     * The edit screen for one saved address.
+     *
+     * The address is picked out of the customer's own address book rather than
+     * fetched by id: `ListAddressesAction` has already scoped the collection
+     * to the authenticated user, so an id belonging to someone else is simply
+     * not in it and 404s. That makes the scoping structural - there is no
+     * lookup here to forget to scope.
+     *
+     * It is a screen of its own rather than a form on the book so that one
+     * failed submission cannot repopulate every other address's form from the
+     * shared `old()` input and the shared error bag.
+     */
+    public function edit(int $address, Request $request, ListAddressesAction $listAddresses): View
+    {
+        $saved = $listAddresses->handle($request->user()->id)->firstWhere('id', $address);
+
+        if (! $saved instanceof Address) {
+            throw new NotFoundHttpException;
+        }
+
+        return view('storefront.account.address-edit', [
+            'address' => $saved,
+        ]);
     }
 
     public function update(

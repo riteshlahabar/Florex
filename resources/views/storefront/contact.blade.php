@@ -13,10 +13,6 @@
     <section class="section">
         <div class="container contact-layout">
             <div class="contact-main">
-                @if (session('status'))
-                    <p class="flash-status" role="status">{{ session('status') }}</p>
-                @endif
-
                 <x-form.error-summary />
 
                 <form method="post" action="{{ route('contact.store') }}">

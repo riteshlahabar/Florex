@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Orders\Models;
 
 use App\Support\Casts\MoneyCast;
+use Florex\Admin\Models\AdminUser;
 use Florex\Customers\Models\User;
 use Florex\Delivery\Models\DeliverySlot;
 use Florex\Offers\Models\Coupon;
@@ -94,15 +95,21 @@ class Order extends Model
         return $this->belongsTo(Coupon::class);
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * Staff, not a customer. Rule 5 is a FLOREX decision, so these columns hold
+     * `admin_users` ids - pointing them at `users` resolves to whichever
+     * customer happens to share the id, which is wrong without being empty.
+     *
+     * @return BelongsTo<AdminUser, $this>
+     */
     public function confirmedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'confirmed_by');
+        return $this->belongsTo(AdminUser::class, 'confirmed_by');
     }
 
-    /** @return BelongsTo<User, $this> */
+    /** @return BelongsTo<AdminUser, $this> */
     public function rejectedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'rejected_by');
+        return $this->belongsTo(AdminUser::class, 'rejected_by');
     }
 }

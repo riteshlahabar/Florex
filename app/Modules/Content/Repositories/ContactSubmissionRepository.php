@@ -31,4 +31,12 @@ class ContactSubmissionRepository
             ->orderBy('created_at')
             ->paginate($perPage);
     }
+
+    /**
+     * For the sidebar badge: how many enquiries nobody has picked up.
+     */
+    public function countByStatus(ContactSubmissionStatus $status): int
+    {
+        return ContactSubmission::query()->where('status', $status)->count();
+    }
 }

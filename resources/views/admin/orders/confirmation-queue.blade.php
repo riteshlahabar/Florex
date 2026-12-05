@@ -1,4 +1,4 @@
-<x-admin.layout title="Confirmation queue" :queue-count="$orders->total()">
+<x-admin.layout title="Confirmation queue">
     <h1>Confirmation queue</h1>
     <p class="sub">
         {{ $orders->total() }} {{ Str::plural('order', $orders->total()) }} awaiting confirmation.

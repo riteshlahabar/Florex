@@ -5,8 +5,28 @@ declare(strict_types=1);
 namespace Florex\Catalog\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
+use Florex\Catalog\Http\Livewire\Admin\CategoriesTable;
+use Florex\Catalog\Http\Livewire\Admin\ColoursTable;
+use Florex\Catalog\Http\Livewire\Admin\ProductsTable;
+use Livewire\Livewire;
 
 class CatalogServiceProvider extends ModuleServiceProvider
 {
     protected string $module = 'Catalog';
+
+    /**
+     * Livewire's own discovery looks in `app/Livewire`, which does not exist
+     * here - components live inside their module, so each module registers its
+     * own by name. The name is also what the Blade tag uses
+     * (`<livewire:admin.catalog.colours-table />`), so it is namespaced by
+     * surface and module rather than being a bare class name.
+     */
+    public function boot(): void
+    {
+        parent::boot();
+
+        Livewire::component('admin.catalog.categories-table', CategoriesTable::class);
+        Livewire::component('admin.catalog.colours-table', ColoursTable::class);
+        Livewire::component('admin.catalog.products-table', ProductsTable::class);
+    }
 }

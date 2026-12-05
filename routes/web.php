@@ -96,6 +96,7 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::controller(AddressController::class)->group(function (): void {
         Route::get('/addresses', 'index')->name('addresses');
         Route::post('/addresses', 'store')->name('addresses.store');
+        Route::get('/addresses/{address}/edit', 'edit')->name('addresses.edit');
         Route::patch('/addresses/{address}', 'update')->name('addresses.update');
         Route::patch('/addresses/{address}/default', 'makeDefault')->name('addresses.default');
         Route::delete('/addresses/{address}', 'destroy')->name('addresses.destroy');

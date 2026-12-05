@@ -33,6 +33,7 @@ rule 5.
 | `pages/dashboard.html` | `/account` | `account.dashboard` | `storefront.account.dashboard` |
 | `pages/profile.html` | `/account/profile` | `account.profile` | `storefront.account.profile` |
 | `pages/addresses.html` | `/account/addresses` | `account.addresses` | `storefront.account.addresses` |
+| new | `/account/addresses/{address}/edit` | `account.addresses.edit` | `storefront.account.address-edit` |
 | `pages/wishlist.html` | `/account/wishlist` | `account.wishlist` | `storefront.account.wishlist` |
 | `pages/my-orders.html` | `/account/orders` | `account.orders.index` | `storefront.account.orders.index` |
 | `pages/order-details.html` | `/account/orders/{orderNumber}` | `account.orders.show` | `storefront.account.orders.show` |
@@ -77,10 +78,17 @@ There is no category index page. The prototype had none: its category tiles link
 straight into the shop. Categories are reachable through `/category/{slug}`, the home
 page's `category_grid` section and the shop sidebar.
 
-This is worth stating because the **seeded header and footer menus both link to
-`/categories`, which 404s** — the one broken link on a fresh install. Reported to Phase 1;
-the fix is in `ContentMenusSeeder` (point it at `/shop`), not in a new route, unless the
-client actually wants a category index.
+This mattered because the seeded header and footer menus both used to link to
+`/categories`, which 404'd — the one broken link on a fresh install. **Fixed**:
+`ContentMenusSeeder` now points both "Categories" items at `/shop`. The fix belonged in
+the seeder rather than in a new route, because the prototype had no such page and
+`CLAUDE.md` forbids speculative code; if the client ever asks for a category index it
+becomes a real route and the menu row follows it.
+
+`SeededMenusHaveNoDeadLinksTest` guards this by **requesting** every seeded menu URL. An
+earlier version matched them against the route table instead and passed with the dead link
+in place — `/categories` matched the `/{slug}` catch-all perfectly well and still 404'd,
+because no `categories` row exists in `pages`.
 
 ## Dropped
 
@@ -89,8 +97,109 @@ client actually wants a category index.
 | `pages/all-pages.html` | Prototype navigation index |
 | `pages/approval-status.html` | The approval workflow was removed |
 
+## Write routes
+
+The pages above are the GET surface. These are the writes, each backed by a Form Request
+under `Http/Requests/Web/` with per-field messages.
+
+| Route | Name | Form Request |
+|---|---|---|
+| `POST /cart` | `cart.store` | `AddToCartRequest` |
+| `PATCH /cart/{item}` | `cart.update` | `UpdateCartItemRequest` |
+| `DELETE /cart/{item}` | `cart.destroy` | — |
+| `POST /login` | `login.store` | `SendOtpRequest` |
+| `POST /login/verify` | `login.confirm` | `VerifyOtpRequest` |
+| `POST /logout` | `logout` | — |
+| `PATCH /account/profile` | `account.profile.update` | `UpdateProfileRequest` |
+| `POST /account/addresses` | `account.addresses.store` | `AddressRequest` |
+| `GET /account/addresses/{address}/edit` | `account.addresses.edit` | — |
+| `PATCH /account/addresses/{address}` | `account.addresses.update` | `AddressRequest` |
+| `PATCH /account/addresses/{address}/default` | `account.addresses.default` | — |
+| `DELETE /account/addresses/{address}` | `account.addresses.destroy` | — |
+| `POST /account/wishlist` | `account.wishlist.store` | `WishlistRequest` |
+| `DELETE /account/wishlist/{product}` | `account.wishlist.destroy` | — |
+| `POST /account/orders/{orderNumber}/cancel` | `account.orders.cancel` | — |
+| `POST /contact` | `contact.store` | `ContactRequest` (throttled `6,1`) |
+
+`POST /checkout` is deliberately absent: an order must never exist without a
+server-verified payment, so placing one waits on the Razorpay keys (business rule 3).
+
+### Reserved first segments
+
+The `/{slug}` catch-all excludes `admin` in its `where` constraint. "Registered last so it
+never shadows a real route" protects routes *above* it in the same file — route files
+loaded **after** `routes/web.php` lose to it instead. `routes/admin.php` is loaded from the
+`then:` callback in `bootstrap/app.php`, so `/admin` resolved to the CMS page controller and
+404'd as "no such page" with `admin.home` unreachable behind it. A new top-level surface on
+its own route file has to be added to that exclusion.
+
 ## Form pages and validation
 
 `/checkout`, `/contact`, `/account/profile`, `/account/addresses`, `/login` all follow the
 standard: red asterisk on required fields, per-field messages, and scroll-to-and-highlight
 the first invalid field with its message inline.
+
+The inline message carries `id="{field}-error"` and the control points at it with
+`aria-describedby`, so a screen reader reads the message rather than only announcing
+"invalid". All three control components — `x-form.input`, `x-form.select`,
+`x-form.textarea` — build that attribute from the same shape; it is asserted in
+`FormStandardRenderingTest`.
+
+**Editing an address is its own screen**, not a form inside the address book. `old()` and
+the error bag are per request, not per form, so a failed submit on a book holding three
+addresses would repopulate all three forms with the values that failed and mark the same
+field invalid in each. A separate screen needs no named error bags to avoid that.
+
+`AddressRequest::addressAttributes()` leaves an **absent field absent** rather than
+defaulting it. An unchecked checkbox sends nothing, and `UpdateAddressAction` writes
+whatever it is handed — so defaulting `is_default` to `false` meant editing the default
+address demoted it, leaving the customer with no default at all. It also diverged from the
+API's `StoreAddressRequest`, which has always used `array_intersect_key`, so the same edit
+behaved differently on the two clients. Both now intersect: omitted means unchanged.
+Promoting an address is `SetDefaultAddressAction`'s job; demoting one happens by promoting
+another, in the same transaction.
+
+The edit screen therefore shows the default address a statement rather than a checkbox —
+there is nothing for the control to do. Guarded by
+`AddressScopingTest::test_editing_the_default_address_leaves_it_the_default`, which posts
+the payload **scraped out of the rendered page** rather than hand-writing one: a
+hand-written payload carrying `is_default => 1` passes whatever the form actually renders.
+
+## Tests
+
+`tests/Feature/Storefront/` — see [components.md](components.md) for the component
+breakdown.
+
+| File | Subject |
+|---|---|
+| `StorefrontTestCase` | Base: `withoutVite()`, `signIn()`, `setSettings()`, `seedStorefront()` |
+| `RouteSmokeTest` | Every GET route against the seeded install, guest redirects, plus the completeness guard |
+| `RouteResolutionTest` | Which route claims a URL, and what counts as missing: catch-all ordering, reserved segments, 404s |
+| `AddressScopingTest` | IDOR on `/account/addresses/{address}` — every verb |
+| `OrderScopingTest` | IDOR on `/account/orders/{orderNumber}` and `/order/{n}/success` |
+| `CartItemScopingTest` | IDOR on `/cart/{item}` — guest-token and user-id ownership |
+| `WishlistScopingTest` | Scoping on `/account/wishlist/{product}` |
+| `FormValidationMessagesTest` | Exact per-field wording for all eight Form Requests |
+| `FormStandardRenderingTest` | The red asterisk, the inline message, `data-invalid`, the error summary, the aria association |
+| `FormRequestAccessorNamesTest` | No accessor silently overrides an inherited Request method |
+| `FlashMessagesAreSeenTest` | Every write confirmation reaches the page the customer lands on |
+| `EveryWriteRouteIsReachableTest` | Every write route is pointed at by a form in a view |
+| `CartJourneyTest` | The order journey driven through the rendered forms, not by posting |
+| `BrowserShapedPayloadsTest` | Writes driven with the string types a browser actually sends |
+| `RenderedFormsMatchTheirRoutesTest` | Every rendered form resolves to its route on the verb it submits |
+| `OrderSuccessIsNotConfirmationTest` | Business rule 5 on the order-received page |
+| `ApprovedReviewsRenderTest` | The review branches of the product page and home testimonials |
+| `DateDisplayConventionTest` | `dd-mm-yyyy`, `dd-mm-yyyy HH:mm`, and the IST wall clock the customer booked |
+| `CheckoutPageTest` | The checkout screen composing: cart lines, notices, payment methods, address book |
+| `CheckoutDeliveryChargeTest` | What delivery charge is quoted, and against which address |
+| `CheckoutDeliveryDatesTest` | Business rule 1 as rendered: lead time, advance window, blackouts, no-slot |
+
+Two conventions worth keeping:
+
+- **Vite is off** in `StorefrontTestCase`. `/public/build` is gitignored, so a checkout
+  that has not run `npm run build` would fail every view test on a missing manifest — a
+  failure about bundling rather than about the route under test.
+- **Only `RouteSmokeTest` seeds.** Its subject *is* the seeded install. Every other suite
+  states the rows it needs, so a changed seed value cannot quietly change what a test
+  proves — and the rule-5 tests use sentinel setting values for exactly that reason, since
+  the copy they assert on is admin-editable.

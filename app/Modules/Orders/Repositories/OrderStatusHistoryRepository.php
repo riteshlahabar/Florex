@@ -49,7 +49,11 @@ class OrderStatusHistoryRepository
     public function timeline(Order $order): Collection
     {
         return $order->statusHistory()
-            ->with('changedBy')
+            // The actor is deliberately NOT loaded. This timeline feeds the
+            // customer's own order tracking, and a customer has no business
+            // knowing which member of staff touched their order. An admin audit
+            // view that does need it calls OrderStatusHistory::actor() per row.
+
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();

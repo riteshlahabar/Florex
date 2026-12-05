@@ -78,7 +78,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            return back()
+            // The fallback matters: `back()` defaults to `/` when there is no
+            // referer, which would bounce a member of staff out of the panel
+            // and onto the customer storefront, carrying an error message they
+            // would then see on a shop page.
+            $fallback = $request->is('admin*') ? route('admin.dashboard') : '/';
+
+            return back(fallback: $fallback)
                 ->withInput()
                 ->withErrors([$e->field() ?? 'rule' => $e->getMessage()]);
         });

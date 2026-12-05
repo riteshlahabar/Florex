@@ -2,76 +2,189 @@
 
 ## Customer event map
 
-| Event | Push | Email | SMS |
-|---|---|---|---|
-| `order.placed` - awaiting confirmation | yes | yes | yes |
-| `order.confirmed` - rule 5 acceptance | yes | yes | yes |
-| `order.rejected` - plus refund | yes | yes | yes |
-| `payment.success` | yes | yes | no |
-| `payment.failed` | yes | yes | no |
-| `delivery.reminder` - day before | yes | no | yes |
-| `order.out_for_delivery` | yes | no | yes |
-| `order.delivered` | yes | yes | no |
-| `order.cancelled` | yes | yes | yes |
-| `refund.processed` | yes | yes | yes |
-| `review.request` - after delivery | yes | no | no |
-| `offer.campaign` | yes | yes | no |
+| Event | In-app | Push | Email | SMS |
+|---|---|---|---|---|
+| `order.placed` - awaiting confirmation | yes | yes | yes | yes |
+| `order.confirmed` - rule 5 acceptance | yes | yes | yes | yes |
+| `order.rejected` - plus refund | yes | yes | yes | yes |
+| `order.cancelled` | yes | yes | yes | yes |
+| `refund.processed` | yes | yes | yes | yes |
+| `payment.success` | yes | yes | yes | no |
+| `payment.failed` | yes | yes | yes | no |
+| `delivery.reminder` - day before | yes | yes | no | yes |
+| `order.out_for_delivery` | yes | yes | no | yes |
+| `order.delivered` | yes | yes | yes | no |
+| `review.request` - after delivery | yes | yes | no | no |
+| `offer.campaign` | no | yes | yes | no |
 
-Channel choice per event is **admin-configurable** - the table is the seeded default, not
-hardcoded.
+Declared on `Enums\NotificationEvent::defaultChannels()` and seeded from there by
+`NotificationTemplateSeeder`, so the table and the seeder cannot disagree.
+
+**This is the seeded default, not the live rule.** What actually fires is the set of
+**active `notification_templates` rows** for the event: the admin turns a channel off by
+deactivating its row. There is no channel matrix in code to override it.
+
+Customer events all include the in-app centre, because it is the one place a customer can
+go back and re-read what they were told.
 
 ## Admin alerts
 
-`order.awaiting_confirmation`, `payment.received`, `slot.near_capacity`,
-`stock.low`, `review.pending`, `contact.submitted`.
+`admin.order.awaiting_confirmation`, `admin.payment.received`,
+`admin.slot.near_capacity`, `admin.stock.low`, `admin.review.pending`,
+`admin.contact.submitted`.
 
-The confirmation-queue alert matters most: an unattended queue means paying customers
-waiting.
+Mail only. FLOREX staff are not customers - they have no registered handset and no in-app
+centre - so mail is the only channel the matrix enables for an `admin.` event.
+
+The confirmation-queue alert matters most: rule 5 means a paid order is not a sale until a
+human accepts it, so an unattended queue is paying customers waiting.
+
+**Wired today:** `admin.order.awaiting_confirmation`, off `Orders\Events\OrderAwaitingConfirmation`.
+
+**Not yet wired:** the other five. Each needs an event raised by a module this phase does
+not own - Payments (blocked on Razorpay keys), Delivery, Catalog, Content. The alert
+mechanism, templates and recipients are all in place; each needs one `Event::listen` once
+its event exists.
 
 ## `SendNotificationAction`
 
-The single entry point. Input: event, recipient, context.
+The single entry point. Every listener, the scheduler and the admin arrive here.
 
-1. Build an `idempotency_key` from event, recipient and order
-2. Skip if a `notification_logs` row already exists for that key - this is what makes a
-   queue retry safe
-3. Resolve the enabled channels for the event
-4. Render the `notification_templates` row per channel with merge variables
-5. Dispatch to each channel driver on a queue
-6. Log the result per channel
+1. Resolve the channels for the event and recipient (`ResolveChannelsAction`)
+2. Claim an `idempotency_key` per channel - an already-logged send is skipped, which is
+   what makes a queue retry safe
+3. Queue **one job per channel**
+
+**One job per channel, not one job for all of them.** A bounced email must not stop the
+SMS, and a single job that threw halfway would, on retry, re-send the channels that had
+already succeeded.
+
+Nothing is sent inline: a customer paying must never wait on an SMS gateway.
+
+Rendering happens inside the job, not here, so an admin editing a template between queue
+and send gets their new words.
+
+## `ResolveChannelsAction`
+
+Two gates, in this order:
+
+1. **An active template row** - channel choice per event is admin-editable.
+2. **The customer's promotional opt-ins**, and only for promotional events.
+
+`offer.campaign` is the only promotional event. Transactional notifications concern money
+the customer has already paid, so an opt-out can never suppress one - that asymmetry is
+why the check lives here and not inside the template lookup.
+
+## `RenderTemplateAction`
+
+Merges `{{ variable }}` into the template. An unknown variable renders **empty rather than
+throwing**: a typo an admin leaves in a template must never abort an order confirmation.
+
+Variables for order events come from `Support\OrderNotificationContext::variables()` -
+`order_number`, `customer_name`, `recipient_name`, `delivery_date`, `delivery_slot`,
+`total`, `pincode`, `full_address`, `status`, plus `reason` on rejection and cancellation.
+Dates arrive `dd-mm-yyyy` in IST and money already formatted, so a template never does
+either itself.
 
 ## `ScheduleDeliveryReminderAction`
 
 Called on `OrderConfirmed`. Writes a `scheduled_notifications` row for the day before
-`delivery_date`, at an admin-configured hour, in **IST**.
+`delivery_date`, at `notifications.reminder_hour` in **IST**.
+
+Confirmation is the right moment: at placement it would need cancelling for every rejected
+order, and any later it would miss orders confirmed close to their delivery date.
+
+Idempotent on (event, order), so confirming twice does not schedule two reminders. A
+delivery so close that the day-before moment has already passed gets **no** reminder
+rather than an immediate one.
 
 ## `CancelScheduledNotificationsAction`
 
-Called on order cancellation or rejection. Marks pending reminders cancelled, so a
+Called on order cancellation and rejection. Marks pending reminders cancelled, so a
 cancelled order never reminds anyone.
 
 ## `DispatchDueNotificationsAction`
 
-Scheduled, runs every few minutes. Picks up `scheduled_notifications` where `send_at` has
-passed and `sent_at` and `cancelled_at` are null, then hands each to
-`SendNotificationAction`.
+Scheduled, every five minutes. Picks up rows where `send_at` has passed and `sent_at` and
+`cancelled_at` are null, then hands each to `SendNotificationAction`. Batched at 200 a
+tick, so a scheduler that was down overnight cannot load every pending row into one
+process.
+
+A row is marked sent whether or not it was still appropriate to send, and an order that
+left a deliverable state is skipped - cancellation racing a long queue run is exactly what
+that second guard is for. Reminding somebody about an order FLOREX is no longer going to
+deliver is worse than not reminding them.
 
 **If the scheduler is not running, reminders silently never send.** See
 [queues-scheduler.md](../../07-operations/queues-scheduler.md).
 
-## `RenderTemplateAction`
+## `SendAdminAlertAction`
 
-Merges variables into a template. Available variables per event are documented in the
-admin screen. An unknown variable renders empty rather than throwing - a content mistake
-must not break an order confirmation.
+Raises an operations alert to every address in `notifications.admin_alert_emails`.
+Malformed and duplicated addresses are dropped. No configured address means no alert, and
+that is a configuration gap rather than an error - the order itself is unaffected.
+
+Recipients are a setting rather than a role on a user table, so the alert keeps working
+however staff accounts end up modelled.
+
+## Notification-centre Actions
+
+`ListNotificationsAction` · `CountUnreadNotificationsAction` ·
+`MarkNotificationReadAction` · `MarkAllNotificationsReadAction` ·
+`DeleteNotificationAction` · `GetNotificationPreferencesAction` ·
+`UpdateNotificationPreferencesAction`.
+
+The two that take an id are the IDOR surface: both resolve through the caller-scoped
+repository and raise `ModelNotFoundException` for somebody else's row, so the API answers
+**404, not 403**.
 
 ## Channel drivers
 
-`FcmChannel`, `MailChannel`, `SmsChannel`, `DatabaseChannel` - each behind a
-`NotificationChannel` interface.
+`DatabaseChannel`, `FcmChannel`, `MailChannel`, `SmsChannel` - each implementing
+`Contracts\NotificationChannelDriver`, resolved by `Channels\ChannelRegistry`.
 
-A failed channel is logged and does not abort the others: a bounced email must not stop
-the SMS.
+A failed channel is logged and does not abort the others. The driver **throws** and
+`SendNotificationOnChannelJob` catches it: letting it bubble would retry a send whose
+idempotency key is already claimed, which could never deliver anything and would only fill
+`failed_jobs` with work that cannot succeed.
 
-WhatsApp is out of scope, but a `WhatsAppChannel` implementing the same interface is the
-only change needed later.
+Email and a registered handset are both optional on a FLOREX account - the phone is the
+identity - so "no email address" and "no registered device" are ordinary logged failures,
+not bugs.
+
+Two transports sit behind their own interfaces so the channels stay testable and the real
+providers drop in without touching notification logic:
+
+| Contract | Implementations |
+|---|---|
+| `Contracts\SmsGateway` | `LogSmsGateway` (default; DLT/TRAI registration outstanding) |
+| `Contracts\PushSender` | `FirebasePushSender`, `LogPushSender` (no credentials present) |
+
+`FirebasePushSender` **deletes** tokens FCM reports unknown or invalid: a wiped or
+reinstalled handset would otherwise keep its row forever and every later send to that
+customer would report a failure that is not one. A partial multicast failure is still a
+success - if one of three phones took the push, the customer was told.
+
+WhatsApp is out of scope. Adding it later is one enum case, one driver and one
+registration; nothing in `SendNotificationAction`, the job or any listener changes.
+
+## Listeners
+
+| Event | Listener | Also does |
+|---|---|---|
+| `OrderAwaitingConfirmation` | `NotifyOrderAwaitingConfirmation` | raises the confirmation-queue alert |
+| `OrderConfirmed` | `NotifyOrderConfirmed` | schedules the day-before reminder |
+| `OrderRejected` | `NotifyOrderRejected` | cancels pending reminders |
+| `OrderCancelled` | `NotifyOrderCancelled` | cancels pending reminders |
+| `OrderStatusAdvanced` | `NotifyOrderStatusAdvanced` | asks for a review on delivery |
+
+Registered in `NotificationsServiceProvider`. One listener per event, each with one reason
+to change.
+
+`OrderStatusAdvanced` notifies only `out_for_delivery` and `delivered`. `preparing`
+deliberately does not: it changes nothing the customer can act on, and a message per
+internal step trains people to ignore the ones that matter.
+
+None of these resolves *who* changed the order, so the Phase 4 split of staff into
+`admin_users` - which made `changed_by` ambiguous without `changed_by_type` - does not
+reach them.
