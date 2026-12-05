@@ -134,8 +134,19 @@ should reuse it rather than invent a second convention.**
 
 Used where interactivity needs server state:
 
-`ShopFilters` · `CartManager` · `CheckoutForm` (PIN check, date and slot availability,
-coupon) · `WishlistToggle` · `AddressBook` · `OtpLogin`.
+| Component | Status | Behaviour |
+|---|---|---|
+| `CartManager` | live | quantity steppers and remove, inline |
+| `WishlistToggle` | live | heart toggle |
+| `CheckoutForm` | live | delivery date picker; time slots swap with the date, sold-out slots disabled |
+| `ShopFilters` | live | each change navigates to the filtered URL (q and sort carried, page dropped) |
+| `AddressBook` | not built | server-rendered address screens cover it |
+| `OtpLogin` | waiting | needs the Firebase credentials |
+
+Every live component renders inside a plain form, so it still works with JS off.
+Livewire public properties hold arrays, not model collections: name them differently
+from the props passed in (e.g. `categoryOptions`), or Livewire assigns the raw
+collection to the typed property before `mount()` runs.
 
 Plain JS from the prototype is kept for purely visual behaviour - sliders, galleries,
 accordions.

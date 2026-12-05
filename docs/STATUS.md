@@ -15,9 +15,9 @@ Last updated: **05-12-2026**
 | 0 | Groundwork | `[x]` completed |
 | 1 | Schema + domain Actions | `[x]` completed — suite green at 360 tests |
 | 2 | API v1 | `[~]` 55 endpoints live — only Razorpay left, blocked on client keys |
-| 3 | Storefront Blade | `[~]` 38 routes, 16 controllers, 45 views, 130 tests; Livewire blocked, cart badge open |
-| 4 | Cuba admin | `[x]` every screen live with import/export, Cuba skin built through Vite |
-| 5 | Notifications | `[~]` all four channels, 7 API endpoints and the day-before reminder live; 5 of 6 admin alerts await events in other modules |
+| 3 | Storefront Blade | `[~]` every page on the FLOREX prototype markup; 4 of 6 Livewire components live; ordering waits on Razorpay |
+| 4 | Cuba admin | `[x]` every screen live with import/export, on Cuba's own layout, sidebar and SCSS |
+| 5 | Notifications | `[~]` all four channels, 7 API endpoints and the day-before reminder live; 4 of 6 admin alerts wired, `payment.received` (Razorpay) and `stock.low` (no stock column) left |
 
 ---
 
@@ -435,9 +435,20 @@ order must reach `awaiting_confirmation` even if the browser never came back.
 - [x] Form UX: red `*`, per-field messages, scroll to first invalid
 - [x] Address editing — the `PATCH /addresses/{address}` route had no UI; now has `/edit`
 - [x] **Automated tests** — `tests/Feature/Storefront/**`, 130 tests over 20 files plus two base cases and a shared concern
-- [ ] Six Livewire components — **blocked**, see below
+- [~] Livewire components (05-12-2026) — `CartManager`, `WishlistToggle`, `CheckoutForm`
+      (slots swap with the date) and `ShopFilters` (navigates to the filtered URL) are live,
+      each with a no-JS fallback. `OtpLogin` waits on the Firebase credentials; `AddressBook`
+      is not built — the server-rendered address screens cover it
+- [x] **Every page re-templated on the FLOREX prototype markup** (05-12-2026): account,
+      orders, cart, checkout, order received, product, shop, category, search, login/verify,
+      CMS pages, contact, FAQ, offers. Seeded CMS bodies use the prototype blocks; re-run
+      `ContentPagesSeeder` on an existing database to pick them up. Deliberate deviations:
+      order-received wording (rule 5), phone-OTP-only login, pay button disabled until
+      Razorpay, no newsletter/blog blocks (no requirement)
+- [x] FAQ home section type (`faq_list`)
 - [x] Cart badge — `CountCartItemsAction` + `CartCountComposer` (05-12-2026)
-- [ ] Content cache invalidation on admin save (Phase 4 owns the admin write side)
+- [x] Content cache invalidation on admin save — verified: every admin Save action and
+      importer calls the content cache's `forget()`
 
 ### Tests — the gap this phase shipped with
 
@@ -759,8 +770,8 @@ render — there are no approved reviews on a fresh install.
 
 ### Blocked
 
-- **`composer require livewire/livewire` was denied by the Phase 3 session's permission
-  policy.** Livewire is a locked decision in `CLAUDE.md` and six components need it:
+- ~~**`composer require livewire/livewire` was denied.**~~ Resolved: Livewire v4 is installed
+  and four components are live (see above). Original note: Livewire is a locked decision in `CLAUDE.md` and six components need it:
   `ShopFilters`, `CartManager`, `CheckoutForm`, `WishlistToggle`, `AddressBook`,
   `OtpLogin`. Needs an explicit approval from the project owner. Nothing was worked around:
   every screen above has a working server-rendered path (GET filter form, GET PIN check,
@@ -898,6 +909,11 @@ away. Written up at the foot of the chrome section in
       demo image. `_florex.scss` maps the panel's own classes onto Cuba's palette, with
       the FLOREX brand colour in place of Cuba's purple; the inline `<x-admin.styles>`
       block is gone. Tests run `withoutVite()` from the base TestCase.
+- [x] **Cuba's own layout** (05-12-2026): `page-wrapper` / `page-header` / sidebar /
+      `page-body` / footer markup and Cuba's JS (sidebar menu, simplebar, feather) from
+      `public/admin/cuba`; Cuba's layout, header, sidebar, footer and responsive SCSS now
+      compiled in. Sidebar icons come from Cuba's SVG sprite (an `icon` per nav item,
+      every one checked against the sprite in `AdminNavigationTest`)
 - [x] Sidebar rebuilt to the FLOREX menu (`config/admin-nav.php`): Dashboard, Orders,
       Catalogue, Customers, Promotions, Delivery, Content — each item gated by its ability
 - [x] Admin auth + roles; new `customers.manage` ability (Super admin, Manager)
@@ -1094,7 +1110,7 @@ Delivered:
 
 ### Blocked
 
-- **The Cuba skin.** `Cuba design/laravel.zip` (146 MB) is still unextracted. Its SCSS
+- ~~**The Cuba skin.**~~ Resolved — see the Cuba skin and layout lines above. Original note: `Cuba design/laravel.zip` (146 MB) is still unextracted. Its SCSS
   (`starter-kit/public/assets/scss`) needs the `sass` npm package to compile, which
   `package.json` does not have; adding it needs the owner's approval. The alternative is
   Cuba's precompiled `assets/css/style.css` (2.4 MB) plus `vendors/bootstrap.css`, which
@@ -1123,9 +1139,12 @@ Delivered:
 - [x] Transactional events: placed, confirmed, rejected + refund, payment, out for
       delivery, delivered, cancelled, review request
 - [x] **Scheduled day-before delivery reminder**
-- [~] Admin alerts — the mechanism, templates and recipients are live; the
-      **confirmation-queue alert is wired**, the other five wait on events in modules this
-      phase does not own
+- [~] Admin alerts — four of six wired (05-12-2026): confirmation queue, review pending
+      (`Catalog\Events\ReviewSubmitted`), contact submitted
+      (`Content\Events\ContactFormSubmitted`) and slot near capacity
+      (`Delivery\Events\SlotNearCapacity`, fired once when a booking crosses
+      `delivery.near_full_percent`). Left: `payment.received` (Razorpay) and `stock.low`
+      (variants have no stock column; adding one is a schema decision for the owner)
 - [x] Queue worker + scheduler configured
 - [x] **The 9 notification-centre API endpoints Phase 2 listed as not built** — 7 under
       `/notifications` plus the 2 `/devices` ones, which Phase 2 had already shipped in the
@@ -1210,10 +1229,9 @@ and its `error` column.
 | Alert | Needs |
 |---|---|
 | `admin.payment.received` | a Payments event — blocked on Razorpay keys |
-| `admin.slot.near_capacity` | a Delivery event when a slot counter crosses a threshold |
-| `admin.stock.low` | a Catalog event on variant stock |
-| `admin.review.pending` | a Catalog event on review submission |
-| `admin.contact.submitted` | a Content event on the contact form |
+| `admin.stock.low` | a stock column on variants, then a Catalog event — not in the schema |
+
+`slot.near_capacity`, `review.pending` and `contact.submitted` were wired 05-12-2026.
 
 Each is one `Event::listen` in `NotificationsServiceProvider` once its event exists. The
 templates are already seeded and the recipients already resolve, so none of them needs

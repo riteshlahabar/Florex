@@ -39,12 +39,22 @@ centre - so mail is the only channel the matrix enables for an `admin.` event.
 The confirmation-queue alert matters most: rule 5 means a paid order is not a sale until a
 human accepts it, so an unattended queue is paying customers waiting.
 
-**Wired today:** `admin.order.awaiting_confirmation`, off `Orders\Events\OrderAwaitingConfirmation`.
+**Wired today:**
 
-**Not yet wired:** the other five. Each needs an event raised by a module this phase does
-not own - Payments (blocked on Razorpay keys), Delivery, Catalog, Content. The alert
-mechanism, templates and recipients are all in place; each needs one `Event::listen` once
-its event exists.
+| Alert | Event | Listener |
+|---|---|---|
+| `admin.order.awaiting_confirmation` | `Orders\Events\OrderAwaitingConfirmation` | existing |
+| `admin.review.pending` | `Catalog\Events\ReviewSubmitted` | `NotifyAdminReviewPending` |
+| `admin.contact.submitted` | `Content\Events\ContactFormSubmitted` | `NotifyAdminContactSubmitted` |
+| `admin.slot.near_capacity` | `Delivery\Events\SlotNearCapacity` | `NotifyAdminSlotNearCapacity` |
+
+All events dispatch after commit. The slot event fires only on the booking that crosses
+`delivery.near_full_percent`, not on every booking after it. Alerts that can repeat for
+one order (review, contact, slot) pass a `reference` to `SendAdminAlertAction`, which is
+appended to the idempotency key so the second review is not swallowed as a duplicate.
+
+**Not yet wired:** `admin.payment.received` (needs Razorpay) and `admin.stock.low`
+(variants have no stock column).
 
 ## `SendNotificationAction`
 
