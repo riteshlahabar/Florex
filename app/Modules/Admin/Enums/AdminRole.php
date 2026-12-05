@@ -48,6 +48,7 @@ enum AdminRole: string
                 AdminAbility::ManageOffers,
                 AdminAbility::ManageContent,
                 AdminAbility::ViewCustomers,
+                AdminAbility::ManageCustomers,
             ],
 
             // Deliberately narrow: the confirmation queue, orders and the

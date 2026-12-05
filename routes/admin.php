@@ -208,5 +208,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         require __DIR__.'/admin/content.php';
         require __DIR__.'/admin/offers.php';
+        require __DIR__.'/admin/customers.php';
     });
 });

@@ -6,6 +6,7 @@ namespace Florex\Content\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Content\Http\Livewire\Admin\BannersTable;
+use Florex\Content\Http\Livewire\Admin\ContactSubmissionsTable;
 use Florex\Content\Http\Livewire\Admin\FaqsTable;
 use Florex\Content\Http\Livewire\Admin\HomeSectionsTable;
 use Florex\Content\Http\Livewire\Admin\MediaTable;
@@ -39,5 +40,7 @@ class ContentServiceProvider extends ModuleServiceProvider
         Livewire::component('admin.content.home-sections-table', HomeSectionsTable::class);
         Livewire::component('admin.content.menu-items-table', MenuItemsTable::class);
         Livewire::component('admin.content.settings-table', SettingsTable::class);
+        // Listed under Customers in the panel; the model lives here.
+        Livewire::component('admin.customers.messages-table', ContactSubmissionsTable::class);
     }
 }

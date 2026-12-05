@@ -97,6 +97,25 @@ return [
     ],
 
     [
+        'label' => 'Customers',
+        'items' => [
+            [
+                'label' => 'Customers',
+                'route' => 'admin.customers.index',
+                'ability' => AdminAbility::ViewCustomers->value,
+                'active' => ['admin.customers.index', 'admin.customers.show'],
+            ],
+            [
+                'label' => 'Messages',
+                'route' => 'admin.customers.messages.index',
+                'ability' => AdminAbility::ViewCustomers->value,
+                'badge' => 'enquiries.new',
+                'active' => ['admin.customers.messages.*'],
+            ],
+        ],
+    ],
+
+    [
         'label' => 'Promotions',
         'items' => [
             [

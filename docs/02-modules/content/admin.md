@@ -73,3 +73,17 @@ toggle, and a send-test action. See
 - Disabling every home section warns that the homepage will be empty
 - A section referencing a deleted category or product degrades gracefully rather than
   erroring on the storefront
+
+## As built (05-12-2026)
+
+- Settings, homepage sections, menus, pages, FAQs, banners and media are live under
+  `routes/admin/content.php`; settings sit behind `settings.manage`. Every list is a
+  Livewire table with CSV / XLSX / XLS export and an import that validates every row
+  before saving any (`App\Support\Admin\Import\TableImport`).
+- Ordering is by a sort-order number on each form, not drag and drop.
+- Contact submissions are listed under **Customers > Messages**
+  (`ContactSubmissionsTable`, `ContactSubmissionController`). Export only; the one
+  write is moving a message between New, In progress and Closed
+  (`UpdateContactSubmissionAction`, needs `customers.manage`), which records who
+  handled it. Internal notes are not built (no column for them).
+- Notification templates have no screen yet.
