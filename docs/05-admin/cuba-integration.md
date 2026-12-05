@@ -61,7 +61,7 @@ loads the FLOREX stylesheet, and neither loads the other.
 ## Sidebar
 
 The 712-line demo sidebar is replaced by FLOREX navigation from `config/admin-nav.php`
-(`App\Support\Admin` `AdminNavigation` / `NavItem`): each item has an ability check, an
+(`Admin\Support\AdminNavigation` building `Admin\Data\NavItem`s): each item has an ability check, an
 `icon` from Cuba's sprite (tested to exist) and the confirmation queue carries a live badge.
 
 ## No Filament
