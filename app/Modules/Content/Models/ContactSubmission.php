@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Florex\Content\Models;
 
+use Florex\Admin\Models\AdminUser;
 use Florex\Content\Enums\ContactSubmissionStatus;
-use Florex\Customers\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,9 +24,9 @@ class ContactSubmission extends Model
         ];
     }
 
-    /** @return BelongsTo<User, $this> */
+    /** @return BelongsTo<AdminUser, $this> */
     public function handler(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'handled_by');
+        return $this->belongsTo(AdminUser::class, 'handled_by');
     }
 }

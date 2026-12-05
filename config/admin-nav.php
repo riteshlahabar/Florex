@@ -113,4 +113,16 @@ return [
             ],
         ],
     ],
+
+    [
+        'label' => 'Content',
+        'items' => [
+            [
+                'label' => 'Media library',
+                'route' => 'admin.content.media.index',
+                'ability' => AdminAbility::ManageContent->value,
+                'active' => ['admin.content.media.*'],
+            ],
+        ],
+    ],
 ];

@@ -131,6 +131,7 @@
 
     @if ($editing)
         @include('admin.catalog.products.variants', ['product' => $product])
+        @include('admin.catalog.products.gallery', ['product' => $product])
     @else
         <div class="card" style="max-width:860px">
             <h2 style="margin-top:0">Variants</h2>

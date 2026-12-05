@@ -47,6 +47,20 @@ return [
             'report' => false,
         ],
 
+        /*
+         * The admin media library. Under public/ rather than storage/app/public
+         * so an uploaded image is reachable through asset() exactly like the
+         * seeded images/florex/* files, with no storage:link to forget on a
+         * deploy. Media rows store the asset-relative path (uploads/media/...).
+         */
+        'media' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

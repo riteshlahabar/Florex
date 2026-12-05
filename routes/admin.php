@@ -8,6 +8,7 @@ use Florex\Admin\Http\Controllers\ImportController;
 use Florex\Catalog\Http\Controllers\Admin\CategoryController;
 use Florex\Catalog\Http\Controllers\Admin\ColourController;
 use Florex\Catalog\Http\Controllers\Admin\ProductController;
+use Florex\Catalog\Http\Controllers\Admin\ProductImageController;
 use Florex\Catalog\Http\Controllers\Admin\ProductVariantController;
 use Florex\Catalog\Http\Controllers\Admin\ReviewModerationController;
 use Florex\Catalog\Imports\CategoryImporter;
@@ -137,6 +138,15 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                     ->whereNumber(['product', 'variant'])->name('products.variants.update');
                 Route::post('products/{product}/variants/{variant}/toggle', [ProductVariantController::class, 'toggle'])
                     ->whereNumber(['product', 'variant'])->name('products.variants.toggle');
+
+                // The gallery, scoped the same way: an image id from another
+                // product 404s.
+                Route::post('products/{product}/images', [ProductImageController::class, 'store'])
+                    ->whereNumber('product')->name('products.images.store');
+                Route::patch('products/{product}/images/{image}', [ProductImageController::class, 'update'])
+                    ->whereNumber(['product', 'image'])->name('products.images.update');
+                Route::delete('products/{product}/images/{image}', [ProductImageController::class, 'destroy'])
+                    ->whereNumber(['product', 'image'])->name('products.images.destroy');
             });
             Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
             Route::get('categories/create', [CategoryController::class, 'create'])->name('categories.create');
@@ -195,5 +205,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->whereNumber('review')
                 ->name('reject');
         });
+
+        require __DIR__.'/admin/content.php';
     });
 });

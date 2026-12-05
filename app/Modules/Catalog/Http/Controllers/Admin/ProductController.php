@@ -10,6 +10,7 @@ use Florex\Catalog\Http\Requests\Admin\ProductRequest;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Repositories\CategoryRepository;
 use Florex\Catalog\Repositories\ColourRepository;
+use Florex\Content\Repositories\MediaRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -30,6 +31,7 @@ final class ProductController extends Controller
     public function __construct(
         private readonly CategoryRepository $categories,
         private readonly ColourRepository $colours,
+        private readonly MediaRepository $media,
     ) {}
 
     public function index(): View
@@ -62,7 +64,9 @@ final class ProductController extends Controller
     {
         return view('admin.catalog.products.form', [
             'product' => $product->load(['variants' => fn ($variants) => $variants
-                ->orderBy('sort_order')->orderBy('id'), 'colours:id']),
+                ->orderBy('sort_order')->orderBy('id'), 'colours:id', 'images' => fn ($images) => $images
+                ->orderBy('sort_order')->orderBy('id')]),
+            'libraryImages' => $this->media->pickerOptions(),
             'categories' => $this->categories->selectableParents(),
             'colours' => $this->colours->allForPicker(),
         ]);

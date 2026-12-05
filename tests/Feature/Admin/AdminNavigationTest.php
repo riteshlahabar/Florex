@@ -77,12 +77,9 @@ class AdminNavigationTest extends AdminTestCase
         $this->assertNotContains('Catalogue', $labels);
         $this->assertNotContains('Content', $labels);
 
-        // A content editor has exactly one ability and the Content screens are
-        // not built yet, so their sidebar is empty today. Asserting that -
-        // rather than skipping the role - means this test goes red the moment
-        // the Content section is added to the config, which is when its items
-        // need checking.
-        $this->assertSame([], $this->sectionLabels(AdminRole::ContentEditor));
+        // A content editor has exactly one ability, so the Content section
+        // is the whole of their sidebar - no orders, no catalogue, no prices.
+        $this->assertSame(['Content'], $this->sectionLabels(AdminRole::ContentEditor));
     }
 
     /**

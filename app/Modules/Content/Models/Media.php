@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Content\Models;
 
-use Florex\Customers\Models\User;
+use Florex\Admin\Models\AdminUser;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -26,9 +26,9 @@ class Media extends Model
         ];
     }
 
-    /** @return BelongsTo<User, $this> */
+    /** @return BelongsTo<AdminUser, $this> */
     public function uploader(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'uploaded_by');
+        return $this->belongsTo(AdminUser::class, 'uploaded_by');
     }
 }

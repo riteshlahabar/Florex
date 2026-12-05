@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Florex\Content\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
+use Florex\Content\Http\Livewire\Admin\MediaTable;
 use Florex\Content\Http\View\Composers\StorefrontChromeComposer;
 use Illuminate\Support\Facades\View;
+use Livewire\Livewire;
 
 class ContentServiceProvider extends ModuleServiceProvider
 {
@@ -23,5 +25,7 @@ class ContentServiceProvider extends ModuleServiceProvider
          | query it does not use.
          */
         View::composer('components.layouts.storefront', StorefrontChromeComposer::class);
+
+        Livewire::component('admin.content.media-table', MediaTable::class);
     }
 }
