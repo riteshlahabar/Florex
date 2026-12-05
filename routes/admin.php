@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 use Florex\Admin\Http\Controllers\AuthController;
 use Florex\Admin\Http\Controllers\DashboardController;
+use Florex\Admin\Http\Controllers\ImportController;
 use Florex\Catalog\Http\Controllers\Admin\CategoryController;
 use Florex\Catalog\Http\Controllers\Admin\ColourController;
 use Florex\Catalog\Http\Controllers\Admin\ProductController;
 use Florex\Catalog\Http\Controllers\Admin\ProductVariantController;
 use Florex\Catalog\Http\Controllers\Admin\ReviewModerationController;
+use Florex\Catalog\Imports\CategoryImporter;
+use Florex\Catalog\Imports\ColourImporter;
+use Florex\Catalog\Imports\ProductImporter;
 use Florex\Delivery\Http\Controllers\Admin\PincodeController;
 use Florex\Delivery\Http\Controllers\Admin\SlotController;
 use Florex\Orders\Http\Controllers\Admin\ConfirmationQueueController;
@@ -109,6 +113,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('products', [ProductController::class, 'index'])->name('products.index');
             Route::get('products/create', [ProductController::class, 'create'])->name('products.create');
             Route::post('products', [ProductController::class, 'store'])->name('products.store');
+            Route::post('products/import', ImportController::class)
+                ->defaults('importer', ProductImporter::class)->name('products.import');
             Route::get('products/{product}/edit', [ProductController::class, 'edit'])
                 ->whereNumber('product')->name('products.edit');
             Route::patch('products/{product}', [ProductController::class, 'update'])
@@ -135,6 +141,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
             Route::get('categories/create', [CategoryController::class, 'create'])->name('categories.create');
             Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
+            Route::post('categories/import', ImportController::class)
+                ->defaults('importer', CategoryImporter::class)->name('categories.import');
             Route::get('categories/{category}/edit', [CategoryController::class, 'edit'])
                 ->whereNumber('category')->name('categories.edit');
             Route::patch('categories/{category}', [CategoryController::class, 'update'])
@@ -143,6 +151,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->whereNumber('category')->name('categories.toggle');
             Route::get('colours', [ColourController::class, 'index'])->name('colours.index');
             Route::post('colours', [ColourController::class, 'store'])->name('colours.store');
+            Route::post('colours/import', ImportController::class)
+                ->defaults('importer', ColourImporter::class)->name('colours.import');
             Route::patch('colours/{colour}', [ColourController::class, 'update'])
                 ->whereNumber('colour')->name('colours.update');
             Route::post('colours/{colour}/toggle', [ColourController::class, 'toggle'])

@@ -10,5 +10,11 @@
         <a href="{{ route('admin.catalog.products.create') }}" class="btn brand">Add a product</a>
     </p>
 
+    <x-admin.import-form
+        :action="route('admin.catalog.products.import')"
+        :headings="app(\Florex\Catalog\Imports\ProductImporter::class)->headings()"
+        matched-on="SKU"
+    />
+
     <livewire:admin.catalog.products-table />
 </x-admin.layout>

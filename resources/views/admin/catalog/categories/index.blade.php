@@ -10,5 +10,11 @@
         <a href="{{ route('admin.catalog.categories.create') }}" class="btn brand">Add a category</a>
     </p>
 
+    <x-admin.import-form
+        :action="route('admin.catalog.categories.import')"
+        :headings="app(\Florex\Catalog\Imports\CategoryImporter::class)->headings()"
+        matched-on="slug"
+    />
+
     <livewire:admin.catalog.categories-table />
 </x-admin.layout>

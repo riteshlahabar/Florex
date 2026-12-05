@@ -47,5 +47,11 @@
         </form>
     </div>
 
+    <x-admin.import-form
+        :action="route('admin.catalog.colours.import')"
+        :headings="app(\Florex\Catalog\Imports\ColourImporter::class)->headings()"
+        matched-on="slug"
+    />
+
     <livewire:admin.catalog.colours-table />
 </x-admin.layout>

@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Florex\Catalog\Imports;
+
+use App\Support\Admin\Import\Flag;
+use App\Support\Admin\Import\RowImporter;
+use Florex\Catalog\Actions\SaveProductAction;
+use Florex\Catalog\Models\Category;
+use Florex\Catalog\Models\Product;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+/**
+ * Products from a sheet, matched on SKU - the key the client's stock sheets
+ * already use.
+ *
+ * The export's price columns are **read-only here** and ignored on import:
+ * a price belongs to a variant, and a product row has no way to say which
+ * variant a number is for. Prices are edited on the product's variants.
+ */
+final class ProductImporter implements RowImporter
+{
+    public function __construct(private readonly SaveProductAction $save) {}
+
+    public function headings(): array
+    {
+        return ['Product', 'SKU', 'Category', 'Price (INR)', 'MRP (INR)', 'Rating', 'Featured', 'Status'];
+    }
+
+    public function rules(): array
+    {
+        return [
+            'product' => ['required', 'string', 'min:2', 'max:180'],
+            'sku' => ['required', 'string', 'max:40', 'regex:/^[A-Z0-9]+(-[A-Z0-9]+)*$/'],
+            'category' => ['required', 'string', Rule::exists('categories', 'name')],
+            'featured' => Flag::rule(),
+            'status' => Flag::rule(),
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'product.required' => 'Every row needs a product name.',
+            'sku.required' => 'Every row needs a SKU, e.g. FLO-ROSE-010.',
+            'sku.regex' => 'A SKU is capitals, numbers and hyphens, e.g. FLO-ROSE-010.',
+            'category.required' => 'Every row needs a category.',
+            'category.exists' => 'That category does not exist. Add it under Categories first.',
+        ];
+    }
+
+    public function save(array $row): void
+    {
+        $existing = Product::query()->where('sku', $row['sku'])->first();
+
+        $attributes = [
+            'name' => $row['product'],
+            'sku' => $row['sku'],
+            'category_id' => Category::query()->where('name', $row['category'])->value('id'),
+        ];
+
+        if ($existing === null) {
+            $attributes['slug'] = $this->freeSlug(Str::slug((string) $row['product']));
+        }
+
+        foreach (['featured' => 'is_featured', 'status' => 'is_active'] as $cell => $column) {
+            if (($row[$cell] ?? null) !== null) {
+                $attributes[$column] = Flag::parse($row[$cell]);
+            }
+        }
+
+        $this->save->handle($existing, $attributes);
+    }
+
+    /**
+     * Two products can share a name; they cannot share a slug.
+     */
+    private function freeSlug(string $base): string
+    {
+        $slug = $base;
+
+        for ($n = 2; Product::query()->where('slug', $slug)->exists(); $n++) {
+            $slug = "{$base}-{$n}";
+        }
+
+        return $slug;
+    }
+}
