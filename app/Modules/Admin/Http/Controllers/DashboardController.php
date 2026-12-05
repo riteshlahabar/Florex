@@ -5,24 +5,23 @@ declare(strict_types=1);
 namespace Florex\Admin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Florex\Orders\Repositories\OrderRepository;
+use Florex\Admin\Actions\BuildDashboardAction;
+use Florex\Admin\Models\AdminUser;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * The admin landing screen.
- *
- * Only one number matters on it today: how many paid customers are waiting for
- * someone to accept their order (rule 5). The rest of the dashboard specified
- * in docs/05-admin/screens.md - revenue, deliveries by slot, low-capacity
- * slots, pending reviews, enquiries - arrives with the screens that own those
- * numbers, rather than being guessed at here.
+ * The admin landing screen: orders awaiting confirmation (the number that
+ * matters, rule 5), sales today and over 30 days, the next three delivery
+ * days by slot, and what is waiting in reviews and messages.
  */
 final class DashboardController extends Controller
 {
-    public function __invoke(OrderRepository $orders): View
+    public function __invoke(Request $request, BuildDashboardAction $build): View
     {
-        return view('admin.dashboard', [
-            'awaitingConfirmation' => $orders->awaitingConfirmationCount(),
-        ]);
+        /** @var AdminUser $admin */
+        $admin = $request->user('admin');
+
+        return view('admin.dashboard', $build->handle($admin));
     }
 }

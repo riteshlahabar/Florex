@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Repositories;
 
+use DateTimeInterface;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -149,5 +150,21 @@ class OrderRepository
             ->with(['items', 'slot', 'user', 'coupon', 'statusHistory'])
             ->where('order_number', $orderNumber)
             ->first();
+    }
+
+    /**
+     * Orders placed in a window that count as sales, and what they took.
+     *
+     * @return array{count: int, total_paise: int}
+     */
+    public function salesBetween(DateTimeInterface $from, DateTimeInterface $to): array
+    {
+        $row = Order::query()
+            ->whereIn('status', OrderStatus::revenueStatuses())
+            ->whereBetween('placed_at', [$from, $to])
+            ->selectRaw('count(*) as orders, coalesce(sum(total_paise), 0) as takings')
+            ->first();
+
+        return ['count' => (int) $row?->orders, 'total_paise' => (int) $row?->takings];
     }
 }

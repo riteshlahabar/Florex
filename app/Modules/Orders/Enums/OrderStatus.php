@@ -68,6 +68,17 @@ enum OrderStatus: string
     }
 
     /**
+     * Paid and not undone - what counts as a sale on the dashboard. Rejected,
+     * cancelled and refunded orders gave the money back.
+     *
+     * @return array<int, self>
+     */
+    public static function revenueStatuses(): array
+    {
+        return [self::Paid, self::AwaitingConfirmation, self::Confirmed, self::Preparing, self::OutForDelivery, self::Delivered];
+    }
+
+    /**
      * States that hold a delivery slot place, so cancelling them must release it.
      *
      * @return array<int, self>
