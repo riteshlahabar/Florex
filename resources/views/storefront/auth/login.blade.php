@@ -1,45 +1,22 @@
 {{--
- | Phone entry. One flow serves sign-in and sign-up: a number FLOREX has not
- | seen simply becomes a new customer, so there is no separate registration
- | screen and no password field anywhere.
+ | Phone entry, in the prototype's login markup. One flow serves sign-in and
+ | sign-up: a number FLOREX has not seen simply becomes a new customer, so
+ | there is no separate registration screen and no password field anywhere -
+ | the prototype's email/password form and register page are replaced by this.
  --}}
-<x-layouts.storefront title="Sign in">
-    <section class="inner-hero">
-        <div class="container">
-            <h1>Sign in to FLOREX</h1>
-        </div>
-    </section>
+<x-auth.shell title="Sign in" hero-title="Customer Login"
+    hero-text="Access your FLOREX account and keep your flower plans in one place."
+    kicker="YOUR FLOWER EXCHANGE" heading="Welcome back"
+    lead="Sign in to FLOREX with your mobile number - new customers are signed up the same way.">
+    <form method="post" action="{{ route('login.store') }}" class="auth-form">
+        @csrf
 
-    <section class="section">
-        <div class="container auth-layout">
-            <div class="auth-card">
-                <x-form.error-summary />
+        <x-form.input name="phone" label="Mobile number" type="tel" inputmode="numeric" autocomplete="tel"
+            maxlength="10" required placeholder="10-digit mobile number"
+            help="We will send a one-time password to this number." wrap="auth-field" />
 
-                <p class="auth-intro">
-                    Enter your mobile number and we will send you a one-time password.
-                </p>
+        <button type="submit" class="auth-submit">SEND OTP &nbsp; &rarr;</button>
+    </form>
 
-                <form method="post" action="{{ route('login.store') }}">
-                    @csrf
-
-                    <x-form.input
-                        name="phone"
-                        label="Mobile number"
-                        type="tel"
-                        inputmode="numeric"
-                        autocomplete="tel"
-                        maxlength="10"
-                        required
-                        help="A 10-digit Indian mobile number."
-                    />
-
-                    <button type="submit" class="primary-btn">SEND OTP &nbsp; &rarr;</button>
-                </form>
-
-                <p class="auth-note">
-                    No password needed. Your mobile number is your FLOREX identity.
-                </p>
-            </div>
-        </div>
-    </section>
-</x-layouts.storefront>
+    <p class="auth-switch">No password needed. Your mobile number is your FLOREX identity.</p>
+</x-auth.shell>
