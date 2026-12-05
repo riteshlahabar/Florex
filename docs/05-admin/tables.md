@@ -16,6 +16,9 @@ and not per-screen discretion.
 Import is required where data arrives in bulk from the client - PIN codes, products,
 coupons. Export is required everywhere.
 
+**Export-only lists:** orders, reviews, customers, contact messages and media. Importing
+them would forge sales, reviews, identities or customers' words ([D15](../00-overview/decisions.md)).
+
 ## Why Livewire and not DataTables
 
 Cuba ships `yajra/laravel-datatables ^12`, which targets Laravel 12 and will not install

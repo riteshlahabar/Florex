@@ -96,6 +96,9 @@ re-checked against 1-5 here because the column is an unsigned tiny integer and a
 pending review must not move the public average. That recalculation belongs to
 moderation, in phase 4.
 
+After create it dispatches `Catalog\Events\ReviewSubmitted` (after commit), which
+Notifications turns into the `admin.review.pending` alert.
+
 > `Review`'s `$fillable` was tightened to `product_id`, `user_id`, `order_id`, `rating`,
 > `body`. `is_verified`, `status`, `approved_at` and `approved_by` are server-decided, so
 > a client payload must never reach them - a client that could set `status` would publish

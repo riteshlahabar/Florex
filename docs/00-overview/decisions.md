@@ -170,6 +170,37 @@ through `App\Support\Dates` rather than bare `now()`.
 **Rejected:** app timezone UTC with conversion at the edges - every lead-time
 calculation becomes a place where the date can silently slip by a day.
 
+**In practice (measured 05-12-2026):** with both clocks at IST, application code writes and
+reads the IST wall clock; a raw `datetime` column holds `18:00` for 18:00 IST. Never call
+`->utc()` before saving. See [conventions.md](conventions.md#time).
+
+## D14 - Admin roles: a fixed enum, not spatie/laravel-permission
+
+**Decided:** four roles (Super admin, Manager, Operations, Content editor) as
+`Admin\Enums\AdminRole`, each mapping to `AdminAbility` values. Routes and sidebar items
+gate on abilities, never on the role.
+
+**Why:** the roles are fixed and specified up front; a permissions package and its tables
+would be speculative. **Consequence:** `AdminRole::abilities()` is the seam to replace if
+roles must become admin-editable.
+
+## D15 - Some admin lists are export-only
+
+**Decided:** orders, reviews, customers, contact messages and media export but do not
+import. **Why:** importing them would forge sales, reviews, identities or customers'
+words. Configuration data (PIN codes, slots, products, coupons, content) imports.
+
+## D16 - Storefront pages keep the FLOREX.zip markup
+
+**Decided (owner, 05-12-2026):** every storefront page uses its prototype page's markup
+and class names, with dynamic content. **Why:** the prototype is the approved design.
+Deviations are listed in [pages.md](../04-storefront/pages.md).
+
+## D17 - Cuba SCSS compiled with sass
+
+**Decided (owner, 05-12-2026):** add the `sass` dev package and compile Cuba's SCSS as a
+second Vite entry, rather than shipping Cuba's precompiled 2.4 MB CSS.
+
 ---
 
 ## Open items - client paperwork, not blocking

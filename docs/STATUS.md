@@ -1241,10 +1241,6 @@ anything else from this module.
 operations alert is sent — a placeholder address would make an unattended confirmation
 queue look attended, which is worse than sending none.
 
-> **Note for whoever closes Phase 2:** its notification-centre line still reads "not
-> built". All seven endpoints are live and tested; that line is now stale. Left untouched
-> here because this session's remit was its own section only.
-
 ---
 
 ## Blocked / waiting on client

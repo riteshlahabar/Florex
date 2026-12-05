@@ -30,6 +30,7 @@ PSR-4 namespaces are registered in `composer.json` as `Florex\<Module>\`.
 
 | Module | Responsibility |
 |---|---|
+| `Admin` | Admin users, the role enum and abilities, admin auth, navigation |
 | `Customers` | Users (phone-keyed), addresses, device tokens |
 | `Catalog` | Categories, colours, products, variants, images, reviews |
 | `Delivery` | Serviceable PIN codes, slots, capacity, blackout dates |

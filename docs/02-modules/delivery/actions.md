@@ -41,6 +41,10 @@
 Because the row is locked, two simultaneous checkouts serialise and only one gets the last
 place.
 
+5. If this booking is the one that crosses the `delivery.near_full_percent` setting,
+   dispatch `Delivery\Events\SlotNearCapacity` (after commit) - once, not on every later
+   booking. Notifications turns it into the `admin.slot.near_capacity` alert.
+
 ## `ReleaseSlotAction`
 
 Decrements the counter. Called on payment failure, rejection and cancellation. Without

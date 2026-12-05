@@ -7,7 +7,7 @@ Two clients share one Laravel backend:
 
 | Client | Stack | Source of design |
 |---|---|---|
-| Customer storefront | Blade + Livewire | `FLOREX.zip` prototype (hand-written CSS) |
+| Customer storefront | Blade + Livewire 4 | `FLOREX.zip` prototype (hand-written CSS) |
 | Customer mobile app | Flutter | design pending; backend serves `/api/v1` |
 | Admin panel | Blade + Bootstrap 5 (Cuba) | `Cuba design/laravel.zip` |
 
@@ -41,6 +41,13 @@ product carousel, CTA strip) — a fixed set of section types, not a free-form b
 Seeders load the prototype's exact copy and images, so the storefront renders identical
 to `FLOREX.zip` on a fresh install while remaining fully editable.
 
+**Every storefront page uses its `FLOREX.zip` page's markup and class names** (e.g.
+`flow-hero`, `cart-line`, `auth-shell`, `account-welcome`), styled by the prototype CSS in
+`resources/css/storefront/`. Only the content is dynamic. Do not invent new page layouts;
+additions go in `resources/css/storefront/extensions.css`. Deliberate deviations are
+listed in `docs/04-storefront/pages.md` (e.g. the order-received page never says
+"confirm" — rule 5).
+
 The API serves the same dynamic content, so the Flutter home screen is admin-driven too.
 
 ## Locked decisions
@@ -51,11 +58,24 @@ The API serves the same dynamic content, so the Flutter home screen is admin-dri
 | Passwords | None. Phone is the unique identifier; email is optional |
 | Payments | **Razorpay** — server-side signature verification + webhook |
 | Admin UI | **Cuba Blade template. No Filament.** Livewire tables, not Cuba's DataTables |
+| Admin roles | Four fixed roles as an enum (`Admin\Enums\AdminRole`) with abilities. **No `spatie/laravel-permission`** |
 | Notifications | FCM push + email + SMS. WhatsApp out of scope, kept pluggable |
 | Build order | Engine first: schema → API → storefront → admin |
 | Database | MySQL `florex` |
 
 Rationale and alternatives considered: `docs/00-overview/decisions.md`.
+
+### Packages in use
+
+| Package | For |
+|---|---|
+| `livewire/livewire` ^4 | admin tables and storefront components (cart, wishlist, checkout slots, shop filters) |
+| `laravel/sanctum` | API tokens after the Firebase exchange |
+| `kreait/firebase-php` | Firebase ID-token verification and FCM |
+| `phpoffice/phpspreadsheet` | admin CSV / XLSX / XLS import and export |
+| `sass` (npm, dev) | compiles the Cuba admin SCSS |
+
+Adding any other package needs the owner's approval first.
 
 ---
 
@@ -72,8 +92,9 @@ Controller (validate + delegate)  ->  thin, no business logic
   Model                           ->  relationships + casts only
 ```
 
-Modules: `Customers` `Catalog` `Delivery` `Cart` `Orders` `Payments` `Offers`
-`Content` `Notifications`.
+Modules: `Admin` `Customers` `Catalog` `Delivery` `Cart` `Orders` `Payments` `Offers`
+`Content` `Notifications`. Livewire components are registered in their module
+ServiceProvider; storefront component views live in `resources/views/storefront/livewire/`.
 
 **Business rules live in Actions**, never in controllers. Web and API both delegate to
 the same Action so the two clients can never disagree about what is deliverable.
@@ -84,6 +105,9 @@ Shared primitives live in `app/Support/` — use them, do not re-implement:
 |---|---|
 | `Money` + `Casts\MoneyCast` | integer paise, Indian formatting, all currency maths |
 | `Dates` | `dd-mm-yyyy` formats, IST conversion, IST `today()`, `dd-mm-yyyy` parsing |
+| `Cache\ModelCache` | cache Eloquent reads as raw attribute rows. **Never cache models, `Money` or Carbon** - they come back as `__PHP_Incomplete_Class` on a warm cache |
+| `Admin\DataTable` + `Admin\Import` / `Admin\Export` | the admin list-screen base: sort, paginate, import, export |
+| `Html\SafeHtml` | sanitise admin-entered HTML on save |
 | `Modules\ModuleServiceProvider` | base module provider; a module declares `$module` |
 
 ### Hard limits
@@ -96,7 +120,7 @@ Shared primitives live in `app/Support/` — use them, do not re-implement:
 | Rule | Detail |
 |---|---|
 | Money | **Integer paise only.** `₹795` is stored as `79500`. Never float, never decimal |
-| Timezone | `Asia/Kolkata`. **Store UTC, display IST** |
+| Timezone | `Asia/Kolkata` app clock and `+05:30` DB session. Datetimes are written and read as the **IST wall clock**. **Never call `->utc()` before saving** - see `docs/00-overview/conventions.md` |
 | Dates | `dd-mm-yyyy`; date-time `dd-mm-yyyy HH:mm` |
 | Order numbers | `FX` + sequential, e.g. `FX10248` |
 | SKU | `FLO-<TYPE>-<NNN>`, e.g. `FLO-ROSE-010` |
@@ -112,6 +136,18 @@ Shared primitives live in `app/Support/` — use them, do not re-implement:
 
 Highlighted header row · server-side pagination · sortable columns · import **and**
 export in CSV, XLSX and XLS on every list screen.
+
+**Deliberate exception:** orders, reviews, customers, contact messages and media are
+**export-only** - importing them would forge sales, reviews, identities or customers'
+words. A failed import batch writes nothing.
+
+## Admin design
+
+The panel uses Cuba's own layout (`page-wrapper` / `page-header` / sidebar / `page-body`
+/ footer) and Cuba's JS from `public/admin/cuba/`. Cuba's SCSS is compiled from
+`resources/scss/admin/style.scss`, a **second Vite entry** kept apart from the storefront
+bundle. FLOREX overrides live in `_florex.scss`. The sidebar comes from
+`config/admin-nav.php`; each item names an ability and an icon from Cuba's SVG sprite.
 
 ## Security — check before completing any task
 

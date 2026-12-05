@@ -136,8 +136,9 @@ as a free-text field. `offeredTopics()` exposes the list for rendering the selec
 An unconfigured or empty `contact.topics` accepts anything rather than refusing every
 message - a missing setting must not silently break the contact page.
 
-Rate limiting belongs to the API/web layer, not here. Raising `ContactSubmitted` so
-`Notifications` can alert the admin is phase 5.
+Rate limiting belongs to the API/web layer, not here. After storing it dispatches
+`Content\Events\ContactFormSubmitted` (after commit), which Notifications turns into the
+`admin.contact.submitted` alert.
 
 `handled_by` and `handled_at` are not mass assignable - only an admin action sets them.
 

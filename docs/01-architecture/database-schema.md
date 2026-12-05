@@ -2,7 +2,7 @@
 
 All tables grouped by module. MySQL, database `florex`.
 
-**Money columns are always `*_paise` integers.** Timestamps are UTC, displayed IST.
+**Money columns are always `*_paise` integers.** Datetimes are written and read as the IST wall clock - see [conventions](../00-overview/conventions.md#time).
 
 ---
 

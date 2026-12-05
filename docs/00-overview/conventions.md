@@ -24,7 +24,7 @@ INR 0.50   ->  50
 
 ### What is actually stored: IST, not UTC
 
-`CLAUDE.md` and earlier revisions of this file say "store UTC, display IST". **That is not
+Earlier revisions of `CLAUDE.md` and of this file said "store UTC, display IST". **That is not
 what the application does**, and writing code against it produces datetimes that are
 silently wrong by 5h30m.
 

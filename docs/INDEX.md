@@ -43,6 +43,7 @@ Each module folder is documented **function-wise**:
 | [offers/](02-modules/offers/README.md) | Coupons, redemptions, offer collections |
 | [content/](02-modules/content/README.md) | Settings, pages, FAQs, banners, home sections, menus, media |
 | [notifications/](02-modules/notifications/README.md) | FCM, email, SMS, templates, in-app centre |
+| Admin | Admin users, role enum, auth, navigation - documented under [05-admin](05-admin/screens.md) |
 
 ## 03 — API
 
@@ -60,13 +61,13 @@ Each module folder is documented **function-wise**:
 | [design-source.md](04-storefront/design-source.md) | What's in `FLOREX.zip` and how it is used |
 | [pages.md](04-storefront/pages.md) | All 23 pages mapped to routes and views |
 | [dynamic-content.md](04-storefront/dynamic-content.md) | Every element the admin controls |
-| [components.md](04-storefront/components.md) | Blade component breakdown of shared chrome |
+| [components.md](04-storefront/components.md) | Blade components and the Livewire components (status of each) |
 
 ## 05 — Admin
 
 | Doc | Contents |
 |---|---|
-| [cuba-integration.md](05-admin/cuba-integration.md) | Extracting Cuba, asset pruning, Vite/SCSS wiring |
+| [cuba-integration.md](05-admin/cuba-integration.md) | What was taken from Cuba, the layout, Vite/SCSS wiring, sidebar |
 | [screens.md](05-admin/screens.md) | Every admin screen and its module |
 | [tables.md](05-admin/tables.md) | Livewire table standard, pagination, import/export |
 

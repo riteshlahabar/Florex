@@ -51,7 +51,7 @@ must not rewrite past invoices.
 | `from_status`, `to_status` | |
 | `note` | nullable - carries the rejection reason |
 | `changed_by` | user FK, nullable - null for system transitions |
-| `created_at` | UTC, displayed IST |
+| `created_at` | IST wall clock (see conventions) |
 
 This table **is** the customer tracking timeline. Every transition writes a row.
 

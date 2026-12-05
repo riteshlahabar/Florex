@@ -1,7 +1,18 @@
 # Storefront Pages
 
 All 23 prototype pages mapped to routes and views. Every page renders **dynamic**
-content - no hardcoded copy.
+content - no hardcoded copy - inside **the prototype page's own markup and class names**
+([D16](../00-overview/decisions.md)).
+
+### Deliberate deviations from the prototype
+
+| Page | Deviation | Why |
+|---|---|---|
+| Order received | says "received, awaiting confirmation", never "confirmed" | business rule 5 |
+| Login / verify | phone + OTP only, no password or social sign-in | locked decision: Firebase phone OTP |
+| Checkout | pay button disabled | ordering waits on the Razorpay keys |
+| Checkout | date/slot picker is the `CheckoutForm` Livewire component | slots must reflect live capacity |
+| Home / footer | no newsletter or blog blocks | no requirement for either |
 
 ## Shopping
 
@@ -10,7 +21,7 @@ content - no hardcoded copy.
 | `index.html` | `/` | `home` | `storefront.home` |
 | `pages/shop.html` | `/shop` | `shop` | `storefront.shop.index` |
 | `pages/category.html` | `/category/{slug}` | `category` | `storefront.shop.index` |
-| `pages/search.html` | `/search` | `search` | `storefront.shop.index` |
+| `pages/search.html` | `/search` | `search` | `storefront.shop.search` |
 | `pages/product-details.html` | `/product/{slug}` | `product` | `storefront.product.show` |
 | `pages/offers.html` | `/offers` | `offers` | `storefront.offers.index` |
 | `pages/offers.html` | `/offers/{slug}` | `offer` | `storefront.offers.show` |
