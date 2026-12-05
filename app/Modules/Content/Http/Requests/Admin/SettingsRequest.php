@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Florex\Content\Http\Requests\Admin;
+
+use Florex\Content\Models\Setting;
+use Florex\Content\Repositories\Admin\SettingsAdminRepository;
+use Florex\Content\Support\SettingRules;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Collection;
+
+/**
+ * One group of settings. Rules come from each setting's declared type, and
+ * only the group's own keys are accepted - posting another group's key from
+ * this form does nothing.
+ *
+ * Keys contain dots (`brand.name`), so the form posts them under a
+ * `settings[...]` array with the dots swapped for `__`; Laravel would
+ * otherwise read the dot as nesting.
+ */
+class SettingsRequest extends FormRequest
+{
+    /** @var Collection<int, Setting>|null */
+    private ?Collection $groupSettings = null;
+
+    public function authorize(): bool
+    {
+        return $this->user('admin') !== null;
+    }
+
+    public static function field(string $key): string
+    {
+        return str_replace('.', '__', $key);
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(): array
+    {
+        $rules = [];
+
+        foreach ($this->groupSettings() as $setting) {
+            $rules['settings.'.self::field($setting->key)] = SettingRules::for($setting->type);
+        }
+
+        return $rules;
+    }
+
+    /**
+     * One message per kind of check, worded for the field it sits under.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'settings.*.integer' => 'This must be a whole number.',
+            'settings.*.min' => 'This cannot be negative.',
+            'settings.*.max' => 'This is too long.',
+            'settings.*.boolean' => 'Tick the box or leave it empty.',
+            'settings.*.json' => 'This must be valid JSON - check the brackets and quotes.',
+            'settings.*.string' => 'This must be text.',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed> key => value, for this group's keys only
+     */
+    public function settingValues(): array
+    {
+        $submitted = (array) $this->input('settings', []);
+        $values = [];
+
+        foreach ($this->groupSettings() as $setting) {
+            // An unticked boolean submits nothing, which means "off".
+            $values[$setting->key] = $submitted[self::field($setting->key)] ?? null;
+        }
+
+        return $values;
+    }
+
+    /**
+     * @return Collection<int, Setting>
+     */
+    private function groupSettings(): Collection
+    {
+        return $this->groupSettings ??= app(SettingsAdminRepository::class)->forGroup((string) $this->route('group'));
+    }
+}

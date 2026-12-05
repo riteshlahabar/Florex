@@ -136,6 +136,18 @@ return [
         'label' => 'Content',
         'items' => [
             [
+                'label' => 'Homepage',
+                'route' => 'admin.content.home.index',
+                'ability' => AdminAbility::ManageContent->value,
+                'active' => ['admin.content.home.*'],
+            ],
+            [
+                'label' => 'Menus',
+                'route' => 'admin.content.menus.index',
+                'ability' => AdminAbility::ManageContent->value,
+                'active' => ['admin.content.menus.*'],
+            ],
+            [
                 'label' => 'Pages',
                 'route' => 'admin.content.pages.index',
                 'ability' => AdminAbility::ManageContent->value,
@@ -158,6 +170,12 @@ return [
                 'route' => 'admin.content.media.index',
                 'ability' => AdminAbility::ManageContent->value,
                 'active' => ['admin.content.media.*'],
+            ],
+            [
+                'label' => 'Settings',
+                'route' => 'admin.content.settings.index',
+                'ability' => AdminAbility::ManageSettings->value,
+                'active' => ['admin.content.settings.*'],
             ],
         ],
     ],

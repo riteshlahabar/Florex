@@ -23,6 +23,22 @@ enum HomeSectionType: string
      * its own config. A CTA strip carries its own copy; a product carousel does
      * not, and an empty one should not be rendered.
      */
+    /**
+     * What the admin calls it.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::HeroSlider => 'Banner slider',
+            self::CategoryGrid => 'Category tiles',
+            self::ProductCarousel => 'Product carousel',
+            self::CtaStrip => 'Call-to-action strip',
+            self::Testimonials => 'Customer reviews',
+            self::UspBadges => 'Why-us badges',
+            self::RichText => 'Text block',
+        };
+    }
+
     public function resolvesItems(): bool
     {
         return match ($this) {

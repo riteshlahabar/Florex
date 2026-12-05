@@ -7,8 +7,11 @@ namespace Florex\Content\Providers;
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Content\Http\Livewire\Admin\BannersTable;
 use Florex\Content\Http\Livewire\Admin\FaqsTable;
+use Florex\Content\Http\Livewire\Admin\HomeSectionsTable;
 use Florex\Content\Http\Livewire\Admin\MediaTable;
+use Florex\Content\Http\Livewire\Admin\MenuItemsTable;
 use Florex\Content\Http\Livewire\Admin\PagesTable;
+use Florex\Content\Http\Livewire\Admin\SettingsTable;
 use Florex\Content\Http\View\Composers\StorefrontChromeComposer;
 use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
@@ -33,5 +36,8 @@ class ContentServiceProvider extends ModuleServiceProvider
         Livewire::component('admin.content.pages-table', PagesTable::class);
         Livewire::component('admin.content.faqs-table', FaqsTable::class);
         Livewire::component('admin.content.banners-table', BannersTable::class);
+        Livewire::component('admin.content.home-sections-table', HomeSectionsTable::class);
+        Livewire::component('admin.content.menu-items-table', MenuItemsTable::class);
+        Livewire::component('admin.content.settings-table', SettingsTable::class);
     }
 }
