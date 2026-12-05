@@ -37,7 +37,7 @@
         <script>
             document.getElementById('otpForm').addEventListener('submit', function () {
                 document.getElementById('firebaseToken').value =
-                    'local-otp:' + @json($phone) + ':' + document.getElementById('otp').value;
+                    'local-otp-dev-token:' + @json($phone) + ':' + document.getElementById('otp').value;
             });
         </script>
     @endif

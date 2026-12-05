@@ -11,6 +11,8 @@ Two clients share one Laravel backend:
 | Customer mobile app | Flutter | design pending; backend serves `/api/v1` |
 | Admin panel | Blade + Bootstrap 5 (Cuba) | `Cuba design/laravel.zip` |
 
+The Flutter app lives in `../customer_florex_app`; its own rules are in `../customer_florex_app/CLAUDE.md` (Riverpod + MVVM).
+
 > **Read `docs/INDEX.md` before starting any task.** Track progress in `docs/STATUS.md`.
 
 ---

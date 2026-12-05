@@ -26,7 +26,7 @@ class LocalFakeOtpLoginTest extends StorefrontTestCase
         $this->post(route('login.store'), ['_token' => 'local-test', 'phone' => '9876543210'])->assertRedirect(route('login.verify'));
         $this->get(route('login.verify'))->assertSee('Local test mode');
 
-        $this->post(route('login.confirm'), ['_token' => 'local-test', 'firebase_token' => 'local-otp:9876543210:123456', 'name' => 'Local Tester'])
+        $this->post(route('login.confirm'), ['_token' => 'local-test', 'firebase_token' => 'local-otp-dev-token:9876543210:123456', 'name' => 'Local Tester'])
             ->assertRedirect(route('account.dashboard'));
 
         $this->assertAuthenticated();
@@ -37,7 +37,7 @@ class LocalFakeOtpLoginTest extends StorefrontTestCase
     {
         $this->expectException(FirebaseTokenInvalidException::class);
 
-        (new LocalFakeFirebaseVerifier)->verify('local-otp:9876543210:000000');
+        (new LocalFakeFirebaseVerifier)->verify('local-otp-dev-token:9876543210:000000');
     }
 
     public function test_the_flag_is_ignored_outside_local(): void
@@ -49,5 +49,15 @@ class LocalFakeOtpLoginTest extends StorefrontTestCase
         $this->assertFalse(LocalFakeFirebaseVerifier::enabled());
         $this->expectException(ServiceUnavailableHttpException::class);
         $this->app->make(VerifiesFirebaseTokens::class);
+    }
+
+    public function test_the_api_exchange_accepts_the_local_token_too(): void
+    {
+        $this->app['env'] = 'local';
+        config(['services.firebase.local_fake' => true]);
+
+        $this->postJson('/api/v1/auth/firebase', ['id_token' => 'local-otp-dev-token:9876543210:123456'])
+            ->assertCreated()
+            ->assertJsonPath('data.user.phone', '+919876543210');
     }
 }

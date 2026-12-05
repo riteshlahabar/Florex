@@ -96,7 +96,8 @@ FIREBASE_LOCAL_FAKE=true
 Then `/login` takes any valid 10-digit mobile number and the code **123456**. The verify
 page shows a "Local test mode" note when this is on. `LocalFakeFirebaseVerifier` is bound
 only when `APP_ENV` is `local` **and** the flag is true; any other environment ignores the
-flag (tested). Without it, the web login cannot complete yet: the browser-side Firebase
+flag (tested). The API's `POST /auth/firebase` accepts the same fake sign-in (the Flutter app
+sends it with `--dart-define=FLOREX_LOCAL_OTP=true`). Without it, the web login cannot complete yet: the browser-side Firebase
 client is not wired until the client's Firebase project exists.
 
 ## 5. Integration credentials
