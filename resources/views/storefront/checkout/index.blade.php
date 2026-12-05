@@ -56,36 +56,8 @@
                     @endif
                 </section>
 
-                <section class="checkout-section">
-                    <h2>02 &nbsp; Delivery schedule</h2>
-
-                    @if ($deliveryDates === [])
-                        <p class="muted">No delivery dates are available at the moment. Please contact FLOREX.</p>
-                    @else
-                        <div class="form-grid">
-                            <div class="field">
-                                <label for="delivery_date">Preferred delivery date <span class="required-mark">*</span></label>
-                                <select id="delivery_date" name="delivery_date">
-                                    @foreach ($deliveryDates as $date)
-                                        <option>{{ $date['date'] }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="field">
-                                <label for="slot_id">Delivery time slot <span class="required-mark">*</span></label>
-                                <select id="slot_id" name="slot_id" disabled>
-                                    <option value="">Choose a date first</option>
-                                </select>
-                            </div>
-                        </div>
-                        <p class="muted checkout-hint">
-                            Time slots are shown for the date you choose, because slot
-                            capacity is limited and can sell out.
-                        </p>
-                    @endif
-
-                    <p class="muted checkout-hint">{{ setting('checkout.notice_text') }}</p>
-                </section>
+                {{-- Date, then that date's live slots (CheckoutForm; a GET round trip without JS). --}}
+                <livewire:storefront.checkout-form :dates="$deliveryDates" :selected="request()->query('delivery_date')" />
 
                 <section class="checkout-section">
                     <h2>03 &nbsp; Payment method</h2>

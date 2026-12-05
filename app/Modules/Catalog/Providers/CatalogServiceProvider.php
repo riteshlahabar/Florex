@@ -9,6 +9,7 @@ use Florex\Catalog\Http\Livewire\Admin\CategoriesTable;
 use Florex\Catalog\Http\Livewire\Admin\ColoursTable;
 use Florex\Catalog\Http\Livewire\Admin\ProductsTable;
 use Florex\Catalog\Http\Livewire\Admin\ReviewsTable;
+use Florex\Catalog\Http\Livewire\Storefront\ShopFilters;
 use Livewire\Livewire;
 
 class CatalogServiceProvider extends ModuleServiceProvider
@@ -30,5 +31,6 @@ class CatalogServiceProvider extends ModuleServiceProvider
         Livewire::component('admin.catalog.colours-table', ColoursTable::class);
         Livewire::component('admin.catalog.products-table', ProductsTable::class);
         Livewire::component('admin.catalog.reviews-table', ReviewsTable::class);
+        Livewire::component('storefront.shop-filters', ShopFilters::class);
     }
 }

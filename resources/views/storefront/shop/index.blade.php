@@ -84,7 +84,7 @@
             </div>
 
             <div class="shop-layout">
-                <x-shop.filters :categories="$filterCategories" :colours="$filterColours" />
+                <livewire:storefront.shop-filters :categories="$filterCategories" :colours="$filterColours" />
 
                 <div class="shop-results">
                     @if ($products->isEmpty())

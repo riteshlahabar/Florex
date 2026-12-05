@@ -7,6 +7,7 @@ namespace Florex\Orders\Providers;
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Catalog\Contracts\VerifiesPurchase;
 use Florex\Orders\Http\Livewire\Admin\OrdersTable;
+use Florex\Orders\Http\Livewire\Storefront\CheckoutForm;
 use Florex\Orders\Services\OrderPurchaseVerifier;
 use Livewire\Livewire;
 
@@ -29,5 +30,6 @@ class OrdersServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Livewire::component('admin.orders.orders-table', OrdersTable::class);
+        Livewire::component('storefront.checkout-form', CheckoutForm::class);
     }
 }
