@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Florex\Delivery\Actions;
 
 use DateTimeInterface;
-use Florex\Delivery\Models\DeliveryBlackoutDate;
 use Florex\Delivery\Repositories\Admin\BlackoutDateAdminRepository;
 use Florex\Delivery\Repositories\SlotBookingRepository;
 
@@ -33,10 +32,5 @@ final class SaveBlackoutDateAction
         $this->blackouts->save($existing, $date, $reason === '' ? null : $reason);
 
         return array_sum($this->bookings->countsForDate($date));
-    }
-
-    public function remove(DeliveryBlackoutDate $day): void
-    {
-        $this->blackouts->delete($day);
     }
 }

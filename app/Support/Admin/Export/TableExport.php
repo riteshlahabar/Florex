@@ -95,7 +95,7 @@ class TableExport
         fputcsv($handle, $headings);
 
         foreach ($rows as $row) {
-            fputcsv($handle, $row);
+            fputcsv($handle, SafeCell::row($row));
         }
 
         fclose($handle);
@@ -112,7 +112,7 @@ class TableExport
             $spreadsheet = new Spreadsheet;
             $sheet = $spreadsheet->getActiveSheet();
 
-            $sheet->fromArray([$headings, ...$rows], null, 'A1');
+            $sheet->fromArray([$headings, ...array_map(SafeCell::row(...), $rows)], null, 'A1');
             $sheet->getStyle('A1:'.$sheet->getHighestColumn().'1')->getFont()->setBold(true);
 
             IOFactory::createWriter($spreadsheet, (string) $format->writer())->save('php://output');

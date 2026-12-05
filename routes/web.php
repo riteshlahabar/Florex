@@ -73,9 +73,10 @@ Route::get('/order/{orderNumber}/success', [OrderController::class, 'success'])
  */
 Route::middleware('guest')->controller(LoginController::class)->group(function (): void {
     Route::get('/login', 'create')->name('login');
-    Route::post('/login', 'store')->name('login.store');
+    // Same limiter as the API exchange: 8 a minute per IP.
+    Route::post('/login', 'store')->middleware('throttle:auth')->name('login.store');
     Route::get('/login/verify', 'verify')->name('login.verify');
-    Route::post('/login/verify', 'confirm')->name('login.confirm');
+    Route::post('/login/verify', 'confirm')->middleware('throttle:auth')->name('login.confirm');
 
     // The prototype's separate registration screen is merged into the OTP flow.
     Route::redirect('/register', '/login')->name('register');

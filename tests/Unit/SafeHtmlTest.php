@@ -40,4 +40,19 @@ class SafeHtmlTest extends TestCase
     {
         $this->assertStringContainsString('rel="noopener noreferrer"', (string) SafeHtml::clean('<a href="https://x.example" target="_blank">x</a>'));
     }
+
+    public function test_seeded_prototype_blocks_survive_an_admin_save(): void
+    {
+        $html = '<details class="faq-row"><summary>When?</summary><p>Tomorrow.</p></details>'
+            .'<article class="simple-card"><h3>Fresh</h3></article>';
+
+        $this->assertSame($html, SafeHtml::clean($html));
+    }
+
+    public function test_a_class_value_that_is_not_plain_tokens_is_dropped(): void
+    {
+        $clean = (string) SafeHtml::clean('<p class="x&quot; onclick=&quot;y" style="color:red">t</p>');
+
+        $this->assertSame('<p>t</p>', $clean);
+    }
 }

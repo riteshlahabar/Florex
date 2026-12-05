@@ -71,3 +71,20 @@ The client result is always advisory. `PlaceOrderAction` re-checks:
 - [ ] Only whitelisted settings exposed at `/content/settings`
 - [ ] Raw gateway payloads visible to admins only
 - [ ] Order numbers used in public URLs, never sequential primary keys
+
+## Production settings (checked 05-12-2026)
+
+| Setting | Production value | Why |
+|---|---|---|
+| `APP_ENV` | `production` | also disables `FIREBASE_LOCAL_FAKE`, whatever the flag says |
+| `APP_DEBUG` | `false` | debug pages print config and stack traces |
+| `SESSION_SECURE_COOKIE` | `true` | session cookie only over HTTPS |
+| `FIREBASE_PROJECT_ID` | the client's project id | checked against the token audience |
+| `FIREBASE_LOCAL_FAKE` | unset / `false` | local test sign-in only |
+
+Built-in protections: `SecurityHeaders` middleware (frame, sniffing, referrer,
+permissions, HSTS over HTTPS); `throttle:auth` on the web and API OTP steps; admin
+`admin.can:` checks re-run on every Livewire update (persistent middleware); exported
+cells starting with `= + - @` are prefixed so spreadsheets treat them as text
+(`SafeCell`). Not yet: a Content-Security-Policy (inline prototype scripts first), and
+the Razorpay webhook route (waits on keys; its `webhook` rate limiter already exists).

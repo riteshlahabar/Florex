@@ -27,6 +27,8 @@ final class SafeHtml
         'p' => [], 'br' => [], 'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [],
         'h2' => [], 'h3' => [], 'h4' => [], 'ul' => [], 'ol' => [], 'li' => [], 'blockquote' => [],
         'hr' => [], 'span' => [], 'div' => [], 'small' => [],
+        // The prototype's page blocks (about-split, faq rows) are built from these.
+        'article' => [], 'section' => [], 'details' => [], 'summary' => [],
         'table' => [], 'thead' => [], 'tbody' => [], 'tr' => [], 'th' => ['colspan', 'rowspan'], 'td' => ['colspan', 'rowspan'],
         'a' => ['href', 'title', 'target', 'rel'],
         'img' => ['src', 'alt', 'width', 'height', 'loading'],
@@ -107,6 +109,16 @@ final class SafeHtml
     {
         foreach (iterator_to_array($element->attributes) as $attribute) {
             $name = strtolower($attribute->name);
+
+            // `class` is kept on every allowed tag so seeded prototype blocks
+            // survive an admin edit; only plain class tokens, nothing else.
+            if ($name === 'class') {
+                if (preg_match('/^[A-Za-z0-9_ -]{1,200}$/', $attribute->value) !== 1) {
+                    $element->removeAttribute($attribute->name);
+                }
+
+                continue;
+            }
 
             if (! in_array($name, $allowed, true)
                 || (in_array($name, ['href', 'src'], true) && ! self::isSafeUrl($attribute->value))) {

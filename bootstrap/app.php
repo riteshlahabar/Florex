@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SecurityHeaders;
 use App\Support\Api\ApiExceptionRenderer;
 use App\Support\Exceptions\DomainRuleException;
 use Florex\Admin\Http\Middleware\EnsureAdminCan;
@@ -32,6 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // The API is stateless: callers authenticate with a Sanctum bearer
         // token, never a session cookie. The Blade storefront exchanges the
         // same Firebase token for its own session on the web side.
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->api(prepend: [
             ThrottleRequests::class.':api',
         ]);

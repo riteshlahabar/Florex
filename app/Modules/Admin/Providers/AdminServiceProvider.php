@@ -6,9 +6,11 @@ namespace Florex\Admin\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Admin\Console\CreateAdminUserCommand;
+use Florex\Admin\Http\Middleware\EnsureAdminCan;
 use Florex\Admin\Models\AdminUser;
 use Florex\Admin\Support\AdminNavigation;
 use Illuminate\Support\Facades\View;
+use Livewire\Livewire;
 
 /**
  * The admin panel's own module: admin accounts, their roles, and the panel
@@ -35,6 +37,14 @@ class AdminServiceProvider extends ModuleServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([CreateAdminUserCommand::class]);
         }
+
+        /*
+         * Livewire updates (sort, search, page, export) arrive at /livewire/update,
+         * not at the admin route. Persistent middleware re-runs the original
+         * route's `admin.can:` check on every update, so an admin who loses the
+         * ability (or is disabled) cannot keep driving a table they once opened.
+         */
+        Livewire::addPersistentMiddleware([EnsureAdminCan::class]);
 
         /*
          * The sidebar renders on every admin screen, so it cannot be a

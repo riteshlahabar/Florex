@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Support\Dates;
 use Carbon\CarbonImmutable;
 use Florex\Delivery\Actions\BuildDeliveryMonthAction;
+use Florex\Delivery\Actions\RemoveBlackoutDateAction;
 use Florex\Delivery\Actions\SaveBlackoutDateAction;
 use Florex\Delivery\Http\Requests\Admin\BlackoutDateRequest;
 use Florex\Delivery\Models\DeliveryBlackoutDate;
@@ -54,9 +55,9 @@ final class DeliveryCalendarController extends Controller
         return back()->with('status', $message);
     }
 
-    public function destroy(DeliveryBlackoutDate $blackout, SaveBlackoutDateAction $save): RedirectResponse
+    public function destroy(DeliveryBlackoutDate $blackout, RemoveBlackoutDateAction $remove): RedirectResponse
     {
-        $save->remove($blackout);
+        $remove->handle($blackout);
 
         return back()->with('status', Dates::date($blackout->date).' is open for delivery again.');
     }
