@@ -1,11 +1,12 @@
 {{--
-    Admin chrome: fixed sidebar, topbar, page.
+    Admin chrome: Cuba's own master layout (starter-kit layouts/master.blade.php)
+    - page-wrapper, page header, sidebar, page body and footer - with Cuba's
+    sidebar/header JS from public/admin/cuba.
 
-    The sidebar is NOT written here. It comes from `config/admin-nav.php` via
+    The menu is NOT written here. It comes from `config/admin-nav.php` via
     Florex\Admin\Support\AdminNavigation, injected by a view composer on this
     file - so an ability check lives on the route and nowhere else, and no
-    controller has to remember to pass the menu. Cuba's own sidebar is 712 lines
-    of demo markup; this is 20.
+    controller has to remember to pass the menu.
 
     Styling is the Cuba skin, built by Vite from resources/scss/admin/style.scss.
 --}}
@@ -20,53 +21,45 @@
 </head>
 <body>
 @auth('admin')
-    <div class="shell">
-        <nav class="side">
-            <a href="{{ route('admin.dashboard') }}" class="brand">
-                FLOREX
-                <small>Flower Exchange &middot; admin</small>
-            </a>
+    <div class="tap-top"><i data-feather="chevrons-up"></i></div>
 
-            @foreach ($navSections ?? [] as $section)
-                @if ($section->label !== null)
-                    <div class="sect">{{ $section->label }}</div>
-                @else
-                    <hr>
-                @endif
+    <div class="page-wrapper compact-wrapper" id="pageWrapper">
+        <x-admin.header :title="$title ?? null" />
 
-                @foreach ($section->items as $item)
-                    <a href="{{ $item->url }}" class="nav" @if($item->isActive) aria-current="page" @endif>
-                        <span>{{ $item->label }}</span>
-                        {{-- Only when there is something to act on: a permanent 0 trains staff to ignore it. --}}
-                        @if ($item->showsBadge())
-                            <span class="badge">{{ $item->badge }}</span>
-                        @endif
-                    </a>
-                @endforeach
-            @endforeach
-        </nav>
+        <div class="page-body-wrapper">
+            <x-admin.sidebar :sections="$navSections ?? []" />
 
-        <div class="body">
-            <header class="top">
-                <span class="who">
-                    {{ auth('admin')->user()->name }}
-                    &middot; {{ auth('admin')->user()->role->label() }}
-                </span>
-                <form method="POST" action="{{ route('admin.logout') }}">
-                    @csrf
-                    <button type="submit">Sign out</button>
-                </form>
-            </header>
+            <div class="page-body">
+                <div class="container-fluid florex-page">
+                    <x-admin.messages />
+                    {{ $slot }}
+                </div>
+            </div>
 
-            <main>
-                <x-admin.messages />
-                {{ $slot }}
-            </main>
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-12 footer-copyright text-center">
+                            <p class="mb-0">&copy; {{ now()->timezone('Asia/Kolkata')->year }} FLOREX &middot; Flower Exchange</p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
         </div>
     </div>
+
+    <script src="{{ asset('admin/cuba/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('admin/cuba/js/bootstrap/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('admin/cuba/js/feather/feather.min.js') }}"></script>
+    <script src="{{ asset('admin/cuba/js/feather/feather-icon.js') }}"></script>
+    <script src="{{ asset('admin/cuba/js/scrollbar/simplebar.min.js') }}"></script>
+    <script src="{{ asset('admin/cuba/js/scrollbar/custom.js') }}"></script>
+    <script src="{{ asset('admin/cuba/js/config.js') }}"></script>
+    <script src="{{ asset('admin/cuba/js/sidebar-menu.js') }}"></script>
+    <script src="{{ asset('admin/cuba/js/script.js') }}"></script>
 @else
     {{-- The sign-in screen: no sidebar to show, and nothing to count for it. --}}
-    <main>
+    <main class="florex-guest">
         <x-admin.messages />
         {{ $slot }}
     </main>

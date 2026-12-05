@@ -37,6 +37,7 @@ return [
         'items' => [
             [
                 'label' => 'Dashboard',
+                'icon' => 'home',
                 'route' => 'admin.dashboard',
                 'ability' => AdminAbility::ViewOrders->value,
                 'active' => ['admin.dashboard'],
@@ -51,6 +52,7 @@ return [
                 // Rule 5. Paid customers are waiting in here, which is why it
                 // is the only item in the panel that carries a badge.
                 'label' => 'Confirmation queue',
+                'icon' => 'task',
                 'route' => 'admin.orders.queue',
                 'ability' => AdminAbility::ViewOrders->value,
                 'badge' => 'orders.awaiting_confirmation',
@@ -58,6 +60,7 @@ return [
             ],
             [
                 'label' => 'All orders',
+                'icon' => 'ecommerce',
                 'route' => 'admin.orders.index',
                 'ability' => AdminAbility::ViewOrders->value,
                 'active' => ['admin.orders.index', 'admin.orders.show'],
@@ -70,24 +73,28 @@ return [
         'items' => [
             [
                 'label' => 'Products',
+                'icon' => 'package',
                 'route' => 'admin.catalog.products.index',
                 'ability' => AdminAbility::ManageCatalog->value,
                 'active' => ['admin.catalog.products.*'],
             ],
             [
                 'label' => 'Categories',
+                'icon' => 'layout',
                 'route' => 'admin.catalog.categories.index',
                 'ability' => AdminAbility::ManageCatalog->value,
                 'active' => ['admin.catalog.categories.*'],
             ],
             [
                 'label' => 'Colours',
+                'icon' => 'ui-kits',
                 'route' => 'admin.catalog.colours.index',
                 'ability' => AdminAbility::ManageCatalog->value,
                 'active' => ['admin.catalog.colours.*'],
             ],
             [
                 'label' => 'Reviews',
+                'icon' => 'bookmark',
                 'route' => 'admin.reviews.queue',
                 'ability' => AdminAbility::ModerateReviews->value,
                 'badge' => 'reviews.pending',
@@ -101,12 +108,14 @@ return [
         'items' => [
             [
                 'label' => 'Customers',
+                'icon' => 'user',
                 'route' => 'admin.customers.index',
                 'ability' => AdminAbility::ViewCustomers->value,
                 'active' => ['admin.customers.index', 'admin.customers.show'],
             ],
             [
                 'label' => 'Messages',
+                'icon' => 'email',
                 'route' => 'admin.customers.messages.index',
                 'ability' => AdminAbility::ViewCustomers->value,
                 'badge' => 'enquiries.new',
@@ -120,12 +129,14 @@ return [
         'items' => [
             [
                 'label' => 'Coupons',
+                'icon' => 'price',
                 'route' => 'admin.offers.coupons.index',
                 'ability' => AdminAbility::ManageOffers->value,
                 'active' => ['admin.offers.coupons.*'],
             ],
             [
                 'label' => 'Offers',
+                'icon' => 'landing-page',
                 'route' => 'admin.offers.collections.index',
                 'ability' => AdminAbility::ManageOffers->value,
                 'active' => ['admin.offers.collections.*'],
@@ -138,24 +149,28 @@ return [
         'items' => [
             [
                 'label' => 'Calendar',
+                'icon' => 'calendar',
                 'route' => 'admin.delivery.calendar',
                 'ability' => AdminAbility::ManageDelivery->value,
                 'active' => ['admin.delivery.calendar'],
             ],
             [
                 'label' => 'Blackout dates',
+                'icon' => 'error',
                 'route' => 'admin.delivery.blackouts',
                 'ability' => AdminAbility::ManageDelivery->value,
                 'active' => ['admin.delivery.blackouts*'],
             ],
             [
                 'label' => 'PIN codes',
+                'icon' => 'maps',
                 'route' => 'admin.delivery.pincodes',
                 'ability' => AdminAbility::ManageDelivery->value,
                 'active' => ['admin.delivery.pincodes'],
             ],
             [
                 'label' => 'Slots',
+                'icon' => 'progress-delivery',
                 'route' => 'admin.delivery.slots',
                 'ability' => AdminAbility::ManageDelivery->value,
                 'active' => ['admin.delivery.slots'],
@@ -168,42 +183,49 @@ return [
         'items' => [
             [
                 'label' => 'Homepage',
+                'icon' => 'sample-page',
                 'route' => 'admin.content.home.index',
                 'ability' => AdminAbility::ManageContent->value,
                 'active' => ['admin.content.home.*'],
             ],
             [
                 'label' => 'Menus',
+                'icon' => 'sitemap',
                 'route' => 'admin.content.menus.index',
                 'ability' => AdminAbility::ManageContent->value,
                 'active' => ['admin.content.menus.*'],
             ],
             [
                 'label' => 'Pages',
+                'icon' => 'file',
                 'route' => 'admin.content.pages.index',
                 'ability' => AdminAbility::ManageContent->value,
                 'active' => ['admin.content.pages.*'],
             ],
             [
                 'label' => 'FAQs',
+                'icon' => 'faq',
                 'route' => 'admin.content.faqs.index',
                 'ability' => AdminAbility::ManageContent->value,
                 'active' => ['admin.content.faqs.*'],
             ],
             [
                 'label' => 'Banners',
+                'icon' => 'gallery',
                 'route' => 'admin.content.banners.index',
                 'ability' => AdminAbility::ManageContent->value,
                 'active' => ['admin.content.banners.*'],
             ],
             [
                 'label' => 'Media library',
+                'icon' => 'folder',
                 'route' => 'admin.content.media.index',
                 'ability' => AdminAbility::ManageContent->value,
                 'active' => ['admin.content.media.*'],
             ],
             [
                 'label' => 'Settings',
+                'icon' => 'widget',
                 'route' => 'admin.content.settings.index',
                 'ability' => AdminAbility::ManageSettings->value,
                 'active' => ['admin.content.settings.*'],

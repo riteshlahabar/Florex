@@ -2,10 +2,11 @@
  | FLOREX admin skin - the Cuba template's styles, built through Vite.
  |
  | Taken from `Cuba design/laravel.zip` (starter-kit/public/assets): Bootstrap
- | 5.3 as Cuba ships it precompiled, then Cuba's own variables, mixins, base
- | and the component partials the panel uses. Cuba's 66 demo page partials,
- | its layout/theme partials (they style Cuba's demo markup and need its JS)
- | and all ~1,300 demo images were left out.
+ | 5.3 as Cuba ships it precompiled, then Cuba's own variables, mixins, base,
+ | the component partials the panel uses, and Cuba's layout partials (page
+ | header, sidebar, footer, grid) plus its responsive rules, which style the
+ | master layout in components/admin/layout.blade.php. Cuba's 66 demo page
+ | partials, its dark/RTL/box themes and the ~1,300 demo images were left out.
  |
  | `_florex.scss` maps the panel's own small class vocabulary (.side, .card,
  | .pill, .btn.go ...) onto Cuba's variables, so the views did not have to be
@@ -32,5 +33,13 @@ $primary-color: #b4245c;
 @import 'cuba/components/forms';
 @import 'cuba/components/table';
 @import 'cuba/components/toasts';
+@import 'cuba/components/scrollbar';
+
+@import 'cuba/layout/footer';
+@import 'cuba/layout/grid';
+@import 'cuba/layout/header';
+@import 'cuba/layout/sidebar';
+@import 'cuba/themes/update';
+@import 'cuba/themes/responsive';
 
 @import 'florex';

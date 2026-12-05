@@ -19,6 +19,7 @@ final readonly class NavItem
         public string $url,
         public bool $isActive,
         public ?int $badge = null,
+        public string $icon = 'file',
     ) {}
 
     /**

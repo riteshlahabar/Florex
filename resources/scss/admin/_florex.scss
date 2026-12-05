@@ -23,28 +23,28 @@
 body { margin: 0; font-family: $font-rubik, system-ui, sans-serif; font-size: 14px; color: var(--ink); background: var(--bg); }
 a { color: var(--brand); }
 
-/* Sidebar ---------------------------------------------------------------- */
-.shell { display: flex; min-height: 100vh; }
-.side { width: var(--sidebar-w); flex: 0 0 var(--sidebar-w); background: var(--sidebar); color: var(--sidebar-ink); padding: 0 0 28px; box-shadow: 0 0 21px 0 rgba(89, 102, 122, 0.1); }
-.side .brand { display: block; padding: 20px 22px; color: #fff; font-weight: 700; letter-spacing: .08em; text-decoration: none; }
-.side .brand small { display: block; font-weight: 400; font-size: 11px; letter-spacing: .02em; color: var(--sidebar-ink); }
-.side .sect { padding: 16px 22px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: color.adjust($dark-color, $lightness: 35%); }
-.side a.nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 1px 10px; padding: 8px 12px; border-radius: 6px; color: var(--sidebar-ink); text-decoration: none; font-size: 14px; }
-.side a.nav:hover { background: rgba(255, 255, 255, .07); color: #fff; }
-.side a.nav[aria-current="page"] { background: var(--brand); color: #fff; font-weight: 500; }
-.side hr { border: 0; border-top: 1px solid rgba(255, 255, 255, .1); margin: 10px 20px; opacity: 1; }
-
-/* Topbar and page --------------------------------------------------------- */
-.body { flex: 1 1 auto; min-width: 0; }
-.top { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 26px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 4px 40px rgba(39, 32, 120, 0.05); }
-.top .who { color: var(--muted); font-size: 13px; }
-main { padding: 26px 26px 48px; max-width: 1240px; }
+/* Cuba layout additions ---------------------------------------------------
+ | The sidebar, header and page body are Cuba's own markup and styles. These
+ | rules only replace Cuba's image logo with the FLOREX wordmark, give the
+ | header an initials avatar instead of a photo, and set the page padding.
+ */
+.florex-brand { display: block; color: var(--brand); font-weight: 700; font-size: 20px; letter-spacing: .08em; text-decoration: none; line-height: 1.1; }
+.florex-brand small { display: block; font-weight: 400; font-size: 11px; letter-spacing: .02em; color: var(--muted); }
+.florex-brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 700; text-decoration: none; }
+.florex-avatar { display: grid; place-items: center; width: 37px; height: 37px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.florex-header-title { color: var(--ink); }
+.profile-dropdown form { margin: 0; }
+.profile-dropdown .florex-logout { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; padding: 0; background: none; color: var(--ink); }
+.profile-dropdown .florex-logout:hover { color: var(--brand); }
+.page-wrapper .page-body-wrapper .page-body { padding-top: 30px; }
+.florex-page { max-width: 1400px; padding-bottom: 40px; }
+.florex-guest { padding: 26px; max-width: 1240px; margin: 0 auto; }
+.sidebar-wrapper .sidebar-main .sidebar-links .sidebar-list .sidebar-link .badge { margin-left: auto; }
 h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
 h2 { font-size: 17px; font-weight: 600; margin: 26px 0 10px; }
 .sub { color: var(--muted); margin: 0 0 18px; }
 
 .badge { background: var(--brand); color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 500; }
-.side a.nav[aria-current="page"] .badge { background: #fff; color: var(--brand); }
 .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; font-size: 12px; background: #fff; }
 .pill.on { border-color: var(--ok); color: var(--ok); background: color.mix($success-color, #fff, 10%); }
 .pill.off { border-color: var(--muted); color: var(--muted); }
@@ -86,6 +86,7 @@ label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px
 .field { margin-bottom: 12px; }
 .row { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; }
 .row > * { width: auto; max-width: none; padding: 0; margin-top: 0; }
+.row > .card { padding: 18px 20px; }
 .row > .field { flex: 1 1 200px; }
 form.inline { display: inline; }
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }

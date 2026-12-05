@@ -121,6 +121,36 @@ class AdminNavigationTest extends AdminTestCase
     }
 
     /**
+     * The chrome is Cuba's own master layout: page-wrapper, page header and
+     * the sidebar-wrapper menu, each item drawing its icon from Cuba's sprite.
+     */
+    public function test_the_chrome_is_cubas_layout_with_sprite_icons(): void
+    {
+        $page = $this->actingAs($this->admin(AdminRole::Manager), 'admin')
+            ->get(route('admin.catalog.colours.index'))
+            ->assertOk()
+            ->assertSee('class="page-wrapper compact-wrapper"', false)
+            ->assertSee('class="page-header"', false)
+            ->assertSee('class="sidebar-wrapper"', false)
+            ->assertSee(asset('admin/cuba/svg/icon-sprite.svg#stroke-ui-kits'), false)
+            ->assertSee(asset('admin/cuba/js/sidebar-menu.js'), false);
+
+        $this->assertMatchesRegularExpression('#class="sidebar-link sidebar-title link-nav active"\s+href="'.preg_quote(route('admin.catalog.colours.index'), '#').'"#', $page->getContent());
+    }
+
+    public function test_every_configured_item_names_an_icon_in_the_sprite(): void
+    {
+        $sprite = (string) file_get_contents(public_path('admin/cuba/svg/icon-sprite.svg'));
+
+        foreach (config('admin-nav') as $section) {
+            foreach ($section['items'] as $item) {
+                $this->assertArrayHasKey('icon', $item, $item['label'].' has no icon');
+                $this->assertStringContainsString('id="stroke-'.$item['icon'].'"', $sprite, $item['label'].' names a missing icon');
+            }
+        }
+    }
+
+    /**
      * The sidebar is rendered by a view composer on the layout, not passed by
      * each controller - so a screen nobody remembered to wire still has
      * navigation. Checked on a screen the chrome knows nothing about.

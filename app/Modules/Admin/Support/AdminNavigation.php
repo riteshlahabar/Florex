@@ -73,6 +73,7 @@ class AdminNavigation
                 url: route($route),
                 isActive: $this->isActive($item['active'] ?? [$route]),
                 badge: isset($item['badge']) ? $this->badges->count((string) $item['badge']) : null,
+                icon: (string) ($item['icon'] ?? 'file'),
             );
         }
 
