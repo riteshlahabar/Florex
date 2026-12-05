@@ -15,6 +15,7 @@ import { registerGalleries } from './storefront/gallery.js';
 import { registerAccordions } from './storefront/accordion.js';
 import { registerFilterDrawer } from './storefront/filter-drawer.js';
 import { registerFormErrors } from './storefront/form-errors.js';
+import { registerCartBadge } from './storefront/cart-badge.js';
 
 function boot() {
     registerToast();
@@ -23,6 +24,7 @@ function boot() {
     registerAccordions();
     registerFilterDrawer();
     registerFormErrors();
+    registerCartBadge();
 }
 
 if (document.readyState === 'loading') {

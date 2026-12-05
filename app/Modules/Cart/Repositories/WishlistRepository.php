@@ -25,6 +25,11 @@ class WishlistRepository
             ->delete();
     }
 
+    public function contains(int $userId, int $productId): bool
+    {
+        return Wishlist::query()->where('user_id', $userId)->where('product_id', $productId)->exists();
+    }
+
     /**
      * @return LengthAwarePaginator<int, Wishlist>
      */

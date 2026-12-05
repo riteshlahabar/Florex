@@ -121,21 +121,14 @@
                     {{--
                      | The wishlist holds products, not variants - it records
                      | interest, not a priced choice - so it is a second form
-                     | rather than a second button on the one above.
+                     | rather than a second button on the one above. WishlistToggle
+                     | (Livewire) renders that same POST form, so it works without JS.
                      |
                      | Its route is auth-guarded. A guest posting to it would be
                      | bounced to sign-in and lose the intent, so a guest is sent
                      | there deliberately instead.
                      --}}
-                    @auth
-                        <form method="post" action="{{ route('account.wishlist.store') }}" class="add-to-wishlist">
-                            @csrf
-                            <input type="hidden" name="product_id" value="{{ $product->id }}">
-                            <button type="submit" class="link-button">&#9825; Save to wishlist</button>
-                        </form>
-                    @else
-                        <a class="link-button" href="{{ route('login') }}">&#9825; Sign in to save this</a>
-                    @endauth
+                    <livewire:storefront.wishlist-toggle :product-id="$product->id" />
                 @endif
 
                 {{-- Business rule 2: only admin-configured Nashik PIN codes are serviceable. --}}

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Florex\Cart\Http\Controllers\Web;
 
 use Florex\Cart\Actions\AddToCartAction;
-use Florex\Cart\Actions\CalculateCartTotalsAction;
 use Florex\Cart\Actions\GetCartAction;
 use Florex\Cart\Actions\RemoveCartItemAction;
 use Florex\Cart\Actions\UpdateCartItemAction;
@@ -33,17 +32,13 @@ class CartController
 {
     use ResolvesCurrentCart;
 
-    public function index(
-        Request $request,
-        GetCartAction $getCart,
-        CalculateCartTotalsAction $calculateTotals,
-    ): View {
-        $cart = $this->currentCart($request, $getCart);
-
-        return view('storefront.cart.index', [
-            'cart' => $cart->load('items.variant.product'),
-            'totals' => $calculateTotals->handle($cart),
-        ]);
+    /**
+     * The lines and totals are CartManager's (Livewire), which renders
+     * server-side on this request too.
+     */
+    public function index(): View
+    {
+        return view('storefront.cart.index');
     }
 
     public function store(
