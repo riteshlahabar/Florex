@@ -23,10 +23,16 @@ final class NotificationContext
         public readonly array $variables = [],
         public readonly array $action = [],
         public readonly ?int $orderId = null,
+        public readonly ?string $reference = null,
     ) {}
 
     /**
-     * Event, recipient, order and channel.
+     * Event, recipient, order, reference and channel.
+     *
+     * The reference tells apart alerts with no order behind them - each review
+     * or contact message, each slot and date - which would otherwise all share
+     * `order:0` and be skipped as duplicates after the first. It is appended
+     * only when set, so every key written before it existed is unchanged.
      *
      * The channel is part of the key because the log carries one row per
      * channel: without it the email would claim the key and the SMS would be
@@ -38,6 +44,7 @@ final class NotificationContext
             $this->event->value,
             $this->recipient->keyFragment(),
             'order:'.($this->orderId ?? 0),
+            ...($this->reference === null ? [] : ['ref:'.$this->reference]),
             $channel,
         ]);
     }

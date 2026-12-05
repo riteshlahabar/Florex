@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Florex\Notifications\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
+use Florex\Catalog\Events\ReviewSubmitted;
+use Florex\Content\Events\ContactFormSubmitted;
+use Florex\Delivery\Events\SlotNearCapacity;
 use Florex\Notifications\Channels\ChannelRegistry;
 use Florex\Notifications\Channels\DatabaseChannel;
 use Florex\Notifications\Channels\FcmChannel;
@@ -13,6 +16,9 @@ use Florex\Notifications\Channels\SmsChannel;
 use Florex\Notifications\Console\DispatchDueNotificationsCommand;
 use Florex\Notifications\Contracts\PushSender;
 use Florex\Notifications\Contracts\SmsGateway;
+use Florex\Notifications\Listeners\NotifyAdminContactSubmitted;
+use Florex\Notifications\Listeners\NotifyAdminReviewPending;
+use Florex\Notifications\Listeners\NotifyAdminSlotNearCapacity;
 use Florex\Notifications\Listeners\NotifyOrderAwaitingConfirmation;
 use Florex\Notifications\Listeners\NotifyOrderCancelled;
 use Florex\Notifications\Listeners\NotifyOrderConfirmed;
@@ -87,6 +93,9 @@ class NotificationsServiceProvider extends ModuleServiceProvider
     private function registerListeners(): void
     {
         Event::listen(OrderAwaitingConfirmation::class, NotifyOrderAwaitingConfirmation::class);
+        Event::listen(ReviewSubmitted::class, NotifyAdminReviewPending::class);
+        Event::listen(ContactFormSubmitted::class, NotifyAdminContactSubmitted::class);
+        Event::listen(SlotNearCapacity::class, NotifyAdminSlotNearCapacity::class);
         Event::listen(OrderConfirmed::class, NotifyOrderConfirmed::class);
         Event::listen(OrderRejected::class, NotifyOrderRejected::class);
         Event::listen(OrderCancelled::class, NotifyOrderCancelled::class);

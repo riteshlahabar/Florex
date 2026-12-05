@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Content\Actions;
 
 use Florex\Content\Enums\ContactSubmissionStatus;
+use Florex\Content\Events\ContactFormSubmitted;
 use Florex\Content\Exceptions\InvalidContactTopicException;
 use Florex\Content\Models\ContactSubmission;
 use Florex\Content\Repositories\ContactSubmissionRepository;
@@ -40,7 +41,7 @@ class SubmitContactFormAction
     ): ContactSubmission {
         $this->assertTopicIsOffered($topic);
 
-        return $this->submissions->create([
+        $submission = $this->submissions->create([
             'name' => trim($name),
             'contact' => trim($contact),
             'topic' => $topic,
@@ -48,6 +49,10 @@ class SubmitContactFormAction
             'message' => trim($message),
             'status' => ContactSubmissionStatus::New,
         ]);
+
+        event(new ContactFormSubmitted($submission));
+
+        return $submission;
     }
 
     /**

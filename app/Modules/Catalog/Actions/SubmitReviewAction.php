@@ -6,6 +6,7 @@ namespace Florex\Catalog\Actions;
 
 use Florex\Catalog\Contracts\VerifiesPurchase;
 use Florex\Catalog\Enums\ReviewStatus;
+use Florex\Catalog\Events\ReviewSubmitted;
 use Florex\Catalog\Exceptions\InvalidReviewRatingException;
 use Florex\Catalog\Exceptions\ReviewAlreadySubmittedException;
 use Florex\Catalog\Models\Product;
@@ -54,7 +55,7 @@ class SubmitReviewAction
         $orderId = $this->purchases->deliveredOrderIdFor($user->id, $product->id);
 
         try {
-            return $this->reviews->create([
+            $review = $this->reviews->create([
                 'product_id' => $product->id,
                 'user_id' => $user->id,
                 'order_id' => $orderId,
@@ -69,5 +70,9 @@ class SubmitReviewAction
             // gets the same answer it would have got a moment earlier.
             throw ReviewAlreadySubmittedException::make();
         }
+
+        event(new ReviewSubmitted($review));
+
+        return $review;
     }
 }

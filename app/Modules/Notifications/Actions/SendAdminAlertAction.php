@@ -33,9 +33,10 @@ class SendAdminAlertAction
 
     /**
      * @param  array<string, string>  $variables
+     * @param  string|null  $reference  what the alert is about when it is not an order (see NotificationContext)
      * @return int the number of operators the alert was queued for
      */
-    public function handle(NotificationEvent $event, array $variables = [], ?int $orderId = null): int
+    public function handle(NotificationEvent $event, array $variables = [], ?int $orderId = null, ?string $reference = null): int
     {
         $queued = 0;
 
@@ -45,6 +46,7 @@ class SendAdminAlertAction
                 recipient: NotificationRecipient::operator($email),
                 variables: $variables,
                 orderId: $orderId,
+                reference: $reference,
             ));
 
             if (in_array(NotificationChannel::Mail, $channels, true)) {
