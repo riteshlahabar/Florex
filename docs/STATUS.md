@@ -4,7 +4,7 @@ Single source of truth for progress. **Update this file whenever a task changes 
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` completed · `[!]` blocked
 
-Last updated: **04-12-2026**
+Last updated: **05-12-2026**
 
 ---
 
@@ -16,7 +16,7 @@ Last updated: **04-12-2026**
 | 1 | Schema + domain Actions | `[x]` completed — suite green at 360 tests |
 | 2 | API v1 | `[~]` 55 endpoints live — only Razorpay left, blocked on client keys |
 | 3 | Storefront Blade | `[~]` 38 routes, 16 controllers, 45 views, 130 tests; Livewire blocked, cart badge open |
-| 4 | Cuba admin | `[~]` orders, delivery and reviews live; catalogue, offers and content screens left; Cuba skin blocked |
+| 4 | Cuba admin | `[~]` every screen live with import/export; only the Cuba skin left, blocked on adding `sass` |
 | 5 | Notifications | `[~]` all four channels, 7 API endpoints and the day-before reminder live; 5 of 6 admin alerts await events in other modules |
 
 ---
@@ -890,29 +890,33 @@ away. Written up at the foot of the chrome section in
 
 ## Phase 4 — Cuba admin
 
-- [ ] Extract Cuba layout, prune assets (skip ~1,311 demo images) — **blocked**, see below
-- [ ] Wire SCSS through Vite — **blocked**: needs a second entry in `vite.config.js`, which
-      belongs to the storefront session
-- [ ] Rebuild sidebar to FLOREX menu
-- [x] Admin auth + roles
-- [~] Dashboard — the rule-5 count only; the rest arrives with the screens that own
-      those numbers
-- [ ] Catalog CRUD (products, variants, galleries, taxonomy)
+- [!] Cuba skin (extract layout, prune demo images, admin SCSS as a second Vite entry) —
+      **blocked on a package decision**: compiling Cuba's SCSS needs the `sass` npm package,
+      which is not in `package.json`, and the brief says to stop and ask before adding one.
+      The panel keeps its self-contained `<style>` block until then. See "Blocked" below.
+- [x] Sidebar rebuilt to the FLOREX menu (`config/admin-nav.php`): Dashboard, Orders,
+      Catalogue, Customers, Promotions, Delivery, Content — each item gated by its ability
+- [x] Admin auth + roles; new `customers.manage` ability (Super admin, Manager)
+- [x] Dashboard — awaiting confirmation, orders and takings today and over 30 days,
+      next three delivery days by slot (nearly full / full), reviews waiting, new messages
+- [x] Catalog CRUD (products, variants, galleries, categories, colours)
 - [x] **Order confirmation queue** (business rule 5)
-- [x] Orders list + order detail, with fulfilment steps (preparing, out for delivery,
-      delivered)
+- [x] Orders list + order detail, with fulfilment steps; delivery-date filter
 - [x] Serviceable PIN codes
-- [~] Delivery slots + capacity — slots and capacity done; the month-view calendar and
-      blackout dates are not
-- [ ] Coupons and offers
-- [x] Review moderation
-- [ ] Content: settings, pages, FAQs, banners, home sections, menus
-- [ ] Media library
-- [ ] Customers
-- [ ] Contact submissions
-- [ ] Livewire tables: highlighted header, server-side pagination, sortable
-- [ ] CSV / XLSX / XLS import + export on every list screen
+- [x] Delivery slots + capacity, month calendar, blackout dates
+- [x] Coupons and offers
+- [x] Review moderation (pending by default; published reviews can be turned down)
+- [x] Content: settings, pages, FAQs, banners, home sections, menus (HTML sanitised on save)
+- [x] Media library (refuses to delete an image still in use)
+- [x] Customers (list, detail, disable = revoke tokens)
+- [x] Contact submissions (Customers > Messages; New / In progress / Closed)
+- [x] Livewire tables on every list: highlighted header, server-side pagination, sortable
+- [x] CSV / XLSX / XLS export on every list; import on every list of configuration data.
+      **Deviation:** orders, reviews, customers, contact messages and media are export-only,
+      because importing them would forge sales, reviews, identities or customers' words.
+- [ ] Notification template screen (not in this brief)
 
+Built 05-12-2026 in commits e21e41d … 4cdb5cd; 777 tests, full suite green.
 93 admin tests under `tests/Feature/Admin/`, full suite green.
 
 - **Orders list and detail** — the panel's last operational hole. The confirmation queue
@@ -1086,9 +1090,12 @@ Delivered:
 
 ### Blocked
 
-- **The Cuba skin.** `Cuba design/laravel.zip` is still a zip inside a 363 MB folder, and
-  wiring its SCSS needs a second Vite entry in `vite.config.js`, which the storefront
-  session owns. The panel therefore ships with a self-contained `<style>` block today: it
+- **The Cuba skin.** `Cuba design/laravel.zip` (146 MB) is still unextracted. Its SCSS
+  (`starter-kit/public/assets/scss`) needs the `sass` npm package to compile, which
+  `package.json` does not have; adding it needs the owner's approval. The alternative is
+  Cuba's precompiled `assets/css/style.css` (2.4 MB) plus `vendors/bootstrap.css`, which
+  needs no package but clashes with the panel's own class names (`.row`, `.card`, `.btn`)
+  and so means restyling every admin view. The panel therefore ships with a self-contained `<style>` block today: it
   renders and works with no build step, and the Cuba skin replaces that block rather than
   the markup.
 - ~~**`/admin` (bare) 404s.**~~ **Resolved by the phase 3 session**: the storefront's CMS
