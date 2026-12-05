@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Repositories;
 
+use Florex\Admin\Models\AdminUser;
+use Florex\Customers\Models\User;
 use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
@@ -57,5 +59,24 @@ class OrderStatusHistoryRepository
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();
+    }
+
+    /**
+     * Who made a transition. `changed_by` points at `users` or `admin_users`
+     * depending on `changed_by_type`, so no single relation can resolve it.
+     * Null for a system transition, or a row older than the discriminator:
+     * no identity is guessed.
+     */
+    public function actorOf(OrderStatusHistory $entry): User|AdminUser|null
+    {
+        if ($entry->changed_by === null) {
+            return null;
+        }
+
+        return match ($entry->changed_by_type) {
+            OrderActorType::Customer => User::query()->find($entry->changed_by),
+            OrderActorType::Admin => AdminUser::query()->find($entry->changed_by),
+            default => null,
+        };
     }
 }

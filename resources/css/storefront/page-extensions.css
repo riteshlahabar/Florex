@@ -1,0 +1,82 @@
+/* Page-level additions: replacements for the prototype's inline styles, by page. */
+
+/* Cart and checkout additions: replacements for the prototype's inline styles. */
+.flow-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.flow-title{font:500 21px Georgia,serif;color:#4a263b;margin:0}
+.flow-title.spaced{margin:9px 0 20px}
+.flow-btn.light{background:#f8edf2;color:#9f2c5b}
+.flow-btn.block{display:flex;justify-content:center}
+.flow-fineprint{font-size:10.8px;color:#9a8792;line-height:1.7;margin-top:14px}
+.cart-empty{text-align:center;padding:42px 22px}
+.cart-empty p{font-size:13.2px;color:#8d7b85}
+.cart-line h4 a{color:inherit}
+.cart-line-placeholder{width:82px;height:82px;border-radius:7px;background:#f8edf1;display:grid;place-items:center;color:#c34a7c;font-size:28px}
+.qty-control input{width:42px;height:24px;border:1px solid #eadde4;border-radius:4px;text-align:center;font-size:13.2px;color:#4b3040;-moz-appearance:textfield}
+.qty-control input::-webkit-inner-spin-button,.qty-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.qty-control .qty-minus{order:-1}
+.cart-remove{border:0;background:none;padding:0;margin-top:8px;color:#b32f63;font-size:10.8px;font-weight:700;cursor:pointer}
+.cart-summary-row a{color:#b32f63}
+.cart-line-placeholder.small{width:70px;height:70px;font-size:24px}
+.checkout-hint{font-size:13.2px;margin:12px 0 0}
+.checkout-submit:disabled{opacity:.6;cursor:not-allowed}
+.address-default{margin-left:8px;padding:2px 7px;border-radius:20px;background:#f5edf1;color:#8b6678;font-size:10.8px;font-weight:700}
+.success-title{font-size:30px;margin:12px 0}
+.success-text{font-size:13.2px;line-height:1.8;color:#897782}
+.success-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* Product page additions. */
+.variant-fieldset{border:0;padding:0;margin:0}
+.variant-label{font-weight:700;color:var(--ink);font-size:15.6px;margin:18px 0 10px;padding:0}
+.quantity-field{max-width:140px;margin-top:14px}
+.product-buy-actions .add-to-wishlist form{margin:0;height:100%}
+.product-buy-actions .add-to-wishlist .link-button{width:100%;height:100%;padding:13px 16px;border:1px solid var(--wine);border-radius:6px;background:#fff;color:var(--wine);font-weight:700;text-align:center;display:block}
+.related-products{margin-top:60px}
+
+/* Shop and search additions. */
+.shop-category-list a.category-chip{display:inline-flex;align-items:center}
+.shop-search{margin:0}
+.sort-control{margin:0}
+.filter-heading .clear-filters{font-size:12px;color:#b32f63;font-weight:700}
+.filter-apply{width:100%;margin-top:14px}
+.flow-btn.flush{margin:0}
+.search-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.search-result-text{font-size:13.2px;color:#897782}
+.search-empty{text-align:center;padding:30px;color:#897782;font-size:14.4px}
+.price-display.product-price strong{font-size:31.2px;color:var(--wine);font-weight:800}.price-display.product-price del{font-size:18px}
+
+/* CMS page building blocks (seeded from the prototype's inline styles). */
+.about-split{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin-bottom:28px}
+.about-split img{width:100%;height:390px;object-fit:cover;border-radius:12px}
+.about-split h2{font:500 31px Georgia,serif;color:#4a263b;margin:12px 0}
+.about-split p{font-size:14.4px;line-height:1.9;color:#806d78}
+.page-notice{margin-top:25px}
+.page-footnote{font-size:12px;color:#a0929a;margin-top:16px}
+.page-body .flow-card h3{font:500 21px Georgia,serif;color:#4a263b;margin:12px 0 8px}
+.page-body .flow-card p{font-size:13.2px;line-height:1.7;color:#806d78}
+@media(max-width:760px){.about-split{grid-template-columns:1fr}.about-split img{height:260px}}
+.contact-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;align-items:start}
+.contact-intro{background:linear-gradient(145deg,#fff0f5,#f7e7ed)}
+.contact-intro h2{font:500 25px Georgia,serif;color:#4a263b}
+.contact-details{font-size:13.2px;line-height:2;color:#735f6b}
+.contact-help{margin-top:14px}
+.contact-submit{margin-top:16px}
+.form-grid .field.full{grid-column:1/-1}
+.faq-container{max-width:900px}
+.faq-container .faq-list+.faq-list{margin-top:16px}
+.faq-more{text-align:center;margin-top:22px}
+.faq-more p{font-size:13.2px;color:#897782}
+@media(max-width:760px){.contact-grid{grid-template-columns:1fr}}
+.offer-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(110deg,#fff0f5,#f5e1e9);margin-bottom:22px}
+.offer-banner h2{font:500 27px Georgia,serif;color:#4a263b;margin:8px 0}
+.offer-banner p{font-size:13.2px;color:#806d78}
+.offer-code{background:#fff;border:1px dashed #c66b91;padding:14px 22px;border-radius:7px;text-align:center}
+.offer-code b{font-size:21.6px;letter-spacing:.12em;color:#a72d5c}
+.offer-code small{font-size:10.8px;color:#897782}
+.offer-card{color:inherit}
+.offer-card img{width:100%;height:190px;object-fit:cover;border-radius:7px;margin-bottom:12px}
+.offer-card h3{font:500 21px Georgia,serif;color:#4a263b;margin:10px 0 6px}
+.offer-card p{font-size:13.2px;line-height:1.7;color:#806d78}
+.offer-cta{font-size:12px;color:#b32f63}
+.offer-products{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.offer-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.category-card-image{width:100%;height:210px;object-fit:cover;border-radius:9px}

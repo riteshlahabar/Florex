@@ -7,6 +7,7 @@ namespace Florex\Admin\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Florex\Admin\Http\Requests\AdminLoginRequest;
 use Florex\Admin\Models\AdminUser;
+use Florex\Admin\Repositories\AdminUserRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,6 +23,8 @@ use Illuminate\View\View;
  */
 final class AuthController extends Controller
 {
+    public function __construct(private readonly AdminUserRepository $admins) {}
+
     public function show(): View|RedirectResponse
     {
         return Auth::guard('admin')->check()
@@ -58,7 +61,7 @@ final class AuthController extends Controller
         // Fixation: the session id must change at the moment privileges do.
         $request->session()->regenerate();
 
-        $admin->forceFill(['last_login_at' => now()])->save();
+        $this->admins->recordLogin($admin);
 
         return redirect()->intended(route('admin.dashboard'));
     }

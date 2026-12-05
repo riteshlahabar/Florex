@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Florex\Content\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Florex\Content\Actions\RemoveMenuItemAction;
+use Florex\Content\Actions\RenameMenuAction;
 use Florex\Content\Actions\SaveMenuItemAction;
 use Florex\Content\Http\Requests\Admin\MenuItemRequest;
 use Florex\Content\Http\Requests\Admin\MenuRenameRequest;
@@ -28,9 +30,9 @@ final class MenuController extends Controller
         return view('admin.content.menus.index', ['menus' => $this->menus->menus()]);
     }
 
-    public function rename(MenuRenameRequest $request, Menu $menu, SaveMenuItemAction $save): RedirectResponse
+    public function rename(MenuRenameRequest $request, Menu $menu, RenameMenuAction $rename): RedirectResponse
     {
-        $save->rename($menu, $request->menuName());
+        $rename->handle($menu, $request->menuName());
 
         return back()->with('status', 'Menu renamed.');
     }
@@ -71,9 +73,9 @@ final class MenuController extends Controller
         return redirect()->route('admin.content.menus.index')->with('status', "Link {$item->label} saved.");
     }
 
-    public function destroy(MenuItem $item, SaveMenuItemAction $save): RedirectResponse
+    public function destroy(MenuItem $item, RemoveMenuItemAction $remove): RedirectResponse
     {
-        $save->remove($item);
+        $remove->handle($item);
 
         return back()->with('status', "Link {$item->label} removed.");
     }

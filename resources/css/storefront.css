@@ -29,3 +29,4 @@
 
 /* Additive only - form validation, breadcrumbs and discount styling the demo never needed. */
 @import './storefront/extensions.css';
+@import './storefront/page-extensions.css';

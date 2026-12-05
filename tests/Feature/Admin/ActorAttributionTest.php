@@ -16,6 +16,7 @@ use Florex\Orders\Actions\MarkOrderPaidAction;
 use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Models\OrderStatusHistory;
+use Florex\Orders\Repositories\OrderStatusHistoryRepository;
 
 /**
  * Who did what, resolved to the right person.
@@ -77,9 +78,9 @@ class ActorAttributionTest extends AdminTestCase
         $entry = $this->lastEntry($order);
 
         $this->assertSame(OrderActorType::Admin, $entry->changed_by_type);
-        $this->assertInstanceOf(AdminUser::class, $entry->actor());
-        $this->assertSame('Priya the manager', $entry->actor()?->name);
-        $this->assertNotSame($customer->name, $entry->actor()?->name);
+        $this->assertInstanceOf(AdminUser::class, app(OrderStatusHistoryRepository::class)->actorOf($entry));
+        $this->assertSame('Priya the manager', app(OrderStatusHistoryRepository::class)->actorOf($entry)?->name);
+        $this->assertNotSame($customer->name, app(OrderStatusHistoryRepository::class)->actorOf($entry)?->name);
     }
 
     public function test_a_customer_transition_names_the_customer(): void
@@ -94,9 +95,9 @@ class ActorAttributionTest extends AdminTestCase
         $entry = $this->lastEntry($order);
 
         $this->assertSame(OrderActorType::Customer, $entry->changed_by_type);
-        $this->assertInstanceOf(User::class, $entry->actor());
-        $this->assertSame('Alice the customer', $entry->actor()?->name);
-        $this->assertNotSame($admin->name, $entry->actor()?->name);
+        $this->assertInstanceOf(User::class, app(OrderStatusHistoryRepository::class)->actorOf($entry));
+        $this->assertSame('Alice the customer', app(OrderStatusHistoryRepository::class)->actorOf($entry)?->name);
+        $this->assertNotSame($admin->name, app(OrderStatusHistoryRepository::class)->actorOf($entry)?->name);
     }
 
     public function test_a_system_transition_names_nobody_rather_than_guessing(): void
@@ -110,7 +111,7 @@ class ActorAttributionTest extends AdminTestCase
         $entry = $this->lastEntry($order);
 
         $this->assertSame(OrderActorType::System, $entry->changed_by_type);
-        $this->assertNull($entry->actor());
+        $this->assertNull(app(OrderStatusHistoryRepository::class)->actorOf($entry));
     }
 
     /**
