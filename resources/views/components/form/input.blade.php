@@ -1,6 +1,6 @@
-@props(['name', 'label' => null, 'type' => 'text', 'required' => false, 'help' => null, 'value' => null])
+@props(['name', 'label' => null, 'type' => 'text', 'required' => false, 'help' => null, 'wrap' => null, 'value' => null])
 
-<x-form.field :name="$name" :label="$label" :required="$required" :help="$help">
+<x-form.field :name="$name" :label="$label" :required="$required" :help="$help" :wrap="$wrap">
     <input
         {{ $attributes->merge(['class' => 'form-control']) }}
         type="{{ $type }}"

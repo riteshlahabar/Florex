@@ -79,6 +79,16 @@ enum OrderStatus: string
     }
 
     /**
+     * Paid and still on its way - the customer dashboard's "in progress" count.
+     *
+     * @return array<int, self>
+     */
+    public static function inProgressStatuses(): array
+    {
+        return [self::Paid, self::AwaitingConfirmation, self::Confirmed, self::Preparing, self::OutForDelivery];
+    }
+
+    /**
      * States that hold a delivery slot place, so cancelling them must release it.
      *
      * @return array<int, self>

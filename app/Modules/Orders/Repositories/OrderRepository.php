@@ -71,11 +71,24 @@ class OrderRepository
     public function paginateForUser(int $userId, int $perPage = 10): LengthAwarePaginator
     {
         return Order::query()
-            ->with(['items', 'slot'])
+            ->with(['items.variant.product.images', 'slot'])
             ->where('user_id', $userId)
             ->orderByDesc('placed_at')
             ->orderByDesc('id')
             ->paginate($perPage);
+    }
+
+    /**
+     * How many orders the customer has, optionally only those in the given states.
+     *
+     * @param  array<int, OrderStatus>|null  $statuses
+     */
+    public function countForUser(int $userId, ?array $statuses = null): int
+    {
+        return Order::query()
+            ->where('user_id', $userId)
+            ->when($statuses !== null, fn ($query) => $query->whereIn('status', $statuses))
+            ->count();
     }
 
     /**

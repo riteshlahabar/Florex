@@ -21,5 +21,11 @@
 @import './storefront/pages.css';
 @import './storefront/shop.css';
 
+/* The prototype's per-page <style> blocks, ported as files. */
+@import './storefront/flow.css';
+@import './storefront/auth.css';
+@import './storefront/account.css';
+@import './storefront/dashboard.css';
+
 /* Additive only - form validation, breadcrumbs and discount styling the demo never needed. */
 @import './storefront/extensions.css';

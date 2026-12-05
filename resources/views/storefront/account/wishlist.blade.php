@@ -1,36 +1,50 @@
-<x-layouts.storefront title="My Wishlist">
-    <x-storefront.breadcrumbs :trail="[['label' => 'My Account', 'url' => route('account.dashboard')], ['label' => 'My Wishlist']]" />
-
-    <section class="inner-hero">
-        <div class="container">
-            <h1>My Wishlist</h1>
+<x-account.shell title="My Wishlist" active="wishlist"
+    intro="Your favourite flowers, saved together for your next special moment.">
+    <section class="account-panel">
+        <div class="account-panel-head">
+            <h3>Saved flowers</h3>
+            <span class="pill neutral">{{ $wishlist->total() }} {{ \Illuminate\Support\Str::plural('favourite', $wishlist->total()) }}</span>
         </div>
+
+        @if ($wishlist->isEmpty())
+            <div class="empty-account">
+                <div class="symbol">♡</div>
+                <h3>Your wishlist is empty</h3>
+                <p>Save flowers you love and find them here later.</p>
+                <a href="{{ route('shop') }}" class="account-btn">Shop flowers</a>
+            </div>
+        @else
+            <div class="account-cards">
+                @foreach ($wishlist as $entry)
+                    @php
+                        $product = $entry->product;
+                        $variant = $product?->variants->firstWhere('is_default', true) ?? $product?->variants->first();
+                        $image = $product?->images->first();
+                    @endphp
+                    <article class="wish-card">
+                        @if ($image)
+                            <img src="{{ asset($image->path) }}" alt="{{ $image->alt ?: $product->name }}">
+                        @endif
+                        <h4>{{ $product?->name }}</h4>
+                        @if ($variant)
+                            <p>
+                                {{ $variant->price_paise->format() }}
+                                @if ($variant->mrp_paise && $variant->mrp_paise->paise > $variant->price_paise->paise)
+                                    <del style="color:#aa9ba3;font-weight:400">{{ $variant->mrp_paise->format() }}</del>
+                                @endif
+                            </p>
+                        @endif
+                        <a class="account-btn" href="{{ route('product', $product?->slug) }}">View product</a>
+                        <form method="post" action="{{ route('account.wishlist.destroy', $entry->product_id) }}" class="inline-form">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="account-btn light">Remove</button>
+                        </form>
+                    </article>
+                @endforeach
+            </div>
+
+            {{ $wishlist->links() }}
+        @endif
     </section>
-
-    <section class="section">
-        <div class="container">
-            @if ($wishlist->isEmpty())
-                <div class="empty-state">
-                    <h3>Your wishlist is empty</h3>
-                    <a href="{{ route('shop') }}" class="primary-btn">SHOP FLOWERS</a>
-                </div>
-            @else
-                <div class="product-grid">
-                    @foreach ($wishlist as $entry)
-                        <div class="wishlist-entry">
-                            <x-product.card :product="$entry->product" />
-
-                            <form method="post" action="{{ route('account.wishlist.destroy', $entry->product_id) }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="link-button">Remove</button>
-                            </form>
-                        </div>
-                    @endforeach
-                </div>
-
-                {{ $wishlist->links() }}
-            @endif
-        </div>
-    </section>
-</x-layouts.storefront>
+</x-account.shell>

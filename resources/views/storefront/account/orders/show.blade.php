@@ -3,103 +3,90 @@
     $timeline = $tracking['timeline'];
 @endphp
 
-<x-layouts.storefront :title="'Order '.$order->order_number">
-    <x-storefront.breadcrumbs :trail="[
-        ['label' => 'My Account', 'url' => route('account.dashboard')],
-        ['label' => 'My Orders', 'url' => route('account.orders.index')],
-        ['label' => $order->order_number],
-    ]" />
+<x-account.shell :title="'Order '.$order->order_number" active="orders"
+    intro="Review your order items, payment summary and delivery progress."
+    error-title="This order could not be cancelled">
+    <section class="account-panel">
+        <div class="account-panel-head">
+            <h3>Order {{ $order->order_number }}</h3>
+            <x-account.status-pill :status="$order->status" />
+        </div>
+        <div class="order-facts">
+            <div><small>ORDER DATE</small><b>{{ \App\Support\Dates::date($order->placed_at ?? $order->created_at) }}</b></div>
+            <div><small>DELIVERY DATE</small><b>{{ \App\Support\Dates::date($order->delivery_date) }}</b></div>
+            <div><small>DELIVERY SLOT</small><b>{{ $order->slot?->label ?? '—' }}</b></div>
+        </div>
 
-    <section class="inner-hero">
-        <div class="container">
-            <h1>Order {{ $order->order_number }}</h1>
-            <p>{{ setting('orders.status_label.'.$order->status->value, $order->status->value) }}</p>
+        @if ($order->rejection_reason)
+            <p class="order-rejected">{{ $order->rejection_reason }}</p>
+        @endif
+    </section>
+
+    <section class="account-panel">
+        <h3>Delivery progress</h3>
+        <div class="timeline">
+            @foreach ($timeline as $entry)
+                <div class="timeline-step">
+                    <span class="timeline-dot">✓</span>
+                    <div>
+                        <strong>{{ setting('orders.status_label.'.$entry->to_status->value, $entry->to_status->value) }}</strong>
+                        <small>{{ \App\Support\Dates::dateTime($entry->created_at) }}@if ($entry->note) &middot; {{ $entry->note }}@endif</small>
+                    </div>
+                </div>
+            @endforeach
         </div>
     </section>
 
-    <section class="section">
-        <div class="container order-detail">
-            <x-form.error-summary title="This order could not be cancelled" />
-
-            <div class="order-main">
-                <h2>Items</h2>
-
-                <table class="account-table">
-                    <thead>
-                        <tr><th>Item</th><th>Qty</th><th>Price</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($order->items as $item)
-                            <tr>
-                                <td>{{ $item->product_name }}<br><small>{{ $item->variant_name }}</small></td>
-                                <td>{{ $item->quantity }}</td>
-                                <td>{{ $item->unit_price_paise->format() }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-
-                <h2>Delivery</h2>
-                <p>
-                    {{ \App\Support\Dates::date($order->delivery_date) }}
-                    @if ($order->slot)
-                        &middot; {{ $order->slot->label }}
-                    @endif
-                </p>
-                <p>
-                    {{ $order->recipient_name }} &middot; {{ $order->recipient_phone }}<br>
-                    {{ $order->full_address }}<br>
-                    {{ $order->area }}
-                    @if ($order->landmark)
-                        &middot; {{ $order->landmark }}
-                    @endif
-                    <br>{{ $order->pincode }}
-                </p>
-
-                @if ($order->special_instructions)
-                    <p><b>Instructions:</b> {{ $order->special_instructions }}</p>
+    <section class="account-panel">
+        <h3>Items in this order</h3>
+        @foreach ($order->items as $item)
+            @php
+                $image = $item->variant?->product?->images->first();
+            @endphp
+            <div class="order-product">
+                @if ($image)
+                    <img src="{{ asset($image->path) }}" alt="{{ $image->alt ?: $item->product_name }}">
                 @endif
-
-                <h2>Progress</h2>
-                <ol class="order-timeline">
-                    @foreach ($timeline as $entry)
-                        <li>
-                            <b>{{ setting('orders.status_label.'.$entry->to_status->value, $entry->to_status->value) }}</b>
-                            <small>{{ \App\Support\Dates::dateTime($entry->created_at) }}</small>
-                            @if ($entry->note)
-                                <p>{{ $entry->note }}</p>
-                            @endif
-                        </li>
-                    @endforeach
-                </ol>
+                <div style="flex:1">
+                    <b>{{ $item->product_name }}</b>
+                    <small>{{ $item->variant_name }} &middot; Qty {{ $item->quantity }}</small>
+                </div>
+                <b>{{ $item->unit_price_paise->format() }}</b>
             </div>
+        @endforeach
 
-            <aside class="order-summary">
-                <h3>Payment summary</h3>
-
-                <div class="summary-row"><span>Subtotal</span><span>{{ $order->subtotal_paise->format() }}</span></div>
-
-                @if (! $order->discount_paise->isZero())
-                    <div class="summary-row"><span>Discount</span><span>-{{ $order->discount_paise->format() }}</span></div>
-                @endif
-
-                <div class="summary-row"><span>Delivery</span><span>{{ $order->delivery_charge_paise->format() }}</span></div>
-
-                @if (! $order->tax_paise->isZero())
-                    <div class="summary-row"><span>Tax</span><span>{{ $order->tax_paise->format() }}</span></div>
-                @endif
-
-                <div class="summary-row summary-total"><span>Total</span><span>{{ $order->total_paise->format() }}</span></div>
-
-                @if ($order->rejection_reason)
-                    <p class="order-rejected">{{ $order->rejection_reason }}</p>
-                @endif
-
-                <form method="post" action="{{ route('account.orders.cancel', $order->order_number) }}">
-                    @csrf
-                    <button type="submit" class="link-button">Cancel this order</button>
-                </form>
-            </aside>
-        </div>
+        <hr class="order-rule">
+        <div class="order-sum"><span>Subtotal</span><b>{{ $order->subtotal_paise->format() }}</b></div>
+        @if (! $order->discount_paise->isZero())
+            <div class="order-sum"><span>Discount</span><b>-{{ $order->discount_paise->format() }}</b></div>
+        @endif
+        <div class="order-sum"><span>Delivery</span><b>{{ $order->delivery_charge_paise->format() }}</b></div>
+        @if (! $order->tax_paise->isZero())
+            <div class="order-sum"><span>Tax</span><b>{{ $order->tax_paise->format() }}</b></div>
+        @endif
+        <div class="order-sum total"><b>Total</b><b>{{ $order->total_paise->format() }}</b></div>
     </section>
-</x-layouts.storefront>
+
+    <section class="account-panel">
+        <h3>Delivery address</h3>
+        <p class="account-panel-text">
+            {{ $order->recipient_name }}<br>
+            {{ $order->full_address }}<br>
+            {{ $order->area }}@if ($order->landmark) &middot; {{ $order->landmark }}@endif &ndash; {{ $order->pincode }}<br>
+            {{ $order->recipient_phone }}
+        </p>
+        @if ($order->special_instructions)
+            <p class="account-panel-text"><b>Instructions:</b> {{ $order->special_instructions }}</p>
+        @endif
+    </section>
+
+    @if (in_array($order->status, \Florex\Orders\Enums\OrderStatus::cancellableStatuses(), true))
+        <section class="account-panel">
+            <h3>Change of plans?</h3>
+            <form method="post" action="{{ route('account.orders.cancel', $order->order_number) }}" class="inline-form">
+                @csrf
+                <button type="submit" class="account-btn light">Cancel this order</button>
+            </form>
+        </section>
+    @endif
+</x-account.shell>

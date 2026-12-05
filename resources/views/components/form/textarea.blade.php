@@ -1,6 +1,6 @@
-@props(['name', 'label' => null, 'required' => false, 'help' => null, 'rows' => 5, 'value' => null])
+@props(['name', 'label' => null, 'required' => false, 'help' => null, 'wrap' => null, 'rows' => 5, 'value' => null])
 
-<x-form.field :name="$name" :label="$label" :required="$required" :help="$help">
+<x-form.field :name="$name" :label="$label" :required="$required" :help="$help" :wrap="$wrap">
     <textarea
         {{ $attributes->merge(['class' => 'form-control']) }}
         name="{{ $name }}"

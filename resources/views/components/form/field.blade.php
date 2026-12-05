@@ -5,11 +5,11 @@
  | scrolls to and highlights the first invalid field, so every control goes
  | through this wrapper rather than marking itself.
  --}}
-@props(['name', 'label' => null, 'required' => false, 'help' => null])
+@props(['name', 'label' => null, 'required' => false, 'help' => null, 'wrap' => null])
 
 @php($hasError = $errors->has($name))
 
-<div class="form-field" data-invalid="{{ $hasError ? 'true' : 'false' }}">
+<div @class(['form-field', $wrap]) data-invalid="{{ $hasError ? 'true' : 'false' }}">
     @if ($label)
         <x-form.label :for="$name" :required="$required">{{ $label }}</x-form.label>
     @endif

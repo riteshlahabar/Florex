@@ -196,3 +196,26 @@
     line-height: 1;
     color: var(--green, #5f8a45);
 }
+
+/*
+ | Account area additions. Signing out is a POST, so the prototype's
+ | `a.logout` link is a button inside a form here, styled to match. The rest
+ | replace the prototype's inline style="" attributes on the order pages.
+ */
+.account-nav form{margin:0}
+.account-nav button.logout{display:flex;align-items:center;gap:11px;width:100%;padding:16px 11px 11px;margin-top:5px;border:0;border-top:1px solid #f1e8ec;background:none;color:#6e5b65;font:inherit;font-size:14.4px;text-align:left;cursor:pointer}
+.account-nav button.logout span{width:18px;text-align:center;font-size:19.2px;color:#a77a8e}
+.account-nav button.logout:hover{color:#a92859}
+.inline-form{display:inline-block;margin:0}
+.table-scroll{overflow-x:auto}
+.account-panel-text{font-size:13.2px;color:#786b74;line-height:1.8;margin:0 0 12px}
+.order-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:#fbf5f7;padding:14px;border-radius:7px}
+.order-facts small{font-size:10.8px;color:#95848d}
+.order-facts b{display:block;font-size:13.2px;color:#4b3040;margin-top:5px}
+.order-product+.order-product{margin-top:12px}
+.order-rule{border:0;border-top:1px solid #f1e9ed;margin:15px 0}
+.order-sum{display:flex;justify-content:space-between;font-size:13.2px;color:#786b74;margin-top:9px}
+.order-sum.total{font-size:15.6px;color:#48243a;margin-top:13px}
+.order-rejected{margin:14px 0 0;padding:11px 13px;border-radius:6px;background:#fdecef;color:#a3324f;font-size:13.2px}
+.order-status.ended{background:#f5edf1;color:#8b6678}
+@media(max-width:620px){.order-facts{grid-template-columns:1fr}}

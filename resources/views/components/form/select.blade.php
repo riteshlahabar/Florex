@@ -1,7 +1,7 @@
 {{-- Options arrive as a value => label map, resolved by the view. --}}
-@props(['name', 'label' => null, 'options' => [], 'required' => false, 'help' => null, 'value' => null, 'placeholder' => null])
+@props(['name', 'label' => null, 'options' => [], 'required' => false, 'help' => null, 'wrap' => null, 'value' => null, 'placeholder' => null])
 
-<x-form.field :name="$name" :label="$label" :required="$required" :help="$help">
+<x-form.field :name="$name" :label="$label" :required="$required" :help="$help" :wrap="$wrap">
     <select
         {{ $attributes->merge(['class' => 'form-control']) }}
         name="{{ $name }}"

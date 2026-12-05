@@ -30,6 +30,11 @@ class WishlistRepository
         return Wishlist::query()->where('user_id', $userId)->where('product_id', $productId)->exists();
     }
 
+    public function countForUser(int $userId): int
+    {
+        return Wishlist::query()->where('user_id', $userId)->count();
+    }
+
     /**
      * @return LengthAwarePaginator<int, Wishlist>
      */

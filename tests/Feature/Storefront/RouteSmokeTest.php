@@ -128,7 +128,7 @@ class RouteSmokeTest extends StorefrontTestCase
     {
         $this->signIn(['name' => 'Asha Kulkarni']);
 
-        $this->get('/account')->assertOk()->assertSee('Welcome, Asha Kulkarni');
+        $this->get('/account')->assertOk()->assertSee('Welcome back, Asha');
         $this->get('/account/profile')->assertOk()->assertSee('My Profile');
         $this->get('/account/addresses')->assertOk()->assertSee('Saved Addresses');
         $this->get('/account/addresses/'.$this->savedAddressId().'/edit')
