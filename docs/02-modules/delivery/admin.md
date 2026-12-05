@@ -61,3 +61,19 @@ sorting, a status filter, export and import. Each row keeps its inline edit form
 - Slot import matches on the label; headings `Label, Starts, Ends, Capacity, Order, Status`,
   times as HH:MM.
 - Both validate every row first and save nothing if any row fails.
+
+## As built - calendar and blackouts (05-12-2026)
+
+- `GET /admin/delivery/calendar?month=yyyy-mm` (`DeliveryCalendarController`,
+  `BuildDeliveryMonthAction`): a Monday-first month grid. Each day lists every active
+  slot as booked / capacity, coloured open, nearly full (at least
+  `delivery.near_full_percent`, default 80, a new seeded setting), full, or capacity 0.
+  Three queries per month. Each day links to the orders list filtered to that delivery
+  date (`filters[delivery]=yyyy-mm-dd`) and has a one-click "Black out" button.
+- `SlotAvailability::level()` / `isNearlyFull()` hold the threshold maths, shared with
+  the near-capacity alert.
+- `GET /admin/delivery/blackouts`: add form (dd-mm-yyyy + reason), `BlackoutDatesTable`
+  (upcoming / past filter, export) and import (`Date, Reason`, matched on date).
+  `SaveBlackoutDateAction` returns how many orders are already booked on the date and
+  the flash message says so - booked orders are never cancelled automatically.
+  A blackout can be deleted, which reopens the date.

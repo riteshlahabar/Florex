@@ -14,8 +14,10 @@ use Florex\Catalog\Http\Controllers\Admin\ReviewModerationController;
 use Florex\Catalog\Imports\CategoryImporter;
 use Florex\Catalog\Imports\ColourImporter;
 use Florex\Catalog\Imports\ProductImporter;
+use Florex\Delivery\Http\Controllers\Admin\DeliveryCalendarController;
 use Florex\Delivery\Http\Controllers\Admin\PincodeController;
 use Florex\Delivery\Http\Controllers\Admin\SlotController;
+use Florex\Delivery\Imports\BlackoutDateImporter;
 use Florex\Delivery\Imports\PincodeImporter;
 use Florex\Delivery\Imports\SlotImporter;
 use Florex\Orders\Http\Controllers\Admin\ConfirmationQueueController;
@@ -189,6 +191,14 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->whereNumber('pincode')->name('pincodes.update');
             Route::post('pincodes/{pincode}/toggle', [PincodeController::class, 'toggle'])
                 ->whereNumber('pincode')->name('pincodes.toggle');
+
+            Route::get('calendar', [DeliveryCalendarController::class, 'calendar'])->name('calendar');
+            Route::get('blackouts', [DeliveryCalendarController::class, 'blackouts'])->name('blackouts');
+            Route::post('blackouts', [DeliveryCalendarController::class, 'store'])->name('blackouts.store');
+            Route::post('blackouts/import', ImportController::class)
+                ->defaults('importer', BlackoutDateImporter::class)->name('blackouts.import');
+            Route::delete('blackouts/{blackout}', [DeliveryCalendarController::class, 'destroy'])
+                ->whereNumber('blackout')->name('blackouts.destroy');
 
             Route::get('slots', [SlotController::class, 'index'])->name('slots');
             Route::post('slots', [SlotController::class, 'store'])->name('slots.store');

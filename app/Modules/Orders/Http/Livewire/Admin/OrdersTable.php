@@ -47,7 +47,34 @@ class OrdersTable extends DataTable
             $statuses[$status->value] = self::label($status);
         }
 
-        return ['status' => ['label' => 'Status', 'options' => $statuses]];
+        return [
+            'status' => ['label' => 'Status', 'options' => $statuses],
+            'delivery' => ['label' => 'Delivery date', 'options' => $this->deliveryDates()],
+        ];
+    }
+
+    /**
+     * The next fortnight (IST), plus whatever date the calendar linked to, so
+     * the active filter is always visible and clearable.
+     *
+     * @return array<string, string>
+     */
+    private function deliveryDates(): array
+    {
+        $dates = [];
+        $selected = (string) ($this->filters['delivery'] ?? '');
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $selected) === 1) {
+            $dates[$selected] = (string) Dates::date($selected);
+        }
+
+        for ($day = Dates::today(), $i = 0; $i < 14; $i++, $day = $day->addDay()) {
+            $dates[$day->format('Y-m-d')] = (string) Dates::date($day);
+        }
+
+        ksort($dates);
+
+        return $dates;
     }
 
     protected function emptyMessage(): string

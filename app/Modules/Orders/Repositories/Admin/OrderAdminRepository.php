@@ -49,5 +49,11 @@ class OrderAdminRepository extends SimpleTableSource
         if ($status !== null) {
             $builder->where('status', $status);
         }
+
+        // yyyy-mm-dd from the calendar's "Orders" link; anything else is ignored.
+        $delivery = (string) $query->filter('delivery');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $delivery) === 1) {
+            $builder->whereDate('delivery_date', $delivery);
+        }
     }
 }

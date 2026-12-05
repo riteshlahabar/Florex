@@ -91,6 +91,9 @@ class ContentSettingsSeeder extends Seeder
             ['delivery.min_lead_days', '1', 'delivery', SettingType::Integer],
             ['delivery.max_advance_days', '30', 'delivery', SettingType::Integer],
             ['delivery.default_charge_paise', '5000', 'delivery', SettingType::Integer],
+            // A slot at or above this share of its capacity shows amber on the
+            // admin calendar and raises the slot-near-capacity alert.
+            ['delivery.near_full_percent', '80', 'delivery', SettingType::Integer],
             ['delivery.badge_text', 'Nashik delivery - selected serviceable PIN codes', 'delivery', SettingType::String],
             ['delivery.pin_check_help', 'Delivery is available only in configured Nashik service areas.', 'delivery', SettingType::String],
             ['delivery.earliest_delivery_text', 'Earliest delivery: schedule your preferred future date at checkout.', 'delivery', SettingType::String],

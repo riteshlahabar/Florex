@@ -137,6 +137,18 @@ return [
         'label' => 'Delivery',
         'items' => [
             [
+                'label' => 'Calendar',
+                'route' => 'admin.delivery.calendar',
+                'ability' => AdminAbility::ManageDelivery->value,
+                'active' => ['admin.delivery.calendar'],
+            ],
+            [
+                'label' => 'Blackout dates',
+                'route' => 'admin.delivery.blackouts',
+                'ability' => AdminAbility::ManageDelivery->value,
+                'active' => ['admin.delivery.blackouts*'],
+            ],
+            [
                 'label' => 'PIN codes',
                 'route' => 'admin.delivery.pincodes',
                 'ability' => AdminAbility::ManageDelivery->value,

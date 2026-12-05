@@ -32,6 +32,28 @@ final readonly class SlotAvailability
     }
 
     /**
+     * Booked to at least `$percent` of capacity but not yet full - the amber
+     * state on the admin calendar and the trigger for the near-capacity alert.
+     */
+    public function isNearlyFull(int $percent): bool
+    {
+        return $this->isAvailable() && $this->bookedCount * 100 >= $this->capacity * $percent;
+    }
+
+    /**
+     * 'closed' (capacity 0), 'full', 'near' or 'open'.
+     */
+    public function level(int $nearPercent): string
+    {
+        return match (true) {
+            $this->capacity === 0 => 'closed',
+            ! $this->isAvailable() => 'full',
+            $this->isNearlyFull($nearPercent) => 'near',
+            default => 'open',
+        };
+    }
+
+    /**
      * @return array{slot_id: int, label: string, date: string, remaining: int, is_available: bool}
      */
     public function toArray(): array
