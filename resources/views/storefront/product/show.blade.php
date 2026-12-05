@@ -1,245 +1,202 @@
-<x-layouts.storefront
-    :title="$product->meta_title ?? $product->name"
-    :meta-description="$product->meta_description"
->
-    {{--
-     | A list, not a label-keyed map: a product named the same as its category
-     | ("Roses" in Roses) would collapse to one crumb on a keyed array.
-     --}}
-    <x-storefront.breadcrumbs :trail="[
-        ['label' => $product->category->name, 'url' => route('category', $product->category->slug)],
-        ['label' => $product->name],
-    ]" />
+{{-- The prototype's pages/product-details.html, with every value from the catalogue. --}}
+@php
+    $images = $product->images;
+    $activeVariants = $product->variants->where('is_active', true);
+    $displayVariant = app(\Florex\Catalog\Actions\GetDisplayPriceAction::class)->displayVariant($product);
+@endphp
 
-    <section class="section">
-        <div class="container product-detail">
-            @php($images = $product->images)
+<x-layouts.storefront :title="$product->meta_title ?? $product->name" :meta-description="$product->meta_description">
+    <section class="inner-hero">
+        <div class="container">
+            {{--
+             | A list, not a label-keyed map: a product named the same as its
+             | category ("Roses" in Roses) would collapse to one crumb.
+             --}}
+            <div class="crumb">
+                <a href="{{ route('home') }}">Home</a> &nbsp;&rsaquo;&nbsp;
+                <a href="{{ route('category', $product->category->slug) }}">{{ $product->category->name }}</a> &nbsp;&rsaquo;&nbsp;
+                {{ $product->name }}
+            </div>
+            <h1>Product Details</h1>
+            <p>Explore product photographs, flower information and availability before planning your order.</p>
+        </div>
+    </section>
 
-            <div class="product-gallery" data-florex-gallery>
-                <div class="gallery-main">
-                    @if ($images->isNotEmpty())
-                        <img
-                            data-gallery-main
-                            src="{{ asset($images->first()->path) }}"
-                            alt="{{ $images->first()->alt ?? $product->name }}"
-                        >
+    <section class="inner-wrap">
+        <div class="container">
+            <div class="product-detail">
+                <div class="product-gallery" data-florex-gallery>
+                    <div class="gallery-main">
+                        @if ($images->isNotEmpty())
+                            <img data-gallery-main src="{{ asset($images->first()->path) }}" alt="{{ $images->first()->alt ?? $product->name }}">
+                        @endif
+                    </div>
+                    @if ($images->count() > 1)
+                        <div class="gallery-thumbs">
+                            @foreach ($images as $image)
+                                <button type="button" @class(['gallery-thumb', 'active' => $loop->first])
+                                    data-src="{{ asset($image->path) }}" data-alt="{{ $image->alt ?? $product->name }}"
+                                    aria-pressed="{{ $loop->first ? 'true' : 'false' }}" aria-label="Show image {{ $loop->iteration }}">
+                                    <img src="{{ asset($image->path) }}" alt="" loading="lazy">
+                                </button>
+                            @endforeach
+                        </div>
                     @endif
                 </div>
 
-                @if ($images->count() > 1)
-                    <div class="gallery-thumbs">
-                        @foreach ($images as $image)
-                            <button
-                                type="button"
-                                @class(['gallery-thumb', 'active' => $loop->first])
-                                data-src="{{ asset($image->path) }}"
-                                data-alt="{{ $image->alt ?? $product->name }}"
-                                aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
-                                aria-label="Show image {{ $loop->iteration }}"
-                            >
-                                <img src="{{ asset($image->path) }}" alt="" loading="lazy">
-                            </button>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
+                <div class="detail-info">
+                    <span class="tag">{{ mb_strtoupper($product->category->name) }}</span>
+                    <h1>{{ $product->name }}</h1>
 
-            <div class="product-summary">
-                <span class="product-category">{{ $product->category->name }}</span>
-                <h1>{{ $product->name }}</h1>
+                    @if ($product->rating_count > 0)
+                        <div class="rating-line">
+                            {{ str_repeat('★', (int) round((float) $product->rating_avg)) }} &nbsp;
+                            <b>{{ number_format((float) $product->rating_avg, 1) }}</b> &nbsp;|&nbsp;
+                            {{ $product->rating_count }} {{ \Illuminate\Support\Str::plural('rating', $product->rating_count) }}
+                        </div>
+                    @endif
 
-                <x-product.rating :average="$product->rating_avg" :count="$product->rating_count" />
-
-                {{-- Same variant the shop grid quoted, so the price does not change on arrival. --}}
-                <x-product.display-price :product="$product" />
-
-                @php($activeVariants = $product->variants->where('is_active', true))
-                @php($displayVariant = app(\Florex\Catalog\Actions\GetDisplayPriceAction::class)->displayVariant($product))
-
-                {{--
-                 | Add to cart.
-                 |
-                 | The variant choice lives inside this form rather than beside
-                 | it, because choosing a variant *is* choosing a price - a
-                 | priced list the customer cannot select from tells them the
-                 | options exist and then refuses them.
-                 |
-                 | The pre-selected option is `GetDisplayPriceAction`'s display
-                 | variant, the same one the headline price above quotes, so the
-                 | price the customer read is the price in the cart if they
-                 | change nothing. Asking that Action rather than taking the
-                 | first variant is what keeps the two in step.
-                 |
-                 | No active variant means no price and nothing to add, so the
-                 | form is not rendered at all - `x-product.display-price`
-                 | already says "Currently unavailable" above.
-                 --}}
-                @if ($displayVariant !== null)
-                    <form method="post" action="{{ route('cart.store') }}" class="add-to-cart">
-                        @csrf
-
-                        <x-form.error-summary title="Please check your selection" />
-
-                        @if ($activeVariants->count() > 1)
-                            <fieldset class="variant-options">
-                                <legend><h4>Choose an option</h4></legend>
-
-                                @foreach ($activeVariants as $variant)
-                                    <label class="variant-option">
-                                        <input
-                                            type="radio"
-                                            name="variant_id"
-                                            value="{{ $variant->id }}"
-                                            @checked((int) old('variant_id', $displayVariant->id) === $variant->id)
-                                        >
-                                        <span>{{ $variant->name }}</span>
-                                        {{-- No badge here: the headline above already states the saving. --}}
-                                        <x-product.price
-                                            :paise="$variant->price_paise"
-                                            :mrp-paise="$variant->mrp_paise"
-                                        />
-                                    </label>
-                                @endforeach
-                            </fieldset>
-                        @else
-                            <input type="hidden" name="variant_id" value="{{ $displayVariant->id }}">
-                        @endif
-
-                        <x-form.input
-                            name="quantity"
-                            label="Quantity"
-                            type="number"
-                            :value="1"
-                            min="1"
-                            max="99"
-                            inputmode="numeric"
-                        />
-
-                        <button type="submit" class="primary-btn">ADD TO CART</button>
-                    </form>
+                    {{-- Same variant the shop grid quoted, so the price does not change on arrival. --}}
+                    <x-product.display-price :product="$product" class="price-display" />
 
                     {{--
-                     | The wishlist holds products, not variants - it records
-                     | interest, not a priced choice - so it is a second form
-                     | rather than a second button on the one above. WishlistToggle
-                     | (Livewire) renders that same POST form, so it works without JS.
+                     | Add to cart. The variant choice lives inside this form
+                     | because choosing a variant *is* choosing a price. The
+                     | pre-selected option is GetDisplayPriceAction's display
+                     | variant - the one the headline price quotes - so the price
+                     | read is the price in the cart if nothing changes. Its
+                     | submit button sits in the buy-actions row further down
+                     | and joins the form through the `form` attribute, which
+                     | keeps the prototype's layout without JS.
                      |
-                     | Its route is auth-guarded. A guest posting to it would be
-                     | bounced to sign-in and lose the intent, so a guest is sent
-                     | there deliberately instead.
+                     | No active variant means no price and nothing to add, so
+                     | the form is not rendered - display-price above already
+                     | says "Currently unavailable".
                      --}}
-                    <livewire:storefront.wishlist-toggle :product-id="$product->id" />
-                @endif
+                    @if ($displayVariant !== null)
+                        <form method="post" action="{{ route('cart.store') }}" class="add-to-cart" id="add-to-cart">
+                            @csrf
+                            <x-form.error-summary title="Please check your selection" />
 
-                {{-- Business rule 2: only admin-configured Nashik PIN codes are serviceable. --}}
-                <div class="pin-check">
-                    <h4>Check delivery availability</h4>
+                            @if ($activeVariants->count() > 1)
+                                <fieldset class="variant-fieldset">
+                                    <legend class="variant-label">Choose an option</legend>
+                                    <div class="variant-options">
+                                        @foreach ($activeVariants as $variant)
+                                            <label class="variant-card">
+                                                <input type="radio" name="variant_id" value="{{ $variant->id }}"
+                                                    @checked((int) old('variant_id', $displayVariant->id) === $variant->id)>
+                                                @if ($images->isNotEmpty())
+                                                    <img src="{{ asset($images->first()->path) }}" alt="">
+                                                @endif
+                                                <span>{{ $variant->name }}</span>
+                                                <b>{{ $variant->price_paise->format() }}</b>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </fieldset>
+                            @else
+                                <input type="hidden" name="variant_id" value="{{ $displayVariant->id }}">
+                            @endif
 
-                    <form method="get" action="{{ route('product', $product->slug) }}">
-                        <x-form.input
-                            name="pincode"
-                            label="Delivery PIN code"
-                            :value="request('pincode')"
-                            inputmode="numeric"
-                            maxlength="6"
-                            :help="setting('delivery.pin_check_help')"
-                        />
-                        <button type="submit" class="primary-btn">CHECK</button>
-                    </form>
+                            <x-form.input name="quantity" label="Quantity" type="number" :value="1"
+                                min="1" max="99" inputmode="numeric" wrap="quantity-field" />
+                        </form>
+                    @endif
 
-                    @if ($serviceability)
-                        @if ($serviceability->isServiceable)
-                            <p class="pin-result pin-ok">
-                                Delivery available in {{ $serviceability->areaName }}
-                                ({{ $serviceability->pincode }}).
-                                Delivery charge {{ $serviceability->deliveryCharge->format() }}.
-                            </p>
-                        @else
-                            <p class="pin-result pin-no">
-                                We do not currently deliver to {{ $serviceability->pincode }}.
-                            </p>
+                    {{-- Business rule 2: only admin-configured Nashik PIN codes are serviceable. --}}
+                    <div class="delivery-picker">
+                        <b>⌖ &nbsp; Check delivery availability</b>
+                        <form method="get" action="{{ route('product', $product->slug) }}">
+                            <label class="sr-only" for="pincode">Delivery PIN code</label>
+                            <div class="delivery-input">
+                                <input id="pincode" name="pincode" value="{{ request('pincode') }}"
+                                    inputmode="numeric" maxlength="6" placeholder="Enter Nashik PIN code">
+                                <button type="submit">CHECK</button>
+                            </div>
+                        </form>
+                        <small>{{ setting('delivery.pin_check_help') }}</small>
+
+                        @if ($serviceability)
+                            @if ($serviceability->isServiceable)
+                                <p class="pin-result pin-ok">
+                                    Delivery available in {{ $serviceability->areaName }} ({{ $serviceability->pincode }}).
+                                    Delivery charge {{ $serviceability->deliveryCharge->format() }}.
+                                </p>
+                            @else
+                                <p class="pin-result pin-no">We do not currently deliver to {{ $serviceability->pincode }}.</p>
+                            @endif
                         @endif
+                    </div>
+
+                    @if (filled($product->contains) || $product->description || $product->care_instructions)
+                        <div class="product-information">
+                            @if (filled($product->contains))
+                                <details open>
+                                    <summary>Product contains</summary>
+                                    <ul>
+                                        @foreach ($product->contains as $item)
+                                            <li>{{ $item }}</li>
+                                        @endforeach
+                                    </ul>
+                                </details>
+                            @endif
+                            @if ($product->description)
+                                <details @if (blank($product->contains)) open @endif>
+                                    <summary>Description</summary>
+                                    <p class="product-description">{{ $product->description }}</p>
+                                </details>
+                            @endif
+                            @if ($product->care_instructions)
+                                <details>
+                                    <summary>Flower care</summary>
+                                    <p>{{ $product->care_instructions }}</p>
+                                </details>
+                            @endif
+                        </div>
+                    @endif
+
+                    @if ($displayVariant?->sku)
+                        <div class="sku-line">SKU Number: <b>{{ $displayVariant->sku }}</b></div>
                     @endif
 
                     <p class="delivery-note">{{ setting('delivery.earliest_delivery_text') }}</p>
-                </div>
 
-                @if ($product->description)
-                    <div class="product-description">{{ $product->description }}</div>
-                @endif
-
-                @if ($product->care_instructions)
-                    <div class="product-care">
-                        <h4>Flower care</h4>
-                        <p>{{ $product->care_instructions }}</p>
-                    </div>
-                @endif
-
-                @if (filled($product->contains))
-                    <div class="product-contains">
-                        <h4>What is included</h4>
-                        <ul>
-                            @foreach ($product->contains as $item)
-                                <li>{{ $item }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-            </div>
-        </div>
-    </section>
-
-    <section class="section reviews-section">
-        <div class="container">
-            <h2>Customer reviews</h2>
-
-            @php($approvedCount = $detail->approvedReviewCount())
-
-            @if ($approvedCount === 0)
-                <p>This flower has no reviews yet.</p>
-            @else
-                <div class="rating-breakdown">
-                    @foreach (array_reverse($detail->ratingBreakdown, true) as $stars => $count)
-                        <div class="rating-bar-row">
-                            <span>{{ $stars }} &#9733;</span>
-                            <span class="rating-bar">
-                                <span style="width: {{ round(($count / $approvedCount) * 100) }}%"></span>
-                            </span>
-                            <span>{{ $count }}</span>
+                    @if ($displayVariant !== null)
+                        {{--
+                         | The wishlist holds products, not variants, so it is its
+                         | own form (WishlistToggle renders the same POST without
+                         | JS); its route is auth-guarded, so a guest is sent to
+                         | sign in deliberately.
+                         --}}
+                        <div class="product-buy-actions">
+                            <livewire:storefront.wishlist-toggle :product-id="$product->id" />
+                            <button type="submit" form="add-to-cart" class="btn-primary">ADD TO CART</button>
                         </div>
-                    @endforeach
+                    @endif
                 </div>
+            </div>
 
-                <div class="review-list">
-                    @foreach ($detail->reviews as $review)
-                        <article class="review">
-                            <div class="testimonial-stars" aria-hidden="true">{{ str_repeat('★', (int) $review->rating) }}</div>
-                            <b>{{ $review->user?->name }}</b>
-                            @if ($review->is_verified)
-                                <small>Verified purchase</small>
-                            @endif
-                            <p>{{ $review->body }}</p>
-                            <small>{{ \App\Support\Dates::date($review->approved_at) }}</small>
-                        </article>
-                    @endforeach
+            <x-product.reviews :product="$product" :detail="$detail" />
+
+            @if ($detail->related->isNotEmpty())
+                <div class="related-products">
+                    <h2 class="inner-title">You may also like</h2>
+                    <div class="mini-products">
+                        @foreach ($detail->related as $related)
+                            @php
+                                $relatedImage = $related->images->first();
+                            @endphp
+                            <a class="mini-product card-link" href="{{ route('product', $related->slug) }}">
+                                @if ($relatedImage)
+                                    <img src="{{ asset($relatedImage->path) }}" alt="{{ $relatedImage->alt ?? $related->name }}" loading="lazy">
+                                @endif
+                                <div><b>{{ $related->name }}</b><small>{{ $related->category?->name }}</small></div>
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
-
-                {{ $detail->reviews->withQueryString()->links() }}
             @endif
         </div>
     </section>
-
-    @if ($detail->related->isNotEmpty())
-        <section class="section">
-            <div class="container">
-                <div class="section-head"><h2>You may also like</h2></div>
-
-                <div class="product-grid">
-                    @foreach ($detail->related as $related)
-                        <x-product.card :product="$related" />
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
 </x-layouts.storefront>

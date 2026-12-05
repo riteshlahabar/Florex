@@ -54,8 +54,9 @@ class ShopController
     {
         $term = trim((string) $request->query('q', ''));
 
-        return view('storefront.shop.index', [
+        return view('storefront.shop.search', [
             ...$this->sidebar(),
+            'term' => $term,
             'heading' => $term === '' ? 'Search' : 'Results for "'.$term.'"',
             'products' => $this->listProducts->handle($this->filters($request)),
             'breadcrumbs' => [['label' => 'Search']],
@@ -74,6 +75,7 @@ class ShopController
             ...$this->sidebar(),
             'heading' => $category->name,
             'intro' => $category->description,
+            'activeCategory' => $category,
             'products' => $this->listProducts->handle($this->filters($request), $category),
             'breadcrumbs' => [['label' => $category->name]],
         ]);
@@ -105,6 +107,7 @@ class ShopController
             'filterColours' => $this->listColours->handle(),
             'sortOptions' => $this->settings->json('shop.sort_options'),
             'intro' => null,
+            'activeCategory' => null,
         ];
     }
 }
