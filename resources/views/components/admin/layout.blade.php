@@ -7,8 +7,7 @@
     controller has to remember to pass the menu. Cuba's own sidebar is 712 lines
     of demo markup; this is 20.
 
-    Styling is in `<x-admin.styles>` so the Cuba skin replaces one file rather
-    than this markup.
+    Styling is the Cuba skin, built by Vite from resources/scss/admin/style.scss.
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -16,7 +15,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'FLOREX admin' }}</title>
-    <x-admin.styles />
+    @vite('resources/scss/admin/style.scss')
     @livewireStyles
 </head>
 <body>

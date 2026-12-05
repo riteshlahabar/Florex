@@ -16,7 +16,7 @@ Last updated: **05-12-2026**
 | 1 | Schema + domain Actions | `[x]` completed — suite green at 360 tests |
 | 2 | API v1 | `[~]` 55 endpoints live — only Razorpay left, blocked on client keys |
 | 3 | Storefront Blade | `[~]` 38 routes, 16 controllers, 45 views, 130 tests; Livewire blocked, cart badge open |
-| 4 | Cuba admin | `[~]` every screen live with import/export; only the Cuba skin left, blocked on adding `sass` |
+| 4 | Cuba admin | `[x]` every screen live with import/export, Cuba skin built through Vite |
 | 5 | Notifications | `[~]` all four channels, 7 API endpoints and the day-before reminder live; 5 of 6 admin alerts await events in other modules |
 
 ---
@@ -890,10 +890,14 @@ away. Written up at the foot of the chrome section in
 
 ## Phase 4 — Cuba admin
 
-- [!] Cuba skin (extract layout, prune demo images, admin SCSS as a second Vite entry) —
-      **blocked on a package decision**: compiling Cuba's SCSS needs the `sass` npm package,
-      which is not in `package.json`, and the brief says to stop and ask before adding one.
-      The panel keeps its self-contained `<style>` block until then. See "Blocked" below.
+- [x] Cuba skin (05-12-2026, owner approved adding `sass`): `resources/scss/admin/style.scss`
+      is a second Vite entry. Taken from `Cuba design/laravel.zip`: Cuba's precompiled
+      Bootstrap 5.3, its variables, mixins, base and 10 component partials. Left out: the
+      66 demo page partials, the layout/theme partials (they style Cuba's demo markup and
+      need its JS), the switch partial (invalid selectors break the minifier) and every
+      demo image. `_florex.scss` maps the panel's own classes onto Cuba's palette, with
+      the FLOREX brand colour in place of Cuba's purple; the inline `<x-admin.styles>`
+      block is gone. Tests run `withoutVite()` from the base TestCase.
 - [x] Sidebar rebuilt to the FLOREX menu (`config/admin-nav.php`): Dashboard, Orders,
       Catalogue, Customers, Promotions, Delivery, Content — each item gated by its ability
 - [x] Admin auth + roles; new `customers.manage` ability (Super admin, Manager)

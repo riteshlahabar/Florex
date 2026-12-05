@@ -15,6 +15,9 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/storefront.css',
                 'resources/js/storefront.js',
+                // The admin panel's Cuba skin - its own bundle, so neither
+                // Bootstrap nor Tailwind leaks into the other surface.
+                'resources/scss/admin/style.scss',
             ],
             refresh: true,
             fonts: [
@@ -25,6 +28,16 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    css: {
+        preprocessorOptions: {
+            scss: {
+                // Cuba's SCSS is third-party and written for older Sass
+                // (@import, global colour functions); keep the build quiet.
+                silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'mixed-decls', 'slash-div'],
+                quietDeps: true,
+            },
+        },
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],
