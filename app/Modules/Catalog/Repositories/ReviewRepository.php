@@ -140,25 +140,6 @@ class ReviewRepository
             ->get();
     }
 
-    /**
-     * The moderation queue: everything still waiting on a decision, oldest
-     * first, because a customer who reviewed a week ago has waited longest.
-     *
-     * Deliberately NOT status-filtered to approved - this is the one read whose
-     * job is to show what the public reads hide.
-     *
-     * @return LengthAwarePaginator<int, Review>
-     */
-    public function paginatePending(int $perPage = 20): LengthAwarePaginator
-    {
-        return Review::query()
-            ->where('status', ReviewStatus::Pending)
-            ->with(['product:id,name,slug', 'user:id,name'])
-            ->oldest('created_at')
-            ->oldest('id')
-            ->paginate($perPage);
-    }
-
     public function pendingCount(): int
     {
         return Review::query()->where('status', ReviewStatus::Pending)->count();

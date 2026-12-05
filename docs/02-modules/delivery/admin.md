@@ -50,3 +50,14 @@ Changing `min_lead_days` affects only new orders. Existing bookings are untouche
 - Deactivating a slot with future bookings warns and lists the affected orders
 - Setting a blackout date that already has bookings warns and lists them - it does not
   silently cancel anything
+
+## As built - lists (05-12-2026)
+
+PIN codes and slots are Livewire tables (`PincodesTable`, `SlotsTable`) with search,
+sorting, a status filter, export and import. Each row keeps its inline edit form.
+
+- PIN import matches on the PIN; headings `PIN code, Area, Delivery charge (INR), Status`.
+  An empty charge means "use the default from settings", as on the form.
+- Slot import matches on the label; headings `Label, Starts, Ends, Capacity, Order, Status`,
+  times as HH:MM.
+- Both validate every row first and save nothing if any row fails.

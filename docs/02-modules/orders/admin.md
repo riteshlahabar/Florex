@@ -53,3 +53,9 @@ coupon usage. All money formatted from paise.
 - Rejection requires a reason; it is shown to the customer
 - Refund amount comes from the recorded payment, never recalculated from the cart
 - Editing a placed order is not supported. Snapshots are history, not working data
+
+## As built - list (05-12-2026)
+
+`OrdersTable` (Livewire, `OrderAdminRepository`): search on order number, recipient phone
+or name; status filter (`?filters[status]=confirmed`); sortable; CSV / XLSX / XLS export
+with amounts in rupees. **No import** - an imported order would be a sale nobody paid for.

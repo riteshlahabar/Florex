@@ -6,7 +6,9 @@ namespace Florex\Orders\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Catalog\Contracts\VerifiesPurchase;
+use Florex\Orders\Http\Livewire\Admin\OrdersTable;
 use Florex\Orders\Services\OrderPurchaseVerifier;
+use Livewire\Livewire;
 
 class OrdersServiceProvider extends ModuleServiceProvider
 {
@@ -20,5 +22,12 @@ class OrdersServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(VerifiesPurchase::class, OrderPurchaseVerifier::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        Livewire::component('admin.orders.orders-table', OrdersTable::class);
     }
 }

@@ -9,7 +9,6 @@ use Florex\Admin\Models\AdminUser;
 use Florex\Catalog\Actions\ApproveReviewAction;
 use Florex\Catalog\Actions\RejectReviewAction;
 use Florex\Catalog\Models\Review;
-use Florex\Catalog\Repositories\ReviewRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,11 +25,9 @@ use Illuminate\View\View;
  */
 final class ReviewModerationController extends Controller
 {
-    public function index(ReviewRepository $reviews): View
+    public function index(): View
     {
-        return view('admin.reviews.moderation-queue', [
-            'reviews' => $reviews->paginatePending(),
-        ]);
+        return view('admin.reviews.moderation-queue');
     }
 
     public function approve(Request $request, Review $review, ApproveReviewAction $approve): RedirectResponse

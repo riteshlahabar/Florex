@@ -38,53 +38,11 @@
         <button type="submit" class="go">Add slot</button>
     </form>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Label</th>
-                <th>Window</th>
-                <th>Capacity</th>
-                <th>Status</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-        @forelse ($slots as $slot)
-            <tr>
-                <td><strong>{{ $slot->label }}</strong></td>
-                <td><span class="sub">{{ $slot->start_time }} &ndash; {{ $slot->end_time }}</span></td>
-                <td>
-                    <form method="POST" action="{{ route('admin.delivery.slots.update', $slot) }}" class="inline">
-                        @csrf
-                        @method('PATCH')
-                        {{-- The other fields are resent unchanged, so a capacity
-                             edit cannot blank the label or the window. --}}
-                        <input type="hidden" name="label" value="{{ $slot->label }}">
-                        <input type="hidden" name="start_time" value="{{ \Illuminate\Support\Str::substr($slot->start_time, 0, 5) }}">
-                        <input type="hidden" name="end_time" value="{{ \Illuminate\Support\Str::substr($slot->end_time, 0, 5) }}">
-                        <input type="hidden" name="sort_order" value="{{ $slot->sort_order }}">
-                        <input name="capacity" value="{{ $slot->capacity }}" inputmode="numeric" style="width:80px">
-                        <button type="submit">Save</button>
-                    </form>
-                </td>
-                <td>{{ $slot->is_active ? 'Open' : 'Closed' }}</td>
-                <td>
-                    <form method="POST" action="{{ route('admin.delivery.slots.toggle', $slot) }}" class="inline">
-                        @csrf
-                        <button type="submit" class="{{ $slot->is_active ? 'no' : 'go' }}">
-                            {{ $slot->is_active ? 'Close' : 'Reopen' }}
-                        </button>
-                    </form>
-                </td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="5">
-                    No slots yet. <strong>Until one is open, no delivery date can be offered
-                    and nobody can check out.</strong>
-                </td>
-            </tr>
-        @endforelse
-        </tbody>
-    </table>
+    <x-admin.import-form
+        :action="route('admin.delivery.slots.import')"
+        :headings="\Florex\Delivery\Http\Livewire\Admin\SlotsTable::HEADINGS"
+        matched-on="Label"
+    />
+
+    <livewire:admin.delivery.slots-table />
 </x-admin.layout>

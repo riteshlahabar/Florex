@@ -16,6 +16,8 @@ use Florex\Catalog\Imports\ColourImporter;
 use Florex\Catalog\Imports\ProductImporter;
 use Florex\Delivery\Http\Controllers\Admin\PincodeController;
 use Florex\Delivery\Http\Controllers\Admin\SlotController;
+use Florex\Delivery\Imports\PincodeImporter;
+use Florex\Delivery\Imports\SlotImporter;
 use Florex\Orders\Http\Controllers\Admin\ConfirmationQueueController;
 use Florex\Orders\Http\Controllers\Admin\OrderController;
 use Illuminate\Support\Facades\Route;
@@ -181,6 +183,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::prefix('delivery')->name('delivery.')->middleware('admin.can:delivery.manage')->group(function (): void {
             Route::get('pincodes', [PincodeController::class, 'index'])->name('pincodes');
             Route::post('pincodes', [PincodeController::class, 'store'])->name('pincodes.store');
+            Route::post('pincodes/import', ImportController::class)
+                ->defaults('importer', PincodeImporter::class)->name('pincodes.import');
             Route::patch('pincodes/{pincode}', [PincodeController::class, 'update'])
                 ->whereNumber('pincode')->name('pincodes.update');
             Route::post('pincodes/{pincode}/toggle', [PincodeController::class, 'toggle'])
@@ -188,6 +192,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
             Route::get('slots', [SlotController::class, 'index'])->name('slots');
             Route::post('slots', [SlotController::class, 'store'])->name('slots.store');
+            Route::post('slots/import', ImportController::class)
+                ->defaults('importer', SlotImporter::class)->name('slots.import');
             Route::patch('slots/{slot}', [SlotController::class, 'update'])
                 ->whereNumber('slot')->name('slots.update');
             Route::post('slots/{slot}/toggle', [SlotController::class, 'toggle'])

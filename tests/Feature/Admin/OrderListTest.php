@@ -45,7 +45,7 @@ class OrderListTest extends AdminTestCase
         $confirmed = Order::factory()->confirmed()->create();
 
         $this->actingAs($this->admin(), 'admin')
-            ->get('/admin/orders?status='.OrderStatus::Confirmed->value)
+            ->get('/admin/orders?filters[status]='.OrderStatus::Confirmed->value)
             ->assertOk()
             ->assertSee($confirmed->order_number)
             ->assertDontSee($waiting->order_number);
@@ -67,7 +67,7 @@ class OrderListTest extends AdminTestCase
         // A hand-edited or stale query string must not silently empty the list -
         // staff would read that as "no orders".
         $this->actingAs($this->admin(), 'admin')
-            ->get('/admin/orders?status=not-a-status')
+            ->get('/admin/orders?filters[status]=not-a-status')
             ->assertOk()
             ->assertSee($order->order_number);
     }

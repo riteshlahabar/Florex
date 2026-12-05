@@ -11,7 +11,6 @@ use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Http\Requests\Admin\AdvanceOrderRequest;
 use Florex\Orders\Repositories\OrderRepository;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -24,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * customer phoned about. That is rule 5's own shape read wrongly: confirmation
  * is a step, not an end state.
  *
- * The list is unfiltered by default and the status filter is the admin's
+ * The list itself is OrdersTable (Livewire); its status filter is the admin's
  * choice, never a baked-in scope.
  *
  * Unlike the customer-facing endpoints, the lookup here is **not** scoped to a
@@ -34,22 +33,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class OrderController extends Controller
 {
-    public function index(Request $request, OrderRepository $orders): View
+    public function index(): View
     {
-        $status = OrderStatus::tryFrom((string) $request->query('status', ''));
-
-        return view('admin.orders.index', [
-            'orders' => $orders->paginateForAdmin(
-                $status,
-                // Trimmed, and null rather than '' so the repository's
-                // when() does not build a LIKE '%%' that matches everything
-                // and reads as a filter.
-                $this->searchTerm($request),
-            ),
-            'status' => $status,
-            'search' => $this->searchTerm($request) ?? '',
-            'statuses' => OrderStatus::cases(),
-        ]);
+        return view('admin.orders.index');
     }
 
     public function show(string $orderNumber, OrderRepository $orders): View
@@ -99,13 +85,6 @@ final class OrderController extends Controller
             $order->order_number,
             setting('orders.status_label.'.$to->value, $to->value),
         ));
-    }
-
-    private function searchTerm(Request $request): ?string
-    {
-        $search = trim((string) $request->query('q', ''));
-
-        return $search === '' ? null : $search;
     }
 
     private function adminId(?AdminUser $admin): int

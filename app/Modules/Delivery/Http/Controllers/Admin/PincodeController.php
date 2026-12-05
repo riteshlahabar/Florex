@@ -27,14 +27,7 @@ final class PincodeController extends Controller
 {
     public function index(): View
     {
-        return view('admin.delivery.pincodes', [
-            // Deliberately NOT the repository's cached active() list: an admin
-            // has to see the inactive ones in order to reactivate them.
-            'pincodes' => ServicePincode::query()
-                ->orderByDesc('is_active')
-                ->orderBy('pincode')
-                ->paginate(25),
-        ]);
+        return view('admin.delivery.pincodes');
     }
 
     public function store(PincodeRequest $request, SavePincodeAction $save): RedirectResponse

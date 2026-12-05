@@ -44,3 +44,9 @@ Filters: status, rating, product, verified.
 
 Products and variants import from CSV / XLSX / XLS with per-row validation and an error
 report. A failed batch writes nothing.
+
+## As built - reviews list (05-12-2026)
+
+`ReviewsTable` (Livewire, `ReviewAdminRepository`) opens on pending reviews, oldest first.
+The state filter shows published and turned-down reviews too, so a published review can
+still be turned down. Export only - an imported review is a fake one.

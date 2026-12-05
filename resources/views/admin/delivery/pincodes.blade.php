@@ -29,69 +29,11 @@
         <button type="submit" class="go">Add PIN code</button>
     </form>
 
-    <table>
-        <thead>
-            <tr>
-                <th>PIN</th>
-                <th>Area</th>
-                <th>Delivery charge</th>
-                <th>Status</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-        @forelse ($pincodes as $pincode)
-            <tr>
-                <td><strong>{{ $pincode->pincode }}</strong></td>
-                {{--
-                    Editing the area and the charge in place. This form is the
-                    whole reason admin.delivery.pincodes.update is reachable:
-                    the route, its controller and its Form Request all existed
-                    first, with a passing test posting to them directly, and no
-                    way for an admin to get there.
-                --}}
-                <td colspan="2">
-                    <form method="POST" action="{{ route('admin.delivery.pincodes.update', $pincode) }}">
-                        @csrf
-                        @method('PATCH')
-                        {{-- Resent unchanged so an area edit cannot move the PIN. --}}
-                        <input type="hidden" name="pincode" value="{{ $pincode->pincode }}">
-                        <label class="sub" for="area-{{ $pincode->id }}">Area</label>
-                        <input id="area-{{ $pincode->id }}" name="area_name"
-                               value="{{ $pincode->area_name }}" required>
-                        <label class="sub" for="charge-{{ $pincode->id }}">Charge, in paise</label>
-                        <input id="charge-{{ $pincode->id }}" name="delivery_charge_paise"
-                               value="{{ $pincode->delivery_charge_paise?->paise }}"
-                               inputmode="numeric"
-                               placeholder="Default from settings">
-                        {{--
-                            is_active is deliberately NOT in this form. The
-                            toggle beside it owns that, and the Form Request
-                            only applies the flag when the field is present -
-                            so editing an area name cannot stop delivery to it.
-                        --}}
-                        <button type="submit" style="margin-top:6px">Save</button>
-                    </form>
-                </td>
-                <td>{{ $pincode->is_active ? 'Delivering' : 'Not delivering' }}</td>
-                <td>
-                    <form method="POST" action="{{ route('admin.delivery.pincodes.toggle', $pincode) }}" class="inline">
-                        @csrf
-                        <button type="submit" class="{{ $pincode->is_active ? 'no' : 'go' }}">
-                            {{ $pincode->is_active ? 'Stop delivering' : 'Start delivering' }}
-                        </button>
-                    </form>
-                </td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="5">
-                    No PIN codes yet. <strong>Until one is added, nobody can check out.</strong>
-                </td>
-            </tr>
-        @endforelse
-        </tbody>
-    </table>
+    <x-admin.import-form
+        :action="route('admin.delivery.pincodes.import')"
+        :headings="\Florex\Delivery\Http\Livewire\Admin\PincodesTable::HEADINGS"
+        matched-on="PIN code"
+    />
 
-    <div style="margin-top:16px">{{ $pincodes->links() }}</div>
+    <livewire:admin.delivery.pincodes-table />
 </x-admin.layout>

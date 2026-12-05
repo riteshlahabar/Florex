@@ -24,15 +24,7 @@ final class SlotController extends Controller
 {
     public function index(): View
     {
-        return view('admin.delivery.slots', [
-            // Inactive ones included: an admin needs to see a closed slot to
-            // reopen it.
-            'slots' => DeliverySlot::query()
-                ->orderByDesc('is_active')
-                ->orderBy('sort_order')
-                ->orderBy('start_time')
-                ->get(),
-        ]);
+        return view('admin.delivery.slots');
     }
 
     public function store(SlotRequest $request, SaveSlotAction $save): RedirectResponse

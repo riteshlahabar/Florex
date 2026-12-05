@@ -5,8 +5,19 @@ declare(strict_types=1);
 namespace Florex\Delivery\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
+use Florex\Delivery\Http\Livewire\Admin\PincodesTable;
+use Florex\Delivery\Http\Livewire\Admin\SlotsTable;
+use Livewire\Livewire;
 
 class DeliveryServiceProvider extends ModuleServiceProvider
 {
     protected string $module = 'Delivery';
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        Livewire::component('admin.delivery.pincodes-table', PincodesTable::class);
+        Livewire::component('admin.delivery.slots-table', SlotsTable::class);
+    }
 }
