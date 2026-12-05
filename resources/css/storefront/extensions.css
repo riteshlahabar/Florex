@@ -219,3 +219,27 @@
 .order-rejected{margin:14px 0 0;padding:11px 13px;border-radius:6px;background:#fdecef;color:#a3324f;font-size:13.2px}
 .order-status.ended{background:#f5edf1;color:#8b6678}
 @media(max-width:620px){.order-facts{grid-template-columns:1fr}}
+
+/* Cart and checkout additions: replacements for the prototype's inline styles. */
+.flow-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.flow-title{font:500 21px Georgia,serif;color:#4a263b;margin:0}
+.flow-title.spaced{margin:9px 0 20px}
+.flow-btn.light{background:#f8edf2;color:#9f2c5b}
+.flow-btn.block{display:flex;justify-content:center}
+.flow-fineprint{font-size:10.8px;color:#9a8792;line-height:1.7;margin-top:14px}
+.cart-empty{text-align:center;padding:42px 22px}
+.cart-empty p{font-size:13.2px;color:#8d7b85}
+.cart-line h4 a{color:inherit}
+.cart-line-placeholder{width:82px;height:82px;border-radius:7px;background:#f8edf1;display:grid;place-items:center;color:#c34a7c;font-size:28px}
+.qty-control input{width:42px;height:24px;border:1px solid #eadde4;border-radius:4px;text-align:center;font-size:13.2px;color:#4b3040;-moz-appearance:textfield}
+.qty-control input::-webkit-inner-spin-button,.qty-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.qty-control .qty-minus{order:-1}
+.cart-remove{border:0;background:none;padding:0;margin-top:8px;color:#b32f63;font-size:10.8px;font-weight:700;cursor:pointer}
+.cart-summary-row a{color:#b32f63}
+.cart-line-placeholder.small{width:70px;height:70px;font-size:24px}
+.checkout-hint{font-size:13.2px;margin:12px 0 0}
+.checkout-submit:disabled{opacity:.6;cursor:not-allowed}
+.address-default{margin-left:8px;padding:2px 7px;border-radius:20px;background:#f5edf1;color:#8b6678;font-size:10.8px;font-weight:700}
+.success-title{font-size:30px;margin:12px 0}
+.success-text{font-size:13.2px;line-height:1.8;color:#897782}
+.success-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}

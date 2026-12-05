@@ -58,6 +58,16 @@ class CartManager extends Component
         $this->announceCount();
     }
 
+    /**
+     * The prototype's − / + buttons: nudge the quantity by one and save it
+     * through the same validation as a typed quantity.
+     */
+    public function step(int $itemId, int $delta, GetCartAction $getCart, UpdateCartItemAction $update): void
+    {
+        $this->quantities[$itemId] = (int) ($this->quantities[$itemId] ?? 0) + ($delta < 0 ? -1 : 1);
+        $this->updateQuantity($itemId, $getCart, $update);
+    }
+
     public function remove(int $itemId, GetCartAction $getCart, RemoveCartItemAction $remove): void
     {
         $remove->handle($this->cart($getCart), $itemId);
@@ -67,7 +77,7 @@ class CartManager extends Component
 
     public function render(GetCartAction $getCart, CalculateCartTotalsAction $totals): View
     {
-        $cart = $this->cart($getCart)->load('items.variant.product');
+        $cart = $this->cart($getCart)->load('items.variant.product.images');
 
         return view('storefront.livewire.cart-manager', [
             'cart' => $cart,

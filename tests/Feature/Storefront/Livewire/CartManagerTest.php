@@ -57,6 +57,25 @@ class CartManagerTest extends TestCase
         $this->assertSame(2, $line->refresh()->quantity);
     }
 
+    public function test_the_plus_and_minus_buttons_step_the_quantity(): void
+    {
+        $user = User::factory()->create();
+        $line = $this->cartWithLine($user, 2);
+
+        Livewire::actingAs($user)
+            ->test(CartManager::class)
+            ->call('step', $line->id, 1)
+            ->assertDispatched('cart-updated', count: 3)
+            ->assertSee('₹2,385')
+            ->call('step', $line->id, -1)
+            ->call('step', $line->id, -1)
+            ->assertHasNoErrors()
+            ->call('step', $line->id, -1)
+            ->assertHasErrors("quantities.{$line->id}");
+
+        $this->assertSame(1, $line->refresh()->quantity);
+    }
+
     public function test_removing_a_line_empties_the_cart(): void
     {
         $user = User::factory()->create();

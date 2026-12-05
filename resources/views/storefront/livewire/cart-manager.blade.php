@@ -1,99 +1,99 @@
 <div>
     @if ($cart->items->isEmpty())
-        <div class="empty-state">
-            <h3>Your cart is empty</h3>
-            <a href="{{ route('shop') }}" class="primary-btn">SHOP FLOWERS</a>
-        </div>
+        <section class="flow-card cart-empty">
+            <span class="flow-eyebrow">YOUR CART</span>
+            <h2 class="flow-title">Your cart is empty</h2>
+            <p>Find something beautiful for your next special moment.</p>
+            <a href="{{ route('shop') }}" class="flow-btn">SHOP FLOWERS &rarr;</a>
+        </section>
     @else
         <div class="cart-layout">
-            <div class="cart-items">
+            <section class="flow-card">
+                <div class="flow-card-head">
+                    <h2 class="flow-title">Your selected flowers</h2>
+                    <span class="flow-eyebrow">{{ $cart->items->sum('quantity') }} {{ \Illuminate\Support\Str::plural('ITEM', $cart->items->sum('quantity')) }}</span>
+                </div>
+
                 @foreach ($cart->items as $item)
-                    <article class="cart-item" wire:key="cart-item-{{ $item->id }}">
-                        <div class="cart-item-info">
-                            <b>
-                                <a href="{{ route('product', $item->variant->product->slug) }}">
-                                    {{ $item->variant->product->name }}
-                                </a>
-                            </b>
-                            <small>{{ $item->variant->name }}</small>
-                        </div>
+                    @php
+                        $product = $item->variant->product;
+                        $image = $product->images->first();
+                    @endphp
+                    <div class="cart-line" wire:key="cart-item-{{ $item->id }}">
+                        @if ($image)
+                            <img src="{{ asset($image->path) }}" alt="{{ $image->alt ?: $product->name }}">
+                        @else
+                            <span class="cart-line-placeholder">✿</span>
+                        @endif
+                        <div>
+                            <h4><a href="{{ route('product', $product->slug) }}">{{ $product->name }}</a></h4>
+                            <small>{{ $item->variant->name }} &middot; {{ $item->unit_price_paise->format() }} each</small>
 
-                        {{--
-                         | The line price is the snapshot taken when the
-                         | item was added, not today's price, so a price
-                         | change mid-session cannot silently reprice a
-                         | cart. RepriceCartAction handles that at
-                         | checkout, where the customer is told.
-                         --}}
-                        <x-product.price :paise="$item->unit_price_paise" />
-
-                        {{--
-                         | The quantity is editable here. It used to
-                         | render as text while `PATCH /cart/{item}`
-                         | existed with nothing pointing at it, so a
-                         | customer who wanted two of something had to
-                         | remove the line and add it again.
-                         --}}
-                        <form method="post" action="{{ route('cart.update', $item) }}" class="cart-item-qty" wire:submit="updateQuantity({{ $item->id }})">
-                            @csrf
-                            @method('PATCH')
-
-                            <label for="quantity-{{ $item->id }}">Qty</label>
-                            <input
-                                type="number"
-                                id="quantity-{{ $item->id }}"
-                                name="quantity"
-                                value="{{ $item->quantity }}"
-                                wire:model="quantities.{{ $item->id }}"
-                                min="1"
-                                max="99"
-                                inputmode="numeric"
-                                class="form-control"
-                            >
-                            <button type="submit" class="link-button">Update</button>
+                            {{--
+                             | − and + are submit buttons carrying the new
+                             | quantity, so they work without JS; with Livewire
+                             | they call step() instead. The number stays
+                             | editable for larger changes.
+                             --}}
+                            <form method="post" action="{{ route('cart.update', $item) }}" class="qty-control" wire:submit="updateQuantity({{ $item->id }})">
+                                @csrf
+                                @method('PATCH')
+                                <label class="sr-only" for="quantity-{{ $item->id }}">Quantity</label>
+                                <input type="number" id="quantity-{{ $item->id }}" name="quantity" value="{{ $item->quantity }}"
+                                    wire:model="quantities.{{ $item->id }}" wire:change="updateQuantity({{ $item->id }})"
+                                    min="1" max="99" inputmode="numeric">
+                                {{--
+                                 | Tree order matters without JS: Enter submits
+                                 | the first submit button (Update, which sends
+                                 | the typed number), and a clicked − or + sits
+                                 | after the input so its value is the one PHP
+                                 | keeps. CSS puts − back in front.
+                                 --}}
+                                <button type="submit" class="sr-only">Update</button>
+                                <button type="submit" name="quantity" value="{{ max(1, $item->quantity - 1) }}" class="qty-minus"
+                                    wire:click.prevent="step({{ $item->id }}, -1)" aria-label="One fewer">&minus;</button>
+                                <button type="submit" name="quantity" value="{{ min(99, $item->quantity + 1) }}"
+                                    wire:click.prevent="step({{ $item->id }}, 1)" aria-label="One more">+</button>
+                            </form>
+                            <form method="post" action="{{ route('cart.destroy', $item) }}" class="inline-form" wire:submit="remove({{ $item->id }})">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="cart-remove">REMOVE</button>
+                            </form>
                             @error('quantities.'.$item->id)<small class="field-error" role="alert">{{ $message }}</small>@enderror
-                        </form>
-
-                        <form method="post" action="{{ route('cart.destroy', $item) }}" wire:submit="remove({{ $item->id }})">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="link-button">Remove</button>
-                        </form>
-                    </article>
+                        </div>
+                        {{--
+                         | The line price is the snapshot taken when the item
+                         | was added, not today's price, so a price change
+                         | mid-session cannot silently reprice a cart.
+                         | RepriceCartAction handles that at checkout, where
+                         | the customer is told.
+                         --}}
+                        <b class="cart-price">{{ $item->unit_price_paise->times($item->quantity)->format() }}</b>
+                    </div>
                 @endforeach
-            </div>
 
-            <aside class="cart-summary">
-                <h3>Order summary</h3>
+                <a href="{{ route('shop') }}" class="flow-btn light">&larr; CONTINUE SHOPPING</a>
+            </section>
 
-                <div class="summary-row">
-                    <span>Subtotal</span><span>{{ $totals->subtotal->format() }}</span>
-                </div>
+            <aside class="flow-card">
+                <span class="flow-eyebrow">ORDER SUMMARY</span>
+                <h2 class="flow-title spaced">Cart totals</h2>
 
+                <div class="cart-summary-row"><span>Subtotal</span><b>{{ $totals->subtotal->format() }}</b></div>
                 @if (! $totals->discount->isZero())
-                    <div class="summary-row">
-                        <span>Discount</span><span>-{{ $totals->discount->format() }}</span>
-                    </div>
+                    <div class="cart-summary-row"><span>Discount</span><b>-{{ $totals->discount->format() }}</b></div>
                 @endif
-
-                <div class="summary-row">
-                    <span>Delivery</span><span>{{ $totals->deliveryCharge->format() }}</span>
-                </div>
-
+                <div class="cart-summary-row"><span>Delivery</span><span>{{ $totals->deliveryCharge->isZero() ? 'Calculated at checkout' : $totals->deliveryCharge->format() }}</span></div>
                 @if (! $totals->tax->isZero())
-                    <div class="summary-row">
-                        <span>Tax</span><span>{{ $totals->tax->format() }}</span>
-                    </div>
+                    <div class="cart-summary-row"><span>Tax</span><b>{{ $totals->tax->format() }}</b></div>
                 @endif
+                <div class="cart-summary-row"><span>Coupon</span><a href="{{ route('checkout') }}">Apply at checkout</a></div>
+                <div class="cart-summary-row total"><span>Estimated total</span><b>{{ $totals->total->format() }}</b></div>
 
-                <div class="summary-row summary-total">
-                    <span>Total</span><span>{{ $totals->total->format() }}</span>
-                </div>
-
-                <p class="checkout-notice">{{ setting('checkout.notice_text') }}</p>
-                <p class="checkout-notice">{{ setting('checkout.prepaid_notice') }}</p>
-
-                <a href="{{ route('checkout') }}" class="primary-btn">PROCEED TO CHECKOUT</a>
+                <a class="flow-btn block" href="{{ route('checkout') }}">PROCEED TO CHECKOUT &rarr;</a>
+                <p class="flow-fineprint">{{ setting('checkout.notice_text') }}</p>
+                <p class="flow-fineprint">{{ setting('checkout.prepaid_notice') }}</p>
             </aside>
         </div>
     @endif

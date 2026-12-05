@@ -1,13 +1,14 @@
+{{-- The prototype's pages/cart.html: flow hero, then the cart card and totals card. --}}
 <x-layouts.storefront title="Shopping Cart">
-    <x-storefront.breadcrumbs :trail="[['label' => 'Cart']]" />
-
-    <section class="inner-hero">
+    <section class="flow-hero">
         <div class="container">
-            <h1>Shopping Cart</h1>
+            <div class="crumb"><a href="{{ route('home') }}">Home</a> &nbsp;&rsaquo;&nbsp; Your Shopping Cart</div>
+            <h1>Your Shopping Cart</h1>
+            <p>Your favourite flowers are gathered here. Review your selection before choosing a delivery date.</p>
         </div>
     </section>
 
-    <section class="section">
+    <section class="flow-section">
         <div class="container">
             {{-- CartManager renders the same PATCH / DELETE forms, so it works without JS. --}}
             <livewire:storefront.cart-manager />

@@ -41,7 +41,7 @@ class CheckoutController
         ListAddressesAction $listAddresses,
         SettingsRepository $settings,
     ): View|RedirectResponse {
-        $cart = $this->currentCart($request, $getCart)->load('items.variant.product');
+        $cart = $this->currentCart($request, $getCart)->load('items.variant.product.images');
 
         // Nothing to check out is a redirect, not an empty checkout form.
         if ($cart->items->isEmpty()) {
