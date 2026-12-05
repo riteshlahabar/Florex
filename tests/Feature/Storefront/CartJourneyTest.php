@@ -61,6 +61,22 @@ class CartJourneyTest extends StorefrontTestCase
     }
 
     /**
+     * The header badge counts units in the cart, and a first visit creates no
+     * cart row just to say 0.
+     */
+    public function test_the_header_badge_counts_what_is_in_the_cart(): void
+    {
+        $this->get(route('home'))->assertOk()->assertSee('<span class="count">0</span>', false);
+        $this->assertDatabaseCount('carts', 0);
+
+        $product = $this->sellableProduct();
+        $page = $this->get(route('product', $product->slug))->assertOk();
+        $this->submitForm($page, route('cart.store'), ['quantity' => '3']);
+
+        $this->get(route('home'))->assertOk()->assertSee('<span class="count">3</span>', false);
+    }
+
+    /**
      * The quantity the form carries is the quantity that lands in the cart -
      * a form whose input is ignored would still pass a hand-posted test.
      */

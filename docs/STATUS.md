@@ -436,7 +436,7 @@ order must reach `awaiting_confirmation` even if the browser never came back.
 - [x] Address editing — the `PATCH /addresses/{address}` route had no UI; now has `/edit`
 - [x] **Automated tests** — `tests/Feature/Storefront/**`, 130 tests over 20 files plus two base cases and a shared concern
 - [ ] Six Livewire components — **blocked**, see below
-- [ ] Cart badge in the header always reads `0` — needs one Cart-module read, see below
+- [x] Cart badge — `CountCartItemsAction` + `CartCountComposer` (05-12-2026)
 - [ ] Content cache invalidation on admin save (Phase 4 owns the admin write side)
 
 ### Tests — the gap this phase shipped with
@@ -771,7 +771,7 @@ render — there are no approved reviews on a fresh install.
   built against the `VerifiesFirebaseTokens` seam, but a real sign-in cannot complete
   until the credentials land.
 
-### Open — the cart badge always reads 0
+### ~~Open — the cart badge always reads 0~~ Fixed 05-12-2026 (see components.md)
 
 Not blocked on anything external; left undone because the fix is outside this phase's
 ownership. `x-storefront.header` takes `cartCount` as a prop and the layout defaults it to

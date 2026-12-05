@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Cart\Http\Controllers\Web\Concerns;
 
 use Florex\Cart\Actions\GetCartAction;
+use Florex\Cart\Http\Support\GuestCartSession;
 use Florex\Cart\Models\Cart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -20,8 +21,6 @@ use Illuminate\Support\Str;
  */
 trait ResolvesCurrentCart
 {
-    private const GUEST_TOKEN_KEY = 'florex.cart_token';
-
     protected function currentCart(Request $request, GetCartAction $getCart): Cart
     {
         $userId = $request->user()?->id;
@@ -35,11 +34,11 @@ trait ResolvesCurrentCart
 
     protected function guestToken(Request $request): string
     {
-        $token = $request->session()->get(self::GUEST_TOKEN_KEY);
+        $token = $request->session()->get(GuestCartSession::KEY);
 
         if (! is_string($token) || $token === '') {
             $token = Str::random(40);
-            $request->session()->put(self::GUEST_TOKEN_KEY, $token);
+            $request->session()->put(GuestCartSession::KEY, $token);
         }
 
         return $token;

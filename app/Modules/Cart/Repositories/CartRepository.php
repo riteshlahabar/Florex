@@ -36,6 +36,29 @@ class CartRepository
             ->first();
     }
 
+    /**
+     * Units in the visitor's current cart, for the header badge. One
+     * aggregate query, nothing eager-loaded, and nothing created when there
+     * is no cart - the badge renders on every page, bots included.
+     */
+    public function countItems(?int $userId, ?string $sessionToken): int
+    {
+        $cartId = Cart::query()
+            ->when(
+                $userId !== null,
+                fn ($query) => $query->where('user_id', $userId),
+                fn ($query) => $query->whereNull('user_id')->where('session_token', $sessionToken),
+            )
+            ->latest('id')
+            ->value('id');
+
+        if ($cartId === null) {
+            return 0;
+        }
+
+        return (int) CartItem::query()->where('cart_id', $cartId)->sum('quantity');
+    }
+
     public function create(?int $userId, ?string $sessionToken): Cart
     {
         return Cart::query()->create([

@@ -38,31 +38,15 @@ its navigation — a controller that forgot to pass menus would otherwise render
 no nav. It is bound to the layout rather than with a wildcard so an admin or API view never
 pays for a menu query it does not use.
 
-### Open: the cart badge always reads 0
+### The cart badge
 
-`x-storefront.header` takes `cartCount` as a prop and the layout defaults it to `0`.
-**Nothing supplies it**, so the badge reads `0` on every page for every visitor, including
-a customer with a full cart.
-
-This does not need Livewire. Livewire would make the badge update without a page load; a
-server-rendered count is correct in the meantime, and a count that is always wrong is worse
-than no badge. What it needs is one read the Cart module does not expose yet:
-
-- `CartRepository` has no count method — `findForUser` / `findForSession` both eager-load
-  `items.variant.product`, which is far too much for a badge.
-- `GetCartAction` **creates** a cart when there is none, so it must not be called from the
-  chrome: that would write a `carts` row for every visit, bots included.
-
-So it wants a `Cart\Actions\CountCartItemsAction` over a new `CartRepository::countItems()`
-that takes the user id or the guest session token and returns an int without creating
-anything, plus a composer on `components.layouts.storefront` registered by
-`CartServiceProvider` — in the Cart module rather than in Content, so Content does not
-take a dependency on Cart.
-
-Left undone deliberately: the Action and the repository are Cart-module internals, outside
-the Phase 3 session's ownership. The route, the view and the prop are all in place, so this
-is one Action and one composer away.
-
+`x-storefront.header` takes `cartCount`; `Florex\Cart\Http\View\CartCountComposer`
+(registered by `CartServiceProvider` on `components.layouts.storefront`) supplies it from
+`CountCartItemsAction` over `CartRepository::countItems()` - one aggregate query on the
+latest cart for the signed-in user, or for the guest token in the session
+(`GuestCartSession::KEY`). It never calls `GetCartAction` and never mints a token, so a
+first visit writes no `carts` row. The count is units (sum of quantities), not lines.
+Covered by `CartJourneyTest::test_the_header_badge_counts_what_is_in_the_cart`.
 ## Home section components
 
 One per `home_sections.type`, selected by a switch in the home view:
