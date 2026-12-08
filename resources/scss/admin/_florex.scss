@@ -6,6 +6,20 @@
  | as designed rather than as a Bootstrap grid.
  */
 :root {
+    /*
+     | Cuba's own CSS reads these two custom properties 101 times - the active
+     | sidebar icon, the `font-*` colour utilities, borders, fills. Cuba's
+     | stock layout declares them inline in its <head>; this build compiles
+     | the SCSS without that markup, so every one of those rules was falling
+     | back to its initial value. For `stroke` that initial value is `none`,
+     | which is why a menu item's icon vanished the moment it went active.
+     |
+     | They belong here rather than in the layout: declared once, on the
+     | brand colour, so Cuba's components resolve as the template designed.
+     */
+    --theme-default: #{$primary-color};
+    --theme-secondary: #{$secondary-color};
+
     --ink: #{$theme-font-color};
     --muted: #{$theme-body-sub-title-color};
     --line: #{$light-gray};
@@ -60,7 +74,21 @@ a { color: var(--brand); }
 .sidebar-wrapper .sidebar-main .sidebar-links .sidebar-list .sidebar-link .badge { margin-left: auto; }
 h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
 h2 { font-size: 17px; font-weight: 600; margin: 26px 0 10px; }
-.sub { color: var(--muted); margin: 0 0 18px; }
+/*
+ | `.sub` is this panel's muted-text helper. Cuba's reset also generates
+ | vertical-align utilities from a list that happens to contain `sub`
+ | (base/_reset.scss), so a global `.sub { vertical-align: sub }` lands on
+ | every one of ours and drops the text below its baseline. Restating
+ | baseline here settles the collision wherever the helper is used.
+ */
+.sub { color: var(--muted); margin: 0 0 18px; vertical-align: baseline; }
+
+/*
+ | Inline uses - a qualifier trailing other text, as in a delivery table's
+ | "08-12-2026 Tue". The bottom margin belongs to the block form; left on an
+ | inline-block it applies too, and pushed that header row to 66px.
+ */
+th .sub, td .sub { display: inline; margin: 0; }
 
 .badge { background: var(--brand); color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 500; }
 .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; font-size: 12px; background: #fff; }
@@ -109,6 +137,14 @@ label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px
 form.inline { display: inline; }
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
 .bar .grow { flex: 1 1 240px; }
+
+/*
+ | A toolbar bottom-aligns its flex items, and a flex item is aligned by its
+ | *margin* box. `.field` carries a 12px bottom margin for its stacked form
+ | use, so every select in a list-screen toolbar sat 12px above the search
+ | box beside it. The row is the one place that margin is not wanted.
+ */
+.bar .field { margin-bottom: 0; }
 .right { margin-left: auto; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
 .swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line); border-radius: 3px; vertical-align: -2px; margin-right: 5px; }

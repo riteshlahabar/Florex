@@ -11,6 +11,7 @@ use Florex\Customers\Mail\EmailOtpMail;
 use Florex\Customers\Repositories\EmailOtpRepository;
 use Florex\Customers\Support\EmailAddress;
 use Florex\Customers\Support\OtpPolicy;
+use Florex\Customers\Support\SignInCodeFactory;
 use Illuminate\Contracts\Mail\Factory as MailFactory;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,7 @@ class SendEmailOtpAction
     public function __construct(
         private readonly EmailOtpRepository $otps,
         private readonly OtpPolicy $policy,
+        private readonly SignInCodeFactory $codes,
         private readonly RuntimeMailConfig $mailConfig,
         private readonly MailFactory $mail,
     ) {}
@@ -57,7 +59,7 @@ class SendEmailOtpAction
 
         $this->guardCooldown($email);
 
-        $code = $this->generateCode();
+        $code = $this->codes->make();
 
         $otp = DB::transaction(function () use ($email, $code, $ip) {
             $this->otps->retireOutstanding($email);
@@ -108,25 +110,6 @@ class SendEmailOtpAction
         if ($wait > 0) {
             throw OtpThrottledException::after($wait);
         }
-    }
-
-    /**
-     * Digits from a cryptographic source, one at a time.
-     *
-     * `random_int` rather than `rand` or `Str::random`: this is a credential,
-     * and a predictable sequence here is a way into somebody's account. Each
-     * digit is drawn independently so a leading zero is as likely as any other
-     * digit - a code picked in a range would quietly never start with one.
-     */
-    private function generateCode(): string
-    {
-        $code = '';
-
-        for ($i = 0; $i < $this->policy->codeLength(); $i++) {
-            $code .= (string) random_int(0, 9);
-        }
-
-        return $code;
     }
 
     private function deliver(string $email, string $code): void

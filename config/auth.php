@@ -131,4 +131,20 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Pinned Sign-In Code (development only)
+    |--------------------------------------------------------------------------
+    |
+    | Set AUTH_TEST_SIGN_IN_CODE to a fixed code (e.g. 123456) so a tester can
+    | sign in without reading the mail log. It must be exactly as many digits
+    | as the otp.code_length setting, and it is REFUSED outside the local and
+    | testing environments - see Florex\Customers\Support\SignInCodeFactory.
+    | It is not a verification bypass: the pinned code is hashed, stored and
+    | checked exactly like a random one.
+    |
+    */
+
+    'test_sign_in_code' => env('AUTH_TEST_SIGN_IN_CODE'),
+
 ];

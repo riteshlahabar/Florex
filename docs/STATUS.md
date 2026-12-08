@@ -13,7 +13,7 @@ Last updated: **08-12-2026**
 | Phase | Scope | Progress |
 |---|---|---|
 | 0 | Groundwork | `[x]` completed |
-| 1 | Schema + domain Actions | `[x]` completed — suite green at 360 tests |
+| 1 | Schema + domain Actions | `[x]` completed — suite green, 871 tests across all phases |
 | 2 | API v1 | `[~]` 56 endpoints live — auth is now an emailed one-time code (D4 revised 08-12-2026); only Razorpay left, blocked on client keys |
 | 3 | Storefront Blade | `[~]` every page on the FLOREX prototype markup; 4 of 6 Livewire components live; ordering waits on Razorpay |
 | 4 | Cuba admin | `[x]` every screen live with import/export, on Cuba's own layout, sidebar and SCSS |
@@ -292,7 +292,9 @@ failed cross-customer promotion leaves the victim's default untouched.
 ## Phase 2 — API v1
 
 - [x] Response envelope + stable error codes
-- [x] `POST /api/v1/auth/firebase` — verify Firebase ID token, issue Sanctum token
+- [x] `POST /api/v1/auth/otp/send` + `/auth/otp/verify` — FLOREX emails a one-time code,
+      which is exchanged for a Sanctum token. Replaced `POST /auth/firebase` when D4 was
+      revised on 08-12-2026; Firebase is FCM push only now
 - [x] Token refresh + revocation
 - [x] Catalog endpoints (categories, colours, products, filters, detail, related, search)
 - [x] Delivery endpoints (PIN check, available dates, available slots)
@@ -304,14 +306,14 @@ failed cross-customer promotion leaves the victim's default untouched.
       which owns that module. They were blocked here because Notifications had migrations
       and models but no Actions to delegate to; phase 5 built both and the endpoints with
       them. Verified: `route:list --path=api/v1/notifications` shows 7, and the API
-      surface is now 55 routes.
+      surface is now 56 routes.
 - [x] Review endpoints (list, submit — lands pending for moderation)
 - [x] Content endpoints (home sections, banners, pages, FAQs, settings, bootstrap, contact)
 - [x] FCM device-token registration
 - [x] App-version gate
 - [x] API Resources for every response
 
-55 endpoints live (7 of them the phase 5 notification centre). 146 feature tests under
+56 endpoints live (7 of them the phase 5 notification centre). 146 feature tests under
 `tests/Feature/Api/`; full suite green.
 **Razorpay is the only group left**, and it is blocked on the client's keys. Everything
 else in `03-api/endpoints.md` is built and tested.
@@ -1344,8 +1346,37 @@ the decision log: [D4 revised](00-overview/decisions.md) and the new D18.
 - **Nothing is deployed.** `https://florex.turnkeyinfotech.live` still runs the phone-OTP
   build: `/login` asks for a mobile number and `POST /api/v1/auth/otp/send` answers 404.
   A deploy needs `php artisan migrate`, the two new seeders, and Settings > Mail filled in.
-- The Flutter app's auth layer (`phone_auth.dart`, `AuthRepository.signIn`) still speaks
-  the old contract. Owned by the parallel session building the app's screens.
+
+### Follow-up — a pinned sign-in code for local testing (08-12-2026)
+
+Signing in on a developer machine meant reading the code out of `storage/logs/laravel.log`
+on every attempt, because `MAIL_MAILER=log` is the only mailer configured until the SMTP
+mailbox lands. `AUTH_TEST_SIGN_IN_CODE=123456` in `.env` now pins the code instead.
+
+`Customers\Support\SignInCodeFactory` owns it, and two things keep it from becoming a way in:
+
+- **It is refused outside `local`**, whatever `.env` says. A fixed code is a key to every
+  account - whoever knows it signs in as any address, an admin's included. The environment
+  is checked in the factory and *not* in `config/auth.php`, because a config cache built on
+  a developer machine would otherwise carry the pin into production inside the cached file.
+- **It is not a verification bypass.** The pinned code is hashed, stored and checked by the
+  same path as a random one, so the attempt cap, the expiry, the cooldown and single use all
+  still apply. `VerifyEmailOtpAction` was not touched.
+
+The suite runs in `testing`, where the pin is refused, and `phpunit.xml` blanks the variable
+as well. That is deliberate and was found the hard way: with the pin active in tests,
+`AuthTest::test_a_resend_after_the_cooldown_retires_the_previous_code` passed a stale code
+and still got a 201, because the retired code and the new one were the same string. A fixed
+credential makes "the previous code stopped working" untestable.
+
+Seven tests in `tests/Feature/Customers/PinnedSignInCodeTest.php`. Suite green at **871**.
+
+### Corrected — the Flutter app is already on the emailed-code contract
+
+This file claimed *"The Flutter app's auth layer (`phone_auth.dart`,
+`AuthRepository.signIn`) still speaks the old contract."* That was stale:
+`phone_auth.dart` does not exist, and `features/auth/data/auth_repository_impl.dart`
+calls `/auth/otp/send` and `/auth/otp/verify`. Nothing is outstanding there.
 
 ---
 
