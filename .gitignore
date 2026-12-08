@@ -14,7 +14,9 @@
 /.zed
 /auth.json
 /node_modules
-/public/build
+# public/build is committed on purpose: cPanel shared hosting has no Node,
+# so the deploy is a plain git pull. Rebuild with `npm run build` before
+# committing whenever anything under resources/ changes.
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
