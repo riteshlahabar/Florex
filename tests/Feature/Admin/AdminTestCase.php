@@ -6,6 +6,8 @@ namespace Tests\Feature\Admin;
 
 use Florex\Admin\Enums\AdminRole;
 use Florex\Admin\Models\AdminUser;
+use Florex\Catalog\Models\Category;
+use Florex\Catalog\Models\Product;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
 use Florex\Delivery\Models\DeliverySlot;
@@ -34,6 +36,15 @@ abstract class AdminTestCase extends TestCase
     protected function admin(AdminRole $role = AdminRole::Manager): AdminUser
     {
         return AdminUser::factory()->role($role)->create();
+    }
+
+    protected function product(string $sku = 'FLO-ROSE-010', string $name = 'Red Roses Bunch'): Product
+    {
+        return Product::factory()->create([
+            'category_id' => Category::factory()->create()->id,
+            'name' => $name,
+            'sku' => $sku,
+        ]);
     }
 
     /**

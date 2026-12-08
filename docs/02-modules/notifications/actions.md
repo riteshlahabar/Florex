@@ -47,14 +47,21 @@ human accepts it, so an unattended queue is paying customers waiting.
 | `admin.review.pending` | `Catalog\Events\ReviewSubmitted` | `NotifyAdminReviewPending` |
 | `admin.contact.submitted` | `Content\Events\ContactFormSubmitted` | `NotifyAdminContactSubmitted` |
 | `admin.slot.near_capacity` | `Delivery\Events\SlotNearCapacity` | `NotifyAdminSlotNearCapacity` |
+| `admin.stock.low` | `Catalog\Events\VariantStockLow` | `NotifyAdminStockLow` |
 
 All events dispatch after commit. The slot event fires only on the booking that crosses
-`delivery.near_full_percent`, not on every booking after it. Alerts that can repeat for
-one order (review, contact, slot) pass a `reference` to `SendAdminAlertAction`, which is
-appended to the idempotency key so the second review is not swallowed as a duplicate.
+`delivery.near_full_percent`, and the stock event only on the change that takes a variant
+down across `catalog.low_stock_threshold` - neither fires again while it stays there.
+Alerts that can repeat for one order (review, contact, slot, stock) pass a `reference` to
+`SendAdminAlertAction`, which is appended to the idempotency key so the second review is
+not swallowed as a duplicate.
 
-**Not yet wired:** `admin.payment.received` (needs Razorpay) and `admin.stock.low`
-(variants have no stock column).
+The low-stock reference is **the variant plus the IST date**, so operations hears at most
+once a day per variant. `variant:7` alone would be claimed by the first alert forever:
+restock on Tuesday, sell down again on Wednesday, and the second alert would be skipped
+as a duplicate of the first.
+
+**Not yet wired:** `admin.payment.received` (needs Razorpay).
 
 ## `SendNotificationAction`
 

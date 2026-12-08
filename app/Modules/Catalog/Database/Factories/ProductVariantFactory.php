@@ -29,6 +29,7 @@ class ProductVariantFactory extends Factory
             'sku' => 'FLO-TSTV-'.str_pad((string) fake()->unique()->numberBetween(1, 9999), 3, '0', STR_PAD_LEFT),
             'price_paise' => 79500,
             'mrp_paise' => 99500,
+            'stock' => 0,
             'is_default' => true,
             'is_active' => true,
             'sort_order' => 0,
@@ -45,5 +46,14 @@ class ProductVariantFactory extends Factory
     public function inactive(): static
     {
         return $this->state(['is_active' => false]);
+    }
+
+    /**
+     * Stock is 0 by default, matching every row a fresh install starts with, so
+     * a test that cares about stock has to say so.
+     */
+    public function withStock(int $stock): static
+    {
+        return $this->state(['stock' => $stock]);
     }
 }

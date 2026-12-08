@@ -135,6 +135,48 @@ product. On rejection, records the moderator.
 CSV / XLSX / XLS per the global standard. Import validates every row, reports per-row
 errors, and writes nothing on a failed batch.
 
+The `Price (INR)`, `MRP (INR)` and `In stock` columns are the **displayed variant's**,
+and are read-only: they are exported so a sheet round-trips, and ignored on import
+because a product row cannot say which variant a number belongs to. All three are edited
+on the product's variants screen.
+
+### `SaveProductVariantAction`
+`handle(Product $product, ?ProductVariant $variant, array $attributes): ProductVariant`
+
+Adds or edits a variant. Enforces **at most one default variant** per product in the same
+transaction (two defaults mean `GetDisplayPriceAction` quotes a price that depends on
+load order), and asks `FlagLowStockAction` whether the stock the admin just typed crossed
+the low-stock level.
+
+### `FlagLowStockAction`
+`handle(ProductVariant $variant, int $before, int $after): void`
+
+The single judge of whether a stock change is worth telling operations about, asked by
+both places stock moves - an admin edit and an order confirmation - so the threshold is
+read and the crossing judged the same way for both.
+
+Fires `Catalog\Events\VariantStockLow` (after commit) only on a **downward crossing**:
+`before > threshold && after <= threshold`. Being low is not news; *becoming* low is.
+Without that, every order for a popular flower would mail operations again. A variant
+created already low says nothing either, because its `before` is 0 - the admin typed
+that number a second ago.
+
+The threshold is the `catalog.low_stock_threshold` setting (seeded at `5`).
+
+### `DeductVariantStockAction`
+`handle(array $quantities): void` - a plain `variantId => quantity` map
+
+Takes sold quantities off variant stock, called from `Orders\Actions\ConfirmOrderAction`
+inside its transaction. **Only on confirmation**: rule 5 means placing an order spends no
+stock and rejecting one spends none either.
+
+Takes a map rather than an `Order` so Catalog does not have to know what an order is -
+Orders already depends on Catalog and the arrow must not point both ways. Rows are locked
+in id order before they are read, so two admins working the confirmation queue on the
+same flower cannot have the second write restore the stock the first one spent. Floored
+at zero, because stock does not gate selling and a variant can be sold past what was
+recorded.
+
 ## Rule reminder
 
 No Action in this module may read or write delivery, cart or order tables directly.

@@ -6,6 +6,7 @@ namespace Florex\Notifications\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Catalog\Events\ReviewSubmitted;
+use Florex\Catalog\Events\VariantStockLow;
 use Florex\Content\Events\ContactFormSubmitted;
 use Florex\Delivery\Events\SlotNearCapacity;
 use Florex\Notifications\Channels\ChannelRegistry;
@@ -19,6 +20,7 @@ use Florex\Notifications\Contracts\SmsGateway;
 use Florex\Notifications\Listeners\NotifyAdminContactSubmitted;
 use Florex\Notifications\Listeners\NotifyAdminReviewPending;
 use Florex\Notifications\Listeners\NotifyAdminSlotNearCapacity;
+use Florex\Notifications\Listeners\NotifyAdminStockLow;
 use Florex\Notifications\Listeners\NotifyOrderAwaitingConfirmation;
 use Florex\Notifications\Listeners\NotifyOrderCancelled;
 use Florex\Notifications\Listeners\NotifyOrderConfirmed;
@@ -96,6 +98,7 @@ class NotificationsServiceProvider extends ModuleServiceProvider
         Event::listen(ReviewSubmitted::class, NotifyAdminReviewPending::class);
         Event::listen(ContactFormSubmitted::class, NotifyAdminContactSubmitted::class);
         Event::listen(SlotNearCapacity::class, NotifyAdminSlotNearCapacity::class);
+        Event::listen(VariantStockLow::class, NotifyAdminStockLow::class);
         Event::listen(OrderConfirmed::class, NotifyOrderConfirmed::class);
         Event::listen(OrderRejected::class, NotifyOrderRejected::class);
         Event::listen(OrderCancelled::class, NotifyOrderCancelled::class);

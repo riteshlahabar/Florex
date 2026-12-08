@@ -16,9 +16,9 @@ use Illuminate\Validation\Rule;
  * Products from a sheet, matched on SKU - the key the client's stock sheets
  * already use.
  *
- * The export's price columns are **read-only here** and ignored on import:
- * a price belongs to a variant, and a product row has no way to say which
- * variant a number is for. Prices are edited on the product's variants.
+ * The export's price and stock columns are **read-only here** and ignored on
+ * import: both belong to a variant, and a product row has no way to say which
+ * variant a number is for. Both are edited on the product's variants.
  */
 final class ProductImporter implements RowImporter
 {
@@ -26,7 +26,7 @@ final class ProductImporter implements RowImporter
 
     public function headings(): array
     {
-        return ['Product', 'SKU', 'Category', 'Price (INR)', 'MRP (INR)', 'Rating', 'Featured', 'Status'];
+        return ['Product', 'SKU', 'Category', 'Price (INR)', 'MRP (INR)', 'In stock', 'Rating', 'Featured', 'Status'];
     }
 
     public function rules(): array

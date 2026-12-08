@@ -4,7 +4,7 @@ Single source of truth for progress. **Update this file whenever a task changes 
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` completed · `[!]` blocked
 
-Last updated: **05-12-2026**
+Last updated: **08-12-2026**
 
 ---
 
@@ -17,7 +17,7 @@ Last updated: **05-12-2026**
 | 2 | API v1 | `[~]` 55 endpoints live — only Razorpay left, blocked on client keys |
 | 3 | Storefront Blade | `[~]` every page on the FLOREX prototype markup; 4 of 6 Livewire components live; ordering waits on Razorpay |
 | 4 | Cuba admin | `[x]` every screen live with import/export, on Cuba's own layout, sidebar and SCSS |
-| 5 | Notifications | `[~]` all four channels, 7 API endpoints and the day-before reminder live; 4 of 6 admin alerts wired, `payment.received` (Razorpay) and `stock.low` (no stock column) left |
+| 5 | Notifications | `[~]` all four channels, 7 API endpoints and the day-before reminder live; **5 of 6 admin alerts wired** (08-12-2026), only `payment.received` left, blocked on Razorpay |
 
 ---
 
@@ -1139,12 +1139,13 @@ Delivered:
 - [x] Transactional events: placed, confirmed, rejected + refund, payment, out for
       delivery, delivered, cancelled, review request
 - [x] **Scheduled day-before delivery reminder**
-- [~] Admin alerts — four of six wired (05-12-2026): confirmation queue, review pending
+- [~] Admin alerts — five of six wired: confirmation queue, review pending
       (`Catalog\Events\ReviewSubmitted`), contact submitted
       (`Content\Events\ContactFormSubmitted`) and slot near capacity
       (`Delivery\Events\SlotNearCapacity`, fired once when a booking crosses
-      `delivery.near_full_percent`). Left: `payment.received` (Razorpay) and `stock.low`
-      (variants have no stock column; adding one is a schema decision for the owner)
+      `delivery.near_full_percent`) on 05-12-2026; **low stock
+      (`Catalog\Events\VariantStockLow`) on 08-12-2026** — see the stock column below.
+      Left: `payment.received` only, blocked on Razorpay keys
 - [x] Queue worker + scheduler configured
 - [x] **The 9 notification-centre API endpoints Phase 2 listed as not built** — 7 under
       `/notifications` plus the 2 `/devices` ones, which Phase 2 had already shipped in the
@@ -1229,9 +1230,51 @@ and its `error` column.
 | Alert | Needs |
 |---|---|
 | `admin.payment.received` | a Payments event — blocked on Razorpay keys |
-| `admin.stock.low` | a stock column on variants, then a Catalog event — not in the schema |
 
-`slot.near_capacity`, `review.pending` and `contact.submitted` were wired 05-12-2026.
+`slot.near_capacity`, `review.pending` and `contact.submitted` were wired 05-12-2026;
+`stock.low` on 08-12-2026.
+
+### Variant stock — the owner's schema decision, taken 08-12-2026
+
+`product_variants.stock` now exists, which closes the last alert that was not waiting on
+a third party. The decision the owner made, because it shaped the whole change:
+**stock is tracked and decremented, never a gate on selling.**
+
+- `unsignedInteger stock`, default `0`, beside the price on the variant — the thing that
+  is actually bought and counted.
+- The admin maintains it on the product's variants screen; a variant at or below
+  `catalog.low_stock_threshold` (seeded at `5`) shows a "`n` left" pill.
+- It comes down by the quantity sold when an order is **confirmed**
+  (`DeductVariantStockAction`, called from `ConfirmOrderAction` in its transaction).
+  Placing an order spends none and rejecting one spends none — rule 5 means only the step
+  that turns a paid request into a sale touches the catalogue. Floored at zero, because
+  stock does not gate selling and a variant can be sold past what was recorded.
+- `FlagLowStockAction` is the single judge of a crossing, asked by both writers, so the
+  threshold is read the same way for an admin edit and a confirmation. It fires
+  `VariantStockLow` only on a **downward crossing** — being low is not news, *becoming*
+  low is, or every order for a popular flower would mail operations again.
+- `NotifyAdminStockLow` references the variant **plus the IST date**, so a variant
+  restocked and sold down again another day is heard about again rather than skipped as a
+  duplicate of the first alert.
+- **Rule 5 is untouched.** Nothing refuses an order because this number is low or zero;
+  the confirmation queue still decides real availability. A gating version was considered
+  and rejected for exactly that reason — it would make the confirmation queue redundant.
+- Deliberately **not** in the customer API: a count the client cannot rely on reads as a
+  promise FLOREX has not made.
+
+Not built, and not needed by any requirement yet: bulk stock import. The products sheet
+exports `In stock` for the displayed variant but ignores it on import, the same as the
+price columns, because a product row cannot say which variant a number belongs to. A
+variant-level importer is the shape that would work if the owner asks for one.
+
+18 tests over `tests/Feature/Catalog/VariantStockTest.php`, `ProductVariantAdminTest`
+and `ModuleAdminAlertsTest`; full suite green at **842**.
+
+`ProductAdminTest` was 273 lines and the stock tests took it to 325, over the 300-line
+limit, so it was split by responsibility: the product record and its colour relation stay
+in `ProductAdminTest` (91 lines), and variants — prices, defaults, stock, product-scoped
+URLs — moved to `ProductVariantAdminTest` (250). The shared `product()` builder moved up
+to `AdminTestCase` beside `queuedOrder()` rather than being copied into both.
 
 Each is one `Event::listen` in `NotificationsServiceProvider` once its event exists. The
 templates are already seeded and the recipients already resolve, so none of them needs

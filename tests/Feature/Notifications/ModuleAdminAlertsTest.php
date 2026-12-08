@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Notifications;
 
+use App\Support\Dates;
 use Carbon\CarbonImmutable;
+use Florex\Catalog\Actions\FlagLowStockAction;
+use Florex\Catalog\Actions\SaveProductVariantAction;
 use Florex\Catalog\Actions\SubmitReviewAction;
 use Florex\Catalog\Models\Product;
+use Florex\Catalog\Models\ProductVariant;
 use Florex\Content\Actions\SubmitContactFormAction;
 use Florex\Content\Enums\SettingType;
 use Florex\Customers\Models\User;
@@ -78,6 +82,39 @@ class ModuleAdminAlertsTest extends NotificationTestCase
         }
 
         $this->assertSame(0, $this->alertsFor(NotificationEvent::AdminSlotNearCapacity));
+    }
+
+    public function test_a_variant_crossing_the_low_stock_level_raises_an_alert(): void
+    {
+        $this->setSetting(FlagLowStockAction::THRESHOLD_SETTING, '5', SettingType::Integer);
+        $variant = ProductVariant::factory()->withStock(40)->create();
+
+        app(SaveProductVariantAction::class)->handle($variant->product, $variant, ['stock' => 3]);
+
+        $this->assertSame(1, $this->alertsFor(NotificationEvent::AdminStockLow));
+        $this->assertStringContainsString('|ref:variant:', (string) NotificationLog::query()->value('idempotency_key'));
+    }
+
+    /**
+     * The reference carries the IST date, so a variant restocked and sold down
+     * again on another day is heard about again. Keyed on the variant alone,
+     * the first alert would claim the key forever and every later one would be
+     * skipped as a duplicate.
+     */
+    public function test_the_same_variant_going_low_again_the_next_day_alerts_again(): void
+    {
+        $this->setSetting(FlagLowStockAction::THRESHOLD_SETTING, '5', SettingType::Integer);
+        $variant = ProductVariant::factory()->withStock(40)->create();
+        $save = app(SaveProductVariantAction::class);
+
+        $save->handle($variant->product, $variant, ['stock' => 3]);
+
+        CarbonImmutable::setTestNow(Dates::today()->addDay()->setTime(10, 0));
+        $save->handle($variant->product, $variant->refresh(), ['stock' => 40]);
+        $save->handle($variant->product, $variant->refresh(), ['stock' => 2]);
+        CarbonImmutable::setTestNow();
+
+        $this->assertSame(2, $this->alertsFor(NotificationEvent::AdminStockLow));
     }
 
     private function alertsFor(NotificationEvent $event): int

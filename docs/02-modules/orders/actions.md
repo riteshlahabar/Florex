@@ -37,6 +37,13 @@ or `CouponInvalidException` - each mapping to a stable API error code.
 Records `confirmed_by` and `confirmed_at`, writes history, raises `OrderConfirmed` so
 `Notifications` can tell the customer and schedule the day-before reminder.
 
+Also the **one place variant stock comes down**: in the same transaction it calls
+`Catalog\Actions\DeductVariantStockAction` with a `variantId => quantity` map built from
+the order's items, summed so the same variant on two lines is charged for both. Rule 5 is
+what puts it here - placing an order spends no stock, and `RejectOrderAction` spends none
+either, so only the step that turns a paid request into a sale touches the catalogue. A
+refused transition rolls the deduction back with everything else.
+
 ## `RejectOrderAction`
 
 **Rule 5.** Admin-only. Requires a reason. In one transaction:

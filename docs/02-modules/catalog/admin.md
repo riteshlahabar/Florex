@@ -24,8 +24,8 @@ Bulk: activate, deactivate, feature, delete.
 Tabs mirroring the storefront detail page:
 
 1. **Basics** - name, slug, SKU, category, colours, featured, active
-2. **Variants** - repeater: name, SKU, `price_paise`, `mrp_paise`, default, active, order.
-   At least one variant required; exactly one default
+2. **Variants** - repeater: name, SKU, `price_paise`, `mrp_paise`, `stock`, default,
+   active, order. At least one variant required; exactly one default
 3. **Gallery** - multi-upload with drag ordering and alt text
 4. **Details** - contains-list repeater, description, care instructions
 5. **Related** - manual product picker
@@ -33,6 +33,13 @@ Tabs mirroring the storefront detail page:
 
 Money inputs accept rupees and store paise. The conversion happens once, in the form
 request - never store what the user typed.
+
+**In stock** is units on hand and is **indicative, not a gate** - rule 5 means the
+confirmation queue decides real availability, so a 0 never stops a customer buying. A
+variant at or below `catalog.low_stock_threshold` shows a "`n` left" pill beside its
+on-sale pill, and the count drops by the quantity sold when an order is confirmed. The
+field is only applied when it is submitted, so the on-sale toggle - which posts no stock -
+cannot reset a count to zero.
 
 ## Reviews moderation
 

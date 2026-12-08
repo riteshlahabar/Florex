@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\DB;
  */
 class SaveProductVariantAction
 {
+    public function __construct(private readonly FlagLowStockAction $flagLowStock) {}
+
     /**
      * @param  array<string, mixed>  $attributes
      */
@@ -32,6 +34,11 @@ class SaveProductVariantAction
     {
         return DB::transaction(function () use ($product, $variant, $attributes): ProductVariant {
             $variant ??= new ProductVariant(['product_id' => $product->id]);
+
+            // Read before the fill. An admin dropping a count to its last few
+            // units is one of the two ways stock goes low, and after `fill()`
+            // the old number is gone.
+            $stockBefore = (int) ($variant->stock ?? 0);
 
             $variant->fill($attributes);
             $variant->product_id = $product->id;
@@ -44,7 +51,11 @@ class SaveProductVariantAction
                     ->update(['is_default' => false]);
             }
 
-            return $variant->refresh();
+            $variant->refresh();
+
+            $this->flagLowStock->handle($variant, $stockBefore, (int) $variant->stock);
+
+            return $variant;
         });
     }
 }

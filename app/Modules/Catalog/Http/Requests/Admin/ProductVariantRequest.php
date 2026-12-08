@@ -55,6 +55,9 @@ class ProductVariantRequest extends FormRequest
             // would be refused for having fewer characters, while a genuinely
             // inverted pair of equal length would sail through.
             'mrp' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/', $this->notBelowPrice()],
+            // An indicative count, never a gate on selling - rule 5 keeps the
+            // human confirmation step in charge of whether a sale happens.
+            'stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'is_default' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
@@ -74,6 +77,8 @@ class ProductVariantRequest extends FormRequest
             'price.required' => 'Please enter a price in rupees.',
             'price.regex' => 'A price is in rupees, e.g. 795 or 795.50.',
             'mrp.regex' => 'An MRP is in rupees, e.g. 995 or 995.50.',
+            'stock.integer' => 'Stock is a whole number of units, e.g. 40.',
+            'stock.min' => 'Stock cannot be negative. Enter 0 if there is none.',
         ];
     }
 
@@ -91,6 +96,12 @@ class ProductVariantRequest extends FormRequest
             'price_paise' => $this->pricePaise(),
             'mrp_paise' => $this->mrpPaise(),
         ];
+
+        // Only when the field was submitted. The toggle route posts no
+        // stock, and an absent field must not reset a count to 0.
+        if (array_key_exists('stock', $validated) && $validated['stock'] !== null && $validated['stock'] !== '') {
+            $attributes['stock'] = (int) $validated['stock'];
+        }
 
         if (array_key_exists('sort_order', $validated)) {
             $attributes['sort_order'] = (int) ($validated['sort_order'] ?? 0);

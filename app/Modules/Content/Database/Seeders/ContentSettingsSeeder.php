@@ -36,6 +36,7 @@ class ContentSettingsSeeder extends Seeder
             ...$this->brand(),
             ...$this->contact(),
             ...$this->delivery(),
+            ...$this->catalogue(),
             ...$this->shopAndCheckout(),
             ...$this->orderStatusLabels(),
         ];
@@ -97,6 +98,22 @@ class ContentSettingsSeeder extends Seeder
             ['delivery.badge_text', 'Nashik delivery - selected serviceable PIN codes', 'delivery', SettingType::String],
             ['delivery.pin_check_help', 'Delivery is available only in configured Nashik service areas.', 'delivery', SettingType::String],
             ['delivery.earliest_delivery_text', 'Earliest delivery: schedule your preferred future date at checkout.', 'delivery', SettingType::String],
+        ];
+    }
+
+    /**
+     * Stock is indicative, not a gate - rule 5 keeps a human between a paid
+     * order and a confirmed sale - so this threshold only decides when
+     * operations is told to restock.
+     *
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function catalogue(): array
+    {
+        return [
+            // A variant falling to or below this count raises the low-stock
+            // alert, once, on the change that takes it there.
+            ['catalog.low_stock_threshold', '5', 'catalog', SettingType::Integer],
         ];
     }
 

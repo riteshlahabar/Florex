@@ -104,6 +104,10 @@ class ProductsTable extends DataTable
             // is a number someone will read as rupees.
             $price?->price->rupees(),
             $price?->mrp?->rupees(),
+            // The displayed variant's count. Read-only here for the same reason
+            // the prices are: a product row cannot say which variant a number
+            // belongs to, and stock lives on the variant.
+            $price?->variant->stock,
             $row->rating_count > 0 ? (float) $row->rating_avg : null,
             $row->is_featured ? 'Yes' : 'No',
             $row->is_active ? 'Live' : 'Switched off',
@@ -115,6 +119,6 @@ class ProductsTable extends DataTable
      */
     protected function exportHeadings(): array
     {
-        return ['Product', 'SKU', 'Category', 'Price (INR)', 'MRP (INR)', 'Rating', 'Featured', 'Status'];
+        return ['Product', 'SKU', 'Category', 'Price (INR)', 'MRP (INR)', 'In stock', 'Rating', 'Featured', 'Status'];
     }
 }

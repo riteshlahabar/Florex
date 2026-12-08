@@ -25,13 +25,19 @@ All tables grouped by module. MySQL, database `florex`.
 | `colours` | `name`, `slug`, `hex`, `sort_order`, `is_active` |
 | `products` | `category_id`, `name`, `slug`, `sku`, `description`, `care_instructions`, `contains` (json), `is_featured`, `is_active`, `rating_avg`, `rating_count`, `sort_order`, SEO fields |
 | `product_images` | `product_id`, `path`, `alt`, `sort_order` |
-| `product_variants` | `product_id`, `name`, `sku`, **`price_paise`**, **`mrp_paise`**, `is_default`, `is_active`, `sort_order` |
+| `product_variants` | `product_id`, `name`, `sku`, **`price_paise`**, **`mrp_paise`**, `stock`, `is_default`, `is_active`, `sort_order` |
 | `product_colour` | pivot `product_id`, `colour_id` |
 | `related_products` | pivot `product_id`, `related_product_id`, `sort_order` |
 | `reviews` | `product_id`, `user_id`, `order_id` (nullable), `rating`, `body`, `is_verified`, `status`, `approved_at`, `approved_by` |
 
 **Price lives on the variant**, never on the product. Discount percent is derived from
 `mrp_paise` and `price_paise`, never stored.
+
+**`product_variants.stock` is indicative, not a gate.** Rule 5 means a paid order is not
+a sale until a human accepts it, so no query refuses an order on this column. It is
+admin-maintained, comes down on order **confirmation** only, is floored at zero, and
+raises the low-stock alert on the change that takes it under
+`catalog.low_stock_threshold`. See `02-modules/catalog/schema.md`.
 
 `reviews.status` is `pending` / `approved` / `rejected` - moderated in admin.
 

@@ -10,6 +10,12 @@
     GetDisplayPriceAction reads `firstWhere('is_default', true)` and with two
     defaults the price a customer is quoted depends on load order.
 --}}
+@php
+    // Read through the settings cache, the way the helper is meant to be used,
+    // so the badge threshold matches the one FlagLowStockAction alerts on.
+    $lowStockThreshold = (int) setting('catalog.low_stock_threshold', '5');
+@endphp
+
 <div class="card" style="max-width:860px">
     <h2 style="margin-top:0">Variants</h2>
 
@@ -59,6 +65,20 @@
                                                value="{{ $variant->mrp_paise?->rupees() }}" inputmode="decimal"
                                                placeholder="No discount">
                                     </div>
+                                    <div class="field" style="flex:0 1 110px">
+                                        <label for="v-stock-{{ $variant->id }}">In stock</label>
+                                        {{--
+                                            Units, and only indicative: rule 5
+                                            means FLOREX confirms real stock per
+                                            order, so a 0 here never stops
+                                            anyone buying. It drops by the
+                                            quantity sold when an order is
+                                            confirmed, and crossing the
+                                            low-stock level alerts operations.
+                                        --}}
+                                        <input id="v-stock-{{ $variant->id }}" name="stock"
+                                               value="{{ $variant->stock }}" inputmode="numeric">
+                                    </div>
                                     <div class="field" style="flex:0 1 90px">
                                         <label for="v-order-{{ $variant->id }}">Order</label>
                                         <input id="v-order-{{ $variant->id }}" name="sort_order"
@@ -83,6 +103,11 @@
                             <span class="pill {{ $variant->is_active ? 'on' : 'off' }}">
                                 {{ $variant->is_active ? 'On sale' : 'Off sale' }}
                             </span>
+                            @if ($variant->stock <= $lowStockThreshold)
+                                <span class="pill off" title="At or below the low-stock level of {{ $lowStockThreshold }}">
+                                    {{ $variant->stock }} left
+                                </span>
+                            @endif
                         </td>
                         <td>
                             <form method="POST" action="{{ route('admin.catalog.products.variants.toggle', [$product, $variant]) }}" class="inline">
@@ -118,6 +143,10 @@
             <x-admin.field name="mrp" label="MRP &#8377;" width="140px" help="Leave empty for no discount.">
                 <input id="mrp" name="mrp" value="{{ old('mrp') }}" inputmode="decimal"
                        aria-invalid="{{ $errors->has('mrp') ? 'true' : 'false' }}">
+            </x-admin.field>
+            <x-admin.field name="stock" label="In stock" width="140px" help="Units on hand. Does not stop orders.">
+                <input id="stock" name="stock" value="{{ old('stock', 0) }}" inputmode="numeric"
+                       aria-invalid="{{ $errors->has('stock') ? 'true' : 'false' }}">
             </x-admin.field>
         </div>
         <div class="field">

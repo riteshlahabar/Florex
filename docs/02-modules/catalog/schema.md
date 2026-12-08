@@ -37,10 +37,27 @@ Seeded: Red, Pink, White, Yellow, Mixed. Drives the shop colour filter.
 | `sku` | unique |
 | **`price_paise`** | integer - the selling price |
 | **`mrp_paise`** | integer - strike-through price |
+| **`stock`** | unsigned integer, default `0` - units on hand. **Indicative, not a gate** |
 | `is_default` | exactly one per product |
 | `is_active`, `sort_order` | |
 
 Prototype values: Classic `79500`, With Chocolates `109500`, With Cake `114500`.
+
+### `stock` is not a gate on selling
+
+Rule 5 puts a human between a paid order and a confirmed sale, so nothing in FLOREX
+refuses an order because this number is low or zero - the confirmation queue is where
+real availability is decided. What `stock` does:
+
+- an admin maintains it on the product's variants screen;
+- it comes down by the quantity sold when an order is **confirmed** (`DeductVariantStockAction`,
+  called from `ConfirmOrderAction`) - never on placement, never on rejection;
+- floored at zero, because a variant can be sold past what was recorded;
+- crossing `catalog.low_stock_threshold` downwards raises `VariantStockLow`, which the
+  Notifications module turns into the `admin.stock.low` alert.
+
+Deliberately **not** exposed in the customer API: a count the client cannot rely on
+would read as a promise FLOREX has not made.
 
 ## `product_images`
 
