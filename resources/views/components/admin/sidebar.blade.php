@@ -7,12 +7,25 @@
 
 <div class="sidebar-wrapper" data-sidebar-layout="stroke-svg">
     <div>
+        {{--
+         | The brand lockup is `brand.logo`, the same row the storefront reads, so
+         | an uploaded logo lands on both surfaces. The collapsed rail shows the
+         | mark alone - a crop of that lockup, which the wordmark is too wide for.
+         |
+         | Cuba's own collapse control sits in the page header; the second one it
+         | puts in this corner is left out.
+         --}}
         <div class="logo-wrapper">
-            <a href="{{ route('admin.dashboard') }}" class="florex-brand">FLOREX<small>Flower Exchange &middot; admin</small></a>
+            <a href="{{ route('admin.dashboard') }}" class="florex-brand">
+                <img src="{{ asset(setting('brand.logo') ?: 'images/florex/florex-logo.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
+            </a>
             <div class="back-btn"><i data-feather="chevron-left"></i></div>
-            <div class="toggle-sidebar"><i class="status_toggle middle sidebar-toggle" data-feather="grid"></i></div>
         </div>
-        <div class="logo-icon-wrapper"><a href="{{ route('admin.dashboard') }}" class="florex-brand-icon">F</a></div>
+        <div class="logo-icon-wrapper">
+            <a href="{{ route('admin.dashboard') }}" class="florex-brand-icon">
+                <img src="{{ asset('images/florex/florex-mark.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
+            </a>
+        </div>
 
         <nav class="sidebar-main" aria-label="Admin">
             <div class="left-arrow" id="left-arrow"><i data-feather="arrow-left"></i></div>

@@ -1,5 +1,8 @@
 <x-admin.layout title="FLOREX admin sign-in">
-    <h1>FLOREX admin</h1>
+    {{-- The lockup carries the wordmark and tagline, so it is the heading itself. --}}
+    <h1 class="florex-login-logo">
+        <img src="{{ asset(setting('brand.logo') ?: 'images/florex/florex-logo.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
+    </h1>
     <p class="sub">Staff sign-in. Customers sign in with a phone number on the storefront.</p>
 
     <form method="POST" action="{{ route('admin.login.attempt') }}" class="card">

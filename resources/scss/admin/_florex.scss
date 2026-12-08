@@ -30,7 +30,11 @@ a { color: var(--brand); }
  */
 .florex-brand { display: block; color: var(--brand); font-weight: 700; font-size: 20px; letter-spacing: .08em; text-decoration: none; line-height: 1.1; }
 .florex-brand small { display: block; font-weight: 400; font-size: 11px; letter-spacing: .02em; color: var(--muted); }
-.florex-brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 700; text-decoration: none; }
+.florex-brand img { display: block; width: 100%; max-width: 160px; height: auto; }
+/* The collapsed rail is 34px wide, so the mark sits in it unboxed - the tile
+   behind it only re-drew the square the lockup already has. */
+.florex-brand-icon { display: grid; place-items: center; width: 34px; height: 34px; text-decoration: none; }
+.florex-brand-icon img { width: 100%; height: 100%; object-fit: contain; }
 .florex-avatar { display: grid; place-items: center; width: 37px; height: 37px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
 .florex-header-title { color: var(--ink); }
 .profile-dropdown form { margin: 0; }
@@ -47,6 +51,10 @@ a { color: var(--brand); }
  */
 .florex-guest { display: grid; grid-template-columns: minmax(0, 380px); justify-content: center; align-content: center; min-height: 100dvh; padding: 26px; }
 .florex-guest h1, .florex-guest .sub { text-align: center; }
+.florex-login-logo { margin: 0 0 14px; }
+/* The lockup file carries wide margins of its own (its artwork spans about
+   half the canvas), so the cap is set against the canvas, not the artwork. */
+.florex-login-logo img { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
 .florex-guest .card { padding: 24px; margin: 0; }
 .florex-guest .go { width: 100%; margin-top: 4px; }
 .sidebar-wrapper .sidebar-main .sidebar-links .sidebar-list .sidebar-link .badge { margin-left: auto; }
