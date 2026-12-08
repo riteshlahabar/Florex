@@ -27,7 +27,7 @@ class CreateAdminUserCommand extends Command
     public function handle(CreateAdminUserAction $create): int
     {
         $name = (string) ($this->option('name') ?: $this->ask('Name'));
-        $password = (string) $this->secret('Password (min 12 characters)');
+        $password = (string) $this->secret('Password (min 8 characters)');
         $confirmation = (string) $this->secret('Confirm password');
 
         $validator = Validator::make([
@@ -40,7 +40,7 @@ class CreateAdminUserCommand extends Command
             'email' => ['required', 'email', 'max:255', 'unique:admin_users,email'],
             'name' => ['required', 'string', 'max:120'],
             'role' => ['required', 'in:'.implode(',', array_column(AdminRole::cases(), 'value'))],
-            'password' => ['required', 'string', 'min:12', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
         if ($validator->fails()) {

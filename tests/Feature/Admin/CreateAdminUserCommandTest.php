@@ -13,7 +13,7 @@ class CreateAdminUserCommandTest extends AdminTestCase
     public function test_it_creates_an_active_admin_with_the_chosen_role(): void
     {
         $this->artisan('florex:admin:create', ['email' => 'Owner@Florex.test', '--name' => 'Owner', '--role' => 'manager'])
-            ->expectsQuestion('Password (min 12 characters)', 'a-long-password-1')
+            ->expectsQuestion('Password (min 8 characters)', 'a-long-password-1')
             ->expectsQuestion('Confirm password', 'a-long-password-1')
             ->assertSuccessful();
 
@@ -28,7 +28,7 @@ class CreateAdminUserCommandTest extends AdminTestCase
         AdminUser::factory()->create(['email' => 'taken@florex.test']);
 
         $this->artisan('florex:admin:create', ['email' => 'taken@florex.test', '--name' => 'X'])
-            ->expectsQuestion('Password (min 12 characters)', 'short')
+            ->expectsQuestion('Password (min 8 characters)', 'short')
             ->expectsQuestion('Confirm password', 'different')
             ->assertFailed();
 

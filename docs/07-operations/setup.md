@@ -75,7 +75,7 @@ storefront renders identical to `FLOREX.zip` on a fresh install. See
 ## 4a. First admin account
 
 There is no admin sign-up screen. Create the first one from the console (the password is
-asked with hidden input, minimum 12 characters):
+asked with hidden input, minimum 8 characters):
 
 ```
 php artisan florex:admin:create you@example.com --name="Your Name" --role=super_admin
