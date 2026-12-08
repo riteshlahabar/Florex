@@ -8,6 +8,7 @@ use Florex\Cart\Models\Cart;
 use Florex\Cart\Models\CartItem;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
+use Florex\Customers\Database\Seeders\OtpSettingsSeeder;
 use Florex\Customers\Models\User;
 
 /**
@@ -76,29 +77,43 @@ class FormValidationMessagesTest extends StorefrontTestCase
     {
         $this->signIn();
 
-        $this->patch(route('account.profile.update'), ['name' => '', 'email' => 'not-an-email'])
+        $this->patch(route('account.profile.update'), ['name' => '', 'phone' => '1234567890'])
             ->assertSessionHasErrors([
                 'name' => 'Please enter your name.',
-                'email' => 'Enter a valid email address.',
+                'phone' => 'Enter a valid 10-digit Indian mobile number.',
             ]);
     }
 
-    public function test_an_email_already_in_use_is_refused_but_the_customers_own_is_not(): void
+    public function test_a_number_already_in_use_is_refused_but_the_customers_own_is_not(): void
     {
-        User::factory()->create(['email' => 'taken@florex.example']);
-        $customer = $this->signIn(['email' => 'mine@florex.example']);
+        User::factory()->create(['phone' => '9822001100']);
+        $customer = $this->signIn(['phone' => '9822009900']);
 
         $this->patch(route('account.profile.update'), [
             'name' => 'Asha Kulkarni',
-            'email' => 'taken@florex.example',
-        ])->assertSessionHasErrors(['email' => 'That email address is already in use.']);
+            'phone' => '9822001100',
+        ])->assertSessionHasErrors(['phone' => 'That mobile number is already on another account.']);
 
         // The unique rule ignores the customer's own row, so re-saving an
         // unchanged profile must not fail.
         $this->patch(route('account.profile.update'), [
             'name' => 'Asha Kulkarni',
-            'email' => $customer->email,
+            'phone' => $customer->phone,
         ])->assertSessionHasNoErrors();
+    }
+
+    public function test_the_email_address_cannot_be_changed_from_the_profile_form(): void
+    {
+        $customer = $this->signIn(['email' => 'mine@florex.example']);
+
+        // The identity is not a form field: a posted address is ignored, not
+        // applied, so a profile form cannot move an account to any inbox.
+        $this->patch(route('account.profile.update'), [
+            'name' => 'Asha Kulkarni',
+            'email' => 'someone.else@florex.example',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('mine@florex.example', $customer->fresh()->email);
     }
 
     public function test_an_over_long_name_is_refused_with_its_own_message(): void
@@ -163,25 +178,29 @@ class FormValidationMessagesTest extends StorefrontTestCase
 
     // -------------------------------------------------------------------- auth
 
-    public function test_the_phone_step_answers_per_field(): void
+    public function test_the_address_step_answers_per_field(): void
     {
-        $this->post(route('login.store'), ['phone' => ''])
-            ->assertSessionHasErrors(['phone' => 'Please enter your mobile number.']);
+        $this->post(route('login.store'), ['email' => ''])
+            ->assertSessionHasErrors(['email' => 'Please enter your email address.']);
 
-        // Indian mobile numbers start 6-9 and are ten digits.
-        $this->post(route('login.store'), ['phone' => '1234567890'])
-            ->assertSessionHasErrors(['phone' => 'Enter a valid 10-digit Indian mobile number.']);
+        $this->post(route('login.store'), ['email' => 'not-an-address'])
+            ->assertSessionHasErrors(['email' => 'Enter a valid email address, like you@example.com.']);
     }
 
     public function test_the_verify_step_answers_per_field(): void
     {
-        $this->post(route('login.confirm'), ['firebase_token' => ''])
-            ->assertSessionHasErrors([
-                'firebase_token' => 'Enter the one-time password sent to your mobile number.',
-            ]);
+        // The code's length is a setting, so the message carries the figure.
+        $this->seed(OtpSettingsSeeder::class);
+        $this->withSession(['florex.otp_email' => 'asha@example.com']);
+
+        $this->post(route('login.confirm'), ['code' => ''])
+            ->assertSessionHasErrors(['code' => 'Enter the code we emailed you.']);
+
+        $this->post(route('login.confirm'), ['code' => '12'])
+            ->assertSessionHasErrors(['code' => 'The code is 6 digits.']);
 
         $this->post(route('login.confirm'), [
-            'firebase_token' => 'a-token',
+            'code' => '123456',
             'name' => str_repeat('a', 121),
         ])->assertSessionHasErrors(['name' => 'Your name cannot be longer than 120 characters.']);
     }

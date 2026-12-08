@@ -13,7 +13,8 @@ use Illuminate\Database\Seeder;
  * fresh install must render like FLOREX.zip while every word stays editable in
  * admin. See decision D6.
  *
- * Razorpay and Firebase credentials are deliberately absent - those live in .env.
+ * Razorpay keys are deliberately absent - those live in .env. The mail
+ * credentials do live in settings, seeded by MailSettingsSeeder.
  */
 class ContentSettingsSeeder extends Seeder
 {

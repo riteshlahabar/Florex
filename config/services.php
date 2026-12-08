@@ -37,25 +37,16 @@ return [
 
     'firebase' => [
         /*
-         * Path to the Firebase service-account JSON. Firebase sends and checks
-         * the OTP; the backend only VERIFIES the resulting ID token. The file
-         * is a credential - it is gitignored and never committed.
+         * Path to the Firebase service-account JSON, used for FCM push only -
+         * Firebase no longer authenticates anyone (D4: FLOREX emails its own
+         * one-time code). The file is a credential: it is gitignored and never
+         * committed.
          */
         'credentials' => env('FIREBASE_CREDENTIALS', storage_path('app/firebase/service-account.json')),
 
-        /*
-         * Checked against the token's `aud` claim. Without it, a perfectly
-         * valid token from somebody else's Firebase project would be accepted.
-         */
         'project_id' => env('FIREBASE_PROJECT_ID'),
 
         'fcm_server_key' => env('FCM_SERVER_KEY'),
-
-        /*
-         * Local development only: sign in with code 123456 and no Firebase
-         * project. Honoured only when APP_ENV=local (LocalFakeFirebaseVerifier).
-         */
-        'local_fake' => (bool) env('FIREBASE_LOCAL_FAKE', false),
     ],
 
     'sms' => [

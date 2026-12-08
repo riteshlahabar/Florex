@@ -7,15 +7,26 @@ use Florex\Customers\Http\Controllers\Api\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Auth and profile. Firebase sends the OTP; these endpoints only verify the
-| resulting ID token and exchange it for a Sanctum token.
+| Auth and profile. FLOREX emails a one-time code and exchanges a verified one
+| for a Sanctum token - see docs/03-api/authentication.md.
 */
 
-// Public: the token itself is the authorization. Throttled hard, because this
-// is where a stolen Firebase ID token would be tried.
-Route::post('auth/firebase', [AuthController::class, 'firebase'])
+/*
+ | Public: the code is the authorization. Throttled hard on both steps - send
+ | is a button that makes FLOREX's mail server deliver somewhere, and verify is
+ | where a six-digit code would be guessed at.
+ |
+ | The throttle is per IP and is the outer guard; the per-address cooldown and
+ | the per-code attempt cap live in the Actions, because an attacker with many
+ | addresses or many IPs has to meet all three.
+ */
+Route::post('auth/otp/send', [AuthController::class, 'sendOtp'])
     ->middleware('throttle:auth')
-    ->name('api.v1.auth.firebase');
+    ->name('api.v1.auth.otp.send');
+
+Route::post('auth/otp/verify', [AuthController::class, 'verifyOtp'])
+    ->middleware('throttle:auth')
+    ->name('api.v1.auth.otp.verify');
 
 Route::middleware('auth:sanctum')->group(function (): void {
     // Rotation is throttled with sign-in: a leaked token must not be

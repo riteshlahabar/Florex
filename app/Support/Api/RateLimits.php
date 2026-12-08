@@ -27,8 +27,8 @@ final class RateLimits
         // The blanket limit every /api/v1 route inherits.
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(90)->by(self::callerKey($request)));
 
-        // The OTP exchange. Deliberately tight: a Firebase ID token is a
-        // bearer credential and this is where a stolen one gets tried.
+        // Sign-in. Deliberately tight: this is where a code would be
+        // guessed, and where FLOREX is asked to send mail to an address.
         RateLimiter::for('auth', fn (Request $request): Limit => Limit::perMinute(8)->by($request->ip() ?? 'unknown'));
 
         // Serviceability lookups - cheap to call, and a loop over every Indian

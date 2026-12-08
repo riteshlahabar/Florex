@@ -7,32 +7,35 @@ namespace Florex\Customers\Actions;
 use Florex\Customers\Exceptions\CustomerDisabledException;
 use Florex\Customers\Models\User;
 use Florex\Customers\Repositories\UserRepository;
+use Florex\Customers\Support\EmailAddress;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Called after the Firebase ID token has been verified, with the claims from
- * that verified token only.
+ * The customer behind a verified email address, created if FLOREX has not seen
+ * it before. One flow serves sign-in and sign-up (decision D4).
  *
- * The phone number must come from the verified claims and never from a
- * client-supplied field - otherwise anyone could sign in as anyone.
+ * The address must be the one VerifyEmailOtpAction returned, never a field from
+ * the request body - an address nobody proved they own is a sign-in as anyone.
  */
 class FindOrCreateUserAction
 {
     public function __construct(private readonly UserRepository $users) {}
 
     /**
+     * @param  string  $email  an address a verified code proved ownership of
+     *
      * @throws CustomerDisabledException
      */
-    public function handle(string $firebaseUid, string $phone, ?string $name = null): User
+    public function handle(string $email, ?string $name = null): User
     {
-        return DB::transaction(function () use ($firebaseUid, $phone, $name): User {
-            $user = $this->users->findByFirebaseUid($firebaseUid)
-                ?? $this->users->findByPhone($phone);
+        $email = EmailAddress::normalise($email);
+
+        return DB::transaction(function () use ($email, $name): User {
+            $user = $this->users->findByEmail($email);
 
             if ($user === null) {
                 return $this->users->create([
-                    'phone' => $phone,
-                    'firebase_uid' => $firebaseUid,
+                    'email' => $email,
                     'name' => $name ?? '',
                     'last_login_at' => now(),
                 ]);
@@ -42,10 +45,19 @@ class FindOrCreateUserAction
                 throw CustomerDisabledException::make();
             }
 
-            $this->users->update($user, [
-                'firebase_uid' => $firebaseUid,
-                'last_login_at' => now(),
-            ]);
+            /*
+             | A returning customer's name is not overwritten from the form.
+             | They may have corrected it in their account, and the sign-in
+             | screen's optional name field would quietly undo that. It is only
+             | filled in when the account has never had one.
+             */
+            $attributes = ['last_login_at' => now()];
+
+            if (trim((string) $user->name) === '' && $name !== null) {
+                $attributes['name'] = $name;
+            }
+
+            $this->users->update($user, $attributes);
 
             return $user->refresh();
         });

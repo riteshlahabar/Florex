@@ -1,19 +1,48 @@
 # Customers - Actions
 
+## `SendEmailOtpAction`
+
+Issues and emails a one-time code. Half of authentication - see
+[authentication.md](../../03-api/authentication.md) for the full threat model.
+
+- Normalises the address, then refuses if a code was sent to it inside the cooldown
+  (`OtpThrottledException`, which carries the remaining seconds)
+- Retires every live code for that address, then stores the **hash** of a new one
+- Digits come from `random_int`, one at a time, so a leading zero is as likely as any
+  other digit
+- Sends **synchronously** - a customer is waiting on the verify screen, and a queue with
+  no worker would leave them waiting with nothing in the log
+- On a mail failure it retires the row it just wrote and throws
+  `OtpDeliveryFailedException`, so the cooldown does not block a retry for a failure that
+  was FLOREX's
+- Returns the seconds until another code may be asked for
+
+## `VerifyEmailOtpAction`
+
+- Reads the newest row for the address; missing or consumed is `OtpInvalidException`
+- Then expiry (`OtpExpiredException`), then the attempt cap
+  (`OtpAttemptsExceededException`)
+- Compares with `Hash::check` (constant time); a wrong code increments `attempts` and
+  says which refusal it was, so a customer on their last try is told the code is finished
+- Consumes the row on success - single use
+- **Returns the verified address**, which is the only thing a caller may treat as identity
+
 ## `FindOrCreateUserAction`
 
-Called by the auth controller **after** the Firebase ID token is verified.
+Called by the auth controller **with the address `VerifyEmailOtpAction` returned**.
 
-- Input: verified claims (`uid`, `phone_number`) only
-- Finds a user by `firebase_uid`, else by `phone`, else creates one
+- Finds a user by `email`, else creates one
 - Updates `last_login_at`
+- Fills the name only when the account has none, so the sign-in screen's optional name
+  field cannot overwrite a name the customer corrected in their account
 - Rejects the request if `is_active` is false
-- **Never accepts a client-supplied phone number**
+- **Never accepts an address straight from the request body**
 
 ## `UpdateProfileAction`
 
-Name and optional email. Phone changes are deliberately **not** supported here - changing
-the identity requires re-verification through Firebase.
+Name and optional contact number. Email changes are deliberately **not** supported here -
+moving an account to a new address means proving ownership of that address, which a
+profile form cannot do.
 
 ## `CreateAddressAction`
 

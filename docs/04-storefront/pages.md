@@ -9,7 +9,7 @@ content - no hardcoded copy - inside **the prototype page's own markup and class
 | Page | Deviation | Why |
 |---|---|---|
 | Order received | says "received, awaiting confirmation", never "confirmed" | business rule 5 |
-| Login / verify | phone + OTP only, no password or social sign-in | locked decision: Firebase phone OTP |
+| Login / verify | email + code only, no password or social sign-in | locked decision D4: emailed one-time code |
 | Checkout | pay button disabled | ordering waits on the Razorpay keys |
 | Checkout | date/slot picker is the `CheckoutForm` Livewire component | slots must reflect live capacity |
 | Home / footer | no newsletter or blog blocks | no requirement for either |

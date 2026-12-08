@@ -15,5 +15,5 @@
 | **Home section** | A typed, orderable block composing the homepage - hero slider, category grid, product carousel, CTA strip |
 | **Content block** | Any admin-editable storefront string, image or link |
 | **Paise** | The integer unit all money is stored in. INR 795 equals 79500 |
-| **Firebase ID token** | The JWT the client obtains after Firebase phone verification, exchanged server-side for a Sanctum token |
+| **Sign-in code** | The numeric one-time code FLOREX emails to a customer. Stored as a hash, single use, expires. Exchanged server-side for a Sanctum token |
 | **DLT** | The TRAI-mandated registration in India for transactional SMS sender IDs and templates |

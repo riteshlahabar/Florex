@@ -9,14 +9,14 @@ use Illuminate\Support\Carbon;
 
 class UserRepository
 {
-    public function findByFirebaseUid(string $firebaseUid): ?User
+    /**
+     * The customer behind an address. Callers pass a normalised address -
+     * see Florex\Customers\Support\EmailAddress - because the column is the
+     * account's identity and a capital letter must not miss the row.
+     */
+    public function findByEmail(string $email): ?User
     {
-        return User::query()->where('firebase_uid', $firebaseUid)->first();
-    }
-
-    public function findByPhone(string $phone): ?User
-    {
-        return User::query()->where('phone', $phone)->first();
+        return User::query()->where('email', $email)->first();
     }
 
     /**

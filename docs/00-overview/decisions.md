@@ -41,25 +41,42 @@ marketplace.
 **Consequence:** No vendor ownership columns on products or orders. Avoids a schema that
 would be painful to retrofit, but would also be wasted work if built speculatively.
 
-## D4 - Authentication: Firebase phone OTP on both clients
+## D4 - Authentication: an email one-time code, issued by FLOREX
 
-**Decided:** Firebase Phone Auth on web **and** app. Client verifies the phone with
-Firebase, posts the Firebase ID token, the server verifies it and issues a Sanctum token.
+**Decided (revised 08-12-2026):** FLOREX generates a numeric one-time code, emails it,
+and exchanges a verified code for a Sanctum token - on web **and** app. The **email
+address** is the unique identifier. No passwords anywhere.
 
-**Why:** Client chose Firebase. Using it on both clients keeps one user base with no
-passwords anywhere.
+**Why the revision:** the owner asked for the code to go to the customer's email address
+rather than their phone. Firebase has no six-digit email-code product (it offers an email
+*link*, or email plus password), so moving the channel means FLOREX owns the whole
+mechanism: generate, store a hash, email, verify, expire. That is a small amount of code
+against the alternative of a sign-in nobody can use, and it removes the wait on the
+client's Firebase credential from the login path entirely.
 
-**Rejected:** Server-generated OTP with an SMS gateway (needs DLT registration before
-login works at all); email plus password on web only (a customer who signed up in the app
-would have no website password - ongoing support friction).
+**Superseded:** Firebase Phone Auth on both clients. The phone number was the identifier
+and `phone_number` came from the verified token claims.
 
-**Consequence:** No `otp_codes` table, no OTP generation, no SMS gateway for login, no DLT
-blocker for login. Phone is the unique identifier, email optional, no password column.
-The prototype login and register pages deviate from their email/password design, and an
-OTP entry screen is designed in the FLOREX visual language.
+**Rejected:** Firebase email-link ("magic link") sign-in - a link in an email is awkward
+on a phone that opens it in a different browser than the app, and it still needs the
+Firebase project; email plus password (the prototype's design) - a password is a thing to
+lose, reset and leak, and the owner wanted neither it nor a reset flow; keeping phone OTP
+alongside email OTP - double the auth surface, tests and docs, for one customer base.
 
-**Security:** Verify the token signature, issuer, audience and expiry against Google
-public keys. Take the phone number **only from verified claims**.
+**Consequence:** an `email_otps` table (hash, expiry, attempts, consumed_at), two
+endpoints (`/auth/otp/send`, `/auth/otp/verify`), two Actions, and an SMTP mailbox the
+sign-in now depends on - so the mail credentials became admin-editable settings with a
+test-email button (see D18). `users.email` is unique and required, `users.phone` is
+nullable and is a delivery contact, `users.firebase_uid` is dropped. Firebase stays for
+FCM push only. The prototype's login and register pages deviate from their
+email/password design, and a code entry screen is designed in the FLOREX visual language.
+
+**Security:** the code is stored only as a hash and compared in constant time; it is
+single use; one live code per address; an attempt cap and a per-address cooldown sit
+inside the Action, under a per-IP throttle on the route. The address a session is issued
+for is the one the verified code was issued against, never a request field. Sending a
+code answers identically whether or not the address has an account, so sign-in is not an
+account-enumeration oracle. Full rationale: `docs/03-api/authentication.md`.
 
 ## D5 - Payments: Razorpay
 
@@ -212,3 +229,33 @@ second Vite entry, rather than shipping Cuba's precompiled 2.4 MB CSS.
 | DLT / TRAI SMS template registration | Phase 5 order SMS |
 | Flutter app design | App build only - does not block the API |
 | Real catalogue data | Launch - prototype demo data seeded meanwhile |
+
+## D18 - Mail credentials are admin-editable settings, not `.env`
+
+**Decided (08-12-2026):** the mailbox FLOREX sends from lives in the `settings` table and
+is edited in the admin panel (Settings > Mail), with a **Send a test email** button on the
+same screen. `.env` remains the fallback for any key left blank.
+
+**Why:** sign-in now depends on email (D4), so the mailbox is no longer just where order
+updates come from - a wrong SMTP password locks every customer out. The owner asked for
+the credentials to be set in the panel: a shared-hosting handover, or a change of mail
+provider, should not need a file edit and a deploy. And credentials that cannot be
+*proved* from the screen that sets them are credentials nobody notices are wrong until a
+customer cannot sign in, which is why the test email ships with them.
+
+**Rejected:** keeping them in `.env` only (the owner's own instruction was the opposite,
+and an SMTP change would mean editing a file on the server); a separate `mail_settings`
+table (the `settings` table, its cache and its admin screen already exist - a second
+mechanism to learn and maintain for eight rows).
+
+**Consequence:** two new setting types - `password` (encrypted with the application key,
+never rendered back into the form or an export, blank on save means "keep the stored
+one") and `select` (a fixed option list, so a typo cannot break the mailer name). A
+`RuntimeMailConfig` service pushes the saved values into the mail config at the point of
+sending and discards the memoised mailer, which matters on a long-lived queue worker.
+The settings import refuses credential keys outright: the export masks them, so a
+round-trip would otherwise overwrite the real password with the mask.
+
+**Security:** the password is encrypted at rest, masked everywhere it is displayed, and
+excluded from import and export. Only `settings.manage` reaches the screen, which is
+`SuperAdmin` alone.

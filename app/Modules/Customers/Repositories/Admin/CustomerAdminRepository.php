@@ -24,7 +24,7 @@ class CustomerAdminRepository extends SimpleTableSource
 
     protected function searchColumns(): array
     {
-        return ['name', 'phone', 'email'];
+        return ['name', 'email', 'phone'];
     }
 
     protected function defaultOrder(Builder $builder): void

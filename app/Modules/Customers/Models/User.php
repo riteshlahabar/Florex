@@ -17,11 +17,17 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
- * A FLOREX customer. The phone number is the identity and Firebase verifies it,
- * so there is no password: is_active is deliberately not mass assignable
- * because only an admin may disable a customer.
+ * A FLOREX customer.
+ *
+ * The email address is the identity: there is no password, and the only proof
+ * of ownership is a one-time code emailed to that address (decision D4). The
+ * phone number is optional and is a delivery contact, not a credential - the
+ * number an order is delivered to lives on the order itself.
+ *
+ * is_active is deliberately not mass assignable: only an admin may disable a
+ * customer, and never a sign-in.
  */
-#[Fillable(['phone', 'firebase_uid', 'name', 'email', 'last_login_at'])]
+#[Fillable(['email', 'name', 'phone', 'last_login_at'])]
 #[UseFactory(UserFactory::class)]
 class User extends Authenticatable
 {

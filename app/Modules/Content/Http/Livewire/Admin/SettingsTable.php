@@ -53,7 +53,7 @@ class SettingsTable extends DataTable
     protected function exportRow(mixed $row): array
     {
         /** @var Setting $row */
-        return [$row->key, $row->group, $row->type->value, $row->value];
+        return [$row->key, $row->group, $row->type->value, $row->displayValue()];
     }
 
     protected function exportHeadings(): array

@@ -7,7 +7,7 @@
 - Node 20 or newer for the asset build
 - A **queue worker** under supervisor or systemd
 - A **cron entry** for the scheduler
-- HTTPS - required by Razorpay and by Firebase web auth
+- HTTPS - required by Razorpay
 
 ## Environment
 
@@ -54,9 +54,22 @@ https://<domain>/api/v1/webhooks/razorpay
 Events: `payment.captured`, `payment.failed`, `refund.processed`.
 The webhook secret must match `RAZORPAY_WEBHOOK_SECRET`.
 
+## Mail
+
+Sign-in depends on email, so this is a launch blocker, not a nice-to-have.
+
+- Fill in **Settings > Mail** in the admin panel and press **Send a test email** - the
+  credentials are database rows, not `.env`, so they do not travel with a deploy
+- Use a mailbox on the shop's own domain with SPF and DKIM published; a code that lands
+  in spam is a customer who cannot sign in
+- Port 587 (TLS) or 465 (SSL) must be open outbound from the server
+- `MAIL_MAILER` in `.env` stays as the fallback; leave it on `log` only if the panel is
+  filled in
+
 ## Firebase
 
-- Authorised domains must include the production domain, or web OTP fails
+FCM push only - sign-in does not use Firebase (D4).
+
 - Service account JSON deployed to `storage/app/firebase/`, outside the web root, not in
   the repository
 - Android SHA fingerprints registered for the release keystore, not just debug
@@ -64,7 +77,7 @@ The webhook secret must match `RAZORPAY_WEBHOOK_SECRET`.
 ## Going live checklist
 
 - [ ] `RAZORPAY_MODE=live` with live keys
-- [ ] Firebase test phone numbers **removed**
+- [ ] Settings > Mail filled in with real SMTP credentials and proved with the test email
 - [ ] DLT templates approved and `SMS_DRIVER` switched off `log`
 - [ ] Real catalogue data loaded, prototype demo products removed
 - [ ] Serviceable PIN codes loaded from the client list

@@ -8,11 +8,14 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Name and optional email only.
+ * Name and optional contact number only.
  *
- * The phone number is the identity and changing it means re-verifying through
- * Firebase, so it is deliberately not editable here - sending one is ignored
- * rather than silently applied.
+ * The email address is the identity and moving an account to a new address
+ * means proving ownership of that address, so it is deliberately not editable
+ * here - sending one is ignored rather than silently applied.
+ *
+ * The number is unique where given: two accounts claiming one mobile number
+ * makes an order's delivery contact ambiguous.
  */
 class UpdateProfileRequest extends FormRequest
 {
@@ -33,11 +36,11 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:100'],
-            'email' => [
+            'phone' => [
                 'nullable',
-                'email:rfc,dns',
-                'max:150',
-                Rule::unique('users', 'email')->ignore($this->user()?->getAuthIdentifier()),
+                'string',
+                'regex:/^[6-9]\d{9}$/',
+                Rule::unique('users', 'phone')->ignore($this->user()?->getAuthIdentifier()),
             ],
         ];
     }
@@ -51,9 +54,15 @@ class UpdateProfileRequest extends FormRequest
             'name.required' => 'Please enter your name.',
             'name.min' => 'Please enter at least 2 characters.',
             'name.max' => 'Please keep your name under 100 characters.',
-            'email.email' => 'Please enter a valid email address.',
-            'email.unique' => 'That email address is already in use.',
-            'email.max' => 'Please keep your email under 150 characters.',
+            'phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
+            'phone.unique' => 'That mobile number is already on another account.',
         ];
+    }
+
+    public function phoneNumber(): ?string
+    {
+        $phone = trim((string) ($this->validated('phone') ?? ''));
+
+        return $phone === '' ? null : $phone;
     }
 }

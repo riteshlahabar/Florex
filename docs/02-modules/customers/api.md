@@ -4,11 +4,12 @@ All routes require a Sanctum token unless stated. Prefix `/api/v1`.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/auth/firebase` | **Public.** Exchange a Firebase ID token for a Sanctum token. See [authentication.md](../../03-api/authentication.md) |
+| `POST` | `/auth/otp/send` | **Public.** Email a one-time code to an address. See [authentication.md](../../03-api/authentication.md) |
+| `POST` | `/auth/otp/verify` | **Public.** Exchange a verified code for a Sanctum token |
 | `POST` | `/auth/logout` | Revoke the current token |
 | `POST` | `/auth/refresh` | Rotate the token |
 | `GET` | `/me` | Current user profile |
-| `PATCH` | `/me` | Update name and optional email |
+| `PATCH` | `/me` | Update name and optional contact number. The email address is the identity and is **not** editable |
 | `GET` | `/addresses` | List the user addresses |
 | `POST` | `/addresses` | Create |
 | `PATCH` | `/addresses/{id}` | Update - **scoped to the authenticated user** |
@@ -24,5 +25,8 @@ user-scoped Repository method, never `Address::find($id)`.
 
 ## Resources
 
-`UserResource` exposes `id`, `name`, `phone`, `email`, `created_at` (IST, `dd-mm-yyyy`).
-It never exposes `firebase_uid`.
+`UserResource` exposes `id`, `name`, `email`, `phone` (nullable), `joined_on` (IST,
+`dd-mm-yyyy`) and `joined_on_iso`. It never exposes `is_active`: a disabled customer is
+refused at sign-in, so an authenticated caller is always active.
+
+The sign-in code never appears in any resource, response or log line.

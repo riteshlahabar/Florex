@@ -141,7 +141,7 @@ Used where interactivity needs server state:
 | `CheckoutForm` | live | delivery date picker; time slots swap with the date, sold-out slots disabled |
 | `ShopFilters` | live | each change navigates to the filtered URL (q and sort carried, page dropped) |
 | `AddressBook` | not built | server-rendered address screens cover it |
-| `OtpLogin` | waiting | needs the Firebase credentials |
+| `OtpLogin` | live | plain Blade forms - FLOREX emails the code itself |
 
 Every live component renders inside a plain form, so it still works with JS off.
 Livewire public properties hold arrays, not model collections: name them differently

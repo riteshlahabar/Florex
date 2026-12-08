@@ -10,12 +10,14 @@ All tables grouped by module. MySQL, database `florex`.
 
 | Table | Key columns |
 |---|---|
-| `users` | `phone` (unique), `firebase_uid` (unique), `name`, `email` (nullable), `is_active`, `last_login_at` |
+| `users` | `email` (unique, required), `name`, `phone` (nullable, unique where given), `is_active`, `last_login_at` |
+| `email_otps` | `email` (indexed), `code_hash`, `expires_at`, `attempts`, `consumed_at`, `ip` |
 | `addresses` | `user_id`, `label`, `recipient_name`, `recipient_phone`, `pincode`, `area`, `landmark` (nullable), `full_address`, `is_default` |
 | `device_tokens` | `user_id`, `token`, `platform`, `app_version`, `last_seen_at` |
 
-**No password column.** Phone is the identity; Firebase verifies it. See
-[D4](../00-overview/decisions.md).
+**No password column.** The email address is the identity and a code emailed to it is the
+only proof of ownership. See [D4](../00-overview/decisions.md) and
+[authentication.md](../03-api/authentication.md).
 
 ## Catalog
 
@@ -128,5 +130,6 @@ CTA strip, testimonials. See [D7](../00-overview/decisions.md).
 ## Users table rework
 
 The default Laravel migration assumes `email` unique plus `password` required. It is
-rewritten **before** anything depends on it: `phone` becomes the unique identifier,
-`email` nullable, `password` dropped.
+rewritten **before** anything depends on it, and then revised once (D4): `password` is
+dropped entirely, `email` is the unique required identifier, `phone` is nullable and is a
+delivery contact, and `firebase_uid` is gone - Firebase no longer authenticates anyone.

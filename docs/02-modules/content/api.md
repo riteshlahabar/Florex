@@ -41,7 +41,8 @@ not break older app versions.
 ## Public settings only
 
 `/content/settings` exposes a whitelisted subset. Internal keys are never serialised, and
-Razorpay and Firebase credentials are not settings at all - they live in `.env`.
+Razorpay credentials are not settings at all - they live in `.env`. The mail and OTP
+setting groups are admin-editable but never exposed here.
 
 ## Images
 

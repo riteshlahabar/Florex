@@ -56,8 +56,8 @@ The API serves the same dynamic content, so the Flutter home screen is admin-dri
 
 | Area | Decision |
 |---|---|
-| Auth | **Firebase phone OTP** on web *and* app → exchanged for a **Sanctum** token |
-| Passwords | None. Phone is the unique identifier; email is optional |
+| Auth | **Email one-time code**, issued and emailed by FLOREX, on web *and* app → exchanged for a **Sanctum** token |
+| Passwords | None. The email address is the unique identifier; phone is optional and is a delivery contact |
 | Payments | **Razorpay** — server-side signature verification + webhook |
 | Admin UI | **Cuba Blade template. No Filament.** Livewire tables, not Cuba's DataTables |
 | Admin roles | Four fixed roles as an enum (`Admin\Enums\AdminRole`) with abilities. **No `spatie/laravel-permission`** |
@@ -72,8 +72,8 @@ Rationale and alternatives considered: `docs/00-overview/decisions.md`.
 | Package | For |
 |---|---|
 | `livewire/livewire` ^4 | admin tables and storefront components (cart, wishlist, checkout slots, shop filters) |
-| `laravel/sanctum` | API tokens after the Firebase exchange |
-| `kreait/firebase-php` | Firebase ID-token verification and FCM |
+| `laravel/sanctum` | API tokens after the code is verified |
+| `kreait/firebase-php` | FCM push only - Firebase no longer authenticates anyone |
 | `phpoffice/phpspreadsheet` | admin CSV / XLSX / XLS import and export |
 | `sass` (npm, dev) | compiles the Cuba admin SCSS |
 
@@ -164,9 +164,13 @@ Scan changed code for:
 
 Project-specific musts:
 
-- **Firebase ID tokens**: verify signature, issuer, audience and expiry against Google's
-  public keys. Take the phone number **only from verified claims** — never from a
-  client-supplied field.
+- **Sign-in codes**: stored as a hash, single use, with a per-address cooldown and an
+  attempt cap. The address a session is issued for is the one the *verified* code was
+  issued against — never a field from the request body. Sending a code answers the same
+  way whether or not the address has an account.
+- **Mail credentials** live in the `settings` table, edited in the admin panel. The
+  password is a `password` setting: encrypted at rest, never rendered back into a form
+  or an export.
 - **Razorpay**: verify the payment signature server-side and handle the webhook. A
   client-reported "payment success" is never trusted.
 - Re-validate PIN serviceability, delivery date rules and slot capacity at order

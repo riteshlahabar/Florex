@@ -5,16 +5,38 @@
 | Column | Type | Notes |
 |---|---|---|
 | `id` | bigint | |
-| `phone` | string(15) | **unique**, the identity. E.164 without plus, or 10-digit |
-| `firebase_uid` | string | **unique**, from the verified token |
-| `name` | string | collected after first verification |
-| `email` | string, nullable | optional, **not** unique-required |
+| `email` | string | **unique, required** - the identity. Lower-cased and trimmed before any lookup |
+| `name` | string | collected on first verification, optional then |
+| `phone` | string(15), nullable | optional delivery contact, unique where given. **Not** a credential |
 | `is_active` | boolean | admin can disable a customer |
 | `last_login_at` | timestamp, nullable | |
-| timestamps | | UTC |
+| timestamps | | IST wall clock, see conventions.md |
 
-**No `password` column.** The default Laravel users migration is rewritten before
-anything depends on it.
+**No `password` column** and no `firebase_uid`: the default Laravel users migration is
+rewritten before anything depends on it, and `2026_12_08_110000_switch_users_to_email_identity`
+moved the identity from the phone number to the address (D4). Rows with no address were
+backfilled to `customer<id>@no-email.invalid` rather than deleted - an account with orders
+against it must not disappear because the identity column changed, and such an account
+cannot sign in until an admin sets a real address, which is correct.
+
+## `email_otps`
+
+The whole of authentication. See [authentication.md](../../03-api/authentication.md).
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | bigint | |
+| `email` | string, indexed | **not** a foreign key: a first-time customer has no `users` row yet |
+| `code_hash` | string | a hash, never the digits |
+| `expires_at` | timestamp | default 10 minutes, admin-tunable |
+| `attempts` | tinyint | wrong guesses; the cap ends the code |
+| `consumed_at` | timestamp, nullable | set on use, and when a newer code replaces this one |
+| `ip` | string(45), nullable | who asked - the audit trail for a misused send form |
+| timestamps | | `created_at` drives the resend cooldown |
+
+Index on `(email, id)`: both verification and the cooldown read the newest row for one
+address. Rows are kept after use - `consumed_at` is what makes a code single-use, and the
+row is the only record that a code was asked for at all.
 
 ## `addresses`
 
@@ -23,7 +45,7 @@ anything depends on it.
 | `user_id` | FK | cascade on delete |
 | `label` | string | Home, Office |
 | `recipient_name` | string | |
-| `recipient_phone` | string | may differ from the account phone |
+| `recipient_phone` | string | required - this is the number a delivery is called on |
 | `pincode` | string(6) | validated against `service_pincodes` at order time |
 | `area` | string | area / locality |
 | `landmark` | string, nullable | optional in the prototype |
@@ -44,5 +66,8 @@ anything depends on it.
 
 - `User` - relationships to addresses, orders, reviews, device tokens, wishlist. Casts
   only. **No query scopes containing business rules.**
+- `EmailOtp` - no relationship to `User` by design (a code can precede the account).
+  Offers `isExpired()`, `isConsumed()`, `hasAttemptsLeft()` and `cooldownRemaining()`,
+  and deliberately no accessor that could put the code back into a view or a log.
 - `Address` - belongs to user.
 - `DeviceToken` - belongs to user.

@@ -1,6 +1,6 @@
 # SMS Integration
 
-SMS is used for **order notifications only**. Login OTP goes through Firebase, not here.
+SMS is used for **order notifications only**. The sign-in code goes by email, not here.
 
 ## Driver interface
 
@@ -33,7 +33,7 @@ the approved template or the provider rejects it.
 This has a lead time measured in days to weeks, and it is paperwork on the client side, not
 code.
 
-**Firebase covers login OTP**, so this does not block authentication. It blocks only order
+**Sign-in codes go by email**, so this does not block authentication. It blocks only order
 notification SMS, which is why the SMS channel ships behind an interface and can be
 switched on when registration clears.
 

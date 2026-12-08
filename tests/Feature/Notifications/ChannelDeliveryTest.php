@@ -21,9 +21,9 @@ use Illuminate\Support\Facades\Queue;
  * reached.
  *
  * The tests that matter are the isolation ones. A FLOREX customer may have no
- * email address and no registered handset - the phone is the identity, so both
- * are optional - and a notification about money they have already paid still
- * has to reach them on whatever is left.
+ * contact number and no registered handset - the email address is the identity,
+ * so both are optional - and a notification about money they have already paid
+ * still has to reach them on whatever is left.
  *
  * `QUEUE_CONNECTION=sync` under test, so the per-channel jobs run inline and
  * these assertions see finished log rows.
@@ -51,18 +51,20 @@ class ChannelDeliveryTest extends NotificationTestCase
     {
         $this->seedTemplates();
 
-        $customer = User::factory()->create(['email' => null]);
+        // No contact number, which is allowed: the email address is the
+        // identity and the number is an optional delivery contact.
+        $customer = User::factory()->create(['phone' => null]);
         $order = Order::factory()->for($customer, 'user')->create();
 
         $this->sendFor(NotificationEvent::OrderConfirmed, $order);
 
         $this->assertDatabaseHas('notification_logs', [
-            'channel' => NotificationChannel::Mail->value,
+            'channel' => NotificationChannel::Sms->value,
             'status' => NotificationLogStatus::Failed->value,
         ]);
 
-        // A bounced email must not stop the SMS or the in-app row.
-        foreach ([NotificationChannel::Sms, NotificationChannel::Database] as $channel) {
+        // A failed SMS must not stop the email or the in-app row.
+        foreach ([NotificationChannel::Mail, NotificationChannel::Database] as $channel) {
             $this->assertDatabaseHas('notification_logs', [
                 'channel' => $channel->value,
                 'status' => NotificationLogStatus::Sent->value,

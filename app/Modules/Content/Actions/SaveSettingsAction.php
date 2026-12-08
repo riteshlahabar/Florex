@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Content\Actions;
 
+use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\Admin\SettingsAdminRepository;
 use Florex\Content\Repositories\SettingsRepository;
 use Florex\Content\Support\SettingRules;
@@ -34,17 +35,49 @@ class SaveSettingsAction
 
         DB::transaction(function () use ($values, &$changed): void {
             foreach ($this->settings->byKeys(array_keys($values)) as $key => $setting) {
-                $value = SettingRules::normalise($setting->type, $values[$key]);
-
-                if ($setting->value !== $value) {
-                    $this->settings->updateValue($setting, $value);
-                    $changed++;
-                }
+                $changed += $setting->type->isSecret()
+                    ? $this->saveSecret($setting, $values[$key])
+                    : $this->savePlain($setting, $values[$key]);
             }
         });
 
         $this->cached->forget();
 
         return $changed;
+    }
+
+    private function savePlain(Setting $setting, mixed $submitted): int
+    {
+        $value = SettingRules::normalise($setting->type, $submitted);
+
+        if ($setting->value === $value) {
+            return 0;
+        }
+
+        $this->settings->updateValue($setting, $value);
+
+        return 1;
+    }
+
+    /**
+     * A secret is never rendered back into the form, so the field arrives empty
+     * on every save. Treating that as "clear it" would wipe the SMTP password
+     * the moment an admin corrected the mail host - blank means "leave it".
+     *
+     * The comparison is on the plaintext because encryption is randomised: the
+     * same password re-encrypts to a different string each time, so comparing
+     * the stored ciphertext would report a change on every save.
+     */
+    private function saveSecret(Setting $setting, mixed $submitted): int
+    {
+        $plain = is_string($submitted) ? trim($submitted) : '';
+
+        if ($plain === '' || $this->cached->secret($setting->key) === $plain) {
+            return 0;
+        }
+
+        $this->settings->updateValue($setting, SettingRules::normalise($setting->type, $plain));
+
+        return 1;
     }
 }

@@ -5,8 +5,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Admin-editable key/value content. Razorpay and Firebase credentials are NOT
- * settings - they live in .env.
+ * Admin-editable key/value content, including the mail credentials FLOREX
+ * sends on - a `password` setting is encrypted in the column. Razorpay keys
+ * are NOT settings: they live in .env.
  */
 return new class extends Migration
 {

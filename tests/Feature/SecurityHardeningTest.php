@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use Florex\Admin\Http\Middleware\EnsureAdminCan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -31,11 +32,14 @@ class SecurityHardeningTest extends TestCase
 
     public function test_the_web_otp_steps_are_rate_limited(): void
     {
+        // Sending is faked: this test is about the limiter, not the mailbox.
+        Mail::fake();
+
         for ($i = 0; $i < 8; $i++) {
-            $this->post(route('login.store'), ['phone' => '9876543210']);
+            $this->post(route('login.store'), ['email' => "caller{$i}@example.com"]);
         }
 
-        $this->post(route('login.store'), ['phone' => '9876543210'])->assertStatus(429);
+        $this->post(route('login.store'), ['email' => 'caller9@example.com'])->assertStatus(429);
     }
 
     public function test_admin_ability_checks_rerun_on_livewire_updates(): void

@@ -8,23 +8,27 @@ use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
 use Florex\Customers\Actions\DeregisterDeviceTokenAction;
 use Florex\Customers\Actions\FindOrCreateUserAction;
-use Florex\Customers\Contracts\VerifiesFirebaseTokens;
-use Florex\Customers\Http\Requests\FirebaseLoginRequest;
+use Florex\Customers\Actions\SendEmailOtpAction;
+use Florex\Customers\Actions\VerifyEmailOtpAction;
 use Florex\Customers\Http\Requests\LogoutRequest;
+use Florex\Customers\Http\Requests\SendEmailOtpRequest;
+use Florex\Customers\Http\Requests\VerifyEmailOtpRequest;
 use Florex\Customers\Http\Resources\SessionResource;
 use Florex\Customers\Models\User;
 use Florex\Customers\Services\AccessTokenIssuer;
+use Florex\Customers\Support\OtpPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
- * Firebase phone OTP exchanged for a Sanctum token. No passwords anywhere.
+ * Email one-time code exchanged for a Sanctum token. No passwords anywhere.
  *
- * FLOREX never generates or sends an OTP - Firebase does that, and this
- * controller's whole job is to prove the resulting token is genuine and hand
- * back a session. See docs/03-api/authentication.md.
+ * Two steps: ask for a code, then verify it. The address the session is issued
+ * for is the one the *verified* code was issued against - the request body's
+ * address is only ever used to find that code. See
+ * docs/03-api/authentication.md.
  */
 final class AuthController extends Controller
 {
@@ -33,25 +37,43 @@ final class AuthController extends Controller
     ) {}
 
     /**
-     * POST /auth/firebase
+     * POST /auth/otp/send
      *
-     * The verifier is injected per-method rather than into the constructor on
-     * purpose: it is bound lazily and throws while the Firebase credential is
-     * absent, and resolving it here would break refresh and logout too.
+     * Answers the same way whether or not the address has an account: a
+     * different answer would tell a caller which addresses are customers, and
+     * a first-time customer is signed up by this same flow anyway.
      */
-    public function firebase(
-        FirebaseLoginRequest $request,
-        VerifiesFirebaseTokens $verifier,
+    public function sendOtp(
+        SendEmailOtpRequest $request,
+        SendEmailOtpAction $sendOtp,
+        OtpPolicy $policy,
+    ): JsonResponse {
+        $resendIn = $sendOtp->handle($request->emailAddress(), $request->ip());
+
+        return ApiResponse::data([
+            'resend_in' => $resendIn,
+            'expires_in_minutes' => $policy->ttlMinutes(),
+            'code_length' => $policy->codeLength(),
+        ]);
+    }
+
+    /**
+     * POST /auth/otp/verify
+     *
+     * The Action returns the address the code proves ownership of, and that
+     * return value - never the request field - is what identifies the customer.
+     * A disabled account and the last_login_at stamp are both handled inside
+     * FindOrCreateUserAction.
+     */
+    public function verifyOtp(
+        VerifyEmailOtpRequest $request,
+        VerifyEmailOtpAction $verifyOtp,
         FindOrCreateUserAction $findOrCreateUser,
     ): JsonResponse {
-        // Signature, audience, issuer and expiry, against Google's keys.
-        $verified = $verifier->verify($request->idToken());
+        $verifiedEmail = $verifyOtp->handle($request->emailAddress(), $request->code());
 
-        // Both values come from the verified claims. A disabled account and the
-        // last_login_at stamp are both handled inside the Action.
         $user = $findOrCreateUser->handle(
-            firebaseUid: $verified->uid,
-            phone: $verified->phone,
+            email: $verifiedEmail,
             name: $request->customerName(),
         );
 

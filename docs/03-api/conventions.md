@@ -89,8 +89,11 @@ reused once shipped; a new failure gets a new code. Switch on these, never on `m
 | `RATE_LIMITED` | 429 | Throttled; honour `Retry-After` |
 | `SERVER_ERROR` | 500 | Unexpected; the real message is never exposed |
 | `SERVICE_UNAVAILABLE` | 503 | A dependency is not configured or is down |
-| `FIREBASE_TOKEN_INVALID` | 422 | Signature, audience, issuer or expiry failed |
-| `PHONE_CLAIM_MISSING` | 422 | Token verified but carried no `phone_number` |
+| `OTP_INVALID` | 422 | Wrong code, no live code, or a code issued for another address |
+| `OTP_EXPIRED` | 422 | The code's window has closed; ask for a new one |
+| `OTP_ATTEMPTS_EXCEEDED` | 422 | Too many wrong guesses; that code is finished |
+| `OTP_THROTTLED` | 422 | A code was just sent to that address; carries `error.retry_after` seconds |
+| `OTP_SEND_FAILED` | 422 | The mail server would not accept it - check Settings > Mail |
 | `CUSTOMER_DISABLED` | 422 | An admin has disabled this customer |
 | `PIN_NOT_SERVICEABLE` | 422 | Rule 2 — the PIN is not an admin-configured one |
 | `DATE_NOT_ELIGIBLE` | 422 | Rule 1 — outside the lead time / advance window, or blacked out |
@@ -124,7 +127,7 @@ everyone else by IP, so one busy network cannot throttle a whole building of cus
 | Limiter | Limit | Applied to |
 |---|---|---|
 | `api` | 90 / min | every `/api/v1` route |
-| `auth` | 8 / min | `POST /auth/firebase`, `POST /auth/refresh` |
+| `auth` | 8 / min | `POST /auth/otp/send`, `POST /auth/otp/verify`, `POST /auth/refresh` |
 | `pincode` | 30 / min | `GET /delivery/check/{pincode}` |
 | `coupon` | 10 / min | `POST /coupons/validate`, `POST /cart/coupon` |
 | `contact` | 3 / 10 min | `POST /content/contact` |

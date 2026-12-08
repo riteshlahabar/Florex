@@ -6,18 +6,49 @@ namespace Florex\Content\Support;
 
 use App\Support\Rules\PublicImagePath;
 use Florex\Content\Enums\SettingType;
+use Illuminate\Validation\Rule;
 
 /**
  * What a setting's value must look like, by its declared type. Shared by the
  * settings form and the settings import, so the two cannot disagree.
+ *
+ * A handful of keys are tighter than their type: a mail port is an integer but
+ * not any integer, and an OTP that lives for a day is not an OTP. Those live in
+ * KEY_RULES rather than in the form, so a value imported from a spreadsheet is
+ * checked exactly as a typed one is.
  */
 final class SettingRules
 {
     /**
+     * Per-key rules that replace the type's own.
+     *
+     * @var array<string, array<int, mixed>>
+     */
+    private const KEY_RULES = [
+        'mail.host' => ['nullable', 'string', 'max:255'],
+        'mail.port' => ['nullable', 'integer', 'min:1', 'max:65535'],
+        'mail.from_address' => ['nullable', 'email:rfc', 'max:255'],
+
+        // A code shorter than 4 digits is guessable; longer than 8 is a chore
+        // to type off a phone screen.
+        'otp.code_length' => ['nullable', 'integer', 'min:4', 'max:8'],
+
+        // Long enough to switch apps and read the email, short enough that a
+        // code read off an old screenshot is dead.
+        'otp.ttl_minutes' => ['nullable', 'integer', 'min:1', 'max:60'],
+        'otp.resend_seconds' => ['nullable', 'integer', 'min:15', 'max:600'],
+        'otp.max_attempts' => ['nullable', 'integer', 'min:1', 'max:10'],
+    ];
+
+    /**
      * @return array<int, mixed>
      */
-    public static function for(SettingType $type): array
+    public static function for(SettingType $type, ?string $key = null): array
     {
+        if ($key !== null && isset(self::KEY_RULES[$key])) {
+            return self::KEY_RULES[$key];
+        }
+
         return match ($type) {
             SettingType::String => ['nullable', 'string', 'max:255'],
             SettingType::Text => ['nullable', 'string', 'max:10000'],
@@ -25,11 +56,18 @@ final class SettingRules
             SettingType::Integer => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             SettingType::Image => ['nullable', new PublicImagePath],
             SettingType::Json => ['nullable', 'json'],
+            SettingType::Password => ['nullable', 'string', 'max:255'],
+            SettingType::Select => ['nullable', 'string', Rule::in(SettingOptions::values((string) $key))],
         };
     }
 
     /**
-     * A submitted value as it is stored: booleans as '1'/'0', blanks as null.
+     * A submitted value as it is stored: booleans as '1'/'0', blanks as null,
+     * secrets encrypted.
+     *
+     * A secret is encrypted with the application key, so a database dump or a
+     * stray export does not hand over the mailbox the sign-in codes are sent
+     * from. Reading it back goes through SettingsRepository::secret().
      */
     public static function normalise(SettingType $type, mixed $value): ?string
     {
@@ -39,6 +77,14 @@ final class SettingRules
 
         $value = is_string($value) ? trim($value) : $value;
 
-        return $value === null || $value === '' ? null : (string) $value;
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if ($type->isSecret()) {
+            return SettingSecret::encrypt((string) $value);
+        }
+
+        return (string) $value;
     }
 }

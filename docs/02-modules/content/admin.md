@@ -5,13 +5,25 @@ customer can read it, there is a screen here for it.
 
 ## Site settings
 
-Grouped tabs: Brand, Top strip, Contact, Social, Delivery, Shop, Checkout, SEO, Cart.
+Grouped tabs: Brand, Top strip, Contact, Social, Delivery, Shop, Checkout, SEO, Cart,
+**Mail** and **OTP**.
 
 Image settings use the media library. Money settings accept rupees and store paise.
-Boolean settings are toggles.
+Boolean settings are toggles. A `select` setting renders its allowed options rather than
+a free text box, and a `password` setting renders empty with a "currently set / not set"
+note - blank on save keeps what is stored.
 
-Razorpay and Firebase credentials are **not** here - they live in `.env`. The screen shows
-only whether they are configured.
+**Mail** carries the SMTP credentials FLOREX sends on, including the sign-in codes, and
+has a **Send a test email** button that reports the mail server's own error on failure.
+The password is encrypted at rest and never rendered back. See
+[mail.md](../../06-integrations/mail.md) and D18.
+
+**OTP** carries the sign-in code's length, lifetime, resend cooldown and attempt cap,
+plus the subject and body of the one email every customer reads. See
+[authentication.md](../../03-api/authentication.md).
+
+Razorpay credentials are **not** here - they live in `.env`. The screen shows only
+whether they are configured.
 
 ## Homepage builder
 

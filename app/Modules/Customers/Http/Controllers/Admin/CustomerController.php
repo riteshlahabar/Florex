@@ -14,10 +14,10 @@ use Illuminate\View\View;
 /**
  * Customers: a read-only list and detail, plus disabling an account.
  *
- * There is no create, edit or import. A customer is a Firebase-verified phone
- * number; an account typed in by staff, or loaded from a sheet, would be an
- * identity nobody verified. The list exports for the same reason it does not
- * import.
+ * There is no create, edit or import. A customer is a verified email address
+ * that proved itself with a code; an account typed in by staff, or loaded from
+ * a sheet, would be an identity nobody verified. The list exports for the same
+ * reason it does not import.
  */
 final class CustomerController extends Controller
 {
@@ -37,7 +37,7 @@ final class CustomerController extends Controller
 
         $setActive->handle($customer, ! $wasActive);
 
-        $name = $customer->name ?: $customer->phone;
+        $name = $customer->name ?: $customer->email;
 
         return back()->with('status', $wasActive
             ? "{$name} is disabled and signed out everywhere."

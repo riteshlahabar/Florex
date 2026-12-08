@@ -9,7 +9,9 @@ use Florex\Content\Database\Seeders\ContentHomeSeeder;
 use Florex\Content\Database\Seeders\ContentMenusSeeder;
 use Florex\Content\Database\Seeders\ContentPagesSeeder;
 use Florex\Content\Database\Seeders\ContentSettingsSeeder;
+use Florex\Customers\Database\Seeders\OtpSettingsSeeder;
 use Florex\Delivery\Database\Seeders\DeliverySeeder;
+use Florex\Notifications\Database\Seeders\MailSettingsSeeder;
 use Florex\Notifications\Database\Seeders\NotificationSettingsSeeder;
 use Florex\Notifications\Database\Seeders\NotificationTemplateSeeder;
 use Florex\Offers\Database\Seeders\OffersSeeder;
@@ -37,8 +39,14 @@ class DatabaseSeeder extends Seeder
             DeliverySeeder::class,
             OffersSeeder::class,
 
+            // Sign-in: the code's rules and the one email every customer reads.
+            OtpSettingsSeeder::class,
+
             // Last: the template rows are the default channel matrix as well as
             // the default wording, and an active row is what enables a channel.
+            // MailSettingsSeeder comes with them - it is the transport they all
+            // send on, seeded empty on `log` until the owner fills it in.
+            MailSettingsSeeder::class,
             NotificationSettingsSeeder::class,
             NotificationTemplateSeeder::class,
         ]);

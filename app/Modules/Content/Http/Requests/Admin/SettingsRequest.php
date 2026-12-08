@@ -11,9 +11,9 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 
 /**
- * One group of settings. Rules come from each setting's declared type, and
- * only the group's own keys are accepted - posting another group's key from
- * this form does nothing.
+ * One group of settings. Rules come from each setting's declared type - and
+ * from its key, where a key is tighter than its type - and only the group's own
+ * keys are accepted: posting another group's key from this form does nothing.
  *
  * Keys contain dots (`brand.name`), so the form posts them under a
  * `settings[...]` array with the dots swapped for `__`; Laravel would
@@ -42,7 +42,7 @@ class SettingsRequest extends FormRequest
         $rules = [];
 
         foreach ($this->groupSettings() as $setting) {
-            $rules['settings.'.self::field($setting->key)] = SettingRules::for($setting->type);
+            $rules['settings.'.self::field($setting->key)] = SettingRules::for($setting->type, $setting->key);
         }
 
         return $rules;
@@ -57,11 +57,13 @@ class SettingsRequest extends FormRequest
     {
         return [
             'settings.*.integer' => 'This must be a whole number.',
-            'settings.*.min' => 'This cannot be negative.',
-            'settings.*.max' => 'This is too long.',
+            'settings.*.min' => 'This value is too small.',
+            'settings.*.max' => 'This value is too long or too large.',
             'settings.*.boolean' => 'Tick the box or leave it empty.',
             'settings.*.json' => 'This must be valid JSON - check the brackets and quotes.',
             'settings.*.string' => 'This must be text.',
+            'settings.*.email' => 'Enter a valid email address.',
+            'settings.*.in' => 'Choose one of the listed options.',
         ];
     }
 

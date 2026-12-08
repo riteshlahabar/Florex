@@ -8,9 +8,13 @@ use Florex\Customers\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * A FLOREX customer. There is no password: the phone number is the identity and
- * Firebase verifies it, so a factory user is already "signed in" as far as the
- * application is concerned.
+ * A FLOREX customer. There is no password: the email address is the identity
+ * and an emailed code verifies it, so a factory user is already "signed in" as
+ * far as the application is concerned.
+ *
+ * The address is lower-cased like a real one - sign-in normalises before it
+ * looks a customer up, so a factory address with a capital letter would be
+ * unfindable by the code under test.
  *
  * @extends Factory<User>
  */
@@ -24,10 +28,10 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'phone' => '9'.fake()->unique()->numerify('#########'),
-            'firebase_uid' => fake()->unique()->uuid(),
+            'email' => fake()->unique()->safeEmail(),
             'name' => fake()->name(),
-            'email' => null,
+            // Optional on an account, and only ever a delivery contact.
+            'phone' => '9'.fake()->unique()->numerify('#########'),
             'last_login_at' => now(),
         ];
     }

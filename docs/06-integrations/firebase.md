@@ -1,34 +1,34 @@
 # Firebase Integration
 
-Used for two things: **phone OTP authentication** and **FCM push notifications** - the
-same project serves both.
+Used for **FCM push notifications only**. Firebase no longer authenticates anyone -
+sign-in is an email one-time code FLOREX issues itself (D4, revised 08-12-2026). See
+[mail.md](mail.md) and [authentication.md](../03-api/authentication.md).
 
 ## Package
 
-`kreait/firebase-php` - the Firebase Admin SDK for PHP.
+`kreait/firebase-php` - the Firebase Admin SDK for PHP. Kept for FCM; the ID-token
+verification it was also chosen for is gone.
 
-## What Firebase does, and what it does not
+## What was removed, and why it is listed here
 
-| Firebase | FLOREX backend |
-|---|---|
-| Sends the OTP SMS | Never generates or sends an OTP |
-| Verifies the code | Verifies the resulting **ID token** |
-| Returns an ID token (JWT) | Exchanges it for a Sanctum token |
+The auth path used to be: Firebase sends an OTP SMS, the client posts the resulting ID
+token, the server verifies it against Google's public keys and reads `phone_number` from
+the verified claims. All of it - `VerifiesFirebaseTokens`, `KreaitFirebaseVerifier`,
+`LocalFakeFirebaseVerifier`, `VerifiedFirebaseUser`, `POST /auth/firebase`,
+`FIREBASE_LOCAL_FAKE` and the `users.firebase_uid` column - is deleted, not disabled.
 
-There is no `otp_codes` table and no SMS gateway for login.
+It is written down because the rule it enforced still matters in its new form: identity
+comes from something the server verified, never from a field in the request body. Today
+that is the address `VerifyEmailOtpAction` returns.
 
-## Token verification - the critical path
+## FCM
 
-The server must check, against Google public keys:
+Device tokens are registered at `POST /devices` and stored by the `Customers` module.
+Push payloads carry an `action` object for deep-linking from a cold start. Invalid tokens
+reported by FCM are pruned on a schedule.
 
-- Signature
-- `aud` equals the project id
-- `iss` matches the expected issuer
-- `exp` not past
-- `phone_number` claim present
-
-**The phone number comes only from the verified claims.** Accepting a client-supplied
-phone field would let anyone post someone else number and receive a valid session.
+`FirebasePushSender` treats a partial failure as a success: if one of three handsets
+rejects the message, the customer was still told.
 
 ## Configuration
 
@@ -40,35 +40,15 @@ FIREBASE_PROJECT_ID=
 FCM_SERVER_KEY=
 ```
 
-The service account JSON is **never committed**. It sits in `storage/app/firebase/`, which
-is gitignored.
+The service account JSON is **never committed**. It sits in `storage/app/firebase/`,
+which is gitignored.
+
+A missing credential now degrades only push: the FCM channel logs a failed row and the
+email and in-app channels still reach the customer. Sign-in is unaffected, which is the
+practical gain from the change - login no longer waits on the client's Firebase project.
 
 ## Needed from the client
 
-- A Firebase project with Phone Auth enabled
+- A Firebase project (Phone Auth no longer needs enabling)
 - The service account JSON
-- Android SHA-1 and SHA-256 fingerprints, and iOS APNs setup - app-side work
-
-## Local development
-
-Firebase **test phone numbers** with fixed codes are configured in the console, so
-development and tests need no real SMS and no live project. This is why Phase 2 is not
-blocked while the real project is set up.
-
-## Web
-
-The Blade storefront uses the Firebase JS SDK plus reCAPTCHA and posts to the same
-`/api/v1/auth/firebase` endpoint. One user base, one auth path.
-
-## FCM
-
-Device tokens are registered at `POST /devices` and stored by the `Customers` module.
-Push payloads carry an `action` object for deep-linking. Invalid tokens reported by FCM
-are pruned on a schedule.
-
-## Two things worth knowing
-
-- Firebase bills phone verifications beyond a free allowance - worth checking current
-  pricing against expected volume
-- Firebase phone-auth SMS delivery in India is occasionally unreliable. Verification sits
-  behind an interface so a gateway fallback can be added without rework
+- Android SHA-1 / SHA-256 fingerprints and iOS APNs setup - app-side work for push

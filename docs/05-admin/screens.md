@@ -95,7 +95,7 @@ customers are waiting in it.
 ## System
 
 Admin users and roles (roles are a fixed enum, see D14 - no `spatie/laravel-permission`), activity log, integration status
-showing whether Firebase, Razorpay and SMS are configured and in which mode.
+showing whether mail, Razorpay, FCM and SMS are configured and in which mode.
 
 ## Roles
 

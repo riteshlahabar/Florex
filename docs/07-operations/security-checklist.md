@@ -21,16 +21,32 @@ Each resolves through a **caller-scoped Repository method**, never a bare
 `Model::find($id)`. A record the caller does not own returns **404, not 403** - a 403
 confirms the record exists.
 
-## Firebase auth
+## Sign-in codes
 
-- [ ] ID token signature verified against Google public keys
-- [ ] `aud`, `iss` and `exp` all checked
-- [ ] **Phone number read only from verified claims** - never from a client-supplied field
+- [ ] Code stored only as a **hash**, compared with `Hash::check` (constant time)
+- [ ] Single use - `consumed_at` set on success, and when a newer code replaces it
+- [ ] Attempt cap enforced per code; the cap kills the real code too
+- [ ] Per-address cooldown enforced in the Action, under `throttle:auth` per IP
+- [ ] Code generated with `random_int`, never `rand` or `Str::random`
+- [ ] **Identity taken from `VerifyEmailOtpAction`'s return value** - never from the
+      request body's email field
+- [ ] `/otp/send` answers identically for a known and an unknown address (no account
+      enumeration)
+- [ ] The code never appears in a response, a log line or a column
 - [ ] Disabled accounts rejected at `FindOrCreateUserAction`
-- [ ] Service account JSON gitignored, not committed
+- [ ] The email address is not editable through `PATCH /me` or the profile form
 
-The phone-from-claims rule is the most important line in the auth path. Without it, anyone
-can post someone else number and receive a valid session.
+The identity-from-the-Action rule is the most important line in the auth path. A
+controller that passed the request field into `FindOrCreateUserAction` would be a sign-in
+as anyone, for anyone.
+
+## Mail credentials
+
+- [ ] `mail.password` stored as a `password` setting - encrypted with the app key
+- [ ] Masked in the settings table, the detail row and every export
+- [ ] Refused by the settings import (a masked round-trip must not overwrite the real one)
+- [ ] Blank on save keeps the stored value rather than clearing it
+- [ ] Settings screen gated on `settings.manage` (Super admin only)
 
 ## Razorpay
 
@@ -60,14 +76,15 @@ The client result is always advisory. `PlaceOrderAction` re-checks:
 
 ## Rate limiting
 
-- [ ] `/auth/firebase`
+- [ ] `/auth/otp/send` and `/auth/otp/verify`, plus the web `/login`, `/login/verify`
+      and `/login/resend` steps
 - [ ] `/delivery/check/{pincode}` - otherwise a free enumeration of the service area
 - [ ] `/coupons/validate` - otherwise a coupon-code brute force
 - [ ] `/content/contact`
 
 ## Data exposure
 
-- [ ] `firebase_uid` never serialised to a client
+- [ ] `code_hash` and the mail password never serialised to a client
 - [ ] Only whitelisted settings exposed at `/content/settings`
 - [ ] Raw gateway payloads visible to admins only
 - [ ] Order numbers used in public URLs, never sequential primary keys
@@ -76,11 +93,11 @@ The client result is always advisory. `PlaceOrderAction` re-checks:
 
 | Setting | Production value | Why |
 |---|---|---|
-| `APP_ENV` | `production` | also disables `FIREBASE_LOCAL_FAKE`, whatever the flag says |
+| `APP_ENV` | `production` | debug pages, error detail and dev tooling all keyed off it |
 | `APP_DEBUG` | `false` | debug pages print config and stack traces |
 | `SESSION_SECURE_COOKIE` | `true` | session cookie only over HTTPS |
-| `FIREBASE_PROJECT_ID` | the client's project id | checked against the token audience |
-| `FIREBASE_LOCAL_FAKE` | unset / `false` | local test sign-in only |
+| `FIREBASE_PROJECT_ID` | the client's project id | FCM push only; sign-in does not use it |
+| Settings > Mail | real SMTP credentials, proved with the test email | sign-in codes depend on them |
 
 Built-in protections: `SecurityHeaders` middleware (frame, sniffing, referrer,
 permissions, HSTS over HTTPS); `throttle:auth` on the web and API OTP steps; admin

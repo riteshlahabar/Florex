@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api;
 
-use Florex\Customers\Contracts\VerifiesFirebaseTokens;
 use Florex\Customers\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
-use Tests\Feature\Api\Support\FakeFirebaseVerifier;
 use Tests\TestCase;
 
 /**
@@ -21,17 +19,6 @@ use Tests\TestCase;
 abstract class ApiTestCase extends TestCase
 {
     use RefreshDatabase;
-
-    protected FakeFirebaseVerifier $firebase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->firebase = new FakeFirebaseVerifier;
-
-        $this->app->instance(VerifiesFirebaseTokens::class, $this->firebase);
-    }
 
     /**
      * Every request in a test starts from a forgotten guard.

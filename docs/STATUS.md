@@ -14,7 +14,7 @@ Last updated: **08-12-2026**
 |---|---|---|
 | 0 | Groundwork | `[x]` completed |
 | 1 | Schema + domain Actions | `[x]` completed — suite green at 360 tests |
-| 2 | API v1 | `[~]` 55 endpoints live — only Razorpay left, blocked on client keys |
+| 2 | API v1 | `[~]` 56 endpoints live — auth is now an emailed one-time code (D4 revised 08-12-2026); only Razorpay left, blocked on client keys |
 | 3 | Storefront Blade | `[~]` every page on the FLOREX prototype markup; 4 of 6 Livewire components live; ordering waits on Razorpay |
 | 4 | Cuba admin | `[x]` every screen live with import/export, on Cuba's own layout, sidebar and SCSS |
 | 5 | Notifications | `[~]` all four channels, 7 API endpoints and the day-before reminder live; **5 of 6 admin alerts wired** (08-12-2026), only `payment.received` left, blocked on Razorpay |
@@ -53,7 +53,7 @@ Groundwork delivered:
 
 ## Phase 1 — Schema + domain Actions
 
-- [x] Customers — users (phone-keyed, no password), addresses, device tokens
+- [x] Customers — users (email-keyed, no password), sign-in codes, addresses, device tokens
 - [x] Catalog — categories, colours, products, variants, images, reviews
 - [x] Delivery — serviceable PIN codes, slots, capacity counters, blackout dates
 - [x] Cart — carts, cart items with price snapshots
@@ -106,7 +106,7 @@ Phase 1 delivered:
    stored. It now `forceFill`s, which is safe because Actions only ever pass it explicit
    server-built arrays — documented on the method.
 2. **`UserFactory` was broken.** It still referenced `App\Models\User` with
-   `password`, `email_verified_at` and `remember_token` columns that the phone-keyed
+   `password`, `email_verified_at` and `remember_token` columns that the FLOREX
    users table does not have. Rewritten as
    `Florex\Customers\Database\Factories\UserFactory`.
 3. **Module namespaces would not resolve on Linux.** Folders were
@@ -1035,7 +1035,7 @@ Delivered:
   ServiceProvider. It owns admin accounts, roles and panel chrome only — a per-feature
   screen belongs to its own module (`Orders\Http\Controllers\Admin\…`), as
   [`05-admin/screens.md`](05-admin/screens.md) maps them.
-- **`admin_users`, separate from `users`.** Customers are phone-keyed with no password
+- **`admin_users`, separate from `users`.** Customers are email-keyed with no password
   column at all (D4); staff sign in with email and password. Sharing the table would
   reopen exactly what D4 closed. `role` and `is_active` are deliberately not mass
   assignable, and `role` defaults to the narrowest value so a row written without one
@@ -1286,11 +1286,75 @@ queue look attended, which is worse than sending none.
 
 ---
 
+## Auth switched to an emailed one-time code (08-12-2026)
+
+Owner's instruction: send the OTP to the customer's **email address**, and set the mail
+credentials in the admin panel rather than in `.env`. Both are decisions, so both are in
+the decision log: [D4 revised](00-overview/decisions.md) and the new D18.
+
+- [x] `email_otps` table — hash, expiry, attempts, `consumed_at`, ip, `(email, id)` index
+- [x] `SendEmailOtpAction` — cooldown, retire-then-issue, `random_int` digits, synchronous
+      send, retires its own row if the mail fails so the cooldown does not punish the
+      customer for FLOREX's failure
+- [x] `VerifyEmailOtpAction` — constant-time compare, three distinct refusals, single use,
+      **returns the verified address** as the only identity a caller may use
+- [x] `FindOrCreateUserAction` reworked onto the address; a returning customer's name is
+      no longer overwritten by the sign-in form
+- [x] `OtpPolicy` — length, lifetime, cooldown and attempt cap read from the `otp`
+      settings group and clamped on read
+- [x] `EmailOtpMail` — subject and body from settings, `{code}` / `{minutes}` substituted
+- [x] API: `POST /auth/otp/send`, `POST /auth/otp/verify` replace `POST /auth/firebase`;
+      five new error codes, `OTP_THROTTLED` carrying `retry_after`
+- [x] Storefront: address screen, code screen, `POST /login/resend` with a server-driven
+      cooldown; both sign-in steps are now ordinary Blade forms
+- [x] `PATCH /me` and the profile form: name + optional phone; **email is not editable**
+- [x] Identity migration — `users.email` unique and required, `users.phone` nullable,
+      `firebase_uid` dropped, addressless rows backfilled to `@no-email.invalid`
+- [x] Deleted: `VerifiesFirebaseTokens`, `KreaitFirebaseVerifier`,
+      `LocalFakeFirebaseVerifier`, `VerifiedFirebaseUser`, two exceptions,
+      `FirebaseLoginRequest`, `FakeFirebaseVerifier`, `FIREBASE_LOCAL_FAKE`. Firebase is
+      FCM-only now, and sign-in no longer waits on the client's Firebase credential
+
+### Mail credentials as settings (D18)
+
+- [x] `mail` settings group: mailer, host, port, encryption, username, password,
+      from-address, from-name — seeded **empty on `log`**, so a fresh install mails nobody
+- [x] Two new setting types: `password` (encrypted with the app key, masked everywhere,
+      blank-on-save keeps the stored value, refused by the settings import) and `select`
+      (a fixed option list, so a typo cannot break the mailer name)
+- [x] `RuntimeMailConfig` pushes the saved values into the mail config at send time and
+      discards the memoised mailer — correct on a long-lived queue worker too
+- [x] **Send a test email** button on the Mail group, reporting the transport's own error
+- [x] Both new seeders invalidate the cached settings map; the existing ones never did,
+      which for the mail group would mean sign-in emails failing against credentials the
+      screen says are saved
+
+### Verified
+
+- 864 tests green, 2,920 assertions. New: `MailSettingsTest` (9), `EmailOtpLoginTest` (8),
+  `AuthTest` rewritten (17), `FindOrCreateUserTest` rewritten (9).
+- Exercised against a running server over real HTTP, not only in tests: send → the code
+  read out of `laravel.log` → verify → Sanctum token → `GET /me` → replay refused
+  (`OTP_INVALID`) → immediate resend refused (`OTP_THROTTLED`, `retry_after: 41`).
+- `ChannelDeliveryTest`'s isolation case now uses a missing **phone** rather than a missing
+  email, because an email-less customer is no longer representable.
+
+### Not done in this pass
+
+- **Nothing is deployed.** `https://florex.turnkeyinfotech.live` still runs the phone-OTP
+  build: `/login` asks for a mobile number and `POST /api/v1/auth/otp/send` answers 404.
+  A deploy needs `php artisan migrate`, the two new seeders, and Settings > Mail filled in.
+- The Flutter app's auth layer (`phone_auth.dart`, `AuthRepository.signIn`) still speaks
+  the old contract. Owned by the parallel session building the app's screens.
+
+---
+
 ## Blocked / waiting on client
 
 | Item | Needed for | Status |
 |---|---|---|
-| Firebase project + service account JSON | Phase 2 auth | `[!]` waiting — using Firebase test numbers meanwhile |
+| Firebase project + service account JSON | FCM push only (no longer auth, D4) | `[!]` waiting — push degrades, sign-in unaffected |
+| SMTP mailbox on the shop domain | Sign-in codes and order email | `[!]` waiting — set in Settings > Mail, `log` driver meanwhile |
 | Razorpay API keys | Phase 2 payments | `[!]` waiting |
 | DLT / TRAI SMS template registration | Phase 5 order SMS | `[!]` waiting — paperwork, has lead time |
 | Flutter app design | App build (not backend) | `[!]` waiting — does not block the API |

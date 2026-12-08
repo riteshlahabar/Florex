@@ -59,7 +59,7 @@ The client updated the prototype before handover:
 | The PROJECT PAGES mega-menu | Prototype navigation scaffolding |
 | `pages/approval-status.html` | The approval workflow was removed |
 | Sort labels reading *Approved only* | Same - prices are public now |
-| Demo credentials `demo@florex.com` | No passwords; Firebase phone OTP instead |
+| Demo credentials `demo@florex.com` | No passwords; an emailed one-time code instead |
 
 See [D12](../00-overview/decisions.md).
 
@@ -68,7 +68,7 @@ See [D12](../00-overview/decisions.md).
 ### Auth screens
 
 Forced by the auth decision: the prototype `login.html` and `register.html` are
-email-and-password forms. Since auth is Firebase phone OTP, those become a phone entry
+email-and-password forms. Since auth is an emailed one-time code, those become an address
 screen and an OTP entry screen, styled in the FLOREX visual language.
 See [D4](../00-overview/decisions.md).
 

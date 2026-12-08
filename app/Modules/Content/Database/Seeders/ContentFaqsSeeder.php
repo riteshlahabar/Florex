@@ -43,7 +43,7 @@ class ContentFaqsSeeder extends Seeder
             [
                 'Shopping & account',
                 'How do I create an account?',
-                'Enter your mobile number and verify the one-time password sent to it. FLOREX has no passwords - your verified phone number is your account.',
+                'Enter your email address and verify the one-time code we email to it. FLOREX has no passwords - your verified email address is your account.',
             ],
             [
                 'Shopping & account',

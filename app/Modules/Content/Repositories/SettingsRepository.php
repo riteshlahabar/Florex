@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Content\Repositories;
 
 use Florex\Content\Models\Setting;
+use Florex\Content\Support\SettingSecret;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -61,6 +62,17 @@ class SettingsRepository
         $decoded = json_decode((string) $this->get($key), true);
 
         return is_array($decoded) ? $decoded : [];
+    }
+
+    /**
+     * A secret setting, decrypted - the SMTP password and nothing else today.
+     *
+     * The cached map holds the ciphertext, so the plaintext is never written to
+     * the cache store and a caller has to ask for it by name.
+     */
+    public function secret(string $key): ?string
+    {
+        return SettingSecret::decrypt($this->get($key));
     }
 
     public function forget(): void

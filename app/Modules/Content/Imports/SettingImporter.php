@@ -46,7 +46,22 @@ final class SettingImporter implements RowImporter
         $setting = $this->settings->byKeys([(string) $row['key']])->first();
         $value = $row['value'] ?? null;
 
-        if ($setting !== null && Validator::make(['value' => $value], ['value' => SettingRules::for($setting->type)])->fails()) {
+        if ($setting === null) {
+            return;
+        }
+
+        /*
+         | A credential is not importable. The export masks it, so a round-trip
+         | would otherwise overwrite the real SMTP password with the mask - and
+         | a spreadsheet is the last place a live password should sit anyway.
+         */
+        if ($setting->type->isSecret()) {
+            throw ValidationException::withMessages([
+                'file' => "{$setting->key} is a credential - set it on the Mail settings screen, not in a sheet.",
+            ]);
+        }
+
+        if (Validator::make(['value' => $value], ['value' => SettingRules::for($setting->type, $setting->key)])->fails()) {
             throw ValidationException::withMessages(['file' => "The value for {$setting->key} is not a valid {$setting->type->value}."]);
         }
 

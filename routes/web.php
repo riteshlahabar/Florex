@@ -66,10 +66,11 @@ Route::get('/order/{orderNumber}/success', [OrderController::class, 'success'])
 // --------------------------------------------------------------------- auth
 
 /*
- | One flow serves sign-in and sign-up: verify the phone, then collect a name
- | if the customer is new. There are no passwords - phone is the identifier.
- | The prototype's email-and-password screens are deliberately not carried
- | over. See docs/00-overview/decisions.md D4.
+ | One flow serves sign-in and sign-up: verify the email address, then collect
+ | a name if the customer is new. There are no passwords - the email address is
+ | the identifier and the code FLOREX emails to it is the only proof of
+ | ownership. The prototype's email-and-password screens are deliberately not
+ | carried over. See docs/00-overview/decisions.md D4.
  */
 Route::middleware('guest')->controller(LoginController::class)->group(function (): void {
     Route::get('/login', 'create')->name('login');
@@ -77,6 +78,10 @@ Route::middleware('guest')->controller(LoginController::class)->group(function (
     Route::post('/login', 'store')->middleware('throttle:auth')->name('login.store');
     Route::get('/login/verify', 'verify')->name('login.verify');
     Route::post('/login/verify', 'confirm')->middleware('throttle:auth')->name('login.confirm');
+
+    // Another code for the same address. Throttled like the first one, and the
+    // per-address cooldown inside the Action refuses it again on top.
+    Route::post('/login/resend', 'resend')->middleware('throttle:auth')->name('login.resend');
 
     // The prototype's separate registration screen is merged into the OTP flow.
     Route::redirect('/register', '/login')->name('register');

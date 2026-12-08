@@ -34,7 +34,7 @@ Each module folder is documented **function-wise**:
 
 | Module | Responsibility |
 |---|---|
-| [customers/](02-modules/customers/README.md) | Users (phone-keyed), addresses, device tokens |
+| [customers/](02-modules/customers/README.md) | Users (email-keyed), sign-in codes, addresses, device tokens |
 | [catalog/](02-modules/catalog/README.md) | Categories, colours, products, variants, images, reviews |
 | [delivery/](02-modules/delivery/README.md) | Serviceable PIN codes, slots, capacity, blackout dates |
 | [cart/](02-modules/cart/README.md) | Cart, cart items, price snapshots |
@@ -50,7 +50,7 @@ Each module folder is documented **function-wise**:
 | Doc | Contents |
 |---|---|
 | [conventions.md](03-api/conventions.md) | Response envelope, error codes, pagination, versioning |
-| [authentication.md](03-api/authentication.md) | Firebase ID token → Sanctum exchange, token refresh |
+| [authentication.md](03-api/authentication.md) | Email one-time code → Sanctum exchange, token refresh |
 | [endpoints.md](03-api/endpoints.md) | Complete `/api/v1` surface |
 | [flutter-notes.md](03-api/flutter-notes.md) | Dio client, error mapping, image sizes, version gate |
 
@@ -75,7 +75,8 @@ Each module folder is documented **function-wise**:
 
 | Doc | Contents |
 |---|---|
-| [firebase.md](06-integrations/firebase.md) | Phone auth, token verification, FCM, test numbers |
+| [mail.md](06-integrations/mail.md) | Admin-editable SMTP credentials, the test email, sending the sign-in code |
+| [firebase.md](06-integrations/firebase.md) | FCM push only - Firebase no longer authenticates anyone |
 | [razorpay.md](06-integrations/razorpay.md) | Order creation, verification, webhook, refunds |
 | [sms.md](06-integrations/sms.md) | Driver interface, DLT/TRAI registration requirement |
 

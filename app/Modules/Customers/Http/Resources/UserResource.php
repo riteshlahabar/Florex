@@ -12,9 +12,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * The customer, as the app and the storefront see themselves.
  *
- * `firebase_uid` is deliberately absent - it is an internal join key and the
- * client has no use for it. `is_active` is absent too: a disabled customer is
- * refused at sign-in, so an authenticated caller is always active.
+ * `is_active` is deliberately absent: a disabled customer is refused at
+ * sign-in, so an authenticated caller is always active. `phone` is nullable
+ * here because it is optional on an account - the email address is the
+ * identity, and the delivery contact number belongs to the order.
  *
  * @mixin User
  */
@@ -28,8 +29,8 @@ final class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'phone' => $this->phone,
             'email' => $this->email,
+            'phone' => $this->phone,
             'joined_on' => Dates::date($this->created_at),
             'joined_on_iso' => $this->created_at?->toAtomString(),
         ];

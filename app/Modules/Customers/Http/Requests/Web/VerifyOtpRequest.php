@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Http\Requests\Web;
 
+use Florex\Customers\Support\OtpPolicy;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The verification step.
  *
- * What is validated is the Firebase ID token the browser obtained after the
- * customer entered the OTP - not the OTP, and emphatically not a phone
- * number. The phone is read from the token's verified claims, so no field
- * here can be used to claim someone else's number.
+ * Only the code and an optional name are accepted. The address is read from
+ * the session the previous step wrote, not from a form field - a field would
+ * let anyone post somebody else's address next to a code they had been
+ * emailed themselves.
  */
 class VerifyOtpRequest extends FormRequest
 {
@@ -21,8 +22,11 @@ class VerifyOtpRequest extends FormRequest
      */
     public function rules(): array
     {
+        // The admin can change the code's length, so the rule reads it.
+        $length = app(OtpPolicy::class)->codeLength();
+
         return [
-            'firebase_token' => ['required', 'string'],
+            'code' => ['required', 'string', 'digits:'.$length],
             'name' => ['nullable', 'string', 'max:120'],
         ];
     }
@@ -33,14 +37,15 @@ class VerifyOtpRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'firebase_token.required' => 'Enter the one-time password sent to your mobile number.',
+            'code.required' => 'Enter the code we emailed you.',
+            'code.digits' => 'The code is :digits digits.',
             'name.max' => 'Your name cannot be longer than 120 characters.',
         ];
     }
 
-    public function firebaseToken(): string
+    public function code(): string
     {
-        return (string) $this->validated()['firebase_token'];
+        return (string) $this->validated()['code'];
     }
 
     public function customerName(): ?string

@@ -39,13 +39,14 @@ class EveryWriteRouteIsReachableTest extends StorefrontTestCase
     /**
      * Write routes with no form, and why that is correct.
      *
+     * Empty, and that is the point: `login.confirm` used to live here because
+     * the Firebase script posted it rather than a Blade form. FLOREX issues
+     * its own codes now, so both sign-in steps are ordinary forms a customer
+     * submits - and nothing on the storefront writes without a view behind it.
+     *
      * @var array<string, string>
      */
-    private const DELIBERATELY_UNREACHABLE = [
-        // Posted by the Firebase JS once the browser has an ID token, not by
-        // a Blade form the customer submits.
-        'login.confirm' => 'submitted by the Firebase OTP script with the ID token',
-    ];
+    private const DELIBERATELY_UNREACHABLE = [];
 
     public function test_every_storefront_write_route_is_posted_to_by_a_view(): void
     {
@@ -82,13 +83,16 @@ class EveryWriteRouteIsReachableTest extends StorefrontTestCase
     {
         $registered = array_keys($this->storefrontWriteRoutes());
 
-        foreach (array_keys(self::DELIBERATELY_UNREACHABLE) as $name) {
-            $this->assertContains(
-                $name,
-                $registered,
-                "DELIBERATELY_UNREACHABLE names [{$name}], which is no longer a write route."
-            );
-        }
+        /*
+         | Stated as a difference rather than a loop over the list: the list is
+         | empty today, and a foreach over nothing makes an assertion-free test
+         | that proves nothing while still reporting green.
+         */
+        $this->assertSame(
+            [],
+            array_values(array_diff(array_keys(self::DELIBERATELY_UNREACHABLE), $registered)),
+            'DELIBERATELY_UNREACHABLE names a route that no longer exists.'
+        );
     }
 
     /**

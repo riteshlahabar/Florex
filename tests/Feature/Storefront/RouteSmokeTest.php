@@ -147,16 +147,16 @@ class RouteSmokeTest extends StorefrontTestCase
         $this->get('/register')->assertRedirect('/login');
     }
 
-    public function test_the_verify_screen_restarts_the_flow_without_a_number(): void
+    public function test_the_verify_screen_restarts_the_flow_without_an_address(): void
     {
-        // Landing on step two without having given a number is not a usable
-        // screen - Firebase has nothing to verify against.
+        // Landing on step two without having given an address is not a usable
+        // screen - there is no address to check a code against.
         $this->get('/login/verify')->assertRedirect(route('login'));
 
-        $this->withSession(['florex.otp_phone' => '9822001100'])
+        $this->withSession(['florex.otp_email' => 'asha@example.com'])
             ->get('/login/verify')
             ->assertOk()
-            ->assertSee('9822001100');
+            ->assertSee('asha@example.com');
     }
 
     public function test_a_signed_in_customer_is_sent_away_from_the_sign_in_screens(): void

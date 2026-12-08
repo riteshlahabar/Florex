@@ -84,21 +84,23 @@ php artisan florex:admin:create you@example.com --name="Your Name" --role=super_
 Then sign in at `/admin/login`. Roles: `super_admin`, `manager`, `operations`,
 `content_editor`.
 
-## 4b. Customer sign-in without Firebase (local only)
+## 4b. Customer sign-in on a machine with no mail server
 
-Set in `.env`:
+Nothing to configure: `MAIL_MAILER=log` in `.env` and the seeded `mail.mailer = log`
+setting write the whole email - sign-in code included - to `storage/logs/laravel.log`.
 
 ```
-APP_ENV=local
-FIREBASE_LOCAL_FAKE=true
+tail -f storage/logs/laravel.log
 ```
 
-Then `/login` takes any valid 10-digit mobile number and the code **123456**. The verify
-page shows a "Local test mode" note when this is on. `LocalFakeFirebaseVerifier` is bound
-only when `APP_ENV` is `local` **and** the flag is true; any other environment ignores the
-flag (tested). The API's `POST /auth/firebase` accepts the same fake sign-in (the Flutter app
-sends it with `--dart-define=FLOREX_LOCAL_OTP=true`). Without it, the web login cannot complete yet: the browser-side Firebase
-client is not wired until the client's Firebase project exists.
+`/login` takes any valid email address, `/login/verify` takes the code from that log, and
+the API's `POST /auth/otp/send` and `POST /auth/otp/verify` behave identically. No SMTP
+server, no third-party project and no real inbox is needed to walk the whole flow, and
+there is no local-only bypass code anywhere - what you exercise locally is what runs in
+production.
+
+To send real email instead, fill in **Settings > Mail** in the admin panel and press
+**Send a test email**. See [mail.md](../06-integrations/mail.md).
 
 ## 5. Integration credentials
 
@@ -114,7 +116,10 @@ RAZORPAY_WEBHOOK_SECRET=
 SMS_DRIVER=log
 ```
 
-Until the real Firebase project arrives, use Firebase **test phone numbers**.
+Firebase is for **FCM push only** - sign-in does not use it (D4). The mail credentials are
+deliberately absent from this list: they live in the `settings` table and are edited in
+the panel (D18); the `MAIL_*` keys in `.env` are only the fallback.
+
 `SMS_DRIVER=log` writes messages to `laravel.log`.
 
 ## 6. Run

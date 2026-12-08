@@ -7,6 +7,7 @@ namespace Tests\Feature\Api;
 use App\Support\Money;
 use Florex\Delivery\Exceptions\SlotUnavailableException;
 use Florex\Orders\Exceptions\PriceChangedException;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use RuntimeException;
 
@@ -88,14 +89,20 @@ class ErrorEnvelopeTest extends ApiTestCase
 
     public function test_the_sign_in_endpoint_is_throttled(): void
     {
-        $payload = ['id_token' => str_repeat('t', 64)];
+        Mail::fake();
 
-        // The limit is 8 a minute by IP; the ninth attempt must be refused.
+        /*
+         | A different address each time, on purpose: the per-address cooldown
+         | would otherwise refuse the second call with OTP_THROTTLED and this
+         | test would never reach the per-IP limiter it is about.
+         */
         for ($attempt = 1; $attempt <= 8; $attempt++) {
-            $this->postJson($this->url('auth/firebase'), $payload)->assertCreated();
+            $this->postJson($this->url('auth/otp/send'), ['email' => "caller{$attempt}@example.com"])
+                ->assertOk();
         }
 
-        $this->postJson($this->url('auth/firebase'), $payload)
+        // The limit is 8 a minute by IP; the ninth attempt must be refused.
+        $this->postJson($this->url('auth/otp/send'), ['email' => 'caller9@example.com'])
             ->assertStatus(429)
             ->assertJsonPath('error.code', 'RATE_LIMITED')
             ->assertHeader('Retry-After');

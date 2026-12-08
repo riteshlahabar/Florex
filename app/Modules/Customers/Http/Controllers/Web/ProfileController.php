@@ -13,8 +13,8 @@ use Illuminate\Http\Request;
 /**
  * The customer's own profile.
  *
- * The phone number is not editable: it is the account's identity and is only
- * ever established by a verified Firebase token. Acting on the authenticated
+ * The email address is not editable: it is the account's identity and is only
+ * ever established by a verified one-time code. Acting on the authenticated
  * user rather than on an id from the request is what keeps this free of IDOR.
  */
 class ProfileController
@@ -31,7 +31,7 @@ class ProfileController
         $updateProfile->handle(
             $request->user(),
             $request->customerName(),
-            $request->emailAddress(),
+            $request->phoneNumber(),
         );
 
         return redirect()

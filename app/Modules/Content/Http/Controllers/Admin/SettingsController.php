@@ -8,8 +8,11 @@ use App\Http\Controllers\Controller;
 use Florex\Content\Actions\SaveSettingsAction;
 use Florex\Content\Http\Requests\Admin\SettingsRequest;
 use Florex\Content\Repositories\Admin\SettingsAdminRepository;
+use Florex\Notifications\Actions\SendTestMailAction;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * Shop settings, edited one group at a time.
@@ -39,5 +42,25 @@ final class SettingsController extends Controller
         return back()->with('status', $changed === 0
             ? 'Nothing changed.'
             : sprintf('Saved %d %s. The shop shows the change now.', $changed, $changed === 1 ? 'setting' : 'settings'));
+    }
+
+    /**
+     * Proves the saved mail credentials, from the screen that set them.
+     *
+     * The transport's own message is shown on failure rather than a tidy
+     * "could not send": "Connection refused" and "535 authentication failed"
+     * tell the admin which field is wrong, and a generic sentence does not.
+     */
+    public function testMail(Request $request, SendTestMailAction $sendTestMail): RedirectResponse
+    {
+        $to = (string) $request->user('admin')->email;
+
+        try {
+            $sendTestMail->handle($to);
+        } catch (Throwable $e) {
+            return back()->withErrors(['mail' => 'The test email failed: '.$e->getMessage()]);
+        }
+
+        return back()->with('status', "A test email was sent to {$to}. If it does not arrive, check the spam folder before changing anything.");
     }
 }

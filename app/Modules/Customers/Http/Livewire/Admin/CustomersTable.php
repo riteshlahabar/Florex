@@ -21,8 +21,8 @@ class CustomersTable extends DataTable
     {
         return [
             Column::make('name', 'Name')->sortable(),
-            Column::make('phone', 'Phone')->sortable(),
             Column::make('email', 'Email')->sortable(),
+            Column::make('phone', 'Phone')->sortable(),
             Column::make('orders_count', 'Orders')->sortable()->numeric(),
             Column::make('orders_max_placed_at', 'Last order')->sortable(),
             Column::make('created_at', 'Joined')->sortable(),
@@ -50,17 +50,17 @@ class CustomersTable extends DataTable
 
     protected function emptyMessage(): string
     {
-        return 'No customers yet. An account is created the first time someone signs in with their phone.';
+        return 'No customers yet. An account is created the first time someone signs in with their email address.';
     }
 
     protected function searchPlaceholder(): string
     {
-        return 'Search by name, phone or email';
+        return 'Search by name, email or phone';
     }
 
     protected function exportHeadings(): array
     {
-        return ['Name', 'Phone', 'Email', 'Orders', 'Last order', 'Joined', 'Last sign-in', 'Status'];
+        return ['Name', 'Email', 'Phone', 'Orders', 'Last order', 'Joined', 'Last sign-in', 'Status'];
     }
 
     protected function exportRow(mixed $row): array
@@ -68,8 +68,8 @@ class CustomersTable extends DataTable
         /** @var User $row */
         return [
             $row->name,
-            $row->phone,
             $row->email,
+            $row->phone,
             $row->orders_count,
             Dates::dateTime($row->orders_max_placed_at),
             Dates::dateTime($row->created_at),

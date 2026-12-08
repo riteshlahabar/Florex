@@ -80,6 +80,10 @@ Route::prefix('content/settings')->name('content.settings.')->middleware('admin.
     Route::get('/', [SettingsController::class, 'index'])->name('index');
     Route::post('import', ImportController::class)
         ->defaults('importer', SettingImporter::class)->name('import');
+
+    // Before the {group} routes: a literal path must not be read as a group.
+    Route::post('test-mail', [SettingsController::class, 'testMail'])->name('test-mail');
+
     Route::get('{group}', [SettingsController::class, 'edit'])->where('group', '[a-z_]+')->name('edit');
     Route::patch('{group}', [SettingsController::class, 'update'])->where('group', '[a-z_]+')->name('update');
 });

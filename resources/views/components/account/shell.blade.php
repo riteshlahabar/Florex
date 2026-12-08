@@ -18,7 +18,7 @@
 
 @php
     $customer = auth()->user();
-    $displayName = $customer?->name ?: $customer?->phone;
+    $displayName = $customer?->name ?: $customer?->email;
     $initials = collect(preg_split('/\s+/', trim((string) $customer?->name)) ?: [])
         ->filter()->take(2)->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('') ?: '✿';
     $links = [
@@ -51,7 +51,7 @@
             <aside class="account-sidebar">
                 <div class="account-user">
                     <div class="account-avatar">{{ $initials }}</div>
-                    <div><strong>{{ $displayName }}</strong><span>{{ $customer?->phone }}</span></div>
+                    <div><strong>{{ $displayName }}</strong><span>{{ $customer?->email }}</span></div>
                 </div>
 
                 <nav class="account-nav" aria-label="Account navigation">

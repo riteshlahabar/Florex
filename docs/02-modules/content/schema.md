@@ -18,8 +18,16 @@ Key groups and examples:
 | `checkout` | `checkout.notice_text`, `checkout.payment_methods` |
 | `seo` | `seo.default_title`, `seo.default_description` |
 | `cart` | `cart.expiry_days` |
+| `mail` | `mail.mailer`, `mail.host`, `mail.port`, `mail.encryption`, `mail.username`, `mail.password`, `mail.from_address`, `mail.from_name` |
+| `otp` | `otp.code_length`, `otp.ttl_minutes`, `otp.resend_seconds`, `otp.max_attempts`, `otp.email_subject`, `otp.email_body` |
 
-Razorpay and Firebase credentials are **not** settings - they live in `.env`.
+Setting types: `string`, `text`, `boolean`, `integer`, `image`, `json`, plus `select` (a
+fixed option list from `SettingOptions`) and `password` (encrypted with the application
+key, masked everywhere, excluded from import and export).
+
+The **mail** group holds live credentials, by decision D18: sign-in depends on email, so
+the mailbox must be changeable in the panel and provable from it. Razorpay credentials
+are **not** settings - they live in `.env`.
 
 ## `pages`
 

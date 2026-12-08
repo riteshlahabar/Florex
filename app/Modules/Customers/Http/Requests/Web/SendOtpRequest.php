@@ -7,9 +7,10 @@ namespace Florex\Customers\Http\Requests\Web;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The phone-entry step. Validating the shape here keeps obviously wrong
- * numbers out of the OTP flow; it proves nothing about ownership of the
- * number, which only the verified Firebase token does.
+ * The address-entry step. Validating the shape here keeps obvious typos out of
+ * the mail queue - every refused address is a bounce against FLOREX's sending
+ * reputation. It proves nothing about ownership of the address, which only the
+ * emailed code does.
  */
 class SendOtpRequest extends FormRequest
 {
@@ -19,7 +20,7 @@ class SendOtpRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'phone' => ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
         ];
     }
 
@@ -31,13 +32,14 @@ class SendOtpRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.required' => 'Please enter your mobile number.',
-            'phone.regex' => 'Enter a valid 10-digit Indian mobile number.',
+            'email.required' => 'Please enter your email address.',
+            'email.email' => 'Enter a valid email address, like you@example.com.',
+            'email.max' => 'That email address is too long.',
         ];
     }
 
-    public function phoneNumber(): string
+    public function emailAddress(): string
     {
-        return (string) $this->validated()['phone'];
+        return (string) $this->validated()['email'];
     }
 }

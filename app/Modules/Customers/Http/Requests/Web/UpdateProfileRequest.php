@@ -8,8 +8,9 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Profile edit. Phone is absent on purpose - it identifies the account and
- * changes only through a verified Firebase token, never through a form.
+ * Profile edit. The email address is absent on purpose - it identifies the
+ * account, and moving an account to a new address means proving ownership of
+ * that address with a code sent to it, never a form field.
  */
 class UpdateProfileRequest extends FormRequest
 {
@@ -20,12 +21,13 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
-            'email' => [
+            'phone' => [
                 'nullable',
-                'email',
-                'max:255',
-                // Email is optional but must stay unique where given.
-                Rule::unique('users', 'email')->ignore($this->user()->id),
+                'string',
+                'regex:/^[6-9]\d{9}$/',
+                // Optional, but unique where given: two accounts on one number
+                // makes a delivery contact ambiguous.
+                Rule::unique('users', 'phone')->ignore($this->user()->id),
             ],
         ];
     }
@@ -38,8 +40,8 @@ class UpdateProfileRequest extends FormRequest
         return [
             'name.required' => 'Please enter your name.',
             'name.max' => 'Your name cannot be longer than 120 characters.',
-            'email.email' => 'Enter a valid email address.',
-            'email.unique' => 'That email address is already in use.',
+            'phone.regex' => 'Enter a valid 10-digit Indian mobile number.',
+            'phone.unique' => 'That mobile number is already on another account.',
         ];
     }
 
@@ -48,10 +50,10 @@ class UpdateProfileRequest extends FormRequest
         return (string) $this->validated()['name'];
     }
 
-    public function emailAddress(): ?string
+    public function phoneNumber(): ?string
     {
-        $email = trim((string) ($this->validated()['email'] ?? ''));
+        $phone = trim((string) ($this->validated()['phone'] ?? ''));
 
-        return $email === '' ? null : $email;
+        return $phone === '' ? null : $phone;
     }
 }

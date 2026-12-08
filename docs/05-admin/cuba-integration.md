@@ -41,7 +41,7 @@ Cuba targets Laravel 12 and ships:
 |---|---|
 | `yajra/laravel-datatables ^12` | Will not install cleanly on Laravel 13.45 |
 | `prettus/l5-repository` | The global standard requires hand-written Repositories |
-| `laravel/ui` | Auth is Firebase phone OTP, not scaffolded |
+| `laravel/ui` | Auth is an emailed one-time code, not scaffolded |
 | `webpatser/laravel-countries` | Single city, Nashik only |
 
 Tables use **Livewire** instead. See [tables.md](tables.md) and

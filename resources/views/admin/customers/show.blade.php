@@ -1,10 +1,10 @@
-<x-admin.layout :title="'Customer '.($customer->name ?: $customer->phone)">
+<x-admin.layout :title="'Customer '.($customer->name ?: $customer->email)">
     <p class="sub"><a href="{{ route('admin.customers.index') }}">&larr; All customers</a></p>
 
     <h1>{{ $customer->name ?: 'No name yet' }}</h1>
     <p class="sub">
-        <span class="mono">{{ $customer->phone }}</span>
-        @if ($customer->email) &middot; {{ $customer->email }} @endif
+        <span class="mono">{{ $customer->email }}</span>
+        @if ($customer->phone) &middot; <span class="mono">{{ $customer->phone }}</span> @endif
         &middot; joined {{ \App\Support\Dates::date($customer->created_at) }}
         &middot; last sign-in {{ \App\Support\Dates::dateTime($customer->last_login_at) ?? 'never' }}
         &middot; <span class="pill {{ $customer->is_active ? 'on' : 'off' }}">{{ $customer->is_active ? 'Active' : 'Disabled' }}</span>
@@ -41,7 +41,7 @@
             </tbody>
         </table>
         @if ($customer->orders_count > $customer->orders->count())
-            <p class="sub">Showing the latest {{ $customer->orders->count() }}. Search the orders list by phone for the rest.</p>
+            <p class="sub">Showing the latest {{ $customer->orders->count() }}. Search the orders list by recipient phone for the rest.</p>
         @endif
     @endif
 

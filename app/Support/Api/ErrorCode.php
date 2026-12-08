@@ -36,10 +36,17 @@ final class ErrorCode
 
     public const string SERVICE_UNAVAILABLE = 'SERVICE_UNAVAILABLE';
 
-    // Auth path (see docs/03-api/authentication.md).
-    public const string FIREBASE_TOKEN_INVALID = 'FIREBASE_TOKEN_INVALID';
+    // Auth path (see docs/03-api/authentication.md). FLOREX emails the code
+    // itself, so these are its own failures and not a provider's.
+    public const string OTP_INVALID = 'OTP_INVALID';
 
-    public const string PHONE_CLAIM_MISSING = 'PHONE_CLAIM_MISSING';
+    public const string OTP_EXPIRED = 'OTP_EXPIRED';
+
+    public const string OTP_ATTEMPTS_EXCEEDED = 'OTP_ATTEMPTS_EXCEEDED';
+
+    public const string OTP_THROTTLED = 'OTP_THROTTLED';
+
+    public const string OTP_SEND_FAILED = 'OTP_SEND_FAILED';
 
     public const string CUSTOMER_DISABLED = 'CUSTOMER_DISABLED';
 

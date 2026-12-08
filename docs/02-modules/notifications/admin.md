@@ -58,7 +58,8 @@ confirmation-queue alert is sent. It needs to be prominent on the screen rather 
 quiet blank field: an unconfigured value means staff find out an order is waiting only by
 opening the confirmation queue.
 
-SMS provider and Firebase credentials live in `.env`, not here. The screen shows only
+SMS provider and FCM credentials live in `.env`; the mail credentials are the `mail`
+settings group (D18). The screen shows only
 whether each channel is configured.
 
 ## Campaigns

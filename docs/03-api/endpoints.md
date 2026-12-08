@@ -6,7 +6,8 @@ Prefix `/api/v1`. `P` public, `A` requires a Sanctum token, `G` works either way
 
 | | Method | Path |
 |---|---|---|
-| P | `POST` | `/auth/firebase` |
+| P | `POST` | `/auth/otp/send` |
+| P | `POST` | `/auth/otp/verify` |
 | A | `POST` | `/auth/refresh` |
 | A | `POST` | `/auth/logout` |
 | A | `GET` | `/me` |
