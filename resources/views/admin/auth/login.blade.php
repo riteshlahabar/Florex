@@ -2,7 +2,7 @@
     <h1>FLOREX admin</h1>
     <p class="sub">Staff sign-in. Customers sign in with a phone number on the storefront.</p>
 
-    <form method="POST" action="{{ route('admin.login.attempt') }}" style="max-width:380px">
+    <form method="POST" action="{{ route('admin.login.attempt') }}" class="card">
         @csrf
 
         <p>
@@ -16,7 +16,7 @@
         </p>
 
         <p>
-            <label><input type="checkbox" name="remember" value="1" style="width:auto"> Remember me</label>
+            <label><input type="checkbox" name="remember" value="1"> Remember me</label>
         </p>
 
         <button type="submit" class="go">Sign in</button>

@@ -38,7 +38,17 @@ a { color: var(--brand); }
 .profile-dropdown .florex-logout:hover { color: var(--brand); }
 .page-wrapper .page-body-wrapper .page-body { padding-top: 30px; }
 .florex-page { max-width: 1400px; padding-bottom: 40px; }
-.florex-guest { padding: 26px; max-width: 1240px; margin: 0 auto; }
+/*
+ | The sign-in screen has no sidebar or header to sit beside, so its single
+ | column is centred in the viewport rather than aligned to a page body. One
+ | capped grid column keeps the heading, the flash messages and the card on
+ | the same width; `100dvh` holds the centre on mobile browsers whose
+ | toolbars change the visible height.
+ */
+.florex-guest { display: grid; grid-template-columns: minmax(0, 380px); justify-content: center; align-content: center; min-height: 100dvh; padding: 26px; }
+.florex-guest h1, .florex-guest .sub { text-align: center; }
+.florex-guest .card { padding: 24px; margin: 0; }
+.florex-guest .go { width: 100%; margin-top: 4px; }
 .sidebar-wrapper .sidebar-main .sidebar-links .sidebar-list .sidebar-link .badge { margin-left: auto; }
 h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
 h2 { font-size: 17px; font-weight: 600; margin: 26px 0 10px; }
