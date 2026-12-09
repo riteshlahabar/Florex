@@ -1,3 +1,6 @@
+@use "sass:color";
+@use "../utils/mixin" as *;
+@use "../utils/variables" as *;
 /**=====================
      62. Responsive CSS Start
 ==========================**/
@@ -4274,6 +4277,8 @@
             &.previous {
               font-size: 0;
               padding: 0;
+              min-width: 25px;
+              min-height: 25px;
 
               a {
                 border: none !important;
@@ -4283,13 +4288,16 @@
                 content: "\e64a";
                 font-family: $font-themify;
                 font-size: 11px;
-                padding: 0 5px;
+                line-height: 2;
+                padding: 0;
               }
             }
 
             &.next {
               font-size: 0;
               padding: 0;
+              min-height: 25px;
+              min-width: 25px;
 
               a {
                 border: none !important;
@@ -4299,7 +4307,8 @@
                 content: "\e649";
                 font-family: $font-themify;
                 font-size: 11px;
-                padding: 0 5px;
+                line-height: 2;
+                padding: 0;
               }
             }
           }

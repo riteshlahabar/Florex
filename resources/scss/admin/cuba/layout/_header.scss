@@ -2,6 +2,10 @@
   5.3 Header CSS Start
 ==========================**/
 
+@use "../utils/mixin" as *;
+@use "../utils/variables" as *;
+@use '../layout/sidebar' as *;
+
 .left-header {
   .d-flex {
     align-items: center;

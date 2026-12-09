@@ -1,21 +1,24 @@
-<x-admin.layout title="Menus">
-    <h1>Menus</h1>
-    <p class="sub">The header navigation and the three footer columns. A footer menu's name is its column heading.</p>
-
-    <div class="cards">
-        @foreach ($menus as $menu)
-            <form method="POST" action="{{ route('admin.content.menus.rename', $menu) }}" class="card">
-                @csrf
-                @method('PATCH')
-                <label for="menu-name-{{ $menu->id }}">{{ $menu->location->value }}</label>
-                <input id="menu-name-{{ $menu->id }}" name="name" value="{{ $menu->name }}" required maxlength="60">
-                <p style="margin:8px 0 0">
-                    <button type="submit">Rename</button>
-                    <a href="{{ route('admin.content.menus.create', ['menu' => $menu->id]) }}" class="btn">Add a link</a>
-                </p>
-            </form>
-        @endforeach
-    </div>
+<x-admin.layout title="Menus" :breadcrumbs="['Content' => null, 'Menus' => null]">
+    <x-admin.card title="Menus" sub="The header navigation and the three footer columns. A footer menu's name is its column heading.">
+        <div class="row g-3">
+            @foreach ($menus as $menu)
+                <div class="col-sm-6 col-xl-3">
+                    <form method="POST" action="{{ route('admin.content.menus.rename', $menu) }}" class="card mb-0 h-100 border">
+                        @csrf
+                        @method('PATCH')
+                        <div class="card-body">
+                            <label class="form-label" for="menu-name-{{ $menu->id }}">{{ $menu->location->value }}</label>
+                            <input id="menu-name-{{ $menu->id }}" class="form-control" name="name" value="{{ $menu->name }}" required maxlength="60">
+                            <div class="mt-2 d-flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-sm btn-primary">Rename</button>
+                                <a href="{{ route('admin.content.menus.create', ['menu' => $menu->id]) }}" class="btn btn-sm btn-outline-primary">Add a link</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @endforeach
+        </div>
+    </x-admin.card>
 
     <x-admin.import-form
         :action="route('admin.content.menus.import')"

@@ -7,24 +7,30 @@
             toggle owns that, and the Form Request only applies the flag when
             the field is present.
         --}}
-        <form method="POST" action="{{ route('admin.delivery.pincodes.update', $row) }}">
+        <form method="POST" action="{{ route('admin.delivery.pincodes.update', $row) }}" class="row g-2 align-items-end">
             @csrf
             @method('PATCH')
             <input type="hidden" name="pincode" value="{{ $row->pincode }}">
-            <label class="sub" for="area-{{ $row->id }}">Area</label>
-            <input id="area-{{ $row->id }}" name="area_name" value="{{ $row->area_name }}" required>
-            <label class="sub" for="charge-{{ $row->id }}">Charge, in paise</label>
-            <input id="charge-{{ $row->id }}" name="delivery_charge_paise"
-                   value="{{ $row->delivery_charge_paise?->paise }}" inputmode="numeric"
-                   placeholder="Default from settings">
-            <button type="submit" style="margin-top:6px">Save</button>
+            <div class="col-sm-5">
+                <label class="form-label f-light small mb-1" for="area-{{ $row->id }}">Area</label>
+                <input id="area-{{ $row->id }}" class="form-control form-control-sm" name="area_name" value="{{ $row->area_name }}" required>
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label f-light small mb-1" for="charge-{{ $row->id }}">Charge, in paise</label>
+                <input id="charge-{{ $row->id }}" class="form-control form-control-sm" name="delivery_charge_paise"
+                       value="{{ $row->delivery_charge_paise?->paise }}" inputmode="numeric"
+                       placeholder="Default from settings">
+            </div>
+            <div class="col-sm-3">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+            </div>
         </form>
     </td>
-    <td><span class="pill {{ $row->is_active ? 'on' : 'off' }}">{{ $row->is_active ? 'Delivering' : 'Not delivering' }}</span></td>
-    <td>
-        <form method="POST" action="{{ route('admin.delivery.pincodes.toggle', $row) }}" class="inline">
+    <td><span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $row->is_active ? 'Delivering' : 'Not delivering' }}</span></td>
+    <td class="text-nowrap">
+        <form method="POST" action="{{ route('admin.delivery.pincodes.toggle', $row) }}" class="d-inline">
             @csrf
-            <button type="submit" class="{{ $row->is_active ? 'no' : 'go' }}">
+            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">
                 {{ $row->is_active ? 'Stop delivering' : 'Start delivering' }}
             </button>
         </form>

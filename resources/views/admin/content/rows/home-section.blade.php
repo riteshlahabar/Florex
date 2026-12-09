@@ -1,13 +1,18 @@
 <tr>
-    <td style="text-align:right">{{ $row->sort_order }}</td>
+    <td class="text-end">{{ $row->sort_order }}</td>
     <td>{{ $row->type->label() }}</td>
-    <td><a href="{{ route('admin.content.home.edit', $row) }}">{{ $row->title ?? '(no title)' }}</a>@if ($row->subtitle)<br><span class="sub">{{ $row->subtitle }}</span>@endif</td>
-    <td><span class="pill {{ $row->is_active ? 'on' : 'off' }}">{{ $row->is_active ? 'Shown' : 'Hidden' }}</span></td>
     <td>
-        <a href="{{ route('admin.content.home.edit', $row) }}" class="btn">Edit</a>
-        <form method="POST" action="{{ route('admin.content.home.toggle', $row) }}" class="inline">
+        <a class="f-w-500" href="{{ route('admin.content.home.edit', $row) }}">{{ $row->title ?? '(no title)' }}</a>
+        @if ($row->subtitle)<br><small class="f-light">{{ $row->subtitle }}</small>@endif
+    </td>
+    <td>
+        <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $row->is_active ? 'Shown' : 'Hidden' }}</span>
+    </td>
+    <td class="text-nowrap">
+        <a href="{{ route('admin.content.home.edit', $row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+        <form method="POST" action="{{ route('admin.content.home.toggle', $row) }}" class="d-inline">
             @csrf
-            <button type="submit" class="{{ $row->is_active ? 'no' : 'go' }}">{{ $row->is_active ? 'Hide' : 'Show' }}</button>
+            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_active ? 'Hide' : 'Show' }}</button>
         </form>
     </td>
 </tr>

@@ -16,25 +16,23 @@
     $lowStockThreshold = (int) setting('catalog.low_stock_threshold', '5');
 @endphp
 
-<div class="card" style="max-width:860px">
-    <h2 style="margin-top:0">Variants</h2>
-
+<x-admin.card title="Variants">
     @if ($product->variants->where('is_active', true)->isEmpty())
-        <p class="flash" style="background:#fff8e6;border-color:var(--warn);color:var(--warn)">
+        <div class="alert alert-light-warning txt-warning" role="alert">
             This product has no active variant, so it has no price. The shop shows it as
             unavailable &mdash; nobody can buy it.
-        </p>
+        </div>
     @endif
 
     @if ($product->variants->isNotEmpty())
-        <div class="scroll">
-            <table>
-                <thead>
+        <div class="table-responsive mb-4">
+            <table class="table table-hover">
+                <thead class="bg-primary">
                     <tr>
-                        <th>Variant</th>
-                        <th>Default</th>
-                        <th>Status</th>
-                        <th></th>
+                        <th scope="col">Variant</th>
+                        <th scope="col">Default</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -44,29 +42,29 @@
                             <form method="POST" action="{{ route('admin.catalog.products.variants.update', [$product, $variant]) }}">
                                 @csrf
                                 @method('PATCH')
-                                <div class="row">
-                                    <div class="field">
-                                        <label for="v-name-{{ $variant->id }}">Name <span class="req">*</span></label>
-                                        <input id="v-name-{{ $variant->id }}" name="name" value="{{ $variant->name }}" required>
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <label class="form-label" for="v-name-{{ $variant->id }}">Name <span class="txt-danger">*</span></label>
+                                        <input id="v-name-{{ $variant->id }}" class="form-control form-control-sm" name="name" value="{{ $variant->name }}" required>
                                     </div>
-                                    <div class="field">
-                                        <label for="v-sku-{{ $variant->id }}">SKU <span class="req">*</span></label>
-                                        <input id="v-sku-{{ $variant->id }}" name="sku" value="{{ $variant->sku }}" required>
+                                    <div class="col-md-3">
+                                        <label class="form-label" for="v-sku-{{ $variant->id }}">SKU <span class="txt-danger">*</span></label>
+                                        <input id="v-sku-{{ $variant->id }}" class="form-control form-control-sm" name="sku" value="{{ $variant->sku }}" required>
                                     </div>
-                                    <div class="field" style="flex:0 1 130px">
-                                        <label for="v-price-{{ $variant->id }}">Price &#8377; <span class="req">*</span></label>
+                                    <div class="col-md-2">
+                                        <label class="form-label" for="v-price-{{ $variant->id }}">Price &#8377; <span class="txt-danger">*</span></label>
                                         {{-- Rupees, not paise: 79500 in a price box is a typo waiting to happen. --}}
-                                        <input id="v-price-{{ $variant->id }}" name="price"
+                                        <input id="v-price-{{ $variant->id }}" class="form-control form-control-sm" name="price"
                                                value="{{ $variant->price_paise->rupees() }}" inputmode="decimal" required>
                                     </div>
-                                    <div class="field" style="flex:0 1 130px">
-                                        <label for="v-mrp-{{ $variant->id }}">MRP &#8377;</label>
-                                        <input id="v-mrp-{{ $variant->id }}" name="mrp"
+                                    <div class="col-md-2">
+                                        <label class="form-label" for="v-mrp-{{ $variant->id }}">MRP &#8377;</label>
+                                        <input id="v-mrp-{{ $variant->id }}" class="form-control form-control-sm" name="mrp"
                                                value="{{ $variant->mrp_paise?->rupees() }}" inputmode="decimal"
                                                placeholder="No discount">
                                     </div>
-                                    <div class="field" style="flex:0 1 110px">
-                                        <label for="v-stock-{{ $variant->id }}">In stock</label>
+                                    <div class="col-md-1">
+                                        <label class="form-label" for="v-stock-{{ $variant->id }}">In stock</label>
                                         {{--
                                             Units, and only indicative: rule 5
                                             means FLOREX confirms real stock per
@@ -76,19 +74,20 @@
                                             confirmed, and crossing the
                                             low-stock level alerts operations.
                                         --}}
-                                        <input id="v-stock-{{ $variant->id }}" name="stock"
+                                        <input id="v-stock-{{ $variant->id }}" class="form-control form-control-sm" name="stock"
                                                value="{{ $variant->stock }}" inputmode="numeric">
                                     </div>
-                                    <div class="field" style="flex:0 1 90px">
-                                        <label for="v-order-{{ $variant->id }}">Order</label>
-                                        <input id="v-order-{{ $variant->id }}" name="sort_order"
+                                    <div class="col-md-1">
+                                        <label class="form-label" for="v-order-{{ $variant->id }}">Order</label>
+                                        <input id="v-order-{{ $variant->id }}" class="form-control form-control-sm" name="sort_order"
                                                value="{{ $variant->sort_order }}" inputmode="numeric">
                                     </div>
                                 </div>
-                                <label>
-                                    <input type="checkbox" name="is_default" value="1" @checked($variant->is_default)>
-                                    This is the price the shop quotes
-                                </label>
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" id="v-default-{{ $variant->id }}" type="checkbox" role="switch"
+                                           name="is_default" value="1" @checked($variant->is_default)>
+                                    <label class="form-check-label" for="v-default-{{ $variant->id }}">This is the price the shop quotes</label>
+                                </div>
                                 {{--
                                     is_active is deliberately absent: the toggle
                                     beside it owns that, and the Form Request
@@ -96,23 +95,23 @@
                                     editing a price cannot take a variant off
                                     sale.
                                 --}}
-                                <button type="submit" style="margin-top:8px">Save variant</button>
+                                <button type="submit" class="btn btn-sm btn-outline-primary mt-2">Save variant</button>
                             </form>
                         </td>
                         <td>
-                            <span class="pill {{ $variant->is_active ? 'on' : 'off' }}">
+                            <span class="badge {{ $variant->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">
                                 {{ $variant->is_active ? 'On sale' : 'Off sale' }}
                             </span>
                             @if ($variant->stock <= $lowStockThreshold)
-                                <span class="pill off" title="At or below the low-stock level of {{ $lowStockThreshold }}">
+                                <span class="badge badge-light-danger" title="At or below the low-stock level of {{ $lowStockThreshold }}">
                                     {{ $variant->stock }} left
                                 </span>
                             @endif
                         </td>
-                        <td>
-                            <form method="POST" action="{{ route('admin.catalog.products.variants.toggle', [$product, $variant]) }}" class="inline">
+                        <td class="text-nowrap">
+                            <form method="POST" action="{{ route('admin.catalog.products.variants.toggle', [$product, $variant]) }}" class="d-inline">
                                 @csrf
-                                <button type="submit" class="{{ $variant->is_active ? 'no' : 'go' }}">
+                                <button type="submit" class="btn btn-sm {{ $variant->is_active ? 'btn-outline-danger' : 'btn-success' }}">
                                     {{ $variant->is_active ? 'Take off sale' : 'Put on sale' }}
                                 </button>
                             </form>
@@ -124,41 +123,44 @@
         </div>
     @endif
 
-    <h2>Add a variant</h2>
-    <form method="POST" action="{{ route('admin.catalog.products.variants.store', $product) }}">
+    <h5 class="mb-3">Add a variant</h5>
+    <form method="POST" action="{{ route('admin.catalog.products.variants.store', $product) }}" class="theme-form">
         @csrf
-        <div class="row">
-            <x-admin.field name="name" label="Name" :required="true" help='e.g. "Bunch of 12"'>
-                <input id="name" name="name" value="{{ old('name') }}" required
+        <div class="row g-3">
+            <x-admin.field name="name" label="Name" :required="true" col="col-md-3" help='e.g. "Bunch of 12"'>
+                <input id="name" class="form-control" name="name" value="{{ old('name') }}" required
                        aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}">
             </x-admin.field>
-            <x-admin.field name="sku" label="SKU" :required="true">
-                <input id="sku" name="sku" value="{{ old('sku') }}" required
+            <x-admin.field name="sku" label="SKU" :required="true" col="col-md-3">
+                <input id="sku" class="form-control" name="sku" value="{{ old('sku') }}" required
                        aria-invalid="{{ $errors->has('sku') ? 'true' : 'false' }}">
             </x-admin.field>
-            <x-admin.field name="price" label="Price &#8377;" :required="true" width="140px">
-                <input id="price" name="price" value="{{ old('price') }}" inputmode="decimal" required
+            <x-admin.field name="price" label="Price &#8377;" :required="true" col="col-md-2">
+                <input id="price" class="form-control" name="price" value="{{ old('price') }}" inputmode="decimal" required
                        aria-invalid="{{ $errors->has('price') ? 'true' : 'false' }}">
             </x-admin.field>
-            <x-admin.field name="mrp" label="MRP &#8377;" width="140px" help="Leave empty for no discount.">
-                <input id="mrp" name="mrp" value="{{ old('mrp') }}" inputmode="decimal"
+            <x-admin.field name="mrp" label="MRP &#8377;" col="col-md-2" help="Leave empty for no discount.">
+                <input id="mrp" class="form-control" name="mrp" value="{{ old('mrp') }}" inputmode="decimal"
                        aria-invalid="{{ $errors->has('mrp') ? 'true' : 'false' }}">
             </x-admin.field>
-            <x-admin.field name="stock" label="In stock" width="140px" help="Units on hand. Does not stop orders.">
-                <input id="stock" name="stock" value="{{ old('stock', 0) }}" inputmode="numeric"
+            <x-admin.field name="stock" label="In stock" col="col-md-2" help="Units on hand. Does not stop orders.">
+                <input id="stock" class="form-control" name="stock" value="{{ old('stock', 0) }}" inputmode="numeric"
                        aria-invalid="{{ $errors->has('stock') ? 'true' : 'false' }}">
             </x-admin.field>
+
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" id="new_is_default" type="checkbox" role="switch" name="is_default" value="1" @checked(old('is_default'))>
+                    <label class="form-check-label" for="new_is_default">Make this the price the shop quotes</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" id="new_is_active" type="checkbox" role="switch" name="is_active" value="1" @checked(old('is_active', true))>
+                    <label class="form-check-label" for="new_is_active">On sale</label>
+                </div>
+            </div>
         </div>
-        <div class="field">
-            <label>
-                <input type="checkbox" name="is_default" value="1" @checked(old('is_default'))>
-                Make this the price the shop quotes
-            </label>
-            <label>
-                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))>
-                On sale
-            </label>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success">Add variant</button>
         </div>
-        <button type="submit" class="go">Add variant</button>
     </form>
-</div>
+</x-admin.card>

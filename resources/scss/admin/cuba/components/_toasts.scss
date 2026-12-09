@@ -1,6 +1,10 @@
 /**=====================
    2.30 Toasts CSS Start
 ==========================**/
+
+@use "../utils/mixin" as *;
+@use "../utils/variables" as *;
+
 .toast-container {
     position: unset;
     z-index: 2;
@@ -29,12 +33,15 @@
     max-width: 100%;
     font-size: .875rem;
     pointer-events: auto;
-    background-color: rgba(255, 255, 255, 0.85);
+    background-color: rgba(255, 255, 255, 0.85) !important;
     background-clip: padding-box;
     border: 1px solid rgba(0, 0, 0, 0.1);
     -webkit-box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
     box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
     border-radius: 0.25rem;
+    &.bg-warning{
+        background-color: $warning-color !important;
+    }
 }
 
 .live-toast {

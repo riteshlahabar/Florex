@@ -1,19 +1,20 @@
 {{--
-    Flash and validation output, in one place.
+    Flash and validation output, in one place, as Cuba's light alerts.
 
     AdminFlashMessagesTest follows each write's redirect and asserts the words
     on the *rendered* page, because `assertSessionHas('status', ...)` passes
-    happily against a layout that renders nothing - which is what the storefront
-    shipped with: four confirmations written to the session and read by no view.
+    happily against a layout that renders nothing.
 --}}
 @if (session('status'))
-    <p class="flash">{{ session('status') }}</p>
+    <div class="alert alert-light-success txt-success border-left-success" role="status">
+        <p class="mb-0">{{ session('status') }}</p>
+    </div>
 @endif
 
 @if ($errors->any())
-    <div class="errors">
+    <div class="alert alert-light-danger txt-danger border-left-danger" role="alert">
         @foreach ($errors->all() as $message)
-            <div>{{ $message }}</div>
+            <p class="mb-0">{{ $message }}</p>
         @endforeach
     </div>
 @endif

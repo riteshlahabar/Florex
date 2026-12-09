@@ -1,27 +1,58 @@
-<x-admin.layout title="FLOREX admin sign-in">
-    {{-- The lockup carries the wordmark and tagline, so it is the heading itself. --}}
-    <h1 class="florex-login-logo">
-        <img src="{{ asset(setting('brand.logo') ?: 'images/florex/florex-logo.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
-    </h1>
-    <p class="sub">Staff sign-in. Customers sign in with a phone number on the storefront.</p>
+{{-- Cuba's sign-in screen (authentication/login.blade.php): login-card > login-main > theme-form. --}}
+<x-admin.layout title="Sign in">
+    <div class="container-fluid p-0">
+        <div class="row m-0">
+            <div class="col-12 p-0">
+                <div class="login-card login-dark">
+                    <div>
+                        <div>
+                            <a class="logo" href="{{ route('admin.login') }}">
+                                <img class="img-fluid for-light" src="{{ asset(setting('brand.logo') ?: 'images/florex/florex-logo.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
+                            </a>
+                        </div>
+                        <div class="login-main">
+                            <form method="POST" action="{{ route('admin.login.attempt') }}" class="theme-form">
+                                @csrf
+                                <h4>Sign in to account</h4>
+                                <p>Staff sign-in. Customers sign in on the storefront.</p>
 
-    <form method="POST" action="{{ route('admin.login.attempt') }}" class="card">
-        @csrf
+                                <x-admin.messages />
 
-        <p>
-            <label for="email">Email <span class="req">*</span></label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus>
-        </p>
+                                <div class="form-group" data-invalid="{{ $errors->has('email') ? 'true' : 'false' }}">
+                                    <label class="col-form-label" for="email">Email Address <span class="txt-danger">*</span></label>
+                                    <input id="email" class="form-control" name="email" type="email" value="{{ old('email') }}" required autofocus
+                                           aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" aria-describedby="email-error">
+                                    @error('email')
+                                        <div class="invalid-feedback d-block" id="email-error" role="alert">{{ $message }}</div>
+                                    @enderror
+                                </div>
 
-        <p>
-            <label for="password">Password <span class="req">*</span></label>
-            <input id="password" name="password" type="password" required>
-        </p>
+                                <div class="form-group" data-invalid="{{ $errors->has('password') ? 'true' : 'false' }}">
+                                    <label class="col-form-label" for="password">Password <span class="txt-danger">*</span></label>
+                                    <div class="form-input position-relative">
+                                        <input id="password" class="form-control" name="password" type="password" required placeholder="*********"
+                                               aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" aria-describedby="password-error">
+                                        <div class="show-hide"><span class="show"></span></div>
+                                    </div>
+                                    @error('password')
+                                        <div class="invalid-feedback d-block" id="password-error" role="alert">{{ $message }}</div>
+                                    @enderror
+                                </div>
 
-        <p>
-            <label><input type="checkbox" name="remember" value="1"> Remember me</label>
-        </p>
-
-        <button type="submit" class="go">Sign in</button>
-    </form>
+                                <div class="form-group mb-0">
+                                    <div class="form-check">
+                                        <input class="checkbox-primary form-check-input" id="remember" name="remember" value="1" type="checkbox">
+                                        <label class="text-muted form-check-label" for="remember">Remember me</label>
+                                    </div>
+                                    <div class="text-end">
+                                        <button class="btn btn-primary btn-block w-100 mt-3" type="submit">Sign in</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </x-admin.layout>

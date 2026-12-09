@@ -1,152 +1,92 @@
 /*
- | The panel's own class vocabulary on Cuba's palette and type.
- |
- | Bootstrap claims some of the same names (.row, .card, .btn, .badge). The
- | rules below restate what the panel means by them, so its markup renders
- | as designed rather than as a Bootstrap grid.
+ | FLOREX additions to the Cuba skin. Nothing here restyles a Cuba component:
+ | the FLOREX logo in Cuba's logo slots, the header initials avatar (Cuba uses
+ | a photo there), the aria-invalid border, the scroll-to-first-error highlight,
+ | and the dashboard welcome banner and quick-action tiles (built on Cuba cards).
  */
-:root {
-    /*
-     | Cuba's own CSS reads these two custom properties 101 times - the active
-     | sidebar icon, the `font-*` colour utilities, borders, fills. Cuba's
-     | stock layout declares them inline in its <head>; this build compiles
-     | the SCSS without that markup, so every one of those rules was falling
-     | back to its initial value. For `stroke` that initial value is `none`,
-     | which is why a menu item's icon vanished the moment it went active.
-     |
-     | They belong here rather than in the layout: declared once, on the
-     | brand colour, so Cuba's components resolve as the template designed.
-     */
-    --theme-default: #{$primary-color};
-    --theme-secondary: #{$secondary-color};
+@use 'sass:color';
+@use 'cuba/utils/variables' as *;
 
-    --ink: #{$theme-font-color};
-    --muted: #{$theme-body-sub-title-color};
-    --line: #{$light-gray};
-    --bg: #{$main-body-color};
-    --brand: #{$primary-color};
-    --brand-soft: #{color.mix($primary-color, #fff, 8%)};
-    --ok: #{color.adjust($success-color, $lightness: -18%)};
-    --bad: #{color.adjust($danger-color, $lightness: -12%)};
-    --warn: #8a5a00;
-    --sidebar: #{$dark-color};
-    --sidebar-ink: #d6d9e0;
-    --sidebar-w: 240px;
+// Logo lockup in Cuba's sidebar / header / login logo slots.
+.logo-wrapper img,
+.login-card .logo img { display: block; width: 100%; max-width: 160px; height: auto; }
+.login-card .logo img { max-width: 240px; margin: 0 auto; }
+.logo-icon-wrapper img { width: 34px; height: 34px; object-fit: contain; }
+
+// Header avatar: initials in place of Cuba's profile photo.
+.florex-avatar {
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    background: rgba($primary-color, 0.1);
+    color: $primary-color;
+    font-weight: 600;
 }
 
-body { margin: 0; font-family: $font-rubik, system-ui, sans-serif; font-size: 14px; color: var(--ink); background: var(--bg); }
-a { color: var(--brand); }
-
-/* Cuba layout additions ---------------------------------------------------
- | The sidebar, header and page body are Cuba's own markup and styles. These
- | rules only replace Cuba's image logo with the FLOREX wordmark, give the
- | header an initials avatar instead of a photo, and set the page padding.
- */
-.florex-brand { display: block; color: var(--brand); font-weight: 700; font-size: 20px; letter-spacing: .08em; text-decoration: none; line-height: 1.1; }
-.florex-brand small { display: block; font-weight: 400; font-size: 11px; letter-spacing: .02em; color: var(--muted); }
-.florex-brand img { display: block; width: 100%; max-width: 160px; height: auto; }
-/* The collapsed rail is 34px wide, so the mark sits in it unboxed - the tile
-   behind it only re-drew the square the lockup already has. */
-.florex-brand-icon { display: grid; place-items: center; width: 34px; height: 34px; text-decoration: none; }
-.florex-brand-icon img { width: 100%; height: 100%; object-fit: contain; }
-.florex-avatar { display: grid; place-items: center; width: 37px; height: 37px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
-.florex-header-title { color: var(--ink); }
+// Sign-out is a POST form inside Cuba's profile dropdown.
 .profile-dropdown form { margin: 0; }
-.profile-dropdown .florex-logout { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; padding: 0; background: none; color: var(--ink); }
-.profile-dropdown .florex-logout:hover { color: var(--brand); }
-.page-wrapper .page-body-wrapper .page-body { padding-top: 30px; }
-.florex-page { max-width: 1400px; padding-bottom: 40px; }
-/*
- | The sign-in screen has no sidebar or header to sit beside, so its single
- | column is centred in the viewport rather than aligned to a page body. One
- | capped grid column keeps the heading, the flash messages and the card on
- | the same width; `100dvh` holds the centre on mobile browsers whose
- | toolbars change the visible height.
- */
-.florex-guest { display: grid; grid-template-columns: minmax(0, 380px); justify-content: center; align-content: center; min-height: 100dvh; padding: 26px; }
-.florex-guest h1, .florex-guest .sub { text-align: center; }
-.florex-login-logo { margin: 0 0 14px; }
-/* The lockup file carries wide margins of its own (its artwork spans about
-   half the canvas), so the cap is set against the canvas, not the artwork. */
-.florex-login-logo img { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
-.florex-guest .card { padding: 24px; margin: 0; }
-.florex-guest .go { width: 100%; margin-top: 4px; }
-.sidebar-wrapper .sidebar-main .sidebar-links .sidebar-list .sidebar-link .badge { margin-left: auto; }
-h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
-h2 { font-size: 17px; font-weight: 600; margin: 26px 0 10px; }
-/*
- | `.sub` is this panel's muted-text helper. Cuba's reset also generates
- | vertical-align utilities from a list that happens to contain `sub`
- | (base/_reset.scss), so a global `.sub { vertical-align: sub }` lands on
- | every one of ours and drops the text below its baseline. Restating
- | baseline here settles the collision wherever the helper is used.
- */
-.sub { color: var(--muted); margin: 0 0 18px; vertical-align: baseline; }
+.profile-dropdown .btn-logout { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; padding: 0; background: none; color: inherit; }
+.profile-dropdown .btn-logout:hover { color: $primary-color; }
 
-/*
- | Inline uses - a qualifier trailing other text, as in a delivery table's
- | "08-12-2026 Tue". The bottom margin belongs to the block form; left on an
- | inline-block it applies too, and pushed that header row to 66px.
- */
-th .sub, td .sub { display: inline; margin: 0; }
+// Controls mark themselves invalid with aria-invalid; give them Bootstrap's
+// `.is-invalid` look so server-side errors read the Cuba way.
+.form-control[aria-invalid="true"],
+.form-select[aria-invalid="true"] { border-color: $danger-color; }
+.form-control[aria-invalid="true"]:focus,
+.form-select[aria-invalid="true"]:focus { box-shadow: 0 0 0 .25rem rgba($danger-color, .25); }
 
-.badge { background: var(--brand); color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 500; }
-.pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; font-size: 12px; background: #fff; }
-.pill.on { border-color: var(--ok); color: var(--ok); background: color.mix($success-color, #fff, 10%); }
-.pill.off { border-color: var(--muted); color: var(--muted); }
-.pill.wait { border-color: var(--warn); color: var(--warn); }
+// Project form standard: the first invalid field is scrolled to and outlined.
+.field-invalid { outline: 2px solid $danger-color; outline-offset: 4px; border-radius: 6px; }
 
-/* Cards and tables -------------------------------------------------------- */
-.card { display: block; background: #fff; border: 0; border-radius: 12px; box-shadow: 0 9px 20px rgba(46, 35, 94, 0.07); padding: 18px 20px; margin-bottom: 20px; color: inherit; text-decoration: none; }
-.cards { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
-.cards .card { flex: 1 1 200px; margin: 0; }
-.cards .n { font-size: 26px; font-weight: 700; display: block; }
-
-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 9px 20px rgba(46, 35, 94, 0.07); }
-th { text-align: left; background: var(--brand-soft); color: var(--ink); border-bottom: 1px solid var(--line); padding: 12px 14px; font-size: 13px; font-weight: 600; }
-th a { color: var(--ink); text-decoration: none; }
-th a .dir { color: var(--brand); }
-td { border-bottom: 1px solid var(--line); padding: 11px 14px; vertical-align: top; }
-.scroll { overflow-x: auto; }
-.empty { background: #fff; border-radius: 12px; padding: 30px 20px; text-align: center; box-shadow: 0 9px 20px rgba(46, 35, 94, 0.07); }
-.empty p { color: var(--muted); max-width: 520px; margin: 6px auto 14px; }
-
-/* Messages ---------------------------------------------------------------- */
-.flash { background: color.mix($success-color, #fff, 12%); border-left: 4px solid var(--ok); color: var(--ok); padding: 10px 14px; margin-bottom: 16px; border-radius: 6px; }
-.errors { background: color.mix($danger-color, #fff, 10%); border-left: 4px solid var(--bad); color: var(--bad); padding: 10px 14px; margin-bottom: 16px; border-radius: 6px; }
-.req { color: var(--bad); }
-.err { color: var(--bad); font-size: 13px; display: block; margin-top: 3px; }
-
-/* Forms and buttons ------------------------------------------------------- */
-button, .btn { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; line-height: 1.5; }
-button:hover, .btn:hover { border-color: var(--brand); color: var(--brand); }
-button.go, .btn.go { background: var(--ok); border-color: var(--ok); color: #fff; }
-button.no, .btn.no { background: #fff; border-color: var(--bad); color: var(--bad); }
-button.brand, .btn.brand { background: var(--brand); border-color: var(--brand); color: #fff; }
-input, textarea, select { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; width: 100%; background: #fff; }
-input:focus, textarea:focus, select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
-input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--bad); background: #fffafa; outline: 2px solid color.mix($danger-color, #fff, 15%); }
-.field.field-invalid { outline: 2px solid var(--bad); outline-offset: 3px; }
-input[type="checkbox"], input[type="radio"] { width: auto; }
-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
-.field { margin-bottom: 12px; }
-.row { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; }
-.row > * { width: auto; max-width: none; padding: 0; margin-top: 0; }
-.row > .card { padding: 18px 20px; }
-.row > .field { flex: 1 1 200px; }
-form.inline { display: inline; }
-.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
-.bar .grow { flex: 1 1 240px; }
-
-/*
- | A toolbar bottom-aligns its flex items, and a flex item is aligned by its
- | *margin* box. `.field` carries a 12px bottom margin for its stacked form
- | use, so every select in a list-screen toolbar sat 12px above the search
- | box beside it. The row is the one place that margin is not wanted.
- */
-.bar .field { margin-bottom: 0; }
-.right { margin-left: auto; }
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
-.swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line); border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
-.muted { color: var(--muted); }
+// Livewire loading state on the list tables.
 [wire\:loading] { opacity: .55; }
+
+// Dashboard ---------------------------------------------------------------
+// Welcome banner: Cuba card on a brand gradient, with a faint oversized icon.
+.florex-greeting {
+    position: relative;
+    min-height: 240px;
+    background: linear-gradient(135deg, $primary-color 0%, color.adjust($primary-color, $lightness: -14%) 100%);
+    color: $white;
+
+    .card-body { position: relative; z-index: 1; }
+    .florex-greeting-date { background: rgba($white, .18); color: $white; font-weight: 500; padding: 6px 12px; }
+    .florex-greeting-btn,
+    .florex-greeting-btn-outline { display: inline-flex; align-items: center; font-weight: 500; padding: 8px 16px; }
+    .florex-greeting-btn { background: $white; color: $primary-color; border: 1px solid $white; }
+    .florex-greeting-btn:hover { background: rgba($white, .9); color: $primary-color; }
+    .florex-greeting-btn-outline { background: transparent; color: $white; border: 1px solid rgba($white, .6); }
+    .florex-greeting-btn-outline:hover { background: rgba($white, .12); color: $white; }
+    .florex-greeting-btn svg,
+    .florex-greeting-btn-outline svg { width: 16px; height: 16px; }
+    .florex-greeting-art {
+        position: absolute;
+        right: -30px;
+        bottom: -40px;
+        width: 220px;
+        height: 220px;
+        color: rgba($white, .12);
+        stroke-width: 1;
+        z-index: -1;
+        pointer-events: none;
+    }
+}
+
+// Quick-action tiles.
+.florex-shortcut {
+    border: 1px solid var(--chart-progress-light);
+    color: $theme-body-font-color;
+    transition: all .2s ease;
+
+    &:hover { border-color: rgba($primary-color, .4); box-shadow: 0 6px 18px rgba($primary-color, .08); color: $primary-color; }
+}
+.florex-shortcut-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+
+    svg { width: 18px; height: 18px; }
+}

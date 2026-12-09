@@ -1,41 +1,46 @@
-<x-admin.layout title="Delivery slots">
-    <h1>Delivery slots</h1>
-    <p class="sub">
-        Business rule 4: a slot can sell out. Capacity is how many orders FLOREX will
-        accept in that window on any one date &mdash; the lever for a busy weekend.
-        <strong>Closing the last slot closes checkout for every customer</strong>, because
-        there is then no date to deliver on.
-    </p>
+<x-admin.layout title="Delivery slots" :breadcrumbs="['Delivery' => null, 'Slots' => null]">
+    <x-admin.card title="Delivery slots">
+        <x-slot:sub>
+            Business rule 4: a slot can sell out. Capacity is how many orders FLOREX will
+            accept in that window on any one date &mdash; the lever for a busy weekend.
+            <strong>Closing the last slot closes checkout for every customer</strong>, because
+            there is then no date to deliver on.
+        </x-slot:sub>
+    </x-admin.card>
 
-    <h2 style="font-size:16px">Add a slot</h2>
-    <form method="POST" action="{{ route('admin.delivery.slots.store') }}" style="max-width:560px;margin-bottom:28px">
+    <form method="POST" action="{{ route('admin.delivery.slots.store') }}" class="theme-form">
         @csrf
-        <p>
-            <label for="label">Label <span class="req">*</span></label>
-            <input id="label" name="label" value="{{ old('label') }}" placeholder="9 AM - 12 noon" required>
-            <span class="sub">Customers read this at checkout, so write it as you want it shown.</span>
-        </p>
-        <p>
-            <label for="start_time">Starts <span class="req">*</span></label>
-            <input id="start_time" name="start_time" type="time" value="{{ old('start_time') }}" required>
-        </p>
-        <p>
-            <label for="end_time">Ends <span class="req">*</span></label>
-            <input id="end_time" name="end_time" type="time" value="{{ old('end_time') }}" required>
-        </p>
-        <p>
-            <label for="capacity">Capacity <span class="req">*</span></label>
-            <input id="capacity" name="capacity" value="{{ old('capacity') }}" inputmode="numeric" required>
-            <span class="sub">Orders per date. 0 stops new bookings without affecting orders already in it.</span>
-        </p>
-        <p>
-            <label for="sort_order">Order shown</label>
-            <input id="sort_order" name="sort_order" value="{{ old('sort_order', 0) }}" inputmode="numeric">
-        </p>
-        <p>
-            <label><input type="checkbox" name="is_active" value="1" checked style="width:auto"> Open for booking</label>
-        </p>
-        <button type="submit" class="go">Add slot</button>
+        <x-admin.card title="Add a slot">
+            <div class="row g-3">
+                <x-admin.field name="label" label="Label" :required="true" col="col-md-6"
+                               help="Customers read this at checkout, so write it as you want it shown.">
+                    <input id="label" class="form-control" name="label" value="{{ old('label') }}" placeholder="9 AM - 12 noon" required>
+                </x-admin.field>
+                <x-admin.field name="start_time" label="Starts" :required="true" col="col-md-3">
+                    <input id="start_time" class="form-control" name="start_time" type="time" value="{{ old('start_time') }}" required>
+                </x-admin.field>
+                <x-admin.field name="end_time" label="Ends" :required="true" col="col-md-3">
+                    <input id="end_time" class="form-control" name="end_time" type="time" value="{{ old('end_time') }}" required>
+                </x-admin.field>
+                <x-admin.field name="capacity" label="Capacity" :required="true" col="col-md-6"
+                               help="Orders per date. 0 stops new bookings without affecting orders already in it.">
+                    <input id="capacity" class="form-control" name="capacity" value="{{ old('capacity') }}" inputmode="numeric" required>
+                </x-admin.field>
+                <x-admin.field name="sort_order" label="Order shown" col="col-md-3">
+                    <input id="sort_order" class="form-control" name="sort_order" value="{{ old('sort_order', 0) }}" inputmode="numeric">
+                </x-admin.field>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" id="is_active" type="checkbox" role="switch" name="is_active" value="1" checked>
+                        <label class="form-check-label" for="is_active">Open for booking</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success">Add slot</button>
+            </div>
+        </x-admin.card>
     </form>
 
     <x-admin.import-form

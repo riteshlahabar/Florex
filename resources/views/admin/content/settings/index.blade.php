@@ -1,12 +1,15 @@
-<x-admin.layout title="Settings">
-    <h1>Settings</h1>
-    <p class="sub">The shop's wording, contact details and rules &mdash; brand name, delivery lead time, checkout notices. Edit a group to change its values.</p>
+<x-admin.layout title="Settings" :breadcrumbs="['Content' => null, 'Settings' => null]">
+    <x-admin.card title="Settings">
+        <x-slot:sub>
+            The shop's wording, contact details and rules &mdash; brand name, delivery lead time, checkout notices. Edit a group to change its values.
+        </x-slot:sub>
 
-    <p>
-        @foreach ($groups as $group)
-            <a href="{{ route('admin.content.settings.edit', $group) }}" class="btn">{{ ucfirst($group) }}</a>
-        @endforeach
-    </p>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach ($groups as $group)
+                <a href="{{ route('admin.content.settings.edit', $group) }}" class="btn btn-outline-primary">{{ ucfirst($group) }}</a>
+            @endforeach
+        </div>
+    </x-admin.card>
 
     <x-admin.import-form
         :action="route('admin.content.settings.import')"

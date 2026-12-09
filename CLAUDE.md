@@ -148,7 +148,10 @@ words. A failed import batch writes nothing.
 The panel uses Cuba's own layout (`page-wrapper` / `page-header` / sidebar / `page-body`
 / footer) and Cuba's JS from `public/admin/cuba/`. Cuba's SCSS is compiled from
 `resources/scss/admin/style.scss`, a **second Vite entry** kept apart from the storefront
-bundle. FLOREX overrides live in `_florex.scss`. The sidebar comes from
+bundle. Every admin view uses **Cuba markup and class names directly** (page-title +
+breadcrumb, card-header/card-body, form-control, btn btn-*, table with `thead.bg-primary`,
+badge-light-*) via `components/admin/{layout,card,field,widget}`; `_florex.scss` restyles no
+Cuba component. The sidebar comes from
 `config/admin-nav.php`; each item names an ability and an icon from Cuba's SVG sprite.
 
 ## Security — check before completing any task

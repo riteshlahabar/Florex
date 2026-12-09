@@ -1,107 +1,69 @@
-<x-admin.layout title="FLOREX admin">
-    <h1>Dashboard</h1>
-    <p class="sub">Today at FLOREX, {{ \App\Support\Dates::date(\App\Support\Dates::today()) }}.</p>
+{{--
+    Cuba's default dashboard: a welcome banner beside the quick actions, a row
+    of `widget-1` stat cards, then the next three delivery days as capacity
+    cards. Each block appears only when the signed-in role may act on it (the
+    controller leaves the others unset; the shortcuts check abilities).
 
-    {{--
-     | Cuba's own widget shape, in this panel's vocabulary: `.card` is the
-     | surface (the panel restates it in _florex.scss, so it already carries
-     | the padding, radius and shadow - a nested `.card-body` would pad it
-     | twice), laid out with Bootstrap's flex utilities and tinted with Cuba's
-     | `bg-light-*` / `txt-*` pairs. Every class here ships with the template;
-     | none was written for this screen, so the cards follow a theme change.
-     |
-     | Icons are ids in Cuba's sprite, the same source the sidebar reads, so a
-     | card and its menu item carry the same mark. The tint is decoration: the
-     | label and the figure carry the meaning on their own.
-     --}}
-    <div class="cards">
+    Cuba's widget ring ships four tones: primary, secondary, success, warning.
+--}}
+<x-admin.layout title="Dashboard" :breadcrumbs="['Dashboard' => null]">
+    <div class="row g-4 mb-4">
+        <div class="col-xl-5">
+            @include('admin.dashboard.greeting')
+        </div>
+        <div class="col-xl-7">
+            @include('admin.dashboard.shortcuts')
+        </div>
+    </div>
+
+    <div class="row row-cols-xxl-5 row-cols-lg-3 row-cols-sm-2 row-cols-1 g-4 mb-4">
         @isset($awaitingConfirmation)
             {{-- Rule 5: paid customers waiting on a human. --}}
-            <a class="card d-flex align-items-center gap-3" href="{{ route('admin.orders.queue') }}">
-                <div class="flex-shrink-0 bg-light-primary txt-primary rounded p-2">
-                    <svg class="stroke-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#stroke-task') }}"></use></svg>
-                </div>
-                <div class="flex-grow-1">
-                    <span class="f-light f-w-500">Orders awaiting confirmation</span>
-                    <h4 class="mb-0">{{ $awaitingConfirmation }}</h4>
-                </div>
-            </a>
-            <div class="card d-flex align-items-center gap-3">
-                <div class="flex-shrink-0 bg-light-info txt-info rounded p-2">
-                    <svg class="stroke-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#stroke-ecommerce') }}"></use></svg>
-                </div>
-                <div class="flex-grow-1">
-                    <span class="f-light f-w-500">Orders today</span>
-                    <h4 class="mb-0">{{ $today['count'] }}</h4>
-                    <span class="f-light">{{ \App\Support\Money::fromPaise($today['total_paise'])->format() }}</span>
-                </div>
+            <div class="col">
+                <x-admin.widget label="Orders awaiting confirmation" :value="$awaitingConfirmation"
+                    tone="primary" icon="c-invoice" :href="route('admin.orders.queue')" action="Review" />
             </div>
-            <div class="card d-flex align-items-center gap-3">
-                <div class="flex-shrink-0 bg-light-success txt-success rounded p-2">
-                    <svg class="stroke-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#stroke-charts') }}"></use></svg>
-                </div>
-                <div class="flex-grow-1">
-                    <span class="f-light f-w-500">Last 30 days</span>
-                    <h4 class="mb-0">{{ \App\Support\Money::fromPaise($last30['total_paise'])->format() }}</h4>
-                    <span class="f-light">{{ $last30['count'] }} {{ \Illuminate\Support\Str::plural('order', $last30['count']) }}</span>
-                </div>
+            <div class="col">
+                <x-admin.widget label="Orders today" :value="$today['count']"
+                    :note="\App\Support\Money::fromPaise($today['total_paise'])->format()"
+                    tone="secondary" icon="c-revenue" />
+            </div>
+            <div class="col">
+                <x-admin.widget label="Sales, last 30 days" :value="\App\Support\Money::fromPaise($last30['total_paise'])->format()"
+                    :note="$last30['count'].' '.\Illuminate\Support\Str::plural('order', $last30['count'])"
+                    tone="success" icon="c-profit" />
             </div>
         @endisset
         @isset($pendingReviews)
-            <a class="card d-flex align-items-center gap-3" href="{{ route('admin.reviews.queue') }}">
-                <div class="flex-shrink-0 bg-light-warning txt-warning rounded p-2">
-                    <svg class="stroke-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#stroke-bookmark') }}"></use></svg>
-                </div>
-                <div class="flex-grow-1">
-                    <span class="f-light f-w-500">Reviews waiting</span>
-                    <h4 class="mb-0">{{ $pendingReviews }}</h4>
-                </div>
-            </a>
+            <div class="col">
+                <x-admin.widget label="Reviews waiting" :value="$pendingReviews"
+                    tone="warning" icon="c-customer" :href="route('admin.reviews.queue')" action="Moderate" />
+            </div>
         @endisset
         @isset($newEnquiries)
-            <a class="card d-flex align-items-center gap-3" href="{{ route('admin.customers.messages.index', ['filters' => ['state' => 'new']]) }}">
-                <div class="flex-shrink-0 bg-light-secondary txt-secondary rounded p-2">
-                    <svg class="stroke-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#stroke-email') }}"></use></svg>
-                </div>
-                <div class="flex-grow-1">
-                    <span class="f-light f-w-500">New messages</span>
-                    <h4 class="mb-0">{{ $newEnquiries }}</h4>
-                </div>
-            </a>
+            <div class="col">
+                <x-admin.widget label="New messages" :value="$newEnquiries"
+                    tone="primary" icon="c-customer" :href="route('admin.customers.messages.index', ['filters' => ['state' => 'new']])" action="Read" />
+            </div>
         @endisset
     </div>
 
     @isset($outlook)
-        <h2>Next three delivery days</h2>
-        <p class="sub">Booked against capacity. <a href="{{ route('admin.delivery.calendar') }}">Open the calendar</a>.</p>
-        <table>
-            <thead>
-                <tr><th>Slot</th>@foreach ($outlook as $day)<th>{{ \App\Support\Dates::date($day['date']) }} <span class="sub">{{ $day['date']->format('D') }}</span></th>@endforeach</tr>
-            </thead>
-            <tbody>
-            @forelse ($outlook[0]['slots'] ?? [] as $index => $first)
-                <tr>
-                    <td>{{ $first->label }}</td>
-                    @foreach ($outlook as $day)
-                        @php($slot = $day['slots'][$index])
-                        <td>
-                            @if ($day['blackout'])
-                                <span class="sub">No deliveries</span>
-                            @else
-                                {{ $slot->bookedCount }} / {{ $slot->capacity }}
-                                @if ($slot->level($nearPercent) === 'full')
-                                    <span class="pill off">Full</span>
-                                @elseif ($slot->level($nearPercent) === 'near')
-                                    <span class="pill">Nearly full</span>
-                                @endif
-                            @endif
-                        </td>
-                    @endforeach
-                </tr>
-            @empty
-                <tr><td colspan="4">No open slots. Until one is open, nobody can check out.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+            <div>
+                <h5 class="mb-1">Next three delivery days</h5>
+                <span class="f-light">Booked against capacity.</span>
+            </div>
+            <a href="{{ route('admin.delivery.calendar') }}" class="btn btn-outline-primary btn-sm">
+                <i data-feather="calendar" class="me-1" style="width:14px;height:14px"></i> Open the calendar
+            </a>
+        </div>
+        <div class="row g-4">
+            @foreach ($outlook as $day)
+                <div class="col-lg-4">
+                    @include('admin.dashboard.outlook-day', ['day' => $day, 'nearPercent' => $nearPercent, 'position' => $loop->index])
+                </div>
+            @endforeach
+        </div>
     @endisset
 </x-admin.layout>

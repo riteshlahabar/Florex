@@ -2,7 +2,11 @@
     1.1 Reset CSS start
 ==========================**/
 
+@use 'sass:list';
 @use 'sass:color';
+@use "../utils/variables" as *;
+@use "../utils/mixin" as *;
+
 
 .f-light {
   color: rgba($theme-body-sub-title-color, 0.8);
@@ -419,10 +423,10 @@ $dark-color,
 $warning-color;
 
 @each $var in $text-name {
-  $i: index($text-name, $var);
+  $i: list.index($text-name, $var);
 
   .font-#{$var} {
-    color: nth($text-color, $i) !important;
+    color: list.nth($text-color, $i) !important;
   }
 }
 
@@ -468,10 +472,10 @@ $label-color: $primary-color,
   $warning-color;
 
 @each $var in $label-name {
-  $i: index($label-name, $var);
+  $i: list.index($label-name, $var);
 
   .label-#{$var} {
-    background-color: nth($label-color, $i);
+    background-color: list.nth($label-color, $i);
   }
 }
 
@@ -499,10 +503,10 @@ $badge-color: $primary-color,
   $warning-color;
 
 @each $var in $badge-name {
-  $i: index($badge-name, $var);
+  $i: list.index($badge-name, $var);
 
   .badge-#{$var} {
-    background-color: nth($badge-color, $i);
+    background-color: list.nth($badge-color, $i);
 
     @if($badge-name=="light") {
       color: $theme-body-font-color !important;
@@ -510,7 +514,7 @@ $badge-color: $primary-color,
   }
 
   .badge-b-#{$var} {
-    border: 1px solid nth($badge-color, $i);
+    border: 1px solid list.nth($badge-color, $i);
   }
 }
 
@@ -544,61 +548,61 @@ $background-color: $primary-color,
   $warning-color;
 
 @each $var in $background-name {
-  $i: index($background-name, $var);
+  $i: list.index($background-name, $var);
 
   .bg-#{$var} {
-    background-color: nth($background-color, $i) !important;
+    background-color: list.nth($background-color, $i) !important;
     color: $white;
 
     &:hover {
-      background-color: nth($background-color, $i);
+      background-color: list.nth($background-color, $i);
       color: $white;
     }
   }
 
   .table-#{$var} {
     td {
-      background-color: rgba(nth($background-color, $i), 0.4) !important;
+      background-color: rgba(list.nth($background-color, $i), 0.4) !important;
     }
   }
 
   // Projects
   .title-line-#{$var} {
     &::before {
-      background-color: nth($background-color, $i) !important;
+      background-color: list.nth($background-color, $i) !important;
     }
   }
 
   .scope-light-#{$var} {
-    background-color: rgba(nth($background-color, $i), 0.15) !important;
+    background-color: rgba(list.nth($background-color, $i), 0.15) !important;
   }
 
   // common 10% background color 
 
   .outline-10-#{$var} {
-    outline: 2px solid rgba(nth($background-color, $i), 0.1);
+    outline: 2px solid rgba(list.nth($background-color, $i), 0.1);
   }
 
   .bg-7-#{$var} {
-    background-color: rgba(nth($background-color, $i), 0.07);
+    background-color: rgba(list.nth($background-color, $i), 0.07);
   }
 
   .bg-10-#{$var} {
-    background-color: rgba(nth($background-color, $i), 0.1);
+    background-color: rgba(list.nth($background-color, $i), 0.1);
   }
 
   .bg-20-#{$var} {
-    background-color: rgba(nth($background-color, $i), 0.2);
+    background-color: rgba(list.nth($background-color, $i), 0.2);
   }
 
   .outline-20-#{$var} {
-    outline: 2px solid rgba(nth($background-color, $i), 0.2);
+    outline: 2px solid rgba(list.nth($background-color, $i), 0.2);
   }
 
 
   // Box-shadow
   .shadow-10-#{$var} {
-    box-shadow: 0px 5.04px 14.96px 0px rgba(nth($background-color, $i), 0.25) inset;
+    box-shadow: 0px 5.04px 14.96px 0px rgba(list.nth($background-color, $i), 0.25) inset;
   }
 
   // Social dashboard
@@ -607,7 +611,7 @@ $background-color: $primary-color,
       .social-box {
         &.bg-7-#{$var} {
           &.active {
-            border: 1px solid nth($background-color, $i);
+            border: 1px solid list.nth($background-color, $i);
             transition: all 0.4s ease;
           }
         }
@@ -617,12 +621,12 @@ $background-color: $primary-color,
 
   // Size : 8px Dot
   .dotted-#{$var} {
-    background-color: nth($background-color, $i);
+    background-color: list.nth($background-color, $i);
   }
 
   //  Badge bootstrap class
   .text-bg-#{$var} {
-    background-color: nth($background-color, $i) !important;
+    background-color: list.nth($background-color, $i) !important;
   }
 
   // divider
@@ -631,36 +635,36 @@ $background-color: $primary-color,
 
       &::before,
       &::after {
-        border-color: nth($background-color, $i) !important;
+        border-color: list.nth($background-color, $i) !important;
 
       }
     }
   }
 
   .border-dashed-#{$var} {
-    border: 1px dashed nth($background-color, $i);
-    color: nth($background-color, $i);
+    border: 1px dashed list.nth($background-color, $i);
+    color: list.nth($background-color, $i);
 
     &:hover,
     &:active {
-      border: 1px dashed nth($background-color, $i) !important;
-      background-color: nth($background-color, $i) !important;
+      border: 1px dashed list.nth($background-color, $i) !important;
+      background-color: list.nth($background-color, $i) !important;
       color: $white !important;
     }
   }
 
   .border-left-#{$var} {
-    border-left: 4px solid nth($background-color, $i);
+    border-left: 4px solid list.nth($background-color, $i);
 
     [dir="rtl"] & {
       border-left: unset;
-      border-right: 4px solid nth($background-color, $i);
+      border-right: 4px solid list.nth($background-color, $i);
     }
   }
 
   .link-underline-#{$var} {
     text-decoration: underline;
-    text-decoration-color: nth($background-color, $i) !important;
+    text-decoration-color: list.nth($background-color, $i) !important;
 
     &:hover {
       color: var(--body-font-color);
@@ -669,33 +673,33 @@ $background-color: $primary-color,
 
   .link-#{$var} {
     text-decoration: underline;
-    text-decoration-color: nth($background-color, $i) !important;
-    color: nth($background-color, $i) !important;
+    text-decoration-color: list.nth($background-color, $i) !important;
+    color: list.nth($background-color, $i) !important;
 
     &:hover,
     &:focus,
     &:active {
-      color: nth($background-color, $i) !important;
-      text-decoration-color: nth($background-color, $i) !important;
+      color: list.nth($background-color, $i) !important;
+      text-decoration-color: list.nth($background-color, $i) !important;
     }
   }
 
   .bg-light-#{$var} {
-    background-color: rgba(nth($background-color, $i), 0.1) !important;
+    background-color: rgba(list.nth($background-color, $i), 0.1) !important;
     color: $white;
   }
 
 
   .bg-lighter-#{$var} {
-    background-color: rgba(nth($background-color, $i), 0.6);
+    background-color: rgba(list.nth($background-color, $i), 0.6);
     color: $white;
   }
 
   .button-light-#{$var} {
-    background-color: rgba(nth($background-color, $i), 0.1) !important;
+    background-color: rgba(list.nth($background-color, $i), 0.1) !important;
 
     &:active {
-      border-color: rgba(nth($background-color, $i), 0.1) !important;
+      border-color: rgba(list.nth($background-color, $i), 0.1) !important;
     }
   }
 }
@@ -738,10 +742,10 @@ $label-color: $primary-color,
   $fb;
 
 @each $var in $text-name {
-  $i: index($text-name, $var);
+  $i: list.index($text-name, $var);
 
   .txt-#{$var} {
-    color: nth($label-color, $i) !important;
+    color: list.nth($label-color, $i) !important;
   }
 }
 
@@ -1039,12 +1043,12 @@ $border-color: $primary-color,
   $warning-color;
 
 @each $var in $border-name {
-  $i: index($border-name, $var);
+  $i: list.index($border-name, $var);
 
   table thead .border-bottom-#{$var} th,
   table tbody .border-bottom-#{$var} th,
   table tbody .border-bottom-#{$var} td {
-    border-bottom: 1px solid nth($border-color, $i) !important;
+    border-bottom: 1px solid list.nth($border-color, $i) !important;
   }
 }
 
@@ -1072,17 +1076,17 @@ $table-color: $primary-color,
   $warning-color;
 
 @each $var in $table-name {
-  $i: index($table-name, $var);
+  $i: list.index($table-name, $var);
 
   .table-styling .table-#{$var},
   .table-styling.table-#{$var} {
-    background-color: nth($border-color, $i);
+    background-color: list.nth($border-color, $i);
     color: $white;
-    border: 3px solid nth($border-color, $i);
+    border: 3px solid list.nth($border-color, $i);
 
     thead {
-      background-color: color.adjust(nth($border-color, $i), $lightness: -10%);
-      border: 3px solid color.adjust(nth($border-color, $i), $lightness: -10%);
+      background-color: color.adjust(list.nth($border-color, $i), $lightness: -10%);
+      border: 3px solid color.adjust(list.nth($border-color, $i), $lightness: -10%);
     }
 
     th,
@@ -1114,10 +1118,10 @@ $stroke-color: $primary-color,
   $warning-color;
 
 @each $var in $stroke-name {
-  $i: index($stroke-name, $var);
+  $i: list.index($stroke-name, $var);
 
   .stroke-#{$var} {
-    stroke: nth($stroke-color, $i) !important;
+    stroke: list.nth($stroke-color, $i) !important;
   }
 }
 
@@ -1142,14 +1146,14 @@ $checkbox-color: $primary-color,
   $warning-color;
 
 @each $var in $checkbox-name {
-  $i: index($stroke-name, $var);
+  $i: list.index($stroke-name, $var);
 
   .checkbox-#{$var} {
 
     &.form-check-input {
       &:checked {
-        background-color: nth($checkbox-color, $i) !important;
-        border-color: nth($checkbox-color, $i);
+        background-color: list.nth($checkbox-color, $i) !important;
+        border-color: list.nth($checkbox-color, $i);
 
       }
     }
@@ -1179,42 +1183,42 @@ $b-color: $primary-color,
   $warning-color;
 
 @each $var in $b-name {
-  $i: index($b-name, $var);
+  $i: list.index($b-name, $var);
 
   .b-#{$var} {
-    border: 1px solid nth($b-color, $i) !important;
+    border: 1px solid list.nth($b-color, $i) !important;
   }
 
   .b-t-#{$var} {
-    border-top: 1px solid nth($b-color, $i) !important;
+    border-top: 1px solid list.nth($b-color, $i) !important;
   }
 
   .border-t-#{$var} {
-    border-top: 1px solid nth($b-color, $i) !important;
+    border-top: 1px solid list.nth($b-color, $i) !important;
   }
 
   .b-b-#{$var} {
-    border-bottom: 1px solid nth($b-color, $i) !important;
+    border-bottom: 1px solid list.nth($b-color, $i) !important;
   }
 
   .border-b-#{$var} {
-    border-bottom: 1px solid nth($b-color, $i) !important;
+    border-bottom: 1px solid list.nth($b-color, $i) !important;
   }
 
   .b-l-#{$var} {
-    border-left: 1px solid nth($b-color, $i) !important;
+    border-left: 1px solid list.nth($b-color, $i) !important;
   }
 
   .border-l-#{$var} {
-    border-left: 1px solid nth($b-color, $i) !important;
+    border-left: 1px solid list.nth($b-color, $i) !important;
   }
 
   .b-r-#{$var} {
-    border-right: 1px solid nth($b-color, $i) !important;
+    border-right: 1px solid list.nth($b-color, $i) !important;
   }
 
   .border-r-#{$var} {
-    border-right: 1px solid nth($b-color, $i) !important;
+    border-right: 1px solid list.nth($b-color, $i) !important;
   }
 }
 
@@ -1259,7 +1263,7 @@ $i: 1;
 
   &::-webkit-scrollbar {
     width: 6px;
-    height: 8px;
+    height: 4px;
   }
 
   &::-webkit-scrollbar-thumb {

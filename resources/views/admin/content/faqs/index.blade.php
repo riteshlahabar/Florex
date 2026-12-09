@@ -1,8 +1,9 @@
-<x-admin.layout title="FAQs">
-    <h1>FAQs</h1>
-    <p class="sub">The shop's FAQ page, grouped under each category.</p>
-
-    <p><a href="{{ route('admin.content.faqs.create') }}" class="btn brand">Add an FAQ</a></p>
+<x-admin.layout title="FAQs" :breadcrumbs="['Content' => null, 'FAQs' => null]">
+    <x-admin.card title="FAQs" sub="The shop's FAQ page, grouped under each category.">
+        <x-slot:actions>
+            <a href="{{ route('admin.content.faqs.create') }}" class="btn btn-primary"><i data-feather="plus"></i> Add an FAQ</a>
+        </x-slot:actions>
+    </x-admin.card>
 
     <x-admin.import-form
         :action="route('admin.content.faqs.import')"

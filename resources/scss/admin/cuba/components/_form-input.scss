@@ -1,6 +1,9 @@
 /**=====================
     2.15 Form-input CSS Start
 ==========================**/
+
+@use "../utils/variables" as *;
+
 %input-mixin1 {
 	position: absolute;
 	z-index: 2;
@@ -176,7 +179,7 @@
 
 .select2-container--default {
 	.select2-selection--single {
-		border: 1px dashed $gray-60;
+		border: 1px solid $gray-60;
 	}
 
 	.select2-results__option--highlighted {

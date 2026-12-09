@@ -7,33 +7,33 @@
     purpose, and the indent then just marks which rows are children.
 --}}
 <tr>
-    <td @if($row->parent_id !== null) style="padding-left:34px" @endif>
+    <td @class(['ps-5' => $row->parent_id !== null])>
         @if ($row->parent_id !== null)
-            <span class="muted">&#8627;</span>
+            <span class="f-light">&#8627;</span>
         @endif
-        <a href="{{ route('admin.catalog.categories.edit', $row) }}">{{ $row->name }}</a>
+        <a class="f-w-500" href="{{ route('admin.catalog.categories.edit', $row) }}">{{ $row->name }}</a>
         @if ($row->parent !== null)
-            <br><span class="sub">under {{ $row->parent->name }}</span>
+            <br><small class="f-light">under {{ $row->parent->name }}</small>
         @endif
     </td>
-    <td class="mono">{{ $row->slug }}</td>
-    <td style="text-align:right">{{ $row->products_count }}</td>
-    <td style="text-align:right">{{ $row->sort_order }}</td>
+    <td><code>{{ $row->slug }}</code></td>
+    <td class="text-end">{{ $row->products_count }}</td>
+    <td class="text-end">{{ $row->sort_order }}</td>
     <td>
-        <span class="pill {{ $row->show_in_menu ? 'on' : 'off' }}">
+        <span class="badge {{ $row->show_in_menu ? 'badge-light-success' : 'badge-light-secondary' }}">
             {{ $row->show_in_menu ? 'Shown' : 'Hidden' }}
         </span>
     </td>
     <td>
-        <span class="pill {{ $row->is_active ? 'on' : 'off' }}">
+        <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">
             {{ $row->is_active ? 'Live' : 'Switched off' }}
         </span>
     </td>
-    <td>
-        <a href="{{ route('admin.catalog.categories.edit', $row) }}" class="btn">Edit</a>
-        <form method="POST" action="{{ route('admin.catalog.categories.toggle', $row) }}" class="inline">
+    <td class="text-nowrap">
+        <a href="{{ route('admin.catalog.categories.edit', $row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+        <form method="POST" action="{{ route('admin.catalog.categories.toggle', $row) }}" class="d-inline">
             @csrf
-            <button type="submit" class="{{ $row->is_active ? 'no' : 'go' }}">
+            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">
                 {{ $row->is_active ? 'Switch off' : 'Switch on' }}
             </button>
         </form>

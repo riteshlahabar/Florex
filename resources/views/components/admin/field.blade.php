@@ -1,35 +1,34 @@
 {{--
-    One form field, with its label, its required marker and its own message.
+    One form field in Cuba's form markup: a grid column holding a
+    `form-label`, the control (`form-control` / `form-select`), its help text
+    and its own `invalid-feedback` message.
 
-    The project form standard, which is not per-screen discretion: a required
-    field is marked with a red asterisk, validation is per field with a
-    field-specific message, and on failure the first invalid field is scrolled
-    to and highlighted with its message inline.
+    The project form standard: a required field is marked with a red asterisk,
+    validation is per field with a field-specific message, and on failure the
+    first invalid field is scrolled to and highlighted with its message inline.
+    `data-invalid` is the hook that last part looks for.
 
-    `data-invalid` is the single hook that last part looks for - the same
-    contract as the storefront's `<x-form.field>`. A control that marks itself
-    instead is a control the script cannot find.
+    $col  Bootstrap column classes for the field inside a `row g-3`.
 --}}
-@props(['name', 'label' => null, 'required' => false, 'help' => null, 'width' => null])
+@props(['name', 'label' => null, 'required' => false, 'help' => null, 'col' => 'col-md-6'])
 
 @php($hasError = $errors->has($name))
 
-<div class="field" data-invalid="{{ $hasError ? 'true' : 'false' }}" @if($width) style="flex:1 1 {{ $width }}" @endif>
+<div {{ $attributes->class([$col]) }} data-invalid="{{ $hasError ? 'true' : 'false' }}">
     @if ($label)
-        <label for="{{ $name }}">
+        <label class="form-label" for="{{ $name }}">
             {{ $label }}
-            @if ($required)<span class="req">*</span>@endif
+            @if ($required)<span class="txt-danger">*</span>@endif
         </label>
     @endif
 
     {{ $slot }}
 
     @if ($help && ! $hasError)
-        <span class="sub">{{ $help }}</span>
+        <div class="form-text">{{ $help }}</div>
     @endif
 
-    {{-- Beside its own field, and pointed at by the control's aria-describedby. --}}
     @error($name)
-        <span class="err" id="{{ $name }}-error" role="alert">{{ $message }}</span>
+        <div class="invalid-feedback d-block" id="{{ $name }}-error" role="alert">{{ $message }}</div>
     @enderror
 </div>

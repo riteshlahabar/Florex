@@ -10,49 +10,49 @@
 
 <tr>
     <td>
-        <a href="{{ route('admin.catalog.products.edit', $row) }}">{{ $row->name }}</a>
+        <a class="f-w-500" href="{{ route('admin.catalog.products.edit', $row) }}">{{ $row->name }}</a>
         @if ($row->is_featured)
-            <span class="pill">Featured</span>
+            <span class="badge badge-light-primary">Featured</span>
         @endif
-        <br><span class="sub mono">{{ $row->slug }}</span>
+        <br><small class="f-light font-monospace">{{ $row->slug }}</small>
     </td>
-    <td class="mono">{{ $row->sku }}</td>
+    <td><code>{{ $row->sku }}</code></td>
     <td>{{ $row->category?->name ?? '—' }}</td>
-    <td style="text-align:right">
+    <td class="text-end">
         @if ($price === null)
             {{-- Unbuyable, and the shop says nothing about it. --}}
-            <span class="pill wait">No live price</span>
+            <span class="badge badge-light-warning">No live price</span>
         @else
             {{ $price->price->format() }}
             @if ($price->hasDiscount())
-                <br><span class="sub">{{ $price->mrp->format() }} &middot; {{ $price->discountPercent }}% off</span>
+                <br><small class="f-light">{{ $price->mrp->format() }} &middot; {{ $price->discountPercent }}% off</small>
             @endif
         @endif
     </td>
-    <td style="text-align:right">
+    <td class="text-end">
         @if ($row->rating_count > 0)
             {{ number_format((float) $row->rating_avg, 1) }}
-            <br><span class="sub">{{ $row->rating_count }} {{ Str::plural('review', $row->rating_count) }}</span>
+            <br><small class="f-light">{{ $row->rating_count }} {{ Str::plural('review', $row->rating_count) }}</small>
         @else
-            <span class="muted">—</span>
+            <span class="f-light">—</span>
         @endif
     </td>
     <td>
-        <span class="pill {{ $row->is_active ? 'on' : 'off' }}">
+        <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">
             {{ $row->is_active ? 'Live' : 'Switched off' }}
         </span>
     </td>
-    <td style="min-width:210px">
-        <a href="{{ route('admin.catalog.products.edit', $row) }}" class="btn">Edit</a>
-        <form method="POST" action="{{ route('admin.catalog.products.toggle', $row) }}" class="inline">
+    <td class="text-nowrap">
+        <a href="{{ route('admin.catalog.products.edit', $row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+        <form method="POST" action="{{ route('admin.catalog.products.toggle', $row) }}" class="d-inline">
             @csrf
-            <button type="submit" class="{{ $row->is_active ? 'no' : 'go' }}">
+            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">
                 {{ $row->is_active ? 'Switch off' : 'Switch on' }}
             </button>
         </form>
-        <form method="POST" action="{{ route('admin.catalog.products.feature', $row) }}" class="inline">
+        <form method="POST" action="{{ route('admin.catalog.products.feature', $row) }}" class="d-inline">
             @csrf
-            <button type="submit">{{ $row->is_featured ? 'Unfeature' : 'Feature' }}</button>
+            <button type="submit" class="btn btn-sm btn-light">{{ $row->is_featured ? 'Unfeature' : 'Feature' }}</button>
         </form>
     </td>
 </tr>

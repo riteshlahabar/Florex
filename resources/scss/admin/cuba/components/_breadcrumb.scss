@@ -1,6 +1,9 @@
 /**=====================
 2.6 Breadcrumb CSS Start
 ==========================**/
+
+@use "../utils/variables" as *;
+
 .breadcrumb-colored {
 	padding: 12px 16px;
 	border-radius: 4px;

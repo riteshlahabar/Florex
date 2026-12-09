@@ -1,7 +1,7 @@
 <tr>
     <td>
-        <a href="{{ route('admin.offers.collections.edit', $row) }}">{{ $row->title }}</a>
-        <br><span class="sub mono">/offers/{{ $row->slug }}</span>
+        <a class="f-w-500" href="{{ route('admin.offers.collections.edit', $row) }}">{{ $row->title }}</a>
+        <br><code class="small">/offers/{{ $row->slug }}</code>
     </td>
     <td>
         {{ match ($row->selection_type->value) {
@@ -15,13 +15,13 @@
         {{ \App\Support\Dates::dateTime($row->starts_at) ?? 'Now' }}
         &ndash; {{ \App\Support\Dates::dateTime($row->ends_at) ?? 'no end' }}
     </td>
-    <td style="text-align:right">{{ $row->sort_order }}</td>
-    <td><span class="pill {{ $row->is_active ? 'on' : 'off' }}">{{ $row->is_active ? 'Live' : 'Switched off' }}</span></td>
-    <td>
-        <a href="{{ route('admin.offers.collections.edit', $row) }}" class="btn">Edit</a>
-        <form method="POST" action="{{ route('admin.offers.collections.toggle', $row) }}" class="inline">
+    <td class="text-end">{{ $row->sort_order }}</td>
+    <td><span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $row->is_active ? 'Live' : 'Switched off' }}</span></td>
+    <td class="text-nowrap">
+        <a href="{{ route('admin.offers.collections.edit', $row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+        <form method="POST" action="{{ route('admin.offers.collections.toggle', $row) }}" class="d-inline">
             @csrf
-            <button type="submit" class="{{ $row->is_active ? 'no' : 'go' }}">{{ $row->is_active ? 'Switch off' : 'Switch on' }}</button>
+            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_active ? 'Switch off' : 'Switch on' }}</button>
         </form>
     </td>
 </tr>

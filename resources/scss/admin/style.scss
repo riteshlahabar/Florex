@@ -1,45 +1,65 @@
 /*
- | FLOREX admin skin - the Cuba template's styles, built through Vite.
+ | FLOREX admin skin - the Cuba template's own SCSS, built through Vite.
  |
- | Taken from `Cuba design/laravel.zip` (starter-kit/public/assets): Bootstrap
- | 5.3 as Cuba ships it precompiled, then Cuba's own variables, mixins, base,
- | the component partials the panel uses, and Cuba's layout partials (page
- | header, sidebar, footer, grid) plus its responsive rules, which style the
- | master layout in components/admin/layout.blade.php. Cuba's 66 demo page
- | partials, its dark/RTL/box themes and the ~1,300 demo images were left out.
+ | Source: `Cuba design/laravel.zip` -> cuba-laravel/public/assets/scss, taken
+ | unchanged except `$primary-color` (utils/_variables.scss) and the
+ | `--theme-default` family (themes/_root.scss), which carry the FLOREX brand
+ | colour in place of Cuba's purple - the same way Cuba's color-1..6 themes work.
  |
- | `_florex.scss` maps the panel's own small class vocabulary (.side, .card,
- | .pill, .btn.go ...) onto Cuba's variables, so the views did not have to be
- | rewritten. Brand colour overrides Cuba's purple.
+ | Only the partials the panel renders are compiled; Cuba's demo-page partials,
+ | dark/RTL/box themes and customizer are left out.
+ |
+ | Views use Cuba's markup and class names directly (page-title, card-header,
+ | form-control, btn btn-primary, table, badge-light-*). `_florex.scss` holds
+ | only the logo sizing and the form-error highlight - no component overrides.
  */
-@use 'sass:color';
+@use 'vendor/bootstrap';
 
-@import 'vendor/bootstrap';
+// base
+@use 'cuba/base/reset';
+@use 'cuba/base/typography';
 
-@import 'cuba/utils/variables';
-$primary-color: #b4245c;
-@import 'cuba/utils/mixin';
+// components
+@use 'cuba/components/alert';
+@use 'cuba/components/avatars';
+@use 'cuba/components/badge';
+@use 'cuba/components/breadcrumb';
+@use 'cuba/components/basic-card';
+@use 'cuba/components/buttons';
+@use 'cuba/components/card';
+@use 'cuba/components/datatable';
+@use 'cuba/components/dropdown';
+@use 'cuba/components/form-input';
+@use 'cuba/components/forms';
+@use 'cuba/components/icons';
+@use 'cuba/components/list';
+@use 'cuba/components/loader';
+@use 'cuba/components/modal';
+@use 'cuba/components/popover';
+@use 'cuba/components/radio';
+@use 'cuba/components/switch';
+@use 'cuba/components/tab';
+@use 'cuba/components/table';
+@use 'cuba/components/toasts';
+@use 'cuba/components/scrollbar';
 
-@import 'cuba/base/reset';
-@import 'cuba/base/typography';
+// pages
+@use 'cuba/pages/helper';
+@use 'cuba/pages/login';
+@use 'cuba/pages/dashboard_default';
+@use 'cuba/pages/page';
 
-@import 'cuba/components/alert';
-@import 'cuba/components/badge';
-@import 'cuba/components/breadcrumb';
-@import 'cuba/components/buttons';
-@import 'cuba/components/card';
-@import 'cuba/components/dropdown';
-@import 'cuba/components/form-input';
-@import 'cuba/components/forms';
-@import 'cuba/components/table';
-@import 'cuba/components/toasts';
-@import 'cuba/components/scrollbar';
+// layout
+@use 'cuba/layout/footer';
+@use 'cuba/layout/grid';
+@use 'cuba/layout/header';
+@use 'cuba/layout/navs';
+@use 'cuba/layout/search';
+@use 'cuba/layout/sidebar';
 
-@import 'cuba/layout/footer';
-@import 'cuba/layout/grid';
-@import 'cuba/layout/header';
-@import 'cuba/layout/sidebar';
-@import 'cuba/themes/update';
-@import 'cuba/themes/responsive';
+// themes
+@use 'cuba/themes/update';
+@use 'cuba/themes/root';
+@use 'cuba/themes/responsive';
 
-@import 'florex';
+@use 'florex';

@@ -1,6 +1,12 @@
 /**=====================
   2.9 Buttons CSS start
 ==========================**/
+
+@use 'sass:list';
+@use 'sass:color';
+@use "../utils/variables" as *;
+@use "../utils/mixin" as *;
+
 .btn-link {
   color: var(--theme-default);
 }
@@ -39,7 +45,7 @@
 .btn-light {
   &:not([disabled]):not(.disabled).active.active {
     color: $theme-body-font-color;
-    background-color: darken($light-color, 2%) !important;
+    background-color: color.adjust($light-color, $lightness: -2%) !important;
   }
 }
 
@@ -52,7 +58,7 @@
 }
 
 .btn-primary-gradien {
-  @include btn-gradien(0%, darken($primary-color, 8%), 60, lighten($primary-color, 8%), 100%, $white);
+  @include btn-gradien(60, color.adjust($primary-color, $lightness: 8%), 0%, color.adjust($primary-color, $lightness: -8%), 100%, $white);
   color: $white;
 
   &:focus,
@@ -60,12 +66,12 @@
   &.active {
     transition: 1.5s;
     background-position: right center;
-    background-image: linear-gradient(to right, lighten($primary-color, 8%), 0%, darken($primary-color, 8%), 100%, $white) !important;
+    background-image: linear-gradient(to right, color.adjust($primary-color, $lightness: 8%), 0%, color.adjust($primary-color, $lightness: -8%), 100%, $white) !important;
   }
 }
 
 .btn-secondary-gradien {
-  @include btn-gradien(60, lighten($secondary-color, 8%), 0%, darken($secondary-color, 8%), 100%, $white);
+  @include btn-gradien(60, color.adjust($secondary-color, $lightness: 8%), 0%, color.adjust($secondary-color, $lightness: -8%), 100%, $white);
 
   &:hover,
   &:focus,
@@ -74,12 +80,12 @@
   &.hover {
     transition: 1.5s;
     background-position: right center;
-    background-image: linear-gradient(to right, lighten($secondary-color, 8%), 0%, darken($secondary-color, 8%), 100%, $white) !important;
+    background-image: linear-gradient(to right, color.adjust($secondary-color, $lightness: 8%), 0%, color.adjust($secondary-color, $lightness: -8%), 100%, $white) !important;
   }
 }
 
 .btn-success-gradien {
-  @include btn-gradien(60, lighten($success-color, 8%), 0%, darken($success-color, 8%), 100%, $white);
+  @include btn-gradien(60, color.adjust($success-color, $lightness: 8%), 0%, color.adjust($success-color, $lightness: -8%), 100%, $white);
 
   &:hover,
   &:focus,
@@ -88,12 +94,12 @@
   &.hover {
     transition: 1.5s;
     background-position: right center;
-    background-image: linear-gradient(to right, lighten($success-color, 8%), 0%, darken($success-color, 8%), 100%, $white) !important;
+    background-image: linear-gradient(to right, color.adjust($success-color, $lightness: 8%), 0%, color.adjust($success-color, $lightness: -8%), 100%, $white) !important;
   }
 }
 
 .btn-danger-gradien {
-  @include btn-gradien(60, lighten($danger-color, 8%), 0%, darken($danger-color, 8%), 100%, $white);
+  @include btn-gradien(60, color.adjust($danger-color, $lightness: 8%), 0%, color.adjust($danger-color, $lightness: -8%), 100%, $white);
 
   &:hover,
   &:focus,
@@ -102,12 +108,12 @@
   &.hover {
     transition: 1.5s;
     background-position: right center;
-    background-image: linear-gradient(to right, lighten($danger-color, 8%), 0%, darken($danger-color, 8%), 100%, $white) !important;
+    background-image: linear-gradient(to right, color.adjust($danger-color, $lightness: 8%), 0%, color.adjust($danger-color, $lightness: -8%), 100%, $white) !important;
   }
 }
 
 .btn-warning-gradien {
-  @include btn-gradien(60, lighten($warning-color, 8%), 0%, darken($warning-color, 8%), 100%, $white);
+  @include btn-gradien(60, color.adjust($warning-color, $lightness: 8%), 0%, color.adjust($warning-color, $lightness: -8%), 100%, $white);
 
   &:hover,
   &:focus,
@@ -116,12 +122,12 @@
   &.hover {
     transition: 1.5s;
     background-position: right center;
-    background-image: linear-gradient(to right, lighten($warning-color, 8%), 0%, darken($warning-color, 8%), 100%, $white) !important;
+    background-image: linear-gradient(to right, color.adjust($warning-color, $lightness: 8%), 0%, color.adjust($warning-color, $lightness: -8%), 100%, $white) !important;
   }
 }
 
 .btn-info-gradien {
-  @include btn-gradien(60, lighten($info-color, 8%), 0%, darken($info-color, 8%), 100%, $white);
+  @include btn-gradien(60, color.adjust($info-color, $lightness: 8%), 0%, color.adjust($info-color, $lightness: -8%), 100%, $white);
 
   &:hover,
   &:focus,
@@ -130,12 +136,12 @@
   &.hover {
     transition: 1.5s;
     background-position: right center;
-    background-image: linear-gradient(to right, lighten($info-color, 8%), 0%, darken($info-color, 8%), 100%, $white) !important;
+    background-image: linear-gradient(to right, color.adjust($info-color, $lightness: 8%), 0%, color.adjust($info-color, $lightness: -8%), 100%, $white) !important;
   }
 }
 
 .btn-light-gradien {
-  @include btn-gradien(60, lighten($light-color, 8%), 0%, darken($light-color, 8%), 100%, $white);
+  @include btn-gradien(60, color.adjust($light-color, $lightness: 8%), 0%, color.adjust($light-color, $lightness: -8%), 100%, $white);
 
   &:hover,
   &:focus,
@@ -144,12 +150,12 @@
   &.hover {
     transition: 1.5s;
     background-position: right center;
-    background-image: linear-gradient(to right, lighten($light-color, 8%), 0%, darken($light-color, 8%), 100%, $white) !important;
+    background-image: linear-gradient(to right, color.adjust($light-color, $lightness: 8%), 0%, color.adjust($light-color, $lightness: -8%), 100%, $white) !important;
   }
 }
 
 .btn-dark-gradien {
-  @include btn-gradien(60, lighten($dark-color, 8%), 0%, darken($dark-color, 8%), 100%, $white);
+  @include btn-gradien(60, color.adjust($dark-color, $lightness: 8%), 0%, color.adjust($dark-color, $lightness: -8%), 100%, $white);
 
   &:hover,
   &:focus,
@@ -158,7 +164,7 @@
   &.hover {
     transition: 1.5s;
     background-position: right center;
-    background-image: linear-gradient(to right, lighten($dark-color, 8%), 0%, darken($dark-color, 8%), 100%, $white) !important;
+    background-image: linear-gradient(to right, color.adjust($dark-color, $lightness: 8%), 0%, color.adjust($dark-color, $lightness: -8%), 100%, $white) !important;
   }
 }
 
@@ -245,13 +251,13 @@ $btn-light-color: $light-primary,
   $light-dark;
 
 @each $var in $btn-light-name {
-  $i: index($btn-light-name, $var);
+  $i: list.index($btn-light-name, $var);
 
   .button-light-#{$var} {
-    background-color: nth($btn-light-color, $i);
+    background-color: list.nth($btn-light-color, $i);
 
     &:hover {
-      background-color: nth($btn-light-color, $i);
+      background-color: list.nth($btn-light-color, $i);
     }
   }
 }
@@ -272,8 +278,8 @@ $btn-color in (primary, $primary-color),
     &:hover,
     &:active,
     &:not([disabled]):not(.disabled):active {
-      background-color: darken($btn-color, 10%);
-      border-color: darken($btn-color, 10%);
+      background-color: color.adjust($btn-color, $lightness: -10%);
+      border-color: color.adjust($btn-color, $lightness: -10%);
     }
   }
 

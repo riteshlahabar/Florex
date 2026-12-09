@@ -1,6 +1,9 @@
 /**=====================
     5.1 Footer CSS Start
 ==========================**/
+
+@use "../utils/variables" as *;
+
 .footer {
   background-color: $footer_bg_color;
   box-shadow: $footer_box_shadow;

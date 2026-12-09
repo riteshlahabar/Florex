@@ -1,62 +1,87 @@
-<x-admin.layout :title="'Customer '.($customer->name ?: $customer->email)">
-    <p class="sub"><a href="{{ route('admin.customers.index') }}">&larr; All customers</a></p>
+@php($customerName = $customer->name ?: 'No name yet')
 
-    <h1>{{ $customer->name ?: 'No name yet' }}</h1>
-    <p class="sub">
-        <span class="mono">{{ $customer->email }}</span>
-        @if ($customer->phone) &middot; <span class="mono">{{ $customer->phone }}</span> @endif
-        &middot; joined {{ \App\Support\Dates::date($customer->created_at) }}
-        &middot; last sign-in {{ \App\Support\Dates::dateTime($customer->last_login_at) ?? 'never' }}
-        &middot; <span class="pill {{ $customer->is_active ? 'on' : 'off' }}">{{ $customer->is_active ? 'Active' : 'Disabled' }}</span>
-    </p>
+<x-admin.layout :title="'Customer '.($customer->name ?: $customer->email)" :heading="$customerName"
+                :breadcrumbs="['Customers' => null, 'All customers' => route('admin.customers.index'), $customerName => null]">
+    <div class="row">
+        <div class="col-xl-4">
+            <x-admin.card :title="$customerName">
+                <x-slot:sub>
+                    <span class="badge {{ $customer->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $customer->is_active ? 'Active' : 'Disabled' }}</span>
+                </x-slot:sub>
 
-    @if (auth('admin')->user()?->can('customers.manage'))
-        <form method="POST" action="{{ route('admin.customers.toggle', $customer) }}" style="margin-bottom:24px">
-            @csrf
-            @if ($customer->is_active)
-                <button type="submit" class="no">Disable this account</button>
-                <span class="sub">Signs them out everywhere and stops them signing in.</span>
-            @else
-                <button type="submit" class="go">Enable this account</button>
-            @endif
-        </form>
-    @endif
+                <p class="mb-0">
+                    <code>{{ $customer->email }}</code>
+                    @if ($customer->phone) &middot; <code>{{ $customer->phone }}</code> @endif
+                    <br><span class="f-light">
+                        joined {{ \App\Support\Dates::date($customer->created_at) }}
+                        &middot; last sign-in {{ \App\Support\Dates::dateTime($customer->last_login_at) ?? 'never' }}
+                    </span>
+                </p>
 
-    <h2>Orders ({{ $customer->orders_count }})</h2>
-    @if ($customer->orders->isEmpty())
-        <p class="sub">No orders yet.</p>
-    @else
-        <table style="margin-bottom:24px">
-            <thead><tr><th>Order</th><th>Placed</th><th>Delivery</th><th>Status</th><th style="text-align:right">Total</th></tr></thead>
-            <tbody>
-            @foreach ($customer->orders as $order)
-                <tr>
-                    <td><a href="{{ route('admin.orders.show', $order->order_number) }}" class="mono">{{ $order->order_number }}</a></td>
-                    <td>{{ \App\Support\Dates::dateTime($order->placed_at) }}</td>
-                    <td>{{ \App\Support\Dates::date($order->delivery_date) }}</td>
-                    <td>{{ setting('orders.status_label.'.$order->status->value, $order->status->value) }}</td>
-                    <td style="text-align:right">{{ $order->total_paise->format() }}</td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-        @if ($customer->orders_count > $customer->orders->count())
-            <p class="sub">Showing the latest {{ $customer->orders->count() }}. Search the orders list by recipient phone for the rest.</p>
-        @endif
-    @endif
+                @if (auth('admin')->user()?->can('customers.manage'))
+                    <form method="POST" action="{{ route('admin.customers.toggle', $customer) }}" class="mt-4">
+                        @csrf
+                        @if ($customer->is_active)
+                            <button type="submit" class="btn btn-outline-danger">Disable this account</button>
+                            <p class="f-light mt-2 mb-0">Signs them out everywhere and stops them signing in.</p>
+                        @else
+                            <button type="submit" class="btn btn-success">Enable this account</button>
+                        @endif
+                    </form>
+                @endif
+            </x-admin.card>
 
-    <h2>Saved addresses</h2>
-    @forelse ($customer->addresses as $address)
-        <p>
-            <strong>{{ $address->label ?: 'Address' }}</strong>
-            @if ($address->is_default) <span class="pill on">Default</span> @endif<br>
-            {{ $address->recipient_name }}, <span class="mono">{{ $address->recipient_phone }}</span><br>
-            <span class="sub">
-                {{ $address->full_address }}, {{ $address->area }}, {{ $address->pincode }}
-                @if ($address->landmark) &middot; near {{ $address->landmark }} @endif
-            </span>
-        </p>
-    @empty
-        <p class="sub">No saved addresses.</p>
-    @endforelse
+            <x-admin.card title="Saved addresses">
+                @forelse ($customer->addresses as $address)
+                    <p @class(['mb-0' => $loop->last])>
+                        <strong>{{ $address->label ?: 'Address' }}</strong>
+                        @if ($address->is_default) <span class="badge badge-light-success">Default</span> @endif<br>
+                        {{ $address->recipient_name }}, <code>{{ $address->recipient_phone }}</code><br>
+                        <span class="f-light">
+                            {{ $address->full_address }}, {{ $address->area }}, {{ $address->pincode }}
+                            @if ($address->landmark) &middot; near {{ $address->landmark }} @endif
+                        </span>
+                    </p>
+                @empty
+                    <p class="f-light mb-0">No saved addresses.</p>
+                @endforelse
+            </x-admin.card>
+        </div>
+
+        <div class="col-xl-8">
+            <x-admin.card :title="'Orders ('.$customer->orders_count.')'">
+                @if ($customer->orders->isEmpty())
+                    <div class="text-center py-5"><p class="f-light">No orders yet.</p></div>
+                @else
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="bg-primary">
+                                <tr>
+                                    <th scope="col">Order</th>
+                                    <th scope="col">Placed</th>
+                                    <th scope="col">Delivery</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col" class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach ($customer->orders as $order)
+                                <tr>
+                                    <td><a href="{{ route('admin.orders.show', $order->order_number) }}" class="font-monospace">{{ $order->order_number }}</a></td>
+                                    <td>{{ \App\Support\Dates::dateTime($order->placed_at) }}</td>
+                                    <td>{{ \App\Support\Dates::date($order->delivery_date) }}</td>
+                                    <td><span class="badge badge-light-primary">{{ setting('orders.status_label.'.$order->status->value, $order->status->value) }}</span></td>
+                                    <td class="text-end">{{ $order->total_paise->format() }}</td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    @if ($customer->orders_count > $customer->orders->count())
+                        <p class="f-light mt-3 mb-0">Showing the latest {{ $customer->orders->count() }}. Search the orders list by recipient phone for the rest.</p>
+                    @endif
+                @endif
+            </x-admin.card>
+        </div>
+    </div>
 </x-admin.layout>

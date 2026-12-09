@@ -2,6 +2,11 @@
      2.2 Alert CSS start
 ==========================**/
 
+@use 'sass:list';
+@use 'sass:color';
+@use "../utils/variables" as *;
+@use "../utils/mixin" as *;
+
 .notify-alert {
   .close {
     color: $white;
@@ -152,21 +157,21 @@ $light-color,
 $dark-color;
 
 @each $var in $alert-name {
-  $i: index($alert-name, $var);
+  $i: list.index($alert-name, $var);
 
   .alert-#{$var} {
-    background-color: rgba(nth($alert-color, $i), 0.8);
-    border-color: rgba(nth($alert-color, $i), 0.9);
+    background-color: rgba(list.nth($alert-color, $i), 0.8);
+    border-color: rgba(list.nth($alert-color, $i), 0.9);
     color: $white;
 
     .progress {
       height: 5px;
-      background-color: darken(nth($alert-color, $i), 1%);
+      background-color: color.adjust(list.nth($alert-color, $i), $lightness: -1%);
       border-radius: 0;
     }
 
     .progress-bar {
-      background-color: lighten(nth($alert-color, $i), 50%);
+      background-color: color.adjust(list.nth($alert-color, $i), $lightness: 50%);
     }
 
     .btn-close {
@@ -174,7 +179,7 @@ $dark-color;
     }
 
     .alert-link {
-      color: nth($alert-color, $i);
+      color: list.nth($alert-color, $i);
 
       @if($var =="light") {
         color: $dark-color;
@@ -193,17 +198,17 @@ $dark-color;
     }
 
     hr {
-      border-top-color: nth($alert-color, $i);
+      border-top-color: list.nth($alert-color, $i);
     }
 
   }
 
   .border-#{$var} {
-    border-color: nth($alert-color, $i) !important;
+    border-color: list.nth($alert-color, $i) !important;
   }
 
   .alert-bg-#{$var} {
-    background-color: rgba(nth($alert-color, $i), 0.1);
+    background-color: rgba(list.nth($alert-color, $i), 0.1);
   }
 
   // dashboard-7
@@ -212,7 +217,7 @@ $dark-color;
       li {
         .income-dot {
           &.dot-#{$var} {
-            background-color: nth($alert-color, $i);
+            background-color: list.nth($alert-color, $i);
           }
         }
       }
@@ -223,21 +228,21 @@ $dark-color;
   .touchspin-wrapper {
     .btn-touchspin {
       &.touchspin-#{$var} {
-        background-color: nth($alert-color, $i);
-        border: 1px solid nth($alert-color, $i);
+        background-color: list.nth($alert-color, $i);
+        border: 1px solid list.nth($alert-color, $i);
         color: $white;
       }
 
       &.spin-border-#{$var} {
         background-color: unset;
-        border: 1px solid nth($alert-color, $i);
-        color: nth($alert-color, $i);
+        border: 1px solid list.nth($alert-color, $i);
+        color: list.nth($alert-color, $i);
       }
     }
 
     input[type='number'] {
       &.spin-outline-#{$var} {
-        outline: 1px solid nth($alert-color, $i);
+        outline: 1px solid list.nth($alert-color, $i);
         border: none;
         border-radius: 3px;
       }
@@ -248,8 +253,8 @@ $dark-color;
 
     .btn-touchspin {
       &.touchspin-#{$var} {
-        background-color: nth($alert-color, $i);
-        border: 1px solid nth($alert-color, $i);
+        background-color: list.nth($alert-color, $i);
+        border: 1px solid list.nth($alert-color, $i);
         color: $white;
       }
     }
@@ -260,8 +265,8 @@ $dark-color;
     .form-check-input {
       &.switch-#{$var} {
         &:checked {
-          background-color: nth($alert-color, $i);
-          border-color: nth($alert-color, $i);
+          background-color: list.nth($alert-color, $i);
+          border-color: list.nth($alert-color, $i);
         }
       }
 
@@ -274,13 +279,14 @@ $dark-color;
   .payment-second {
     .mega-icons {
       &.stroke-#{$var} {
-        stroke: nth($alert-color, $i);
+        stroke: list.nth($alert-color, $i);
       }
     }
   }
 
   .toast-#{$var} {
-    color: nth($alert-color, $i) !important;
+    color: list.nth($alert-color, $i) !important;
+    background-color: $transparent-color !important;
   }
 
   .list-group-horizontal {
@@ -292,10 +298,10 @@ $dark-color;
     &-xxl {
       .list-group-item {
         &.border-left-#{$var} {
-          border-left: 4px solid nth($alert-color, $i);
+          border-left: 4px solid list.nth($alert-color, $i);
 
           [dir="rtl"] & {
-            border-right: 4px solid nth($alert-color, $i);
+            border-right: 4px solid list.nth($alert-color, $i);
             border-left: unset;
           }
         }
@@ -309,7 +315,7 @@ $dark-color;
       &.radio-light-#{$var} {
         &:focus {
           +.btn {
-            box-shadow: 0 0 0 4px rgba(nth($alert-color, $i), 0.55);
+            box-shadow: 0 0 0 4px rgba(list.nth($alert-color, $i), 0.55);
           }
         }
       }
@@ -323,11 +329,11 @@ $dark-color;
         input[type='radio']:checked {
           &+label {
             &::before {
-              border: 10px solid nth($alert-color, $i);
+              border: 10px solid list.nth($alert-color, $i);
             }
 
             &::after {
-              background-color: nth($alert-color, $i);
+              background-color: list.nth($alert-color, $i);
             }
           }
         }
@@ -341,23 +347,23 @@ $dark-color;
     [type=radio] {
       &.checkbox-#{$var} {
         background-color: unset;
-        border-color: nth($alert-color, $i);
+        border-color: list.nth($alert-color, $i);
         outline: 0;
 
         &:focus,
         &:active,
         &.active,
         &:checked {
-          border-color: nth($alert-color, $i);
+          border-color: list.nth($alert-color, $i);
           outline: 0;
-          background-color: nth($alert-color, $i);
+          background-color: list.nth($alert-color, $i);
         }
       }
     }
 
     .alert-#{$var}.light {
-      background-color: rgba(nth($alert-color, $i), 0.4);
-      border-color: rgba(nth($alert-color, $i), 0.7);
+      background-color: rgba(list.nth($alert-color, $i), 0.4);
+      border-color: rgba(list.nth($alert-color, $i), 0.7);
     }
 
     .alert-#{$var}.dark {
@@ -368,8 +374,8 @@ $dark-color;
 
       .alert-link {
         color: $white;
-        background-color: nth($alert-color, $i);
-        border-color: nth($alert-color, $i);
+        background-color: list.nth($alert-color, $i);
+        border-color: list.nth($alert-color, $i);
         color: $auth-bg-color;
 
         @if($var =="light") {
@@ -381,8 +387,8 @@ $dark-color;
     .alert-#{$var}.outline,
     .alert-#{$var}.outline-2x {
       background-color: $transparent-color;
-      border-color: nth($alert-color, $i);
-      color: nth($alert-color, $i);
+      border-color: list.nth($alert-color, $i);
+      color: list.nth($alert-color, $i);
 
       @if($var =="light") {
         color: $dark-color;
@@ -396,7 +402,7 @@ $dark-color;
     .alert-#{$var}.inverse {
       background-color: transparent;
       padding: 13px 20px 13px 65px;
-      border-color: nth($alert-color, $i);
+      border-color: list.nth($alert-color, $i);
       color: $theme-body-font-color;
 
       &:before {
@@ -406,7 +412,7 @@ $dark-color;
         left: 54px;
         width: 0;
         height: 0;
-        border-left: 7px solid nth($alert-color, $i);
+        border-left: 7px solid list.nth($alert-color, $i);
         border-top: 7px solid transparent;
         border-bottom: 7px solid transparent;
 
@@ -418,7 +424,7 @@ $dark-color;
       i {
         padding: 17px 20px;
         display: inline-block;
-        background-color: nth($alert-color, $i);
+        background-color: list.nth($alert-color, $i);
         color: $white;
         border-radius: 3px 0 0 3px;
         position: absolute;
@@ -488,14 +494,14 @@ $alert-light-color: $light-primary,
   $light-dark;
 
 @each $var in $alert-light-name {
-  $i: index($alert-light-name, $var);
+  $i: list.index($alert-light-name, $var);
 
   .alert-light-#{$var} {
-    background-color: nth($alert-light-color, $i);
+    background-color: list.nth($alert-light-color, $i);
   }
 
   .shadow-#{$var} {
-    box-shadow: 0px 10.511241px 12.408992767333984px 0px nth($alert-light-color, $i);
+    box-shadow: 0px 10.511241px 12.408992767333984px 0px list.nth($alert-light-color, $i);
   }
 }
 

@@ -1,6 +1,9 @@
 /**=====================
 	2.14 Dropdown CSS Start
 ==========================**/
+
+@use "../utils/variables" as *;
+
 .img-cropper {
 	.dropup {
 		.dropdown-toggle {

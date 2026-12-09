@@ -1,6 +1,10 @@
 /**=====================
   2.17 Forms CSS Start
 ==========================**/
+
+@use "../utils/mixin" as *;
+@use "../utils/variables" as *;
+
 .form-label {
   margin-bottom: 4px;
   font-size: 14px;

@@ -3,12 +3,12 @@
     <td>{{ \App\Support\Dates::dateTime($row->placed_at) }}</td>
     <td>
         {{ \App\Support\Dates::date($row->delivery_date) }}<br>
-        <span class="sub">{{ $row->slot?->label }}</span>
+        <small class="f-light">{{ $row->slot?->label }}</small>
     </td>
     <td>
         {{ $row->recipient_name }}<br>
-        <span class="sub">{{ $row->recipient_phone }}</span>
+        <small class="f-light">{{ $row->recipient_phone }}</small>
     </td>
-    <td style="text-align:right">{{ $row->total_paise->format() }}</td>
-    <td>{{ \Florex\Orders\Http\Livewire\Admin\OrdersTable::label($row->status) }}</td>
+    <td class="text-end">{{ $row->total_paise->format() }}</td>
+    <td><span class="badge badge-light-primary">{{ \Florex\Orders\Http\Livewire\Admin\OrdersTable::label($row->status) }}</span></td>
 </tr>

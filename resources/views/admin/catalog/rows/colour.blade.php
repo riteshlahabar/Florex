@@ -12,37 +12,39 @@
         <form method="POST" action="{{ route('admin.catalog.colours.update', $row) }}">
             @csrf
             @method('PATCH')
-            <div class="row">
-                <div class="field">
-                    <label for="name-{{ $row->id }}">Name <span class="req">*</span></label>
-                    <input id="name-{{ $row->id }}" name="name" value="{{ $row->name }}" required>
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label" for="name-{{ $row->id }}">Name <span class="txt-danger">*</span></label>
+                    <input id="name-{{ $row->id }}" class="form-control form-control-sm" name="name" value="{{ $row->name }}" required>
                 </div>
-                <div class="field">
-                    <label for="hex-{{ $row->id }}">Hex <span class="req">*</span></label>
-                    <input id="hex-{{ $row->id }}" name="hex" value="{{ $row->hex }}" required>
+                <div class="col-md-3">
+                    <label class="form-label" for="hex-{{ $row->id }}">Hex <span class="txt-danger">*</span></label>
+                    <input id="hex-{{ $row->id }}" class="form-control form-control-sm" name="hex" value="{{ $row->hex }}" required>
                 </div>
-                <div class="field">
-                    <label for="slug-{{ $row->id }}">Slug</label>
-                    <input id="slug-{{ $row->id }}" name="slug" value="{{ $row->slug }}">
+                <div class="col-md-3">
+                    <label class="form-label" for="slug-{{ $row->id }}">Slug</label>
+                    <input id="slug-{{ $row->id }}" class="form-control form-control-sm" name="slug" value="{{ $row->slug }}">
                 </div>
-                <div class="field" style="flex:0 1 90px">
-                    <label for="order-{{ $row->id }}">Order</label>
-                    <input id="order-{{ $row->id }}" name="sort_order" value="{{ $row->sort_order }}" inputmode="numeric">
+                <div class="col-md-1">
+                    <label class="form-label" for="order-{{ $row->id }}">Order</label>
+                    <input id="order-{{ $row->id }}" class="form-control form-control-sm" name="sort_order" value="{{ $row->sort_order }}" inputmode="numeric">
+                </div>
+                <div class="col-md-2 text-nowrap">
+                    <span class="d-inline-block rounded border align-middle me-1" style="width:14px;height:14px;background:{{ $row->hex }}"></span>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
                 </div>
             </div>
-            <span class="swatch" style="background:{{ $row->hex }}"></span>
-            <button type="submit">Save</button>
         </form>
     </td>
     <td>
-        <span class="pill {{ $row->is_active ? 'on' : 'off' }}">
+        <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">
             {{ $row->is_active ? 'On the filter' : 'Switched off' }}
         </span>
     </td>
-    <td>
-        <form method="POST" action="{{ route('admin.catalog.colours.toggle', $row) }}" class="inline">
+    <td class="text-nowrap">
+        <form method="POST" action="{{ route('admin.catalog.colours.toggle', $row) }}" class="d-inline">
             @csrf
-            <button type="submit" class="{{ $row->is_active ? 'no' : 'go' }}">
+            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">
                 {{ $row->is_active ? 'Switch off' : 'Switch on' }}
             </button>
         </form>

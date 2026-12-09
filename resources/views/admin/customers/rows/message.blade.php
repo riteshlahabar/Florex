@@ -1,17 +1,17 @@
 <tr>
     <td>{{ \App\Support\Dates::dateTime($row->created_at) }}</td>
     <td>
-        <a href="{{ route('admin.customers.messages.show', $row) }}">{{ $row->name }}</a><br>
-        <span class="sub mono">{{ $row->contact }}</span>
+        <a class="f-w-500" href="{{ route('admin.customers.messages.show', $row) }}">{{ $row->name }}</a><br>
+        <small class="f-light font-monospace">{{ $row->contact }}</small>
     </td>
     <td>
         {{ $row->topic }}
-        @if ($row->order_number)<br><span class="sub mono">{{ $row->order_number }}</span>@endif
+        @if ($row->order_number)<br><small class="f-light font-monospace">{{ $row->order_number }}</small>@endif
     </td>
     <td>{{ \Illuminate\Support\Str::limit($row->message, 90) }}</td>
     <td>
-        <span class="pill {{ $row->status === \Florex\Content\Enums\ContactSubmissionStatus::Closed ? 'off' : 'on' }}">{{ $row->status->label() }}</span>
-        @if ($row->handler)<br><span class="sub">{{ $row->handler->name }}</span>@endif
+        <span class="badge {{ $row->status === \Florex\Content\Enums\ContactSubmissionStatus::Closed ? 'badge-light-secondary' : 'badge-light-success' }}">{{ $row->status->label() }}</span>
+        @if ($row->handler)<br><small class="f-light">{{ $row->handler->name }}</small>@endif
     </td>
-    <td><a href="{{ route('admin.customers.messages.show', $row) }}" class="btn">Open</a></td>
+    <td class="text-nowrap"><a href="{{ route('admin.customers.messages.show', $row) }}" class="btn btn-sm btn-outline-primary">Open</a></td>
 </tr>

@@ -2,6 +2,9 @@
     2.4 Badge CSS start
 ==========================**/
 
+@use "../utils/mixin" as *;
+@use "../utils/variables" as *;
+
 .badge-spacing {
   display: flex;
   flex-wrap: wrap;

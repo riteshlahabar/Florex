@@ -4,6 +4,8 @@
 
 // ****************** Pixelstrap useable mixins start  *************************
 
+@use "../utils/variables" as *;
+
 @mixin pixelstrap-size($width, $height) {
     width: $width;
     height: $height;

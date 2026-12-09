@@ -1,118 +1,120 @@
 {{--
-    The one table on the panel.
+    The one table on the panel, in Cuba's markup: a card holding a filter row of
+    `form-control` / `form-select` inputs, a `table-responsive` Bootstrap table
+    with a highlighted `bg-primary` header, and Cuba's `pagination-primary`.
 
-    Every list screen renders through here, which is what makes the standard in
-    docs/05-admin/tables.md true rather than aspirational: the highlighted
-    header, the server-side pager, the sort arrows, the export buttons and the
-    real empty state are written once. A screen declares its columns and a row
-    partial and gets all of it.
+    Every list screen renders through here: the highlighted header, the
+    server-side pager, the sort arrows, the export buttons and the real empty
+    state are written once. A screen declares its columns and a row partial.
 
     Handed by App\Support\Admin\DataTable: $rows (a paginator), $columns,
     $rowView, $tableQuery, $filterOptions, $emptyMessage, $searchPlaceholder,
     $sortKey, $formats.
 --}}
-<div>
-    <div class="bar">
-        <div class="grow">
-            <label for="table-search">{{ $searchPlaceholder }}</label>
-            {{-- Debounced: a keystroke per request would issue one query per letter typed. --}}
-            <input
-                id="table-search"
-                type="search"
-                wire:model.live.debounce.400ms="search"
-                placeholder="{{ $searchPlaceholder }}"
-                autocomplete="off"
-            >
-        </div>
+<div class="card">
+    <div class="card-body">
+        <div class="row g-3 align-items-end mb-4">
+            <div class="col-lg col-md-12">
+                <label class="form-label" for="table-search">{{ $searchPlaceholder }}</label>
+                {{-- Debounced: a keystroke per request would issue one query per letter typed. --}}
+                <input
+                    id="table-search"
+                    class="form-control"
+                    type="search"
+                    wire:model.live.debounce.400ms="search"
+                    placeholder="{{ $searchPlaceholder }}"
+                    autocomplete="off"
+                >
+            </div>
 
-        @foreach ($filterOptions as $key => $filter)
-            <div class="field" style="flex:0 1 180px">
-                <label for="filter-{{ $key }}">{{ $filter['label'] }}</label>
-                <select id="filter-{{ $key }}" wire:model.live="filters.{{ $key }}">
-                    {{-- "Any" is the empty string, which TableQuery reads as no choice made. --}}
-                    <option value="">Any</option>
-                    @foreach ($filter['options'] as $value => $label)
-                        <option value="{{ $value }}">{{ $label }}</option>
+            @foreach ($filterOptions as $key => $filter)
+                <div class="col-lg-2 col-md-4 col-sm-6">
+                    <label class="form-label" for="filter-{{ $key }}">{{ $filter['label'] }}</label>
+                    <select id="filter-{{ $key }}" class="form-select" wire:model.live="filters.{{ $key }}">
+                        {{-- "Any" is the empty string, which TableQuery reads as no choice made. --}}
+                        <option value="">Any</option>
+                        @foreach ($filter['options'] as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endforeach
+
+            <div class="col-lg-1 col-md-3 col-sm-4">
+                <label class="form-label" for="table-per">Per page</label>
+                <select id="table-per" class="form-select" wire:model.live="perPage">
+                    @foreach (\App\Support\Admin\DataTable::PER_PAGE_CHOICES as $choice)
+                        <option value="{{ $choice }}">{{ $choice }}</option>
                     @endforeach
                 </select>
             </div>
-        @endforeach
 
-        <div class="field" style="flex:0 1 92px">
-            <label for="table-per">Per page</label>
-            <select id="table-per" wire:model.live="perPage">
-                @foreach (\App\Support\Admin\DataTable::PER_PAGE_CHOICES as $choice)
-                    <option value="{{ $choice }}">{{ $choice }}</option>
-                @endforeach
-            </select>
-        </div>
-
-        {{--
-            Export is required on every list screen, and it exports what is on
-            screen: the same filters, not the same page.
-        --}}
-        <div class="field right" style="flex:0 0 auto">
-            <label>Export</label>
-            @foreach ($formats as $format)
-                <button type="button" wire:click="export('{{ $format->value }}')" wire:loading.attr="disabled">
-                    {{ $format->label() }}
-                </button>
-            @endforeach
-        </div>
-    </div>
-
-    @if ($rows->total() === 0)
-        <div class="empty">
-            @if ($tableQuery->isUnfiltered())
-                {{-- Nothing here at all: say what the screen is for. --}}
-                <p>{{ $emptyMessage }}</p>
-            @else
-                {{--
-                    A filtered miss is a different screen from an empty one.
-                    Telling someone who has just searched "add your first
-                    product" sends them to create a duplicate of one that is
-                    already there under another name.
-                --}}
-                <p>Nothing matches that search or filter.</p>
-                <button type="button" wire:click="$set('search', ''); $set('filters', {})">Clear the filters</button>
-            @endif
-        </div>
-    @else
-        <div class="scroll">
-            <table>
-                <thead>
-                    <tr>
-                        @foreach ($columns as $column)
-                            <th @if($column->numeric) style="text-align:right" @endif>
-                                @if ($column->isSortable())
-                                    <a
-                                        href="#"
-                                        wire:click.prevent="sortBy('{{ $column->key }}')"
-                                        aria-sort="{{ $sortKey === $column->key ? ($tableQuery->sortDirection === 'asc' ? 'ascending' : 'descending') : 'none' }}"
-                                    >
-                                        {{ $column->label }}
-                                        @if ($sortKey === $column->key)
-                                            <span class="dir">{{ $tableQuery->sortDirection === 'asc' ? '▲' : '▼' }}</span>
-                                        @endif
-                                    </a>
-                                @else
-                                    {{ $column->label }}
-                                @endif
-                            </th>
-                        @endforeach
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($rows as $row)
-                        @include($rowView, ['row' => $row, 'columns' => $columns])
+            {{-- Export is required on every list screen: the same filters, not the same page. --}}
+            <div class="col-auto ms-auto">
+                <label class="form-label d-block">Export</label>
+                <div class="btn-group" role="group" aria-label="Export">
+                    @foreach ($formats as $format)
+                        <button type="button" class="btn btn-outline-primary" wire:click="export('{{ $format->value }}')" wire:loading.attr="disabled">
+                            {{ $format->label() }}
+                        </button>
                     @endforeach
-                </tbody>
-            </table>
+                </div>
+            </div>
         </div>
 
-        <div style="margin-top:14px">
+        @if ($rows->total() === 0)
+            <div class="text-center py-5">
+                @if ($tableQuery->isUnfiltered())
+                    {{-- Nothing here at all: say what the screen is for. --}}
+                    <p class="f-light mb-0">{{ $emptyMessage }}</p>
+                @else
+                    {{--
+                        A filtered miss is a different screen from an empty one:
+                        "add your first product" would send someone to create a
+                        duplicate of one already there under another name.
+                    --}}
+                    <p class="f-light">Nothing matches that search or filter.</p>
+                    <button type="button" class="btn btn-light" wire:click="$set('search', ''); $set('filters', {})">Clear the filters</button>
+                @endif
+            </div>
+        @else
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="bg-primary">
+                        <tr>
+                            @foreach ($columns as $column)
+                                <th scope="col" @class(['text-end' => $column->numeric])>
+                                    @if ($column->isSortable())
+                                        <a
+                                            href="#"
+                                            class="text-white"
+                                            wire:click.prevent="sortBy('{{ $column->key }}')"
+                                            aria-sort="{{ $sortKey === $column->key ? ($tableQuery->sortDirection === 'asc' ? 'ascending' : 'descending') : 'none' }}"
+                                        >
+                                            {{ $column->label }}
+                                            @if ($sortKey === $column->key)
+                                                <span class="dir">{{ $tableQuery->sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                                            @endif
+                                        </a>
+                                    @else
+                                        {{ $column->label }}
+                                    @endif
+                                </th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($rows as $row)
+                            @include($rowView, ['row' => $row, 'columns' => $columns])
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
             {{-- Server-side always. $rows is a paginator, never a sliced collection. --}}
-            {{ $rows->links() }}
-        </div>
-    @endif
+            <div class="pagination-primary mt-4">
+                {{ $rows->links('livewire::bootstrap') }}
+            </div>
+        @endif
+    </div>
 </div>

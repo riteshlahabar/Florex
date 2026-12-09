@@ -1,6 +1,9 @@
 /**=====================
   5.2 Grid CSS Start
 ==========================**/
+
+@use "../utils/variables" as *;
+
 .grid-showcase {
   margin-bottom: -10px;
 

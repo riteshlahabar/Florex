@@ -25,11 +25,20 @@ header, sidebar, footer and scripts. The sidebar is 712 lines of demo menu.
 
 | Taken | Where it lives | Left behind |
 |---|---|---|
-| Layout markup from `layouts/simple/*` | `resources/views/admin/layout.blade.php`, `components/admin/header` and `sidebar` | 39 demo `admin/` views |
-| SCSS: Bootstrap 5.3, variables, mixins, base, components, layout (header, sidebar, footer, grid), themes (update, responsive) | `resources/scss/admin/` | 66 demo page partials, the switch partial |
+| Layout markup from `layouts/simple/*` (loader, page-wrapper, header, sidebar, `page-title` + breadcrumb, footer) | `resources/views/components/admin/layout`, `header`, `sidebar` | 39 demo `admin/` views |
+| Page markup: Cuba cards (`card-header` h5 + `f-m-light`, `card-body`), `form-control` / `form-select` / `form-check form-switch`, `btn btn-*`, `table table-hover` with `thead.bg-primary`, `badge badge-light-*`, `alert alert-light-*`, `pagination-primary`, `widget-1` stat cards, `login-card` sign-in | every view under `resources/views/admin/` plus `components/admin/card`, `field`, `widget`, `messages`, `import-form` | |
+| SCSS from the **full** kit (`cuba-laravel/public/assets/scss`, `@use` modules): base, utils, the components, pages `helper` / `login` / `dashboard_default` / `page`, layout, themes `update` / `responsive`, and the `:root` custom properties | `resources/scss/admin/cuba/` | demo page partials, dark / RTL / box / customizer themes |
+| Images the compiled partials need (`login_bg.jpg`, `widget-bg.png`) | `resources/scss/admin/cuba/images/` | 1,300+ demo images |
 | JS: jQuery, Bootstrap bundle, feather, simplebar, config, sidebar-menu, script | `public/admin/cuba/js/` | every other plugin |
-| SVG icon sprite | `public/admin/cuba/svg/icon-sprite.svg` | 1,311 demo images, `pug/` sources |
+| SVG icon sprite | `public/admin/cuba/svg/icon-sprite.svg` | `pug/` sources |
 
+Cuba's SCSS is unchanged except: `$primary-color` in `utils/_variables.scss` and the
+`--theme-default` family in `themes/_root.scss` carry the FLOREX brand colour (the way Cuba's
+own `color-1..6` themes recolour it); two invalid rules that break the minifier were removed
+(a `::selection` nested under `:after` in `_switch.scss`, a `var(var(..))` tagify variable).
+
+`_florex.scss` restyles no Cuba component - only logo sizing, the header initials avatar,
+the `aria-invalid` error border and the scroll-to-first-error highlight.
 Of 3,538 asset files, a small fraction is needed. Pruning is deliberate - carrying 145 MB
 of demo assets into the repository would be careless.
 
@@ -53,7 +62,7 @@ Tables use **Livewire** instead. See [tables.md](tables.md) and
 
 Cuba expects `@vite(['public/assets/scss/style.scss'])`. The SCSS lives in
 `resources/scss/admin/` and `style.scss` is a second entry in `vite.config.js`, compiled
-by the `sass` dev package. `_florex.scss` maps FLOREX's brand colour onto Cuba's palette.
+by the `sass` dev package. Views use Cuba class names directly; `_florex.scss` adds only FLOREX specifics.
 
 Storefront and admin bundles stay **separate** - the admin loads Bootstrap, the storefront
 loads the FLOREX stylesheet, and neither loads the other.

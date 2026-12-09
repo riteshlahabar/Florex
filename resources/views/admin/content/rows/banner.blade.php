@@ -1,14 +1,19 @@
 <tr>
-    <td><img src="{{ asset($row->image) }}" alt="" style="width:120px;height:48px;object-fit:cover;border:1px solid var(--line)"></td>
-    <td><a href="{{ route('admin.content.banners.edit', $row) }}">{{ $row->title }}</a>@if ($row->subtitle)<br><span class="sub">{{ $row->subtitle }}</span>@endif</td>
-    <td>{{ \App\Support\Dates::dateTime($row->starts_at) ?? 'Now' }} &ndash; {{ \App\Support\Dates::dateTime($row->ends_at) ?? 'no end' }}</td>
-    <td style="text-align:right">{{ $row->sort_order }}</td>
-    <td><span class="pill {{ $row->is_active ? 'on' : 'off' }}">{{ $row->is_active ? 'On' : 'Off' }}</span></td>
+    <td><img src="{{ asset($row->image) }}" alt="" width="120" height="48" class="rounded border object-fit-cover"></td>
     <td>
-        <a href="{{ route('admin.content.banners.edit', $row) }}" class="btn">Edit</a>
-        <form method="POST" action="{{ route('admin.content.banners.toggle', $row) }}" class="inline">
+        <a class="f-w-500" href="{{ route('admin.content.banners.edit', $row) }}">{{ $row->title }}</a>
+        @if ($row->subtitle)<br><small class="f-light">{{ $row->subtitle }}</small>@endif
+    </td>
+    <td>{{ \App\Support\Dates::dateTime($row->starts_at) ?? 'Now' }} &ndash; {{ \App\Support\Dates::dateTime($row->ends_at) ?? 'no end' }}</td>
+    <td class="text-end">{{ $row->sort_order }}</td>
+    <td>
+        <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $row->is_active ? 'On' : 'Off' }}</span>
+    </td>
+    <td class="text-nowrap">
+        <a href="{{ route('admin.content.banners.edit', $row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+        <form method="POST" action="{{ route('admin.content.banners.toggle', $row) }}" class="d-inline">
             @csrf
-            <button type="submit" class="{{ $row->is_active ? 'no' : 'go' }}">{{ $row->is_active ? 'Switch off' : 'Switch on' }}</button>
+            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_active ? 'Switch off' : 'Switch on' }}</button>
         </form>
     </td>
 </tr>

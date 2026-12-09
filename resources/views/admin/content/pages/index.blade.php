@@ -1,8 +1,9 @@
-<x-admin.layout title="Pages">
-    <h1>Pages</h1>
-    <p class="sub">Information pages such as About, Delivery and Policies. Each is published at its own address.</p>
-
-    <p><a href="{{ route('admin.content.pages.create') }}" class="btn brand">Add a page</a></p>
+<x-admin.layout title="Pages" :breadcrumbs="['Content' => null, 'Pages' => null]">
+    <x-admin.card title="Pages" sub="Information pages such as About, Delivery and Policies. Each is published at its own address.">
+        <x-slot:actions>
+            <a href="{{ route('admin.content.pages.create') }}" class="btn btn-primary"><i data-feather="plus"></i> Add a page</a>
+        </x-slot:actions>
+    </x-admin.card>
 
     <x-admin.import-form
         :action="route('admin.content.pages.import')"

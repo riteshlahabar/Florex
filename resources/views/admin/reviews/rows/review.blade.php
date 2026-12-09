@@ -4,21 +4,21 @@
 @endphp
 <tr>
     <td>{{ $row->product?->name }}</td>
-    <td style="text-align:right">{{ $row->rating }} / 5</td>
-    <td style="max-width:420px">{{ $row->body ?: '—' }}</td>
+    <td class="text-end text-nowrap">{{ $row->rating }} / 5</td>
+    <td class="text-break">{{ $row->body ?: '—' }}</td>
     <td>
         {{ $row->user?->name ?: 'FLOREX customer' }}<br>
-        <span class="sub">{{ $row->is_verified ? 'Verified purchase' : 'Not a verified purchase' }}</span>
+        <small class="f-light">{{ $row->is_verified ? 'Verified purchase' : 'Not a verified purchase' }}</small>
     </td>
     <td>{{ \App\Support\Dates::date($row->created_at) }}</td>
-    <td style="min-width:200px">
+    <td class="text-nowrap">
         @unless ($pending)
-            <span class="pill {{ $approved ? 'on' : 'off' }}">{{ $approved ? 'Published' : 'Turned down' }}</span><br>
+            <span class="badge mb-1 {{ $approved ? 'badge-light-success' : 'badge-light-danger' }}">{{ $approved ? 'Published' : 'Turned down' }}</span><br>
         @endunless
         @unless ($approved)
-            <form method="POST" action="{{ route('admin.reviews.approve', $row) }}" class="inline">
+            <form method="POST" action="{{ route('admin.reviews.approve', $row) }}" class="d-inline">
                 @csrf
-                <button type="submit" class="go">Publish</button>
+                <button type="submit" class="btn btn-sm btn-success">Publish</button>
             </form>
         @endunless
         {{--
@@ -27,9 +27,9 @@
             would hand them an unlimited retry.
         --}}
         @if ($pending || $approved)
-            <form method="POST" action="{{ route('admin.reviews.reject', $row) }}" class="inline">
+            <form method="POST" action="{{ route('admin.reviews.reject', $row) }}" class="d-inline">
                 @csrf
-                <button type="submit" class="no">Turn down</button>
+                <button type="submit" class="btn btn-sm btn-outline-danger">Turn down</button>
             </form>
         @endif
     </td>

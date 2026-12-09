@@ -16,13 +16,13 @@
          | puts in this corner is left out.
          --}}
         <div class="logo-wrapper">
-            <a href="{{ route('admin.dashboard') }}" class="florex-brand">
-                <img src="{{ asset(setting('brand.logo') ?: 'images/florex/florex-logo.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
+            <a href="{{ route('admin.dashboard') }}">
+                <img class="img-fluid" src="{{ asset(setting('brand.logo') ?: 'images/florex/florex-logo.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
             </a>
             <div class="back-btn"><i data-feather="chevron-left"></i></div>
         </div>
         <div class="logo-icon-wrapper">
-            <a href="{{ route('admin.dashboard') }}" class="florex-brand-icon">
+            <a href="{{ route('admin.dashboard') }}">
                 <img src="{{ asset('images/florex/florex-mark.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
             </a>
         </div>
@@ -42,15 +42,18 @@
 
                         @foreach ($section->items as $item)
                             <li class="sidebar-list">
+                                {{--
+                                 | Only when there is something to act on: a permanent 0 trains staff to ignore it.
+                                 | Placed before the link, as Cuba's own sidebar does, so its absolute position applies.
+                                 --}}
+                                @if ($item->showsBadge())
+                                    <label class="badge badge-light-primary">{{ $item->badge }}</label>
+                                @endif
                                 <a @class(['sidebar-link', 'sidebar-title', 'link-nav', 'active' => $item->isActive])
                                     href="{{ $item->url }}" @if ($item->isActive) aria-current="page" @endif>
                                     <svg class="stroke-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#stroke-'.$item->icon) }}"></use></svg>
                                     <svg class="fill-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#fill-'.$item->icon) }}"></use></svg>
                                     <span>{{ $item->label }}</span>
-                                    {{-- Only when there is something to act on: a permanent 0 trains staff to ignore it. --}}
-                                    @if ($item->showsBadge())
-                                        <label class="badge badge-light-primary">{{ $item->badge }}</label>
-                                    @endif
                                 </a>
                             </li>
                         @endforeach

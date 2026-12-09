@@ -1,6 +1,9 @@
 /**=====================
     2.35 Scrollbar CSS Start
 ==========================**/
+
+@use "../utils/variables" as *;
+
 [data-simplebar] {
     position: unset;
 }

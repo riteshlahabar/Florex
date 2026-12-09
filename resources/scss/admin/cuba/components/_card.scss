@@ -1,6 +1,10 @@
 /**=====================
     2.10 Card CSS Start
 ==========================**/
+
+@use "../utils/mixin" as *;
+@use "../utils/variables" as *;
+
 //Card css
 .card {
   margin-bottom: $card-margin-bottom;

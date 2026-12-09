@@ -16,7 +16,7 @@ Last updated: **08-12-2026**
 | 1 | Schema + domain Actions | `[x]` completed — suite green, 871 tests across all phases |
 | 2 | API v1 | `[~]` 56 endpoints live — auth is now an emailed one-time code (D4 revised 08-12-2026); only Razorpay left, blocked on client keys |
 | 3 | Storefront Blade | `[~]` every page on the FLOREX prototype markup; 4 of 6 Livewire components live; ordering waits on Razorpay |
-| 4 | Cuba admin | `[x]` every screen live with import/export, on Cuba's own layout, sidebar and SCSS |
+| 4 | Cuba admin | `[x]` every screen live with import/export; **all 59 screens converted to full Cuba markup** + rich dashboard (08-12-2026) |
 | 5 | Notifications | `[~]` all four channels, 7 API endpoints and the day-before reminder live; **5 of 6 admin alerts wired** (08-12-2026), only `payment.received` left, blocked on Razorpay |
 
 ---
@@ -902,6 +902,19 @@ away. Written up at the foot of the chrome section in
   class of bug; only asserting non-empty against real seeded data catches it.
 
 ## Phase 4 — Cuba admin
+
+### Full Cuba design conversion — 08-12-2026 `[x]` completed
+
+- [x] SCSS rebuilt from the **full** Cuba kit (`Cuba design/laravel.zip` -> `cuba-laravel/public/assets/scss`, `@use` modules) in `resources/scss/admin/cuba/`; brand colour via `$primary-color` + `themes/_root.scss`; two invalid Cuba rules removed so the minifier passes
+- [x] `_florex.scss` no longer overrides any Cuba component (old `.card/.row/.btn/.badge/table/input` overrides deleted)
+- [x] Layout: Cuba loader, Rubik/Roboto fonts, `page-title` + breadcrumb on every page (`breadcrumbs` prop), Cuba footer; sidebar badge placed as in Cuba
+- [x] Shared components: `card`, `field` (form-label / form-control / invalid-feedback), `widget` (Cuba `widget-1`), `messages` (alert-light-*), `import-form` (Bootstrap collapse); list table shell = `table table-hover` + `thead.bg-primary` + `pagination-primary`
+- [x] Sign-in page = Cuba `login-card`
+- [x] All module views converted: catalogue, content, delivery, promotions, customers, orders, reviews (badge-light-*, btn btn-*, form-switch, cards)
+- [x] Dashboard redesigned: welcome banner, quick actions (ability-gated), 5 stat widgets, 3 delivery-day cards with capacity bars (`admin/dashboard/*` partials)
+- [x] Admin suite green: 212 tests
+- [ ] Visual check of every screen with a real admin login (dashboard checked via a test-rendered preview only)
+- [ ] Sidebar "Confirmation queue" badge still overlaps the label in the compact sidebar - check in browser
 
 - [x] Cuba skin (05-12-2026, owner approved adding `sass`): `resources/scss/admin/style.scss`
       is a second Vite entry. Taken from `Cuba design/laravel.zip`: Cuba's precompiled

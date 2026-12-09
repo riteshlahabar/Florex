@@ -1,6 +1,9 @@
 /**=====================
     1.2 Typography CSS start
 ==========================**/
+@use 'sass:color';
+@use "../utils/variables" as *;
+
 //Custom css Start
 body {
     font-size: $body-font-size;
@@ -251,7 +254,7 @@ pre {
     .owl-dots {
         .owl-dot {
             span {
-                background: lighten($primary-color, 20%);
+                background: color.adjust($primary-color, $lightness: 20%);
             }
 
             &.active,
