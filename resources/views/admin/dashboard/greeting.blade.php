@@ -34,11 +34,11 @@
         <div class="d-flex flex-wrap gap-2 mt-4">
             @isset($awaitingConfirmation)
                 <a href="{{ route('admin.orders.queue') }}" class="btn florex-greeting-btn">
-                    <i data-feather="check-square" class="me-1"></i> Confirmation queue
+                    <i data-feather="check-square"></i> Confirmation queue
                 </a>
             @endisset
             <a href="{{ route('home') }}" target="_blank" rel="noopener" class="btn florex-greeting-btn-outline">
-                <i data-feather="external-link" class="me-1"></i> View storefront
+                <i data-feather="external-link"></i> View storefront
             </a>
         </div>
 

@@ -24,6 +24,22 @@
     font-weight: 600;
 }
 
+// A Feather icon beside a button's label: centred on the text, not on its
+// baseline, and sized to the label rather than Feather's 24px default.
+.btn:has(> svg.feather) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.btn > svg.feather {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+.btn-sm > svg.feather { width: 14px; height: 14px; }
+
 // Sign-out is a POST form inside Cuba's profile dropdown.
 .profile-dropdown form { margin: 0; }
 .profile-dropdown .btn-logout { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; padding: 0; background: none; color: inherit; }

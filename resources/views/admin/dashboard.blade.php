@@ -55,7 +55,7 @@
                 <span class="f-light">Booked against capacity.</span>
             </div>
             <a href="{{ route('admin.delivery.calendar') }}" class="btn btn-outline-primary btn-sm">
-                <i data-feather="calendar" class="me-1" style="width:14px;height:14px"></i> Open the calendar
+                <i data-feather="calendar"></i> Open the calendar
             </a>
         </div>
         <div class="row g-4">

@@ -1410,3 +1410,11 @@ calls `/auth/otp/send` and `/auth/otp/verify`. Nothing is outstanding there.
 
 Any change to a locked decision must be recorded in
 [`00-overview/decisions.md`](00-overview/decisions.md) and reflected in `CLAUDE.md`.
+
+### Follow-up — pinned sign-in code on any server, no email (10-12-2026)
+
+Real email is not set up yet, so `AUTH_TEST_SIGN_IN_CODE=123456` now works in every
+environment except `testing` (staging/live servers included, web and app), and no email
+is sent while it is set. A warning is logged each time it is used outside `local`.
+**Blank `AUTH_TEST_SIGN_IN_CODE` before real customers use the shop** - while set, the
+code signs in as any address.

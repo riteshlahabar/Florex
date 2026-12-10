@@ -10,19 +10,17 @@ use Illuminate\Support\Facades\Log;
 /**
  * Makes the sign-in code a customer is emailed.
  *
- * Normally that is digits from a cryptographic source. A developer machine may
- * instead pin a known code (`AUTH_TEST_SIGN_IN_CODE=123456`) so a tester can
- * sign in without reading the mail log on every attempt.
+ * Normally that is digits from a cryptographic source. While real email is not
+ * set up yet, a fixed code may be pinned instead (`AUTH_TEST_SIGN_IN_CODE=123456`)
+ * so web and app can be signed in to without any mail being sent.
  *
- * Two things keep the pin from becoming a way in:
- *
- * - It is refused outside `local`, whatever the environment file says. The
- *   automated suite runs in `testing` and so always gets real random codes:
+ * - The pin works in every environment except `testing`, a server included.
+ *   It is a key to every account - whoever knows it signs in as any address -
+ *   so it MUST be blanked before real customers use the shop. A warning is
+ *   logged each time it is used outside `local`.
+ * - The automated suite runs in `testing` and always gets real random codes:
  *   a pinned one would make "the previous code stopped working" untestable,
- *   because every code would be the same string. A fixed code is a key to every account - whoever knows it signs in as
- *   any address, an admin's included. The environment is checked here and not
- *   in `config/auth.php` because a config cache built on a developer machine
- *   would otherwise carry the pin into production inside the cached file.
+ *   because every code would be the same string.
  * - It is **not** a verification bypass. The pinned code is hashed, stored and
  *   checked by the same path as a random one, so the attempt cap, the expiry,
  *   the cooldown and single use all still apply.
@@ -35,7 +33,7 @@ final class SignInCodeFactory
 {
     public const CONFIG_KEY = 'auth.test_sign_in_code';
 
-    private const PINNABLE_ENVIRONMENT = 'local';
+    private const UNPINNABLE_ENVIRONMENT = 'testing';
 
     public function __construct(
         private readonly OtpPolicy $policy,
@@ -52,7 +50,7 @@ final class SignInCodeFactory
      */
     public function pinned(): ?string
     {
-        if (! $this->app->environment(self::PINNABLE_ENVIRONMENT)) {
+        if ($this->app->environment(self::UNPINNABLE_ENVIRONMENT)) {
             return null;
         }
 
@@ -71,6 +69,10 @@ final class SignInCodeFactory
             ]);
 
             return null;
+        }
+
+        if (! $this->app->environment('local')) {
+            Log::warning('The pinned sign-in code is in use outside local. Blank AUTH_TEST_SIGN_IN_CODE before going live.');
         }
 
         return $pinned;

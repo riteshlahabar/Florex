@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Customers;
 
+use Florex\Customers\Actions\SendEmailOtpAction;
+use Florex\Customers\Actions\VerifyEmailOtpAction;
 use Florex\Customers\Database\Seeders\OtpSettingsSeeder;
 use Florex\Customers\Support\SignInCodeFactory;
+use Illuminate\Support\Facades\Mail;
 use Tests\Feature\DomainTestCase;
 
 /**
- * The pinned development sign-in code (`AUTH_TEST_SIGN_IN_CODE`).
+ * The pinned testing sign-in code (`AUTH_TEST_SIGN_IN_CODE`).
  *
  * A fixed code is a key to every account, so the tests that matter here are
- * the ones proving where it does *not* work: outside local and testing, and
- * when it is not the length the verify screen asks for.
+ * the ones proving where it does *not* work: in the test suite, and when it
+ * is not the length the verify screen asks for.
  */
 class PinnedSignInCodeTest extends DomainTestCase
 {
@@ -60,16 +63,28 @@ class PinnedSignInCodeTest extends DomainTestCase
         $this->assertNull(app(SignInCodeFactory::class)->pinned());
     }
 
-    public function test_a_pinned_code_is_refused_in_production(): void
+    public function test_a_pinned_code_is_used_on_a_server_too(): void
     {
         config([SignInCodeFactory::CONFIG_KEY => '123456']);
 
         app()->detectEnvironment(fn (): string => 'production');
 
-        $factory = app(SignInCodeFactory::class);
+        $this->assertSame('123456', app(SignInCodeFactory::class)->make());
+    }
 
-        $this->assertNull($factory->pinned());
-        $this->assertNotSame('123456', $factory->make());
+    public function test_no_email_is_sent_and_the_pin_signs_in_while_a_code_is_pinned(): void
+    {
+        $this->onADeveloperMachine();
+        config([SignInCodeFactory::CONFIG_KEY => '123456']);
+        Mail::fake();
+
+        app(SendEmailOtpAction::class)->handle('tester@example.com');
+
+        Mail::assertNothingSent();
+        $this->assertSame(
+            'tester@example.com',
+            app(VerifyEmailOtpAction::class)->handle('tester@example.com', '123456'),
+        );
     }
 
     public function test_a_pin_of_the_wrong_length_is_ignored_rather_than_trusted(): void

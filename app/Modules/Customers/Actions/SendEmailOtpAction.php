@@ -59,7 +59,8 @@ class SendEmailOtpAction
 
         $this->guardCooldown($email);
 
-        $code = $this->codes->make();
+        $pinned = $this->codes->pinned();
+        $code = $pinned ?? $this->codes->make();
 
         $otp = DB::transaction(function () use ($email, $code, $ip) {
             $this->otps->retireOutstanding($email);
@@ -71,6 +72,15 @@ class SendEmailOtpAction
                 ip: $ip,
             );
         });
+
+        /*
+         | A pinned code is already known to the tester and real email may not
+         | be set up yet, so nothing is sent: a missing mailbox cannot block
+         | sign-in.
+         */
+        if ($pinned !== null) {
+            return $this->policy->resendSeconds();
+        }
 
         try {
             $this->deliver($email, $code);
