@@ -1447,3 +1447,6 @@ Admin > Delivery > Service areas: add a city (India Post district), a state or a
 each with its own optional charge; several can be on at once. Most specific rule wins: PIN
 list > city > state > India. New tables `india_pincodes` (19,300 PINs, India Post / GODL) and
 `service_areas`; `IndiaPincodesSeeder`; import/export in CSV/XLSX/XLS. Rule 2 reworded (D4b).
+- **Paused the same day** at the owner's request: only the Nashik PIN list is served. Code kept,
+  commented where wired in (search "SERVICE AREAS PAUSED"); its tests are skipped, plus one test
+  proving an area changes nothing while paused.

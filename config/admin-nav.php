@@ -168,13 +168,14 @@ return [
                 'ability' => AdminAbility::ManageDelivery->value,
                 'active' => ['admin.delivery.pincodes'],
             ],
-            [
-                'label' => 'Service areas',
-                'icon' => 'maps',
-                'route' => 'admin.delivery.areas',
-                'ability' => AdminAbility::ManageDelivery->value,
-                'active' => ['admin.delivery.areas'],
-            ],
+            // SERVICE AREAS PAUSED (10-12-2026) - only the Nashik PIN list is served.
+            // [
+            //     'label' => 'Service areas',
+            //     'icon' => 'maps',
+            //     'route' => 'admin.delivery.areas',
+            //     'ability' => AdminAbility::ManageDelivery->value,
+            //     'active' => ['admin.delivery.areas'],
+            // ],
             [
                 'label' => 'Slots',
                 'icon' => 'progress-delivery',

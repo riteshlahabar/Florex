@@ -24,10 +24,9 @@ them is a bug.
 
 1. **Advance pre-booking only.** No same-day, no instant delivery. Delivery dates must
    respect a configurable minimum lead time and a maximum advance window.
-2. **Area-gated delivery.** Only admin-configured PIN codes and service areas (a city,
-   a state, or all of India) are serviceable; the most specific rule wins (PIN, city,
-   state, India). Checked on the product page *and* re-validated at checkout. Never
-   trust the client.
+2. **PIN-gated delivery.** Only admin-configured Nashik PIN codes are serviceable.
+   Checked on the product page *and* re-validated at checkout. Never trust the client.
+   (City / state / all-India service areas are built but paused - see decision D4b.)
 3. **Prepaid only. No COD.** Razorpay. Payment is verified server-side.
 4. **Date + time slot with capacity.** Slots are admin-defined and can sell out.
    Capacity is enforced with a locked counter row, not an optimistic count.

@@ -7,7 +7,6 @@ namespace Florex\Delivery\Providers;
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Delivery\Http\Livewire\Admin\BlackoutDatesTable;
 use Florex\Delivery\Http\Livewire\Admin\PincodesTable;
-use Florex\Delivery\Http\Livewire\Admin\ServiceAreasTable;
 use Florex\Delivery\Http\Livewire\Admin\SlotsTable;
 use Livewire\Livewire;
 
@@ -20,7 +19,7 @@ class DeliveryServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Livewire::component('admin.delivery.pincodes-table', PincodesTable::class);
-        Livewire::component('admin.delivery.service-areas-table', ServiceAreasTable::class);
+        // SERVICE AREAS PAUSED: Livewire::component('admin.delivery.service-areas-table', \Florex\Delivery\Http\Livewire\Admin\ServiceAreasTable::class);
         Livewire::component('admin.delivery.slots-table', SlotsTable::class);
         Livewire::component('admin.delivery.blackout-dates-table', BlackoutDatesTable::class);
     }

@@ -86,7 +86,13 @@ a code still answers identically for any address (no enumeration). A login for a
 address with no account does not dead-end: after the code is checked the screen asks
 for a name and the same, still-live code creates the account.
 
-## D4b - Delivery areas beyond single PIN codes (10-12-2026)
+## D4b - Delivery areas beyond single PIN codes (10-12-2026) - PAUSED
+
+**Status:** paused the same day at the owner's request. FLOREX delivers only to the Nashik
+PIN list. The code stays in place, commented out where it is wired in (routes, admin nav,
+Livewire registration, CheckServiceabilityAction, DeliverySeeder); search for
+"SERVICE AREAS PAUSED" to switch it back on.
+
 
 **Decided:** the owner asked to deliver by city, by state or all over India, beside the PIN
 list. Admin > Delivery > Service areas manages `service_areas`; several can be active; the
