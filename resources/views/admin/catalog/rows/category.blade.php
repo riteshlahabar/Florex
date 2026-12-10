@@ -16,7 +16,6 @@
             <br><small class="f-light">under {{ $row->parent->name }}</small>
         @endif
     </td>
-    <td><code>{{ $row->slug }}</code></td>
     <td class="text-end">{{ $row->products_count }}</td>
     <td class="text-end">{{ $row->sort_order }}</td>
     <td>

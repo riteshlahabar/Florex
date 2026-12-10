@@ -27,7 +27,6 @@ class CategoriesTable extends DataTable
     {
         return [
             Column::make('name', 'Category')->sortable(),
-            Column::make('slug', 'Slug')->sortable(),
             Column::make('products_count', 'Products')->sortable()->numeric(),
             Column::make('sort_order', 'Order')->sortable()->numeric(),
             Column::make('menu', 'In the menu'),
@@ -71,7 +70,7 @@ class CategoriesTable extends DataTable
 
     protected function searchPlaceholder(): string
     {
-        return 'Search by name or slug';
+        return 'Search by name';
     }
 
     /**

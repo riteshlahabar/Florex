@@ -9,6 +9,7 @@ use Florex\Catalog\Repositories\CategoryRepository;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * A category.
@@ -35,9 +36,16 @@ class CategoryRequest extends FormRequest
     {
         $slug = trim((string) $this->input('slug', ''));
         $name = trim((string) $this->input('name', ''));
+        $category = $this->route('category');
+
+        // The form has no slug field: an edited category keeps its own, so a
+        // rename never breaks a shop link; a new one gets one from its name.
+        if ($slug === '') {
+            $slug = $category instanceof Category ? $category->slug : Str::slug($name);
+        }
 
         $this->merge([
-            'slug' => $slug !== '' ? $slug : Str::slug($name),
+            'slug' => $slug,
             // An empty <select> option is '', which would fail `exists` rather
             // than meaning "top level".
             'parent_id' => $this->input('parent_id') === '' ? null : $this->input('parent_id'),
@@ -76,12 +84,33 @@ class CategoryRequest extends FormRequest
     {
         return [
             'name.required' => 'Please name the category.',
-            'slug.required' => 'Please enter a slug, or a name one can be made from.',
-            'slug.regex' => 'A slug is lowercase letters, numbers and hyphens, e.g. fresh-roses.',
-            'slug.unique' => 'Another category already uses that slug.',
+            'slug.required' => 'Please use a name with English letters or numbers.',
+            'slug.regex' => 'Please use a name with English letters or numbers.',
+            'slug.unique' => 'Another category already has that name.',
             'parent_id.exists' => 'That parent category no longer exists.',
             'parent_id.not_in' => 'A category cannot sit under itself or under one of its own sub-categories.',
             'sort_order.integer' => 'Sort order is a whole number.',
+        ];
+    }
+
+    /**
+     * The slug has no field on the form, so its message is shown on the name
+     * it was made from.
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $errors = $validator->errors();
+
+                foreach ($errors->get('slug') as $message) {
+                    $errors->add('name', $message);
+                }
+
+                $errors->forget('slug');
+            },
         ];
     }
 

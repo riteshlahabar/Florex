@@ -26,12 +26,6 @@
                            aria-describedby="name-error" required>
                 </x-admin.field>
 
-                <x-admin.field name="slug" label="Slug" help="Leave empty to make one from the name.">
-                    <input id="slug" class="form-control" name="slug" value="{{ old('slug', $category?->slug) }}"
-                           aria-invalid="{{ $errors->has('slug') ? 'true' : 'false' }}"
-                           aria-describedby="slug-error">
-                </x-admin.field>
-
                 <x-admin.field name="parent_id" label="Sits under">
                     <select id="parent_id" class="form-select" name="parent_id" aria-describedby="parent_id-error"
                             aria-invalid="{{ $errors->has('parent_id') ? 'true' : 'false' }}">

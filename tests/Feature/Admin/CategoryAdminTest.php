@@ -62,6 +62,19 @@ class CategoryAdminTest extends AdminTestCase
         ));
     }
 
+    public function test_renaming_a_category_keeps_its_slug(): void
+    {
+        $category = Category::factory()->create(['name' => 'Roses', 'slug' => 'roses']);
+
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin')
+            ->patch(route('admin.catalog.categories.update', $category), ['name' => 'Fresh Roses'])
+            ->assertSessionHasNoErrors();
+
+        $category->refresh();
+        $this->assertSame('Fresh Roses', $category->name);
+        $this->assertSame('roses', $category->slug);
+    }
+
     public function test_a_category_cannot_be_parented_to_itself(): void
     {
         $category = Category::factory()->create(['name' => 'Roses']);
@@ -122,7 +135,7 @@ class CategoryAdminTest extends AdminTestCase
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
             ->post(route('admin.catalog.categories.store'), ['name' => 'Roses'])
-            ->assertSessionHasErrors('slug');
+            ->assertSessionHasErrors(['name' => 'Another category already has that name.']);
 
         $this->assertSame(1, Category::query()->count());
     }
