@@ -15,6 +15,7 @@ class HeaderAccountMenuTest extends StorefrontTestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('href="'.route('login').'"', false)
+            ->assertSeeText('Login')
             ->assertDontSee('class="account-menu"', false);
     }
 

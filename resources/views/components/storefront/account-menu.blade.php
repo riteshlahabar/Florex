@@ -15,7 +15,7 @@
 
 @if ($customer === null)
     <a class="head-action" href="{{ route('login') }}">
-        <x-storefront.menu-icon name="user" class="head-icon" />Account
+        <x-storefront.menu-icon name="user" class="head-icon" />Login
     </a>
 @else
     <details class="account-menu">
