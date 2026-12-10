@@ -1,0 +1,81 @@
+{
+  "_fonts-C9MNnjVw.css": {
+    "file": "assets/fonts-C9MNnjVw.css",
+    "src": "_fonts-C9MNnjVw.css"
+  },
+  "_instrument-sans-400-normal-D1W7dsQl.woff": {
+    "file": "assets/instrument-sans-400-normal-D1W7dsQl.woff",
+    "src": "_instrument-sans-400-normal-D1W7dsQl.woff"
+  },
+  "_instrument-sans-400-normal-DRC__1Mx.woff2": {
+    "file": "assets/instrument-sans-400-normal-DRC__1Mx.woff2",
+    "src": "_instrument-sans-400-normal-DRC__1Mx.woff2"
+  },
+  "_instrument-sans-500-normal-Dk9ku72i.woff2": {
+    "file": "assets/instrument-sans-500-normal-Dk9ku72i.woff2",
+    "src": "_instrument-sans-500-normal-Dk9ku72i.woff2"
+  },
+  "_instrument-sans-500-normal-Z6ESRlEs.woff": {
+    "file": "assets/instrument-sans-500-normal-Z6ESRlEs.woff",
+    "src": "_instrument-sans-500-normal-Z6ESRlEs.woff"
+  },
+  "_instrument-sans-600-normal-B7fBEWYG.woff2": {
+    "file": "assets/instrument-sans-600-normal-B7fBEWYG.woff2",
+    "src": "_instrument-sans-600-normal-B7fBEWYG.woff2"
+  },
+  "_instrument-sans-600-normal-B9e8oLYv.woff": {
+    "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
+    "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-DE86Vy8S.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/storefront.css": {
+    "file": "assets/storefront-Br_pjNWX.css",
+    "name": "storefront",
+    "names": [
+      "storefront.css"
+    ],
+    "src": "resources/css/storefront.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-BvRk9kiK.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/storefront.js": {
+    "file": "assets/storefront-DhZulzYb.js",
+    "name": "storefront",
+    "src": "resources/js/storefront.js",
+    "isEntry": true
+  },
+  "resources/scss/admin/cuba/images/dashboard/widget-bg.png": {
+    "file": "assets/widget-bg-DNshFGSM.png",
+    "src": "resources/scss/admin/cuba/images/dashboard/widget-bg.png"
+  },
+  "resources/scss/admin/cuba/images/login/login_bg.jpg": {
+    "file": "assets/login_bg-CVyl50oD.jpg",
+    "src": "resources/scss/admin/cuba/images/login/login_bg.jpg"
+  },
+  "resources/scss/admin/style.scss": {
+    "file": "assets/style-DHxMBxSs.css",
+    "name": "style",
+    "names": [
+      "style.css"
+    ],
+    "src": "resources/scss/admin/style.scss",
+    "isEntry": true,
+    "assets": [
+      "assets/login_bg-CVyl50oD.jpg",
+      "assets/widget-bg-DNshFGSM.png"
+    ]
+  }
+}

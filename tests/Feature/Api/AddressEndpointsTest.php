@@ -31,6 +31,19 @@ class AddressEndpointsTest extends ApiTestCase
         $this->assertDatabaseHas('addresses', ['user_id' => $user->id, 'is_default' => true]);
     }
 
+    public function test_an_address_without_a_label_is_saved_as_home(): void
+    {
+        [$user, $token] = $this->customerWithToken();
+        $payload = $this->payload();
+        unset($payload['label']);
+
+        $this->asCustomer($token, 'POST', 'addresses', $payload)
+            ->assertCreated()
+            ->assertJsonPath('data.label', 'Home');
+
+        $this->assertDatabaseHas('addresses', ['user_id' => $user->id, 'label' => 'Home']);
+    }
+
     public function test_an_unserviceable_pincode_can_still_be_saved(): void
     {
         [, $token] = $this->customerWithToken();

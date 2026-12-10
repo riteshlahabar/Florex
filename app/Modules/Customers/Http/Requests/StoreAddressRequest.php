@@ -69,6 +69,10 @@ class StoreAddressRequest extends FormRequest
         /** @var array<string, mixed> $validated */
         $validated = $this->validated();
 
+        // The label is optional in the app, but the column is required: a
+        // blank one is saved as "Home" rather than failing the insert.
+        $validated['label'] = trim((string) ($validated['label'] ?? '')) ?: 'Home';
+
         return array_intersect_key($validated, array_flip([
             'label', 'recipient_name', 'recipient_phone',
             'pincode', 'area', 'landmark', 'full_address', 'is_default',
