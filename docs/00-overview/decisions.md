@@ -86,6 +86,17 @@ a code still answers identically for any address (no enumeration). A login for a
 address with no account does not dead-end: after the code is checked the screen asks
 for a name and the same, still-live code creates the account.
 
+## D4b - Delivery areas beyond single PIN codes (10-12-2026)
+
+**Decided:** the owner asked to deliver by city, by state or all over India, beside the PIN
+list. Admin > Delivery > Service areas manages `service_areas`; several can be active; the
+most specific rule wins (PIN list, city, state, India). The PIN list is unchanged and keeps
+its own charges. Places come from India Post's directory (`india_pincodes`). Business rule 2
+in CLAUDE.md is reworded from "Nashik PIN codes" to "PIN codes and service areas".
+
+**Rejected:** a third-party PIN lookup API (a network call inside the order transaction,
+and a cost per check) - the directory is 0.5 MB of open data.
+
 ## D5 - Payments: Razorpay
 
 **Decided:** Razorpay for UPI, card and net banking.

@@ -1440,3 +1440,10 @@ code. API `/auth/otp/verify` now requires `mode` (`login`/`signup`); new error
 sign-up. New: `CompleteSignInAction`, `SignInMode`, `AccountNotFoundException`,
 `PendingSignIn`, `RegisterController`, `SignUpRequest`, `storefront/auth/register`.
 Flutter: `/sign-up` route, `SignInScreen(mode:)`, `SignInMode` domain enum.
+
+### Follow-up — service areas: city, state, all India (10-12-2026)
+
+Admin > Delivery > Service areas: add a city (India Post district), a state or all of India,
+each with its own optional charge; several can be on at once. Most specific rule wins: PIN
+list > city > state > India. New tables `india_pincodes` (19,300 PINs, India Post / GODL) and
+`service_areas`; `IndiaPincodesSeeder`; import/export in CSV/XLSX/XLS. Rule 2 reworded (D4b).

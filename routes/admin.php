@@ -16,9 +16,11 @@ use Florex\Catalog\Imports\ColourImporter;
 use Florex\Catalog\Imports\ProductImporter;
 use Florex\Delivery\Http\Controllers\Admin\DeliveryCalendarController;
 use Florex\Delivery\Http\Controllers\Admin\PincodeController;
+use Florex\Delivery\Http\Controllers\Admin\ServiceAreaController;
 use Florex\Delivery\Http\Controllers\Admin\SlotController;
 use Florex\Delivery\Imports\BlackoutDateImporter;
 use Florex\Delivery\Imports\PincodeImporter;
+use Florex\Delivery\Imports\ServiceAreaImporter;
 use Florex\Delivery\Imports\SlotImporter;
 use Florex\Orders\Http\Controllers\Admin\ConfirmationQueueController;
 use Florex\Orders\Http\Controllers\Admin\OrderController;
@@ -191,6 +193,16 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->whereNumber('pincode')->name('pincodes.update');
             Route::post('pincodes/{pincode}/toggle', [PincodeController::class, 'toggle'])
                 ->whereNumber('pincode')->name('pincodes.toggle');
+
+            // Cities, states or all of India - beside the single PIN codes above.
+            Route::get('areas', [ServiceAreaController::class, 'index'])->name('areas');
+            Route::post('areas', [ServiceAreaController::class, 'store'])->name('areas.store');
+            Route::post('areas/import', ImportController::class)
+                ->defaults('importer', ServiceAreaImporter::class)->name('areas.import');
+            Route::patch('areas/{area}', [ServiceAreaController::class, 'update'])
+                ->whereNumber('area')->name('areas.update');
+            Route::post('areas/{area}/toggle', [ServiceAreaController::class, 'toggle'])
+                ->whereNumber('area')->name('areas.toggle');
 
             Route::get('calendar', [DeliveryCalendarController::class, 'calendar'])->name('calendar');
             Route::get('blackouts', [DeliveryCalendarController::class, 'blackouts'])->name('blackouts');

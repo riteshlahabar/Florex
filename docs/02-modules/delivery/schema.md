@@ -56,3 +56,23 @@ Read from `settings`, admin-editable:
 ## Models
 
 `ServicePincode`, `DeliverySlot`, `DeliveryBlackoutDate`, `SlotBooking`.
+
+## `india_pincodes`
+
+`pincode` (primary, 6 chars), `district`, `state`. Every Indian PIN code (19,300) with its
+district and state, from India Post's *All India Pincode Directory* (data.gov.in, Government
+Open Data License - India), reduced to one row per PIN (the district/state most of its post
+offices list). Reference data only - it never makes a PIN serviceable by itself. Loaded by
+`IndiaPincodesSeeder` from `Database/Data/india_pincodes.csv`; skipped under the test suite.
+
+## `service_areas`
+
+`type` (`Enums\ServiceAreaType`: `city`, `state`, `country`), `state` (null for country),
+`district` (city only; an India Post district), `delivery_charge_paise` (nullable - null
+falls back to `delivery.default_charge_paise`), `is_active`.
+
+`CheckServiceabilityAction` resolves a PIN in this order: an active `service_pincodes` row
+(its own area name and charge), else the PIN's city, else its state, else a country row - the
+place coming from `india_pincodes`. A PIN not in the directory can only be served from the
+PIN list. Read live (never cached), like the PIN list, because the order transaction
+re-checks it.

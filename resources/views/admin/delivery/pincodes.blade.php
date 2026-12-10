@@ -1,9 +1,10 @@
 <x-admin.layout title="Serviceable PIN codes" :breadcrumbs="['Delivery' => null, 'PIN codes' => null]">
     <x-admin.card title="Serviceable PIN codes">
         <x-slot:sub>
-            Business rule 2: FLOREX delivers only to the PIN codes on this list. A customer
-            whose PIN is not here, or is switched off, cannot check out at all &mdash; so this
-            list is the delivery footprint.
+            Business rule 2: FLOREX delivers to the PIN codes on this list, plus any city, state or
+            all-India area on the <a href="{{ route('admin.delivery.areas') }}">Service areas</a> screen.
+            A PIN listed here always uses its own area name and charge, even inside a wider area.
+            A customer covered by neither cannot check out.
         </x-slot:sub>
     </x-admin.card>
 

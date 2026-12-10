@@ -31,11 +31,12 @@
 
     <form method="post" action="{{ route('login.resend') }}" class="auth-resend" id="resendForm">
         @csrf
-        <button type="submit" class="auth-link" id="resendButton" @disabled($resendIn > 0)>
-            Send another code
-        </button>
+        <p class="auth-resend-line">
+            Didn't get the code?
+            <button type="submit" class="auth-link" id="resendButton" @disabled($resendIn > 0)>Send another code</button>
+        </p>
         @if ($resendIn > 0)
-            <small class="field-help" id="resendWait">You can ask for another code in {{ $resendIn }} seconds.</small>
+            <small class="auth-resend-wait" id="resendWait">You can ask for another code in {{ $resendIn }} seconds.</small>
         @endif
     </form>
 
