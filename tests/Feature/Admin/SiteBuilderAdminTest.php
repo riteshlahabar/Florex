@@ -7,6 +7,7 @@ namespace Tests\Feature\Admin;
 use Florex\Admin\Enums\AdminRole;
 use Florex\Catalog\Models\Product;
 use Florex\Content\Enums\HomeSectionType;
+use Florex\Content\Enums\MenuIcon;
 use Florex\Content\Enums\MenuLocation;
 use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\HomeSection;
@@ -125,6 +126,23 @@ class SiteBuilderAdminTest extends AdminTestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(['Shop'], app(MenuRepository::class)->byLocation(MenuLocation::Header)->pluck('label')->all());
+    }
+
+    public function test_a_menu_link_icon_is_saved_from_the_fixed_list_and_drawn_in_the_header(): void
+    {
+        $menu = Menu::query()->create(['location' => MenuLocation::Header->value, 'name' => 'Header']);
+        $editor = $this->admin(AdminRole::ContentEditor);
+
+        $this->actingAs($editor, 'admin')
+            ->post(route('admin.content.menus.store'), ['menu_id' => $menu->id, 'label' => 'Shop', 'url' => '/shop', 'icon' => 'rocket'])
+            ->assertSessionHasErrors(['icon' => 'Choose an icon from the list.']);
+
+        $this->actingAs($editor, 'admin')
+            ->post(route('admin.content.menus.store'), ['menu_id' => $menu->id, 'label' => 'Shop', 'url' => '/shop', 'icon' => 'shop', 'is_active' => '1'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(MenuIcon::Shop, MenuItem::query()->sole()->icon);
+        $this->get(route('home'))->assertSee('class="nav-icon"', false);
     }
 
     public function test_a_link_cannot_be_parented_under_another_menus_item(): void

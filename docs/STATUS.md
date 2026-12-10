@@ -1418,3 +1418,10 @@ environment except `testing` (staging/live servers included, web and app), and n
 is sent while it is set. A warning is logged each time it is used outside `local`.
 **Blank `AUTH_TEST_SIGN_IN_CODE` before real customers use the shop** - while set, the
 code signs in as any address.
+
+### Follow-up — header menu spacing and icons (10-12-2026)
+
+Header links now use the prototype `nav-link` class with proper spacing (the prototype's
+override had zeroed the gap). Menu items gained an optional `icon` (`Content\Enums\MenuIcon`),
+picked in Admin > Menus, drawn as a line SVG beside the link and returned by the menus API.
+Migration `add_icon_to_menu_items_table` gives existing header links their icons.

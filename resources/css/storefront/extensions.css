@@ -220,3 +220,11 @@
 .order-status.ended{background:#f5edf1;color:#8b6678}
 @media(max-width:620px){.order-facts{grid-template-columns:1fr}}
 
+
+/* Header navigation: the prototype's override zeroed the gap for its single
+   demo menu; real links need spacing, and an optional icon beside the text. */
+.navbar .nav-row{gap:30px}
+.nav-link{gap:7px}
+.nav-icon{width:17px;height:17px;flex-shrink:0}
+@media(max-width:900px){.navbar .nav-row{gap:22px}}
+@media(max-width:600px){.navbar .nav-row{justify-content:flex-start;gap:20px;padding-left:14px;padding-right:14px}.nav-icon{width:15px;height:15px}}

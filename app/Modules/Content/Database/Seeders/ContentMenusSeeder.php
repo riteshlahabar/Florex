@@ -24,28 +24,30 @@ class ContentMenusSeeder extends Seeder
                 ['name' => $name],
             );
 
-            foreach ($items as $index => [$label, $url]) {
+            foreach ($items as $index => $item) {
+                [$label, $url] = $item;
+
                 $menu->items()->updateOrCreate(
                     ['label' => $label],
-                    ['url' => $url, 'sort_order' => $index, 'is_active' => true],
+                    ['url' => $url, 'icon' => $item[2] ?? null, 'sort_order' => $index, 'is_active' => true],
                 );
             }
         }
     }
 
     /**
-     * @return array<string, array{0: string, 1: array<int, array{0: string, 1: string}>}>
+     * @return array<string, array{0: string, 1: array<int, array<int, string>>}>
      */
     private function menus(): array
     {
         return [
             MenuLocation::Header->value => ['Header navigation', [
-                ['Home', '/'],
-                ['Shop Flowers', '/shop'],
-                ['Categories', '/categories'],
-                ['Offers', '/offers'],
-                ['About FLOREX', '/about'],
-                ['Contact', '/contact'],
+                ['Home', '/', 'home'],
+                ['Shop Flowers', '/shop', 'shop'],
+                ['Categories', '/categories', 'categories'],
+                ['Offers', '/offers', 'offers'],
+                ['About FLOREX', '/about', 'about'],
+                ['Contact', '/contact', 'contact'],
             ]],
             MenuLocation::FooterAccount->value => ['My Account', [
                 ['My Profile', '/account/profile'],

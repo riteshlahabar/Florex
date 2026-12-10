@@ -11,7 +11,10 @@
     <nav class="navbar">
         <div class="container nav-row">
             @foreach ($items as $item)
-                <a href="{{ $item->url }}" @class(['active' => request()->fullUrlIs(url($item->url))])>
+                <a href="{{ $item->url }}" @class(['nav-link', 'active' => request()->fullUrlIs(url($item->url))])>
+                    @if ($item->icon !== null)
+                        <x-storefront.menu-icon :name="$item->icon->value" />
+                    @endif
                     {{ $item->label }}
                 </a>
             @endforeach

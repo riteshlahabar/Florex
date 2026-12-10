@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Content\Http\Requests\Admin;
 
 use App\Support\Rules\SafeLink;
+use Florex\Content\Enums\MenuIcon;
 use Florex\Content\Models\MenuItem;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -22,7 +23,10 @@ class MenuItemRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['parent_id' => $this->input('parent_id') === '' ? null : $this->input('parent_id')]);
+        $this->merge([
+            'parent_id' => $this->input('parent_id') === '' ? null : $this->input('parent_id'),
+            'icon' => $this->input('icon') === '' ? null : $this->input('icon'),
+        ]);
     }
 
     /**
@@ -37,6 +41,7 @@ class MenuItemRequest extends FormRequest
             'menu_id' => $item instanceof MenuItem ? ['prohibited'] : ['required', 'integer', 'exists:menus,id'],
             'label' => ['required', 'string', 'max:80'],
             'url' => ['required', 'string', 'max:255', new SafeLink],
+            'icon' => ['nullable', Rule::enum(MenuIcon::class)],
             'parent_id' => ['nullable', 'integer',
                 Rule::exists('menu_items', 'id')->where('menu_id', $menuId)->whereNull('parent_id'),
                 Rule::notIn($item instanceof MenuItem ? [$item->id] : [])],
@@ -54,6 +59,7 @@ class MenuItemRequest extends FormRequest
             'menu_id.required' => 'Choose which menu this goes in.',
             'label.required' => 'Please enter the link text.',
             'url.required' => 'Please enter where the link goes, e.g. /shop.',
+            'icon.enum' => 'Choose an icon from the list.',
             'parent_id.exists' => 'The parent must be a top-level item in the same menu.',
             'parent_id.not_in' => 'An item cannot sit under itself.',
         ];
@@ -67,6 +73,7 @@ class MenuItemRequest extends FormRequest
         $attributes = [
             'label' => trim((string) $this->validated('label')),
             'url' => trim((string) $this->validated('url')),
+            'icon' => $this->validated('icon'),
             'parent_id' => $this->validated('parent_id') !== null ? (int) $this->validated('parent_id') : null,
             'sort_order' => (int) ($this->validated('sort_order') ?? 0),
             'is_active' => $this->boolean('is_active'),

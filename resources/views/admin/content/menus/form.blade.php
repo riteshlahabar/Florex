@@ -33,6 +33,16 @@
                            aria-invalid="{{ $errors->has('url') ? 'true' : 'false' }}" aria-describedby="url-error">
                 </x-admin.field>
 
+                <x-admin.field name="icon" label="Icon" help="Shown beside the link in the header.">
+                    <select id="icon" class="form-select" name="icon" aria-describedby="icon-error"
+                            aria-invalid="{{ $errors->has('icon') ? 'true' : 'false' }}">
+                        <option value="">No icon</option>
+                        @foreach (\Florex\Content\Enums\MenuIcon::cases() as $icon)
+                            <option value="{{ $icon->value }}" @selected(old('icon', $item?->icon?->value) === $icon->value)>{{ $icon->label() }}</option>
+                        @endforeach
+                    </select>
+                </x-admin.field>
+
                 <x-admin.field name="parent_id" label="Sits under">
                     <select id="parent_id" class="form-select" name="parent_id" aria-describedby="parent_id-error"
                             aria-invalid="{{ $errors->has('parent_id') ? 'true' : 'false' }}">

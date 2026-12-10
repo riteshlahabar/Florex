@@ -25,6 +25,8 @@ final class MenuItemResource extends JsonResource
             'id' => $this->id,
             'label' => $this->label,
             'url' => $this->url,
+            // One of Florex\Content\Enums\MenuIcon's values, or null for none.
+            'icon' => $this->icon?->value,
             'children' => $this->whenLoaded(
                 'children',
                 fn () => self::collection($this->children)->resolve($request),

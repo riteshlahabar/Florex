@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Florex\Content\Models;
 
+use Florex\Content\Enums\MenuIcon;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['menu_id', 'parent_id', 'label', 'url', 'sort_order', 'is_active'])]
+#[Fillable(['menu_id', 'parent_id', 'label', 'url', 'icon', 'sort_order', 'is_active'])]
 class MenuItem extends Model
 {
     /**
@@ -18,6 +19,7 @@ class MenuItem extends Model
     protected function casts(): array
     {
         return [
+            'icon' => MenuIcon::class,
             'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];

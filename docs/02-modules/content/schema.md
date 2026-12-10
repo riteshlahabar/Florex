@@ -69,8 +69,10 @@ A fixed type list - see [D7](../../00-overview/decisions.md).
 `menus`: `location` (`header`, `footer_account`, `footer_explore`, `footer_service`),
 `name`.
 
-`menu_items`: `menu_id`, `parent_id` (nullable), `label`, `url`, `sort_order`,
-`is_active`.
+`menu_items`: `menu_id`, `parent_id` (nullable), `label`, `url`, `icon` (nullable,
+one of `Enums\MenuIcon`: home, shop, categories, offers, about, contact, flower,
+heart, user, cart, delivery, help), `sort_order`, `is_active`. The API returns
+`icon` on each menu item so the app can draw the same icon.
 
 Replaces the prototype hardcoded nav and its three footer columns.
 

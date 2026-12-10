@@ -44,6 +44,7 @@ class ContentEndpointsTest extends ApiTestCase
             'menu_id' => $menu->id,
             'label' => 'Shop',
             'url' => '/shop',
+            'icon' => 'shop',
             'sort_order' => 0,
             'is_active' => true,
         ]);
@@ -61,6 +62,7 @@ class ContentEndpointsTest extends ApiTestCase
         $this->getJson($this->url('content/menus/header'))
             ->assertOk()
             ->assertJsonPath('data.0.label', 'Shop')
+            ->assertJsonPath('data.0.icon', 'shop')
             ->assertJsonPath('data.0.children.0.label', 'Roses');
     }
 
