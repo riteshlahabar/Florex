@@ -64,6 +64,7 @@ class AuthTest extends ApiTestCase
         $response = $this->postJson($this->url('auth/otp/verify'), [
             'email' => 'Asha@Example.com',
             'code' => $this->emailedOtpCode('asha@example.com'),
+            'mode' => 'signup',
             'name' => 'Asha Kulkarni',
         ]);
 
@@ -88,6 +89,7 @@ class AuthTest extends ApiTestCase
         $this->postJson($this->url('auth/otp/verify'), [
             'email' => 'asha@example.com',
             'code' => $this->emailedOtpCode('asha@example.com'),
+            'mode' => 'signup',
             // Ignored: a returning customer may have corrected their name in
             // their account, and this field must not undo that.
             'name' => 'Someone Else',
@@ -104,10 +106,10 @@ class AuthTest extends ApiTestCase
         $this->postJson($this->url('auth/otp/send'), ['email' => 'asha@example.com'])->assertOk();
         $code = $this->emailedOtpCode('asha@example.com');
 
-        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $code])
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $code, 'mode' => 'signup', 'name' => 'Asha'])
             ->assertCreated();
 
-        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $code])
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $code, 'mode' => 'signup', 'name' => 'Asha'])
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'OTP_INVALID');
     }
@@ -117,7 +119,7 @@ class AuthTest extends ApiTestCase
         $this->postJson($this->url('auth/otp/send'), ['email' => 'asha@example.com'])->assertOk();
         $code = $this->emailedOtpCode('asha@example.com');
 
-        $this->postJson($this->url('auth/otp/verify'), ['email' => 'someone@example.com', 'code' => $code])
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'someone@example.com', 'code' => $code, 'mode' => 'signup', 'name' => 'Asha'])
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'OTP_INVALID');
 
@@ -132,7 +134,7 @@ class AuthTest extends ApiTestCase
         // The seeded lifetime is ten minutes.
         $this->travel(11)->minutes();
 
-        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $code])
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $code, 'mode' => 'signup', 'name' => 'Asha'])
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'OTP_EXPIRED');
 
@@ -147,17 +149,17 @@ class AuthTest extends ApiTestCase
 
         // Five attempts are seeded; the fifth wrong guess is the last.
         for ($attempt = 1; $attempt <= 4; $attempt++) {
-            $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $wrong])
+            $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $wrong, 'mode' => 'signup', 'name' => 'Asha'])
                 ->assertStatus(422)
                 ->assertJsonPath('error.code', 'OTP_INVALID');
         }
 
-        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $wrong])
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $wrong, 'mode' => 'signup', 'name' => 'Asha'])
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'OTP_ATTEMPTS_EXCEEDED');
 
         // And the real code is dead too - that is the point of the cap.
-        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $code])
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $code, 'mode' => 'signup', 'name' => 'Asha'])
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'OTP_ATTEMPTS_EXCEEDED');
     }
@@ -186,11 +188,11 @@ class AuthTest extends ApiTestCase
         $this->postJson($this->url('auth/otp/send'), ['email' => 'asha@example.com'])->assertOk();
         $second = $this->emailedOtpCode('asha@example.com');
 
-        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $first])
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $first, 'mode' => 'signup', 'name' => 'Asha'])
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'OTP_INVALID');
 
-        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $second])
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $second, 'mode' => 'signup', 'name' => 'Asha'])
             ->assertCreated();
     }
 
@@ -213,11 +215,60 @@ class AuthTest extends ApiTestCase
         $this->postJson($this->url('auth/otp/verify'), [
             'email' => 'asha@example.com',
             'code' => $this->emailedOtpCode('asha@example.com'),
+            'mode' => 'login',
         ])
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'CUSTOMER_DISABLED');
 
         $this->assertSame(0, $user->tokens()->count());
+    }
+
+    public function test_a_login_needs_only_the_code(): void
+    {
+        $user = User::factory()->create(['email' => 'asha@example.com', 'name' => 'Asha K']);
+
+        $this->postJson($this->url('auth/otp/send'), ['email' => 'asha@example.com'])->assertOk();
+
+        $this->postJson($this->url('auth/otp/verify'), [
+            'email' => 'asha@example.com',
+            'code' => $this->emailedOtpCode('asha@example.com'),
+            'mode' => 'login',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.user.id', $user->id);
+    }
+
+    public function test_a_login_with_no_account_keeps_the_code_live_for_the_sign_up(): void
+    {
+        $this->postJson($this->url('auth/otp/send'), ['email' => 'asha@example.com'])->assertOk();
+        $code = $this->emailedOtpCode('asha@example.com');
+
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => $code, 'mode' => 'login'])
+            ->assertStatus(422)
+            ->assertJsonPath('error.code', 'ACCOUNT_NOT_FOUND')
+            ->assertJsonPath('error.errors.name.0', 'There is no FLOREX account for this email yet. Enter your name to create one.');
+
+        $this->assertSame(0, User::query()->count());
+        $this->assertNull(EmailOtp::query()->sole()->consumed_at);
+
+        $this->postJson($this->url('auth/otp/verify'), [
+            'email' => 'asha@example.com', 'code' => $code, 'mode' => 'signup', 'name' => 'Asha Kulkarni',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.user.name', 'Asha Kulkarni');
+
+        $this->assertNotNull(EmailOtp::query()->sole()->consumed_at);
+    }
+
+    public function test_a_sign_up_needs_a_name_and_every_verify_needs_a_mode(): void
+    {
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => '123456', 'mode' => 'signup'])
+            ->assertStatus(422)
+            ->assertJsonPath('error.errors.name.0', 'Please enter your name.');
+
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => '123456'])
+            ->assertStatus(422)
+            ->assertJsonPath('error.errors.mode.0', 'Say whether this is a login or a sign-up.');
     }
 
     public function test_a_missing_address_is_a_field_error(): void
@@ -230,7 +281,7 @@ class AuthTest extends ApiTestCase
 
     public function test_a_code_of_the_wrong_length_is_a_field_error(): void
     {
-        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => '123'])
+        $this->postJson($this->url('auth/otp/verify'), ['email' => 'asha@example.com', 'code' => '123', 'mode' => 'signup', 'name' => 'Asha'])
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'VALIDATION_FAILED')
             ->assertJsonPath('error.errors.code.0', 'The code is 6 digits.');

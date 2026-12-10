@@ -7,6 +7,7 @@ namespace Florex\Customers\Actions;
 use Florex\Customers\Exceptions\OtpAttemptsExceededException;
 use Florex\Customers\Exceptions\OtpExpiredException;
 use Florex\Customers\Exceptions\OtpInvalidException;
+use Florex\Customers\Models\EmailOtp;
 use Florex\Customers\Repositories\EmailOtpRepository;
 use Florex\Customers\Support\EmailAddress;
 use Florex\Customers\Support\OtpPolicy;
@@ -40,6 +41,24 @@ class VerifyEmailOtpAction
      */
     public function handle(string $email, string $code): string
     {
+        $otp = $this->check($email, $code);
+
+        // Single use. The next verify with the same code finds it consumed.
+        $this->consume($otp);
+
+        return $otp->email;
+    }
+
+    /**
+     * Checks the code without using it up, for a caller that must do more
+     * before the sign-in counts (see CompleteSignInAction). Every refusal and
+     * the attempt count work exactly as in handle(); the caller must consume()
+     * the returned code once it has succeeded.
+     *
+     * @throws OtpInvalidException|OtpExpiredException|OtpAttemptsExceededException
+     */
+    public function check(string $email, string $code): EmailOtp
+    {
         $email = EmailAddress::normalise($email);
         $otp = $this->otps->latestFor($email);
 
@@ -71,9 +90,11 @@ class VerifyEmailOtpAction
                 : OtpInvalidException::make();
         }
 
-        // Single use. The next verify with the same code finds it consumed.
-        $this->otps->consume($otp);
+        return $otp;
+    }
 
-        return $email;
+    public function consume(EmailOtp $otp): void
+    {
+        $this->otps->consume($otp);
     }
 }

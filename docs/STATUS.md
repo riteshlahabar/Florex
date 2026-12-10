@@ -1425,3 +1425,18 @@ Header links now use the prototype `nav-link` class with proper spacing (the pro
 override had zeroed the gap). Menu items gained an optional `icon` (`Content\Enums\MenuIcon`),
 picked in Admin > Menus, drawn as a line SVG beside the link and returned by the menus API.
 Migration `add_icon_to_menu_items_table` gives existing header links their icons.
+
+### Follow-up — header account icon and dropdown (10-12-2026)
+
+The header account action shows a line person icon. Signed in, it is a dropdown
+(`components/storefront/account-menu`): name + email, the account pages and Sign out (POST).
+The page list is shared with the account sidebar via `Customers\Support\AccountLinks`.
+
+### Follow-up — separate Login and Sign up, web and app (10-12-2026)
+
+D4 revised (see decisions.md). Login = email, then code only; Sign up = name + email, then
+code. API `/auth/otp/verify` now requires `mode` (`login`/`signup`); new error
+`ACCOUNT_NOT_FOUND` leaves the code live so the client asks for a name and retries as
+sign-up. New: `CompleteSignInAction`, `SignInMode`, `AccountNotFoundException`,
+`PendingSignIn`, `RegisterController`, `SignUpRequest`, `storefront/auth/register`.
+Flutter: `/sign-up` route, `SignInScreen(mode:)`, `SignInMode` domain enum.

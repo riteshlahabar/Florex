@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * The customer behind a verified email address, created if FLOREX has not seen
- * it before. One flow serves sign-in and sign-up (decision D4).
+ * it before. Used by CompleteSignInAction for sign-ups (decision D4).
  *
  * The address must be the one VerifyEmailOtpAction returned, never a field from
  * the request body - an address nobody proved they own is a sign-in as anyone.
@@ -48,7 +48,7 @@ class FindOrCreateUserAction
             /*
              | A returning customer's name is not overwritten from the form.
              | They may have corrected it in their account, and the sign-in
-             | screen's optional name field would quietly undo that. It is only
+             | sign-up form's name field would quietly undo that. It is only
              | filled in when the account has never had one.
              */
             $attributes = ['last_login_at' => now()];

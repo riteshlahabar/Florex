@@ -141,10 +141,9 @@ class RouteSmokeTest extends StorefrontTestCase
 
     public function test_the_sign_in_screens_render_for_a_guest(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Sign in to FLOREX');
+        $this->get('/login')->assertOk()->assertSee('Sign in with your email address')->assertSee(route('register'));
 
-        // The prototype's separate registration screen is merged into this flow.
-        $this->get('/register')->assertRedirect('/login');
+        $this->get('/register')->assertOk()->assertSee('Create your account')->assertSee('name="name"', false);
     }
 
     public function test_the_verify_screen_restarts_the_flow_without_an_address(): void
@@ -153,7 +152,7 @@ class RouteSmokeTest extends StorefrontTestCase
         // screen - there is no address to check a code against.
         $this->get('/login/verify')->assertRedirect(route('login'));
 
-        $this->withSession(['florex.otp_email' => 'asha@example.com'])
+        $this->withSession(['florex.pending_sign_in' => ['email' => 'asha@example.com', 'mode' => 'login', 'name' => null, 'ask_name' => false]])
             ->get('/login/verify')
             ->assertOk()
             ->assertSee('asha@example.com');

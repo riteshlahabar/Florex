@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Http\Requests;
 
+use Florex\Customers\Enums\SignInMode;
 use Florex\Customers\Support\OtpPolicy;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * The code step of sign-in.
@@ -37,7 +39,9 @@ class VerifyEmailOtpRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'code' => ['required', 'string', 'digits:'.$length],
-            'name' => ['nullable', 'string', 'max:120'],
+            'mode' => ['required', Rule::enum(SignInMode::class)],
+            // Sign-up needs a name; login never uses one.
+            'name' => ['nullable', 'required_if:mode,signup', 'string', 'max:120'],
         ];
     }
 
@@ -51,6 +55,9 @@ class VerifyEmailOtpRequest extends FormRequest
             'email.email' => 'Enter a valid email address.',
             'code.required' => 'Enter the code we emailed you.',
             'code.digits' => 'The code is :digits digits.',
+            'mode.required' => 'Say whether this is a login or a sign-up.',
+            'mode.enum' => 'Mode must be login or signup.',
+            'name.required_if' => 'Please enter your name.',
             'name.max' => 'Your name cannot be longer than 120 characters.',
         ];
     }
@@ -63,6 +70,11 @@ class VerifyEmailOtpRequest extends FormRequest
     public function code(): string
     {
         return (string) $this->validated('code');
+    }
+
+    public function mode(): SignInMode
+    {
+        return SignInMode::from((string) $this->validated('mode'));
     }
 
     public function customerName(): ?string

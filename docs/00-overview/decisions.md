@@ -78,6 +78,14 @@ for is the one the verified code was issued against, never a request field. Send
 code answers identically whether or not the address has an account, so sign-in is not an
 account-enumeration oracle. Full rationale: `docs/03-api/authentication.md`.
 
+**Revised 10-12-2026 - separate Login and Sign up:** the owner asked that login ask
+only for the code, and that the name be asked once, at sign-up, instead of on every
+sign-in. Web has `/login` (email, then code) and `/register` (name + email, then code);
+the app has Sign in and Create account screens; the API takes `mode` on verify. Sending
+a code still answers identically for any address (no enumeration). A login for an
+address with no account does not dead-end: after the code is checked the screen asks
+for a name and the same, still-live code creates the account.
+
 ## D5 - Payments: Razorpay
 
 **Decided:** Razorpay for UPI, card and net banking.

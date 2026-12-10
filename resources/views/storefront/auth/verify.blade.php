@@ -1,6 +1,7 @@
 {{--
- | Code entry, in the prototype's auth markup. A new customer gives a name here
- | too, so one screen completes both sign-in and sign-up.
+ | Code entry, in the prototype's auth markup. Finishes both login and sign-up.
+ | Only the code is asked for - except when a login found no account for the
+ | address, when a name field appears and the same code creates the account.
  |
  | The address being verified is not a field on this form: it is held in the
  | session by the previous screen. A code only proves anything when it is
@@ -8,7 +9,7 @@
  | could edit here would prove nothing at all.
  --}}
 <x-auth.shell title="Enter your code" hero-title="Enter your code"
-    hero-text="One quick step and you are signed in to FLOREX."
+    :hero-text="$isSignup ? 'One quick step and your FLOREX account is ready.' : 'One quick step and you are signed in to FLOREX.'"
     kicker="ALMOST THERE" heading="Check your email"
     :lead="'We emailed a '.$codeLength.'-digit code to '.$email.'. It is valid for '.$expiresInMinutes.' minutes.'"
     image="images/florex/mixed-celebration-bouquet.webp">
@@ -19,11 +20,13 @@
             :maxlength="$codeLength" required placeholder="{{ $codeLength }}-digit code"
             help="Check your spam folder if it is not in your inbox." wrap="auth-field" />
 
-        {{-- Asked only of an address FLOREX has not seen before. --}}
-        <x-form.input name="name" label="Your name" autocomplete="name" placeholder="Your full name"
-            help="Only needed the first time you order with us." wrap="auth-field" />
+        @if ($askName)
+            {{-- A login found no account for this address: the same code signs up. --}}
+            <x-form.input name="name" label="Your name" autocomplete="name" maxlength="120" required
+                placeholder="Your full name" wrap="auth-field" />
+        @endif
 
-        <button type="submit" class="auth-submit">VERIFY &nbsp; &rarr;</button>
+        <button type="submit" class="auth-submit">{{ $askName || $isSignup ? 'CREATE ACCOUNT' : 'VERIFY' }} &nbsp; &rarr;</button>
     </form>
 
     <form method="post" action="{{ route('login.resend') }}" class="auth-resend" id="resendForm">
@@ -62,5 +65,5 @@
         </script>
     @endif
 
-    <p class="auth-switch"><a href="{{ route('login') }}">Use a different email address</a></p>
+    <p class="auth-switch"><a href="{{ route($isSignup ? 'register' : 'login') }}">Use a different email address</a></p>
 </x-auth.shell>

@@ -21,13 +21,7 @@
     $displayName = $customer?->name ?: $customer?->email;
     $initials = collect(preg_split('/\s+/', trim((string) $customer?->name)) ?: [])
         ->filter()->take(2)->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('') ?: '✿';
-    $links = [
-        'dashboard' => ['account.dashboard', '⌂', 'Dashboard'],
-        'orders' => ['account.orders.index', '▤', 'My Orders'],
-        'wishlist' => ['account.wishlist', '♡', 'My Wishlist'],
-        'addresses' => ['account.addresses', '⌖', 'Saved Addresses'],
-        'profile' => ['account.profile', '♙', 'Account Details'],
-    ];
+    $links = \Florex\Customers\Support\AccountLinks::all();
 @endphp
 
 <x-layouts.storefront :title="$title" :body-class="$dashboard ? 'account-dashboard' : 'account-page'">

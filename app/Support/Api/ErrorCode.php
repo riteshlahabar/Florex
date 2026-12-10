@@ -50,6 +50,10 @@ final class ErrorCode
 
     public const string CUSTOMER_DISABLED = 'CUSTOMER_DISABLED';
 
+    // Login (not sign-up) with a verified code for an address that has no
+    // account. The code stays live, so the client asks for a name and signs up.
+    public const string ACCOUNT_NOT_FOUND = 'ACCOUNT_NOT_FOUND';
+
     // Delivery - business rules 1, 2 and 4.
     public const string PIN_NOT_SERVICEABLE = 'PIN_NOT_SERVICEABLE';
 

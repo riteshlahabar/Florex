@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Florex\Customers\Http\Controllers\Web;
 
 use Florex\Cart\Actions\MergeGuestCartAction;
-use Florex\Customers\Actions\FindOrCreateUserAction;
+use Florex\Customers\Actions\CompleteSignInAction;
 use Florex\Customers\Actions\SendEmailOtpAction;
-use Florex\Customers\Actions\VerifyEmailOtpAction;
+use Florex\Customers\Enums\SignInMode;
+use Florex\Customers\Exceptions\AccountNotFoundException;
 use Florex\Customers\Exceptions\CustomerDisabledException;
 use Florex\Customers\Exceptions\OtpAttemptsExceededException;
 use Florex\Customers\Exceptions\OtpDeliveryFailedException;
@@ -18,34 +19,26 @@ use Florex\Customers\Http\Requests\Web\SendOtpRequest;
 use Florex\Customers\Http\Requests\Web\VerifyOtpRequest;
 use Florex\Customers\Repositories\EmailOtpRepository;
 use Florex\Customers\Support\OtpPolicy;
+use Florex\Customers\Support\PendingSignIn;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Email sign-in, in two screens: enter the address, then enter the code.
+ * Email login, and the code screen that finishes both login and sign-up.
  *
- * One flow serves both sign-in and sign-up - there are no passwords and the
- * email address is the unique identifier, so an address FLOREX has not seen
- * simply becomes a new customer (decision D4). The prototype's
- * email-and-password login and its separate registration page are deliberately
- * not carried over.
+ * Login asks for the email, then the code - nothing else. Sign-up starts in
+ * RegisterController (name and email) and finishes on the same code screen.
+ * A login for an address with no account does not dead-end: the code screen
+ * asks for a name and the same code creates the account.
  *
- * FLOREX issues and checks the code itself. The address is held in the session
- * between the two screens and never in a form field: the code is only proof of
- * anything when it is checked against the address it was sent to, and a field
- * would let anyone submit somebody else's address beside a code of their own.
- *
- * The same two Actions back the API's /auth/otp endpoints, so web and app
- * cannot diverge on how a code is issued, how many guesses it survives, or
- * whether a disabled account may sign in.
+ * FLOREX issues and checks the code itself; the address is held by
+ * PendingSignIn in the session, never in a form field. The same Actions back
+ * the API, so web and app cannot diverge on how a code is issued or checked.
  */
 class LoginController
 {
-    /** The address being verified, between the two screens. */
-    private const SESSION_EMAIL = 'florex.otp_email';
-
     public function create(): View
     {
         return view('storefront.auth.login');
@@ -64,27 +57,29 @@ class LoginController
             return back()->withInput()->withErrors(['email' => $e->getMessage()]);
         }
 
-        $request->session()->put(self::SESSION_EMAIL, $email);
+        (new PendingSignIn($request->session()))->start($email, SignInMode::Login);
 
         return redirect()->route('login.verify');
     }
 
     public function verify(Request $request, EmailOtpRepository $otps, OtpPolicy $policy): View|RedirectResponse
     {
-        $email = $request->session()->get(self::SESSION_EMAIL);
+        $pending = new PendingSignIn($request->session());
+        $email = $pending->email();
 
         // Landing here without having given an address is a flow restart.
-        if (! is_string($email) || $email === '') {
+        if ($email === null) {
             return redirect()->route('login');
         }
 
         return view('storefront.auth.verify', [
             'email' => $email,
+            'isSignup' => $pending->mode() === SignInMode::Signup,
+            'askName' => $pending->asksForName(),
             'codeLength' => $policy->codeLength(),
             'expiresInMinutes' => $policy->ttlMinutes(),
-            // Drives the countdown on the resend link. Read from the code's own
-            // row rather than from the session, so the page cannot offer a
-            // resend the Action is about to refuse.
+            // Read from the code's own row, so the page cannot offer a resend
+            // the Action is about to refuse.
             'resendIn' => $otps->latestFor($email)?->cooldownRemaining($policy->resendSeconds()) ?? 0,
         ]);
     }
@@ -94,9 +89,9 @@ class LoginController
      */
     public function resend(Request $request, SendEmailOtpAction $sendOtp): RedirectResponse
     {
-        $email = $request->session()->get(self::SESSION_EMAIL);
+        $email = (new PendingSignIn($request->session()))->email();
 
-        if (! is_string($email) || $email === '') {
+        if ($email === null) {
             return redirect()->route('login');
         }
 
@@ -111,26 +106,28 @@ class LoginController
 
     public function confirm(
         VerifyOtpRequest $request,
-        VerifyEmailOtpAction $verifyOtp,
-        FindOrCreateUserAction $findOrCreateUser,
+        CompleteSignInAction $completeSignIn,
         MergeGuestCartAction $mergeGuestCart,
     ): RedirectResponse {
-        $email = $request->session()->get(self::SESSION_EMAIL);
+        $pending = new PendingSignIn($request->session());
+        $email = $pending->email();
 
-        if (! is_string($email) || $email === '') {
+        if ($email === null) {
             return redirect()->route('login');
         }
 
-        try {
-            // The Action's return value is the identity, not $email itself.
-            $verifiedEmail = $verifyOtp->handle($email, $request->code());
-        } catch (OtpInvalidException|OtpExpiredException|OtpAttemptsExceededException $e) {
-            return back()->withErrors(['code' => $e->getMessage()]);
-        }
+        // A name typed on the code screen turns a login with no account into
+        // a sign-up; otherwise the mode is the one the customer started with.
+        $typedName = $pending->asksForName() ? $request->customerName() : null;
+        $mode = $typedName !== null ? SignInMode::Signup : $pending->mode();
 
         try {
-            $user = $findOrCreateUser->handle($verifiedEmail, $request->customerName());
-        } catch (CustomerDisabledException $e) {
+            $user = $completeSignIn->handle($email, $request->code(), $mode, $typedName ?? $pending->name());
+        } catch (AccountNotFoundException $e) {
+            $pending->askForName();
+
+            return back()->withInput($request->only('code'))->withErrors(['name' => $e->getMessage()]);
+        } catch (OtpInvalidException|OtpExpiredException|OtpAttemptsExceededException|CustomerDisabledException $e) {
             return back()->withErrors(['code' => $e->getMessage()]);
         }
 
@@ -138,12 +135,9 @@ class LoginController
 
         // Regenerating the session id on privilege change closes session fixation.
         $request->session()->regenerate();
-        $request->session()->forget(self::SESSION_EMAIL);
+        $pending->clear();
 
-        /*
-         | Whatever the customer put in the cart before signing in becomes
-         | theirs, so signing in at checkout does not empty the basket.
-         */
+        // Whatever was in the cart before signing in becomes theirs.
         $guestToken = $request->session()->pull('florex.cart_token');
 
         if (is_string($guestToken) && $guestToken !== '') {

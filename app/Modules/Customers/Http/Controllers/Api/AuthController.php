@@ -6,10 +6,9 @@ namespace Florex\Customers\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
+use Florex\Customers\Actions\CompleteSignInAction;
 use Florex\Customers\Actions\DeregisterDeviceTokenAction;
-use Florex\Customers\Actions\FindOrCreateUserAction;
 use Florex\Customers\Actions\SendEmailOtpAction;
-use Florex\Customers\Actions\VerifyEmailOtpAction;
 use Florex\Customers\Http\Requests\LogoutRequest;
 use Florex\Customers\Http\Requests\SendEmailOtpRequest;
 use Florex\Customers\Http\Requests\VerifyEmailOtpRequest;
@@ -60,20 +59,17 @@ final class AuthController extends Controller
     /**
      * POST /auth/otp/verify
      *
-     * The Action returns the address the code proves ownership of, and that
-     * return value - never the request field - is what identifies the customer.
-     * A disabled account and the last_login_at stamp are both handled inside
-     * FindOrCreateUserAction.
+     * `mode` is login or signup. The session is issued for the address the
+     * *verified* code was issued against, never the request field. A login for
+     * an address with no account answers ACCOUNT_NOT_FOUND and leaves the code
+     * live, so the app asks for a name and retries as a sign-up.
      */
-    public function verifyOtp(
-        VerifyEmailOtpRequest $request,
-        VerifyEmailOtpAction $verifyOtp,
-        FindOrCreateUserAction $findOrCreateUser,
-    ): JsonResponse {
-        $verifiedEmail = $verifyOtp->handle($request->emailAddress(), $request->code());
-
-        $user = $findOrCreateUser->handle(
-            email: $verifiedEmail,
+    public function verifyOtp(VerifyEmailOtpRequest $request, CompleteSignInAction $completeSignIn): JsonResponse
+    {
+        $user = $completeSignIn->handle(
+            email: $request->emailAddress(),
+            code: $request->code(),
+            mode: $request->mode(),
             name: $request->customerName(),
         );
 

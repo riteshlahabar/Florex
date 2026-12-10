@@ -25,9 +25,7 @@
                 <span class="ico">&#9831;</span>Cart
                 <span class="count">{{ $cartCount }}</span>
             </a>
-            <a class="head-action" href="{{ auth()->check() ? route('account.dashboard') : route('login') }}">
-                <span class="ico">&#9689;</span>Account
-            </a>
+            <x-storefront.account-menu />
         </div>
     </div>
 </div>

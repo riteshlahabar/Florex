@@ -16,6 +16,7 @@ import { registerAccordions } from './storefront/accordion.js';
 import { registerFilterDrawer } from './storefront/filter-drawer.js';
 import { registerFormErrors } from './storefront/form-errors.js';
 import { registerCartBadge } from './storefront/cart-badge.js';
+import { registerAccountMenu } from './storefront/account-menu.js';
 
 function boot() {
     registerToast();
@@ -25,6 +26,7 @@ function boot() {
     registerFilterDrawer();
     registerFormErrors();
     registerCartBadge();
+    registerAccountMenu();
 }
 
 if (document.readyState === 'loading') {

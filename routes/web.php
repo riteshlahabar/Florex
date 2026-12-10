@@ -15,6 +15,7 @@ use Florex\Customers\Http\Controllers\Web\AccountController;
 use Florex\Customers\Http\Controllers\Web\AddressController;
 use Florex\Customers\Http\Controllers\Web\LoginController;
 use Florex\Customers\Http\Controllers\Web\ProfileController;
+use Florex\Customers\Http\Controllers\Web\RegisterController;
 use Florex\Offers\Http\Controllers\Web\OfferController;
 use Florex\Orders\Http\Controllers\Web\CheckoutController;
 use Florex\Orders\Http\Controllers\Web\OrderController;
@@ -83,8 +84,12 @@ Route::middleware('guest')->controller(LoginController::class)->group(function (
     // per-address cooldown inside the Action refuses it again on top.
     Route::post('/login/resend', 'resend')->middleware('throttle:auth')->name('login.resend');
 
-    // The prototype's separate registration screen is merged into the OTP flow.
-    Route::redirect('/register', '/login')->name('register');
+});
+
+// Sign-up: name and email, then the same code screen as login.
+Route::middleware('guest')->controller(RegisterController::class)->group(function (): void {
+    Route::get('/register', 'create')->name('register');
+    Route::post('/register', 'store')->middleware('throttle:auth')->name('register.store');
 });
 
 Route::post('/logout', [LoginController::class, 'destroy'])

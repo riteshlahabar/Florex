@@ -30,21 +30,19 @@ class EmailOtpLoginTest extends StorefrontTestCase
         Mail::fake();
     }
 
-    public function test_a_new_customer_signs_up_by_verifying_a_code(): void
+    public function test_a_new_customer_signs_up_with_a_name_then_only_the_code(): void
     {
-        $this->post(route('login.store'), ['email' => 'Asha@Example.com'])
-            ->assertRedirect(route('login.verify'))
-            ->assertSessionHas('florex.otp_email', 'Asha@Example.com');
+        $this->post(route('register.store'), ['name' => 'Asha Kulkarni', 'email' => 'Asha@Example.com'])
+            ->assertRedirect(route('login.verify'));
 
         $this->get(route('login.verify'))
             ->assertOk()
             ->assertSee('Asha@Example.com')
-            ->assertSee('6-digit code');
+            ->assertSee('6-digit code')
+            ->assertDontSee('name="name"', false);
 
-        $this->post(route('login.confirm'), [
-            'code' => $this->emailedOtpCode('asha@example.com'),
-            'name' => 'Asha Kulkarni',
-        ])->assertRedirect(route('account.dashboard'));
+        $this->post(route('login.confirm'), ['code' => $this->emailedOtpCode('asha@example.com')])
+            ->assertRedirect(route('account.dashboard'));
 
         $this->assertAuthenticated();
 
@@ -52,8 +50,62 @@ class EmailOtpLoginTest extends StorefrontTestCase
         $this->assertSame('asha@example.com', $user->email);
         $this->assertSame('Asha Kulkarni', $user->name);
 
-        // The address is dropped from the session once it has been used.
-        $this->assertNull(session('florex.otp_email'));
+        // The pending sign-in is dropped from the session once it has been used.
+        $this->assertNull(session('florex.pending_sign_in'));
+    }
+
+    public function test_the_sign_up_step_answers_per_field(): void
+    {
+        $this->post(route('register.store'), ['name' => '', 'email' => 'asha@example.com'])
+            ->assertSessionHasErrors(['name' => 'Please enter your name.']);
+
+        $this->assertSame(0, EmailOtp::query()->count());
+    }
+
+    public function test_a_returning_customer_logs_in_with_only_the_code(): void
+    {
+        User::factory()->create(['email' => 'asha@example.com', 'name' => 'Asha K']);
+
+        $this->post(route('login.store'), ['email' => 'asha@example.com'])->assertRedirect(route('login.verify'));
+        $this->get(route('login.verify'))->assertOk()->assertDontSee('name="name"', false);
+
+        $this->post(route('login.confirm'), ['code' => $this->emailedOtpCode('asha@example.com')])
+            ->assertRedirect(route('account.dashboard'));
+
+        $this->assertAuthenticated();
+        $this->assertSame('Asha K', User::query()->sole()->name);
+    }
+
+    public function test_a_login_with_no_account_asks_for_a_name_and_the_same_code_signs_up(): void
+    {
+        $this->post(route('login.store'), ['email' => 'asha@example.com']);
+        $code = $this->emailedOtpCode('asha@example.com');
+
+        $this->post(route('login.confirm'), ['code' => $code])
+            ->assertSessionHasErrors(['name' => 'There is no FLOREX account for this email yet. Enter your name to create one.']);
+
+        $this->assertGuest();
+        $this->assertSame(0, User::query()->count());
+        $this->get(route('login.verify'))->assertSee('name="name"', false);
+
+        $this->post(route('login.confirm'), ['code' => $code, 'name' => 'Asha Kulkarni'])
+            ->assertRedirect(route('account.dashboard'));
+
+        $this->assertAuthenticated();
+        $this->assertSame('Asha Kulkarni', User::query()->sole()->name);
+    }
+
+    public function test_signing_up_with_an_address_that_has_an_account_signs_in_and_keeps_the_name(): void
+    {
+        User::factory()->create(['email' => 'asha@example.com', 'name' => 'Asha K']);
+
+        $this->post(route('register.store'), ['name' => 'Someone Else', 'email' => 'asha@example.com']);
+
+        $this->post(route('login.confirm'), ['code' => $this->emailedOtpCode('asha@example.com')])
+            ->assertRedirect(route('account.dashboard'));
+
+        $this->assertAuthenticated();
+        $this->assertSame('Asha K', User::query()->sole()->name);
     }
 
     public function test_the_verify_screen_restarts_the_flow_without_an_address(): void
@@ -124,10 +176,11 @@ class EmailOtpLoginTest extends StorefrontTestCase
 
     public function test_signing_in_moves_the_guest_cart_to_the_customer(): void
     {
+        User::factory()->create(['email' => 'asha@example.com']);
         $this->post(route('login.store'), ['email' => 'asha@example.com']);
         $code = $this->emailedOtpCode('asha@example.com');
 
-        $this->withSession(['florex.otp_email' => 'asha@example.com', 'florex.cart_token' => 'guest-token'])
+        $this->withSession(['florex.cart_token' => 'guest-token'])
             ->post(route('login.confirm'), ['code' => $code])
             ->assertRedirect(route('account.dashboard'));
 

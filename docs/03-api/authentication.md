@@ -10,10 +10,10 @@ passwords anywhere. FLOREX issues and emails the code itself. See
 1. Client collects the email address
 2. POST /api/v1/auth/otp/send  -> FLOREX generates a code, stores its HASH, emails it
 3. Customer reads the code and types it
-4. POST /api/v1/auth/otp/verify with { email, code }
+4. POST /api/v1/auth/otp/verify with { email, code, mode, name? }
 5. VerifyEmailOtpAction checks the code against the row issued for THAT address
 6. The Action RETURNS the verified address; that return value is the identity
-7. FindOrCreateUserAction resolves (or creates) the customer
+7. CompleteSignInAction finds the customer (login) or finds/creates them (signup)
 8. Laravel issues a Sanctum token
 9. All later calls use the Sanctum token
 ```
@@ -57,14 +57,22 @@ when the mail server would not take it, `VALIDATION_FAILED` on the address.
 
 ## `POST /auth/otp/verify`
 
-Request: `{ "email": "...", "code": "123456" }`, plus optional `name` for a first-time
-customer. A returning customer who already has a name keeps it - the field is ignored,
-because they may have corrected it in their account.
+Request: `{ "email": "...", "code": "123456", "mode": "login" | "signup" }`, plus `name`
+(required for `signup`, ignored for `login`). Handled by `CompleteSignInAction`.
+
+- **login** needs an existing account. With none it answers `ACCOUNT_NOT_FOUND` (422,
+  `errors.name`) - only after the code was checked, so it tells nothing to someone who
+  does not own the mailbox - and **the code stays live**: the client asks for a name and
+  verifies the same code again as `signup`.
+- **signup** creates the account from `name`, or signs in an address that already has one
+  (its name is kept - the customer may have corrected it).
+
+The code is consumed only once a customer is returned.
 
 Response `201`: the Sanctum token, its expiry in both shapes, and the user.
 
 Refusals: `OTP_INVALID` (wrong code, no live code, or a code issued for another
-address), `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `CUSTOMER_DISABLED`.
+address), `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `CUSTOMER_DISABLED`, `ACCOUNT_NOT_FOUND`.
 
 ## Identity
 

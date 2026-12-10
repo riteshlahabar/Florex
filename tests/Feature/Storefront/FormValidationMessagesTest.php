@@ -191,7 +191,7 @@ class FormValidationMessagesTest extends StorefrontTestCase
     {
         // The code's length is a setting, so the message carries the figure.
         $this->seed(OtpSettingsSeeder::class);
-        $this->withSession(['florex.otp_email' => 'asha@example.com']);
+        $this->withSession(['florex.pending_sign_in' => ['email' => 'asha@example.com', 'mode' => 'login', 'name' => null, 'ask_name' => false]]);
 
         $this->post(route('login.confirm'), ['code' => ''])
             ->assertSessionHasErrors(['code' => 'Enter the code we emailed you.']);
