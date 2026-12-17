@@ -6,6 +6,7 @@
         method="POST"
         action="{{ $editing ? route('admin.catalog.categories.update', $category) : route('admin.catalog.categories.store') }}"
         class="theme-form"
+        enctype="multipart/form-data"
     >
         @csrf
         @if ($editing)
@@ -51,11 +52,7 @@
                            aria-describedby="sort_order-error">
                 </x-admin.field>
 
-                <x-admin.field name="image" label="Image path" col="col-md-4" help="A path under the media library, e.g. categories/roses.jpg.">
-                    <input id="image" class="form-control" name="image" value="{{ old('image', $category?->image) }}"
-                           aria-invalid="{{ $errors->has('image') ? 'true' : 'false' }}"
-                           aria-describedby="image-error">
-                </x-admin.field>
+                <x-admin.image-upload name="image" label="Category image" :current="$category?->image" col="col-12" />
 
                 <x-admin.field name="description" label="Description" col="col-12">
                     <textarea id="description" class="form-control" name="description" rows="4"
@@ -98,4 +95,19 @@
             </div>
         </x-admin.card>
     </form>
+
+    @if ($editing)
+        <x-admin.card title="Delete this category">
+            @error('category')
+                <div class="alert alert-light-danger" role="alert">{{ $message }}</div>
+            @enderror
+            <p class="f-light">Permanent. Only possible when no products, sub-categories, offers or homepage sections use it - otherwise switch it off instead.</p>
+            <form method="POST" action="{{ route('admin.catalog.categories.destroy', $category) }}"
+                  onsubmit="return confirm('Delete {{ e($category->name) }} permanently?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger">Delete category</button>
+            </form>
+        </x-admin.card>
+    @endif
 </x-admin.layout>

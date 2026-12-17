@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Florex\Content\Http\Requests\Admin;
 
+use App\Support\Images\ImageStore;
+use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\Admin\SettingsAdminRepository;
 use Florex\Content\Support\SettingRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 
 /**
@@ -45,6 +48,10 @@ class SettingsRequest extends FormRequest
             $rules['settings.'.self::field($setting->key)] = SettingRules::for($setting->type, $setting->key);
         }
 
+        // Image settings are uploaded on the form; the path itself is not typed.
+        $rules['setting_files'] = ['nullable', 'array'];
+        $rules['setting_files.*'] = ImageStore::rules();
+
         return $rules;
     }
 
@@ -76,11 +83,38 @@ class SettingsRequest extends FormRequest
         $values = [];
 
         foreach ($this->groupSettings() as $setting) {
+            // An image setting changes only through an upload (imageUploads()).
+            if ($setting->type === SettingType::Image) {
+                $values[$setting->key] = $setting->value;
+
+                continue;
+            }
+
             // An unticked boolean submits nothing, which means "off".
             $values[$setting->key] = $submitted[self::field($setting->key)] ?? null;
         }
 
         return $values;
+    }
+
+    /**
+     * Uploaded images for this group's image settings, keyed by setting key.
+     *
+     * @return array<string, UploadedFile>
+     */
+    public function imageUploads(): array
+    {
+        $uploads = [];
+
+        foreach ($this->groupSettings() as $setting) {
+            $file = $this->file('setting_files.'.self::field($setting->key));
+
+            if ($setting->type === SettingType::Image && $file instanceof UploadedFile) {
+                $uploads[$setting->key] = $file;
+            }
+        }
+
+        return $uploads;
     }
 
     /**

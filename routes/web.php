@@ -59,6 +59,7 @@ Route::controller(CartController::class)->group(function (): void {
 });
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('auth')->name('checkout.store');
 
 Route::get('/order/{orderNumber}/success', [OrderController::class, 'success'])
     ->middleware('auth')

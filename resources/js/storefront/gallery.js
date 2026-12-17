@@ -21,6 +21,10 @@ function initGallery(gallery) {
                 return;
             }
 
+            // The phone-only main image would otherwise keep overriding the
+            // chosen thumbnail on small screens.
+            gallery.querySelector('[data-gallery-mobile]')?.remove();
+
             main.src = source;
             main.alt = thumb.dataset.alt ?? main.alt;
 

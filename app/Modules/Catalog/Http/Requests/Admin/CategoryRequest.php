@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Requests\Admin;
 
+use App\Support\Images\ImageStore;
 use Florex\Catalog\Models\Category;
 use Florex\Catalog\Repositories\CategoryRepository;
 use Illuminate\Foundation\Http\FormRequest;
@@ -68,7 +69,8 @@ class CategoryRequest extends FormRequest
                 Rule::notIn($this->forbiddenParentIds()),
             ],
             'description' => ['nullable', 'string', 'max:5000'],
-            'image' => ['nullable', 'string', 'max:255'],
+            'image_file' => ImageStore::rules(),
+            'remove_image' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'show_in_menu' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
@@ -90,6 +92,7 @@ class CategoryRequest extends FormRequest
             'parent_id.exists' => 'That parent category no longer exists.',
             'parent_id.not_in' => 'A category cannot sit under itself or under one of its own sub-categories.',
             'sort_order.integer' => 'Sort order is a whole number.',
+            ...ImageStore::messages('image_file', 'Category image'),
         ];
     }
 
@@ -128,7 +131,7 @@ class CategoryRequest extends FormRequest
             'parent_id' => $validated['parent_id'] ?? null,
         ];
 
-        foreach (['description', 'image', 'meta_title', 'meta_description'] as $optional) {
+        foreach (['description', 'meta_title', 'meta_description'] as $optional) {
             if (array_key_exists($optional, $validated)) {
                 $attributes[$optional] = $validated[$optional];
             }

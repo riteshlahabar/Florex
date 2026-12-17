@@ -225,13 +225,6 @@ return [
                 'active' => ['admin.content.banners.*'],
             ],
             [
-                'label' => 'Media library',
-                'icon' => 'folder',
-                'route' => 'admin.content.media.index',
-                'ability' => AdminAbility::ManageContent->value,
-                'active' => ['admin.content.media.*'],
-            ],
-            [
                 'label' => 'Settings',
                 'icon' => 'widget',
                 'route' => 'admin.content.settings.index',

@@ -28,7 +28,13 @@
                 <div class="product-gallery" data-florex-gallery>
                     <div class="gallery-main">
                         @if ($images->isNotEmpty())
-                            <img data-gallery-main src="{{ asset($images->first()->path) }}" alt="{{ $images->first()->alt ?? $product->name }}">
+                            {{-- Phones see the main mobile image until a thumbnail is chosen (gallery.js drops the <source>). --}}
+                            <picture>
+                                @if ($product->relationLoaded('mobileImages') && $product->mobileImages->isNotEmpty())
+                                    <source data-gallery-mobile media="(max-width: 767px)" srcset="{{ asset($product->mobileImages->first()->path) }}">
+                                @endif
+                                <img data-gallery-main src="{{ asset($images->first()->path) }}" alt="{{ $images->first()->alt ?? $product->name }}">
+                            </picture>
                         @endif
                     </div>
                     @if ($images->count() > 1)
@@ -74,6 +80,13 @@
                      | says "Currently unavailable".
                      --}}
                     @if ($displayVariant !== null)
+                        @php
+                            $inStock = fn ($v): bool => (int) $v->stock - (int) $v->reserved_stock > 0;
+                            $anyInStock = $activeVariants->contains(fn ($v): bool => $inStock($v));
+                        @endphp
+                        @unless ($anyInStock)
+                            <p class="stock-badge out" role="status">Out of Stock</p>
+                        @endunless
                         <form method="post" action="{{ route('cart.store') }}" class="add-to-cart" id="add-to-cart">
                             @csrf
                             <x-form.error-summary title="Please check your selection" />
@@ -84,13 +97,14 @@
                                     <div class="variant-options">
                                         @foreach ($activeVariants as $variant)
                                             <label class="variant-card">
-                                                <input type="radio" name="variant_id" value="{{ $variant->id }}"
+                                                <input type="radio" name="variant_id" value="{{ $variant->id }}" @disabled(! $inStock($variant))
                                                     @checked((int) old('variant_id', $displayVariant->id) === $variant->id)>
                                                 @if ($images->isNotEmpty())
                                                     <img src="{{ asset($images->first()->path) }}" alt="">
                                                 @endif
                                                 <span>{{ $variant->name }}</span>
                                                 <b>{{ $variant->price_paise->format() }}</b>
+                                                @unless ($inStock($variant))<small class="stock-badge out">Out of stock</small>@endunless
                                             </label>
                                         @endforeach
                                     </div>
@@ -171,7 +185,9 @@
                          --}}
                         <div class="product-buy-actions">
                             <livewire:storefront.wishlist-toggle :product-id="$product->id" />
-                            <button type="submit" form="add-to-cart" class="btn-primary">ADD TO CART</button>
+                            <button type="submit" form="add-to-cart" class="btn-primary" @disabled(! $anyInStock)>
+                                {{ $anyInStock ? 'ADD TO CART' : 'OUT OF STOCK' }}
+                            </button>
                         </div>
                     @endif
                 </div>

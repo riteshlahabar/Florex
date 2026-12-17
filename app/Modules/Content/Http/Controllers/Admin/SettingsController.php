@@ -37,7 +37,7 @@ final class SettingsController extends Controller
 
     public function update(SettingsRequest $request, string $group, SaveSettingsAction $save): RedirectResponse
     {
-        $changed = $save->handle($request->settingValues());
+        $changed = $save->handle($request->settingValues(), $request->imageUploads());
 
         return back()->with('status', $changed === 0
             ? 'Nothing changed.'

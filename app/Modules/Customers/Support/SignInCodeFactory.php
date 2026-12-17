@@ -35,6 +35,9 @@ final class SignInCodeFactory
 
     private const UNPINNABLE_ENVIRONMENT = 'testing';
 
+    /** The only environments a fixed code (e.g. 123456) may be used in. */
+    private const PINNABLE_ENVIRONMENTS = ['local', 'development', 'dev', 'staging'];
+
     public function __construct(
         private readonly OtpPolicy $policy,
         private readonly Application $app,
@@ -71,8 +74,11 @@ final class SignInCodeFactory
             return null;
         }
 
-        if (! $this->app->environment('local')) {
-            Log::warning('The pinned sign-in code is in use outside local. Blank AUTH_TEST_SIGN_IN_CODE before going live.');
+        // Never in production: a fixed code there is a password everyone knows.
+        if (! $this->app->environment(self::PINNABLE_ENVIRONMENTS)) {
+            Log::error('AUTH_TEST_SIGN_IN_CODE is set outside development and was ignored. Real codes are being sent.');
+
+            return null;
         }
 
         return $pinned;

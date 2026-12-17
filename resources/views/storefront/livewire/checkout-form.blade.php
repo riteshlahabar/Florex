@@ -7,7 +7,7 @@
         <form method="get" action="{{ route('checkout') }}" class="form-grid" wire:submit.prevent>
             <div class="field">
                 <label for="delivery_date">Preferred delivery date <span class="required-mark">*</span></label>
-                <select id="delivery_date" name="delivery_date" wire:model.live="deliveryDate">
+                <select id="delivery_date" name="delivery_date" form="place-order" wire:model.live="deliveryDate">
                     <option value="">Choose a date</option>
                     @foreach ($dates as $date)
                         <option value="{{ $date['iso'] }}" @selected($deliveryDate === $date['iso'])>{{ $date['date'] }}</option>
@@ -18,7 +18,7 @@
 
             <div class="field">
                 <label for="slot_id">Delivery time slot <span class="required-mark">*</span></label>
-                <select id="slot_id" name="slot_id" wire:model="slotId" @disabled($timeSlots === [])>
+                <select id="slot_id" name="slot_id" form="place-order" wire:model="slotId" @disabled($timeSlots === [])>
                     @if ($timeSlots === [])
                         <option value="">Choose a date first</option>
                     @else

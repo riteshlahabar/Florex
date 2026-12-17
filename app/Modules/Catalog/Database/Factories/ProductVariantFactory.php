@@ -29,7 +29,7 @@ class ProductVariantFactory extends Factory
             'sku' => 'FLO-TSTV-'.str_pad((string) fake()->unique()->numberBetween(1, 9999), 3, '0', STR_PAD_LEFT),
             'price_paise' => 79500,
             'mrp_paise' => 99500,
-            'stock' => 0,
+            'stock' => 100,
             'is_default' => true,
             'is_active' => true,
             'sort_order' => 0,
@@ -49,8 +49,8 @@ class ProductVariantFactory extends Factory
     }
 
     /**
-     * Stock is 0 by default, matching every row a fresh install starts with, so
-     * a test that cares about stock has to say so.
+     * Stock is 100 by default so a variant is buyable - stock now gates
+     * ordering. A test that cares about stock sets its own.
      */
     public function withStock(int $stock): static
     {

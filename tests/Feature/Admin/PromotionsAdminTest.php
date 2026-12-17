@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Admin;
 
 use App\Support\Dates;
+use App\Support\Images\ImageStore;
 use Florex\Admin\Enums\AdminRole;
 use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Product;
@@ -16,6 +17,7 @@ use Florex\Offers\Models\Coupon;
 use Florex\Offers\Models\Offer;
 use Florex\Offers\Repositories\CouponRepository;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 /**
@@ -129,13 +131,29 @@ class PromotionsAdminTest extends AdminTestCase
         $this->assertNotEmpty(app(GetOfferAction::class)->handle('all-roses')->products);
     }
 
-    public function test_an_offer_banner_cannot_point_off_the_site(): void
+    /**
+     * The banner is uploaded on the offer form; a typed path or URL is no
+     * longer accepted at all, so nothing can point off the site.
+     */
+    public function test_an_offer_banner_is_an_upload_and_a_typed_url_is_ignored(): void
     {
+        Storage::fake(ImageStore::DISK);
+
         $this->actingAs($this->admin(), 'admin')
             ->post(route('admin.offers.collections.store'), [
-                'title' => 'X', 'selection_type' => 'newest', 'banner' => 'https://evil.example/x.png',
+                'title' => 'Week of roses', 'selection_type' => 'newest', 'banner' => 'https://evil.example/x.png',
+                'banner_file' => UploadedFile::fake()->create('x.pdf', 5, 'application/pdf'),
             ])
-            ->assertSessionHasErrors('banner');
+            ->assertSessionHasErrors('banner_file');
+
+        $this->actingAs($this->admin(), 'admin')
+            ->post(route('admin.offers.collections.store'), [
+                'title' => 'Week of roses', 'selection_type' => 'newest', 'banner' => 'https://evil.example/x.png',
+                'banner_file' => UploadedFile::fake()->image('roses.jpg', 1200, 400),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertStringStartsWith('uploads/offers/', (string) Offer::query()->sole()->banner);
     }
 
     public function test_promotions_need_the_offers_ability(): void

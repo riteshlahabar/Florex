@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Repositories\Admin;
 
+use Florex\Catalog\Enums\ProductImageKind;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductImage;
 
@@ -13,19 +14,24 @@ use Florex\Catalog\Models\ProductImage;
  */
 class ProductImageRepository
 {
-    public function add(Product $product, string $path, ?string $alt, ?int $sortOrder): ProductImage
+    public function add(Product $product, string $path, ProductImageKind $kind, ?string $alt, ?int $sortOrder): ProductImage
     {
-        return $product->images()->create([
+        return $product->allImages()->create([
             'path' => $path,
+            'kind' => $kind,
             'alt' => $alt,
-            // Appended by default: a new photo should not silently become
-            // the product's cover.
-            'sort_order' => $sortOrder ?? ((int) $product->images()->max('sort_order') + 1),
+            // Appended by default within its own gallery.
+            'sort_order' => $sortOrder ?? ((int) $product->allImages()->where('kind', $kind->value)->max('sort_order') + 1),
         ]);
     }
 
+    public function main(Product $product, ProductImageKind $kind): ?ProductImage
+    {
+        return $product->allImages()->where('kind', $kind->value)->first();
+    }
+
     /**
-     * @param  array{alt?: string|null, sort_order?: int}  $attributes
+     * @param  array{alt?: string|null, sort_order?: int, path?: string}  $attributes
      */
     public function update(ProductImage $image, array $attributes): void
     {
@@ -35,5 +41,13 @@ class ProductImageRepository
     public function remove(ProductImage $image): void
     {
         $image->delete();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function pathsFor(Product $product): array
+    {
+        return $product->allImages()->pluck('path')->all();
     }
 }

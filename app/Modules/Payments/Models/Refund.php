@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'payment_id', 'razorpay_refund_id', 'amount_paise',
-    'status', 'reason', 'processed_at',
+    'payment_id', 'razorpay_refund_id', 'method', 'amount_paise',
+    'status', 'reason', 'processed_at', 'processed_by',
 ])]
 class Refund extends Model
 {

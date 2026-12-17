@@ -3,7 +3,7 @@
 
 <x-admin.layout :title="$heading" :breadcrumbs="['Content' => null, 'Banners' => route('admin.content.banners.index'), $heading => null]">
     <form method="POST" action="{{ $editing ? route('admin.content.banners.update', $banner) : route('admin.content.banners.store') }}"
-          class="theme-form">
+          class="theme-form" enctype="multipart/form-data">
         @csrf
         @if ($editing) @method('PATCH') @endif
 
@@ -17,23 +17,16 @@
                     <input id="subtitle" class="form-control" name="subtitle" value="{{ old('subtitle', $banner?->subtitle) }}" aria-describedby="subtitle-error">
                 </x-admin.field>
 
-                <x-admin.field name="image" label="Image" :required="true" col="col-12" help="Upload images in the media library first.">
-                    <select id="image" class="form-select" name="image" required aria-describedby="image-error" aria-invalid="{{ $errors->has('image') ? 'true' : 'false' }}">
-                        <option value="">Choose an image</option>
-                        @if ($banner?->image && ! array_key_exists($banner->image, $libraryImages))
-                            <option value="{{ $banner->image }}" @selected(old('image', $banner->image) === $banner->image)>{{ $banner->image }}</option>
-                        @endif
-                        @foreach ($libraryImages as $path => $label)
-                            <option value="{{ $path }}" @selected(old('image', $banner?->image) === $path)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </x-admin.field>
+                <x-admin.image-upload name="image" label="Desktop image" :current="$banner?->image" :required="true"
+                                      help="Wide landscape image. JPG, PNG or WebP, up to 4 MB." />
+                <x-admin.image-upload name="mobile_image" label="Mobile image" :current="$banner?->mobile_image"
+                                      help="Optional portrait image for phones. Without one, the desktop image is cropped to fit." />
 
-                <x-admin.field name="cta_text" label="Button label">
+                <x-admin.field name="cta_text" label="Button label" help="Optional. Shows a button; needs a redirect link.">
                     <input id="cta_text" class="form-control" name="cta_text" value="{{ old('cta_text', $banner?->cta_text) }}"
                            aria-invalid="{{ $errors->has('cta_text') ? 'true' : 'false' }}" aria-describedby="cta_text-error">
                 </x-admin.field>
-                <x-admin.field name="cta_link" label="Button link" help="A page on the site, e.g. /shop.">
+                <x-admin.field name="cta_link" label="Redirect link" help="Optional. Where a tap on the banner goes, e.g. /shop.">
                     <input id="cta_link" class="form-control" name="cta_link" value="{{ old('cta_link', $banner?->cta_link) }}"
                            aria-invalid="{{ $errors->has('cta_link') ? 'true' : 'false' }}" aria-describedby="cta_link-error">
                 </x-admin.field>
@@ -46,8 +39,8 @@
                     <input id="ends_at" class="form-control" name="ends_at" placeholder="dd-mm-yyyy HH:mm" value="{{ old('ends_at', \App\Support\Dates::dateTime($banner?->ends_at)) }}"
                            aria-invalid="{{ $errors->has('ends_at') ? 'true' : 'false' }}" aria-describedby="ends_at-error">
                 </x-admin.field>
-                <x-admin.field name="sort_order" label="Order" col="col-md-2">
-                    <input id="sort_order" class="form-control" name="sort_order" value="{{ old('sort_order', $banner?->sort_order ?? 0) }}" inputmode="numeric"
+                <x-admin.field name="sort_order" label="Display order" col="col-md-2" :required="true">
+                    <input id="sort_order" class="form-control" name="sort_order" value="{{ old('sort_order', $banner?->sort_order ?? 0) }}" inputmode="numeric" required
                            aria-invalid="{{ $errors->has('sort_order') ? 'true' : 'false' }}" aria-describedby="sort_order-error">
                 </x-admin.field>
 
@@ -65,4 +58,19 @@
             </div>
         </x-admin.card>
     </form>
+
+    @if ($editing)
+        <x-admin.card title="Delete this banner">
+            @error('banner')
+                <div class="alert alert-light-danger" role="alert">{{ $message }}</div>
+            @enderror
+            <p class="f-light">Permanent - the banner and its images are removed. Not possible while a homepage section lists it; switch it off instead.</p>
+            <form method="POST" action="{{ route('admin.content.banners.destroy', $banner) }}"
+                  onsubmit="return confirm('Delete {{ e($banner->title) }} permanently?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger">Delete banner</button>
+            </form>
+        </x-admin.card>
+    @endif
 </x-admin.layout>

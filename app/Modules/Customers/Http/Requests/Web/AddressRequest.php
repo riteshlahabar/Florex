@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Http\Requests\Web;
 
+use Florex\Customers\Support\AddressFields;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -22,12 +23,7 @@ class AddressRequest extends FormRequest
     {
         return [
             'label' => ['required', 'string', 'max:40'],
-            'recipient_name' => ['required', 'string', 'max:120'],
-            'recipient_phone' => ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
-            'pincode' => ['required', 'string', 'digits:6'],
-            'area' => ['required', 'string', 'max:120'],
-            'landmark' => ['nullable', 'string', 'max:120'],
-            'full_address' => ['required', 'string', 'max:500'],
+            ...AddressFields::rules(),
             'is_default' => ['nullable', 'boolean'],
         ];
     }
@@ -39,14 +35,7 @@ class AddressRequest extends FormRequest
     {
         return [
             'label.required' => 'Give this address a name, for example Home or Office.',
-            'recipient_name.required' => 'Please enter who the flowers are for.',
-            'recipient_phone.required' => 'Please enter a contact number for delivery.',
-            'recipient_phone.regex' => 'Enter a valid 10-digit Indian mobile number.',
-            'pincode.required' => 'Please enter the delivery PIN code.',
-            'pincode.digits' => 'A PIN code is exactly 6 digits.',
-            'area.required' => 'Please enter the area or locality.',
-            'full_address.required' => 'Please enter the full delivery address.',
-            'full_address.max' => 'Please keep the address under 500 characters.',
+            ...AddressFields::messages(),
         ];
     }
 
@@ -75,9 +64,11 @@ class AddressRequest extends FormRequest
      */
     public function addressAttributes(): array
     {
-        return array_intersect_key($this->validated(), array_flip([
-            'label', 'recipient_name', 'recipient_phone',
-            'pincode', 'area', 'landmark', 'full_address', 'is_default',
-        ]));
+        $validated = $this->validated();
+
+        return [
+            ...AddressFields::attributes($validated),
+            ...array_intersect_key($validated, array_flip(['label', 'is_default'])),
+        ];
     }
 }

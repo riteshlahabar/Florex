@@ -6,30 +6,29 @@ namespace Florex\Orders\Actions;
 
 use App\Support\Dates;
 use Florex\Content\Repositories\SettingsRepository;
-use Florex\Delivery\Actions\ReleaseSlotAction;
-use Florex\Offers\Actions\ReleaseCouponRedemptionAction;
 use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Events\OrderCancelled;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
 use Florex\Orders\Models\Order;
+use Florex\Orders\Support\OrderAwaitsPayment;
 use Florex\Payments\Actions\IssueRefundAction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Customer or admin cancellation. A customer may cancel only while the order is
- * awaiting confirmation or confirmed, and only before the cutoff; an admin is
- * not bound by the cutoff.
+ * Customer or admin cancellation. A customer may cancel directly only before
+ * processing starts (awaiting confirmation or confirmed) and before the cutoff;
+ * after that they request cancellation and an admin decides. An admin may
+ * cancel up to packing, and is not bound by the cutoff.
  */
 class CancelOrderAction
 {
     public function __construct(
         private readonly TransitionOrderStatusAction $transition,
         private readonly IssueRefundAction $issueRefund,
-        private readonly ReleaseSlotAction $releaseSlot,
-        private readonly ReleaseCouponRedemptionAction $releaseCoupon,
+        private readonly ReleaseOrderHoldsAction $releaseHolds,
         private readonly SettingsRepository $settings,
     ) {}
 
@@ -38,7 +37,11 @@ class CancelOrderAction
      */
     public function handle(Order $order, ?int $cancelledBy = null, ?string $reason = null, bool $byAdmin = false): Order
     {
-        if (! in_array($order->status, OrderStatus::cancellableStatuses(), true)) {
+        $allowed = $byAdmin ? OrderStatus::adminCancellableStatuses() : OrderStatus::cancellableStatuses();
+
+        // An unpaid online order is not the customer's to cancel: a payment may
+        // still land, and leaving it simply lets it expire.
+        if (! in_array($order->status, $allowed, true) || (! $byAdmin && OrderAwaitsPayment::check($order))) {
             throw OrderNotCancellableException::becauseOfStatus();
         }
 
@@ -49,8 +52,7 @@ class CancelOrderAction
         return DB::transaction(function () use ($order, $cancelledBy, $reason, $byAdmin): Order {
             $refund = $this->issueRefund->handle($order->id, $reason ?? 'Order cancelled.');
 
-            $this->releaseSlot->handle($order->delivery_date->toImmutable(), $order->delivery_slot_id);
-            $this->releaseCoupon->handle($order->id);
+            $this->releaseHolds->handle($order, $order->status);
 
             $order = $this->transition->handle(
                 $order,
@@ -59,7 +61,9 @@ class CancelOrderAction
                 $cancelledBy,
                 [
                     'cancelled_at' => Carbon::now(),
-                    'payment_status' => $refund !== null ? PaymentStatus::Refunded : $order->payment_status,
+                    // A pending customer request is answered by this cancellation.
+                    'cancellation_requested_at' => null,
+                    'payment_status' => $refund !== null ? PaymentStatus::RefundPending : $order->payment_status,
                 ],
                 // The one transition either side can make, so the actor type
                 // follows who actually made it.

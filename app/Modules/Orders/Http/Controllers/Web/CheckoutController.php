@@ -4,13 +4,22 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Http\Controllers\Web;
 
+use App\Support\Exceptions\DomainRuleException;
 use Florex\Cart\Actions\CalculateCartTotalsAction;
+use Florex\Cart\Actions\ClearCartAction;
 use Florex\Cart\Actions\GetCartAction;
 use Florex\Cart\Http\Controllers\Web\Concerns\ResolvesCurrentCart;
 use Florex\Content\Repositories\SettingsRepository;
 use Florex\Customers\Actions\ListAddressesAction;
 use Florex\Customers\Models\Address;
+use Florex\Customers\Repositories\AddressRepository;
+use Florex\Customers\Support\AddressDefaults;
 use Florex\Delivery\Actions\AvailableDatesAction;
+use Florex\Orders\Actions\PlaceOrderAction;
+use Florex\Orders\Data\PlaceOrderData;
+use Florex\Orders\Enums\PaymentMethod;
+use Florex\Orders\Http\Requests\Web\PlaceWebOrderRequest;
+use Florex\Payments\Support\RazorpayConfig;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,8 +89,65 @@ class CheckoutController
             'totals' => $calculateTotals->handle($cart, $this->defaultPincode($addresses)),
             'deliveryDates' => $availableDates->handle(),
             'addresses' => $addresses,
-            'paymentMethods' => $settings->json('checkout.payment_methods'),
+            'paymentMethods' => $this->paymentMethods($settings),
         ]);
+    }
+
+    /**
+     * POST /checkout - places the order from a saved address.
+     *
+     * Cash on delivery goes to FLOREX for approval; online payment is offered
+     * only once Razorpay keys are configured. Every rule (PIN, slot, stock,
+     * prices, minimum order, coupon) is re-checked in PlaceOrderAction, and a
+     * refusal comes back to this page with its message.
+     */
+    public function store(
+        PlaceWebOrderRequest $request,
+        GetCartAction $getCart,
+        AddressRepository $addresses,
+        PlaceOrderAction $placeOrder,
+        ClearCartAction $clearCart,
+    ): RedirectResponse {
+        $userId = (int) $request->user()->id;
+        $address = $addresses->findForUser((int) $request->validated('address_id'), $userId);
+
+        if ($address === null) {
+            return back()->withErrors(['address_id' => 'Choose one of your saved addresses.'])->withInput();
+        }
+
+        if ($request->paymentMethod() === PaymentMethod::Razorpay && ! RazorpayConfig::isConfigured()) {
+            return back()->withErrors(['payment_method' => 'Online payment is not available yet. Please choose cash on delivery.'])->withInput();
+        }
+
+        $cart = $this->currentCart($request, $getCart);
+
+        try {
+            $order = $placeOrder->handle($cart, new PlaceOrderData(
+                userId: $userId,
+                cartId: $cart->id,
+                deliveryDate: $request->deliveryDate(),
+                deliverySlotId: (int) $request->validated('slot_id'),
+                recipientName: $address->recipient_name,
+                recipientPhone: $address->recipient_phone,
+                pincode: $address->pincode,
+                area: $address->area,
+                landmark: $address->landmark,
+                fullAddress: $address->full_address,
+                specialInstructions: $request->validated('special_instructions'),
+                expectedTotalPaise: (int) $request->validated('expected_total_paise'),
+                paymentMethod: $request->paymentMethod(),
+                houseNumber: $address->house_number,
+                street: $address->street,
+                city: $address->city ?? AddressDefaults::CITY,
+                state: $address->state ?? AddressDefaults::STATE,
+            ));
+        } catch (DomainRuleException $refused) {
+            return back()->withErrors(['checkout' => $refused->getMessage()])->withInput();
+        }
+
+        $clearCart->handle($cart);
+
+        return redirect()->route('order.success', $order->order_number);
     }
 
     /**
@@ -100,5 +166,16 @@ class CheckoutController
         $default = $addresses->firstWhere('is_default', true);
 
         return $default instanceof Address ? $default->pincode : null;
+    }
+
+    /**
+     * @return array<string, array{label: string, available: bool}>
+     */
+    private function paymentMethods(SettingsRepository $settings): array
+    {
+        return [
+            PaymentMethod::Razorpay->value => ['label' => PaymentMethod::Razorpay->label(), 'available' => RazorpayConfig::isConfigured()],
+            PaymentMethod::Cod->value => ['label' => PaymentMethod::Cod->label(), 'available' => $settings->boolean(PlaceOrderAction::COD_SETTING, true)],
+        ];
     }
 }

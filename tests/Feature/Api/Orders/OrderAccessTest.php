@@ -41,7 +41,7 @@ class OrderAccessTest extends OrderTestCase
         $this->asCustomer($token, 'GET', 'orders')
             ->assertOk()
             // The machine value never changes; the wording is a database row.
-            ->assertJsonPath('data.0.status', OrderStatus::PendingPayment->value)
+            ->assertJsonPath('data.0.status', OrderStatus::AwaitingConfirmation->value)
             ->assertJsonPath('data.0.status_label', 'Waiting for your payment');
     }
 
@@ -70,7 +70,7 @@ class OrderAccessTest extends OrderTestCase
         // Untouched.
         $this->assertDatabaseHas('orders', [
             'order_number' => $number,
-            'status' => OrderStatus::PendingPayment->value,
+            'status' => OrderStatus::AwaitingConfirmation->value,
         ]);
     }
 
@@ -82,28 +82,28 @@ class OrderAccessTest extends OrderTestCase
         $this->asCustomer($token, 'GET', "orders/{$order->order_number}/tracking")
             ->assertOk()
             ->assertJsonPath('data.order.order_number', $order->order_number)
-            // Written once per transition: created, paid, awaiting confirmation.
-            ->assertJsonPath('data.timeline.0.status', OrderStatus::PendingPayment->value)
-            ->assertJsonPath('data.timeline.1.status', OrderStatus::Paid->value)
-            ->assertJsonPath('data.timeline.2.status', OrderStatus::AwaitingConfirmation->value)
+            // Written once per transition: created, then confirmed by the
+            // verified payment. Payment is not an order status.
+            ->assertJsonPath('data.timeline.0.status', OrderStatus::AwaitingConfirmation->value)
+            ->assertJsonPath('data.timeline.1.status', OrderStatus::Confirmed->value)
+            ->assertJsonCount(2, 'data.timeline')
             ->assertJsonStructure(['data' => ['timeline' => [['status', 'status_label', 'note', 'at', 'at_iso']]]]);
     }
 
-    public function test_a_paid_order_is_awaiting_confirmation_and_not_confirmed(): void
+    public function test_a_verified_online_payment_confirms_the_order(): void
     {
         [, $token] = $this->customerWithCart(79500);
         $order = $this->placedAndPaidOrder($token, 84500);
 
-        // Rule 5: paid is not a sale. An admin still has to accept it.
         $this->asCustomer($token, 'GET', "orders/{$order->order_number}")
             ->assertOk()
-            ->assertJsonPath('data.status', OrderStatus::AwaitingConfirmation->value)
-            ->assertJsonPath('data.is_awaiting_confirmation', true)
+            ->assertJsonPath('data.status', OrderStatus::Confirmed->value)
+            ->assertJsonPath('data.is_awaiting_confirmation', false)
             ->assertJsonPath('data.payment_status', 'paid')
             ->assertJsonPath('data.is_cancellable', true);
     }
 
-    public function test_a_customer_can_cancel_while_awaiting_confirmation(): void
+    public function test_a_customer_can_cancel_a_paid_order_before_processing(): void
     {
         [, $token] = $this->customerWithCart(79500);
         $order = $this->placedAndPaidOrder($token, 84500);
@@ -128,8 +128,8 @@ class OrderAccessTest extends OrderTestCase
             ->assertCreated()
             ->json('data.order_number');
 
-        // pending_payment is not a cancellable status for a customer - there is
-        // nothing to refund and the payment attempt may still land.
+        // An unpaid online order is not the customer's to cancel - there is
+        // nothing to refund and the payment attempt may still land; it expires.
         $this->asCustomer($token, 'POST', "orders/{$number}/cancel")
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'ORDER_NOT_CANCELLABLE');
@@ -155,7 +155,7 @@ class OrderAccessTest extends OrderTestCase
 
         $this->assertDatabaseHas('orders', [
             'order_number' => $order->order_number,
-            'status' => OrderStatus::AwaitingConfirmation->value,
+            'status' => OrderStatus::Confirmed->value,
         ]);
     }
 

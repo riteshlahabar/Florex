@@ -16,10 +16,17 @@ use Florex\Delivery\Models\ServicePincode;
  */
 class AddressEndpointsTest extends ApiTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Saved addresses must use a PIN FLOREX delivers to.
+        ServicePincode::factory()->create(['pincode' => '422001']);
+    }
+
     public function test_a_customer_can_save_an_address_and_the_first_becomes_default(): void
     {
         [$user, $token] = $this->customerWithToken();
-        ServicePincode::factory()->create(['pincode' => '422001']);
 
         $this->asCustomer($token, 'POST', 'addresses', $this->payload())
             ->assertCreated()
@@ -44,17 +51,15 @@ class AddressEndpointsTest extends ApiTestCase
         $this->assertDatabaseHas('addresses', ['user_id' => $user->id, 'label' => 'Home']);
     }
 
-    public function test_an_unserviceable_pincode_can_still_be_saved(): void
+    public function test_an_unserviceable_pincode_is_refused(): void
     {
         [, $token] = $this->customerWithToken();
 
-        // No ServicePincode row: FLOREX does not deliver here today. A customer
-        // may still save it - serviceability is enforced at order time, and
-        // refusing the save would stop them preparing for a PIN an admin is
-        // about to add.
+        // No ServicePincode row: FLOREX does not deliver here. The owner's
+        // rule is that saved addresses use a serviceable Nashik PIN.
         $this->asCustomer($token, 'POST', 'addresses', $this->payload(['pincode' => '400001']))
-            ->assertCreated()
-            ->assertJsonPath('data.pincode', '400001');
+            ->assertStatus(422)
+            ->assertJsonPath('error.errors.pincode.0', 'FLOREX does not deliver to this PIN code yet.');
     }
 
     public function test_addresses_are_listed_with_the_default_first(): void

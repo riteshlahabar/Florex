@@ -19,7 +19,20 @@ final readonly class PricedLine
         public string $sku,
         public int $quantity,
         public Money $unitPrice,
+        public int $taxRateBp = 0,
+        public int $taxPaise = 0,
     ) {}
+
+    /**
+     * The same line with its tax worked out (PriceOrderAction).
+     */
+    public function withTax(int $taxPaise): self
+    {
+        return new self(
+            $this->variantId, $this->productName, $this->variantName, $this->sku,
+            $this->quantity, $this->unitPrice, $this->taxRateBp, $taxPaise,
+        );
+    }
 
     public function lineTotal(): Money
     {
@@ -39,6 +52,9 @@ final readonly class PricedLine
             'quantity' => $this->quantity,
             'unit_price_paise' => $this->unitPrice->paise,
             'line_total_paise' => $this->lineTotal()->paise,
+            // The rate and amount actually charged, kept with the order.
+            'tax_rate_bp' => $this->taxRateBp,
+            'tax_paise' => $this->taxPaise,
         ];
     }
 }

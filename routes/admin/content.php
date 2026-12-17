@@ -6,7 +6,6 @@ use Florex\Admin\Http\Controllers\ImportController;
 use Florex\Content\Http\Controllers\Admin\BannerController;
 use Florex\Content\Http\Controllers\Admin\FaqController;
 use Florex\Content\Http\Controllers\Admin\HomeSectionController;
-use Florex\Content\Http\Controllers\Admin\MediaController;
 use Florex\Content\Http\Controllers\Admin\MenuController;
 use Florex\Content\Http\Controllers\Admin\PageController;
 use Florex\Content\Http\Controllers\Admin\SettingsController;
@@ -30,16 +29,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('content')->name('content.')->middleware('admin.can:content.manage')->group(function (): void {
-    Route::get('media', [MediaController::class, 'index'])->name('media.index');
-    Route::post('media', [MediaController::class, 'store'])->name('media.store');
-    Route::patch('media/{media}', [MediaController::class, 'update'])
-        ->whereNumber('media')->name('media.update');
-    Route::delete('media/{media}', [MediaController::class, 'destroy'])
-        ->whereNumber('media')->name('media.destroy');
 
     /*
-     * Pages, FAQs and banners share one shape: list, form, toggle, import.
-     * None has a delete - see each controller for why.
+     * Pages, FAQs, banners and home sections share one shape: list, form,
+     * toggle, import. Banners also have a guarded delete, below.
      */
     $crud = [
         'pages' => [PageController::class, 'page', PageImporter::class],
@@ -58,6 +51,10 @@ Route::prefix('content')->name('content.')->middleware('admin.can:content.manage
         Route::patch("{$path}/{{$param}}", [$controller, 'update'])->whereNumber($param)->name("{$path}.update");
         Route::post("{$path}/{{$param}}/toggle", [$controller, 'toggle'])->whereNumber($param)->name("{$path}.toggle");
     }
+
+    // Banners can be deleted permanently - refused while a homepage section
+    // lists the banner (DeleteBannerAction).
+    Route::delete('banners/{banner}', [BannerController::class, 'destroy'])->whereNumber('banner')->name('banners.destroy');
 
     // Menus: fixed locations, admin-owned links. A link can be deleted -
     // nothing references a menu item.

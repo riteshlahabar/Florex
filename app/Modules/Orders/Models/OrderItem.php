@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[Fillable([
     'order_id', 'product_variant_id', 'product_name', 'variant_name', 'sku',
-    'quantity', 'unit_price_paise', 'line_total_paise',
+    'quantity', 'unit_price_paise', 'line_total_paise', 'tax_rate_bp', 'tax_paise',
 ])]
 class OrderItem extends Model
 {
@@ -29,6 +29,8 @@ class OrderItem extends Model
             'quantity' => 'integer',
             'unit_price_paise' => MoneyCast::class,
             'line_total_paise' => MoneyCast::class,
+            'tax_rate_bp' => 'integer',
+            'tax_paise' => MoneyCast::class,
         ];
     }
 

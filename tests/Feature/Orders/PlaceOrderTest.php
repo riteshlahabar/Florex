@@ -51,7 +51,7 @@ class PlaceOrderTest extends DomainTestCase
     {
         $order = $this->place();
 
-        $this->assertSame(OrderStatus::PendingPayment, $order->status);
+        $this->assertSame(OrderStatus::AwaitingConfirmation, $order->status);
         $this->assertSame(PaymentStatus::Pending, $order->payment_status);
         $this->assertNotNull($order->placed_at);
     }
@@ -118,7 +118,7 @@ class PlaceOrderTest extends DomainTestCase
         $history = $order->statusHistory()->firstOrFail();
 
         $this->assertNull($history->from_status);
-        $this->assertSame(OrderStatus::PendingPayment, $history->to_status);
+        $this->assertSame(OrderStatus::AwaitingConfirmation->value, $history->to_status);
     }
 
     public function test_it_takes_a_place_in_the_delivery_slot(): void

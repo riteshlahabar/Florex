@@ -6,6 +6,7 @@ namespace Florex\Orders\Http\Resources;
 
 use App\Support\Dates;
 use Florex\Orders\Models\Order;
+use Florex\Orders\Support\OrderAwaitsPayment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -28,7 +29,8 @@ final class OrderSummaryResource extends JsonResource
         return [
             'order_number' => $this->order_number,
             'status' => $this->status->value,
-            'status_label' => setting('orders.status_label.'.$this->status->value, $this->status->value),
+            // Unpaid online orders read "awaiting payment" (OrderAwaitsPayment).
+            'status_label' => OrderAwaitsPayment::label($this->resource),
             'payment_status' => $this->payment_status->value,
             'total' => $this->total_paise->toArray(),
             'item_count' => (int) ($this->items_count ?? $this->items->sum('quantity')),

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Florex\Offers\Actions;
 
+use App\Support\Images\ImageStore;
 use Florex\Catalog\Data\CategorySelection;
 use Florex\Offers\Enums\OfferSelectionType;
 use Florex\Offers\Models\Offer;
 use Florex\Offers\Repositories\Admin\OfferAdminRepository;
+use Illuminate\Http\UploadedFile;
 
 /**
  * Adds or edits an offer collection.
@@ -20,15 +22,30 @@ use Florex\Offers\Repositories\Admin\OfferAdminRepository;
  */
 class SaveOfferAction
 {
-    public function __construct(private readonly OfferAdminRepository $offers) {}
+    public function __construct(
+        private readonly OfferAdminRepository $offers,
+        private readonly ImageStore $images,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $attributes
      * @param  array<int, int>  $productIds
      * @param  array<int, int>  $categoryIds
      */
-    public function handle(?Offer $offer, array $attributes, array $productIds = [], array $categoryIds = []): Offer
-    {
+    public function handle(
+        ?Offer $offer,
+        array $attributes,
+        array $productIds = [],
+        array $categoryIds = [],
+        ?UploadedFile $banner = null,
+        bool $removeBanner = false,
+    ): Offer {
+        $oldBanner = $offer?->banner;
+
+        if ($banner !== null || $removeBanner) {
+            $attributes['banner'] = $this->images->resolve($banner, $removeBanner, $oldBanner, 'offers');
+        }
+
         if (isset($attributes['selection_type'])) {
             $type = $attributes['selection_type'] instanceof OfferSelectionType
                 ? $attributes['selection_type']
@@ -41,6 +58,12 @@ class SaveOfferAction
             };
         }
 
-        return $this->offers->save($offer, $attributes);
+        $saved = $this->offers->save($offer, $attributes);
+
+        if ($oldBanner !== null && $saved->banner !== $oldBanner) {
+            $this->images->deleteIfUnused($oldBanner);
+        }
+
+        return $saved;
     }
 }

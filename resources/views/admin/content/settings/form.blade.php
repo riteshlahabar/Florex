@@ -17,7 +17,7 @@
         </x-admin.card>
     @endif
 
-    <form method="POST" action="{{ route('admin.content.settings.update', $group) }}" class="theme-form">
+    <form method="POST" action="{{ route('admin.content.settings.update', $group) }}" class="theme-form" enctype="multipart/form-data">
         @csrf
         @method('PATCH')
 
@@ -53,6 +53,16 @@
                                     <option value="{{ $option }}" @selected((string) $value === (string) $option)>{{ $optionLabel }}</option>
                                 @endforeach
                             </select>
+                        @elseif ($setting->type === SettingType::Image)
+                            <div class="d-flex align-items-start gap-3" data-image-upload>
+                                <img src="{{ $setting->value ? asset($setting->value) : '' }}" alt="" width="120" height="90" data-preview
+                                     class="b-r-10 border object-fit-contain @if (! $setting->value) d-none @endif">
+                                <input id="{{ $errorKey }}" class="form-control" type="file" name="setting_files[{{ $field }}]"
+                                       accept="image/jpeg,image/png,image/webp" aria-describedby="setting_files.{{ $field }}-error">
+                            </div>
+                            @error('setting_files.'.$field)
+                                <div class="invalid-feedback d-block" role="alert">{{ $message }}</div>
+                            @enderror
                         @elseif (in_array($setting->type, [SettingType::Text, SettingType::Json], true))
                             <textarea id="{{ $errorKey }}" name="{{ $name }}" rows="{{ $setting->type === SettingType::Json ? 6 : 3 }}"
                                       @class(['form-control', 'font-monospace' => $setting->type === SettingType::Json])

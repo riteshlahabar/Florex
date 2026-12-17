@@ -46,21 +46,24 @@ class DeductVariantStockAction
     }
 
     /**
-     * Floored at zero. Stock does not gate selling, so a variant can be sold
-     * past what was recorded - and a negative count would be a number no
-     * admin screen, export or alert could say anything sensible about.
+     * Turns the order's reservation into a deduction. Floored at zero: orders
+     * are checked against available stock when placed, but an admin may lower
+     * a count afterwards, and a negative count means nothing to anyone.
      */
     private function deduct(ProductVariant $variant, int $quantity): void
     {
+        $quantity = max(0, $quantity);
         $before = (int) $variant->stock;
-        $after = max(0, $before - max(0, $quantity));
+        $after = max(0, $before - $quantity);
+
+        // The order was holding these units; the hold becomes the sale.
+        $variant->reserved_stock = max(0, (int) $variant->reserved_stock - $quantity);
+        $variant->stock = $after;
+        $variant->save();
 
         if ($after === $before) {
             return;
         }
-
-        $variant->stock = $after;
-        $variant->save();
 
         $this->flagLowStock->handle($variant, $before, $after);
     }

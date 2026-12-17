@@ -14,7 +14,8 @@ use Florex\Orders\Events\OrderStatusAdvanced;
  * Fulfilment progress.
  *
  * Only the two statuses a customer has a reason to hear about are notified.
- * `preparing` deliberately is not: it changes nothing the customer can act on,
+ * `processing` and `packed` deliberately are not: they change nothing the
+ * customer can act on,
  * and a message per internal step trains people to ignore the ones that matter.
  *
  * Delivery also asks for a review, as a second notification rather than a line
@@ -29,7 +30,7 @@ class NotifyOrderStatusAdvanced
     public function handle(OrderStatusAdvanced $event): void
     {
         $notifiable = match ($event->to) {
-            OrderStatus::OutForDelivery => NotificationEvent::OrderOutForDelivery,
+            OrderStatus::Dispatched => NotificationEvent::OrderOutForDelivery,
             OrderStatus::Delivered => NotificationEvent::OrderDelivered,
             default => null,
         };

@@ -49,7 +49,8 @@
                 </select>
             </div>
 
-            {{-- Export is required on every list screen: the same filters, not the same page. --}}
+            {{-- Export: the same filters, not the same page. Off on import-only screens. --}}
+            @if ($formats !== [])
             <div class="col-auto ms-auto">
                 <label class="form-label d-block">Export</label>
                 <div class="btn-group" role="group" aria-label="Export">
@@ -60,6 +61,7 @@
                     @endforeach
                 </div>
             </div>
+            @endif
         </div>
 
         @if ($rows->total() === 0)

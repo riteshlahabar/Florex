@@ -9,6 +9,7 @@ use App\Support\Admin\TableQuery;
 use Florex\Catalog\Models\Product;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 
 /**
@@ -49,6 +50,30 @@ class ProductAdminRepository implements TableSource
         $skus = $ids === [] ? [] : Product::query()->whereIn('id', $ids)->pluck('sku', 'id')->all();
 
         return array_values(array_filter(array_map(fn (int $id): ?string => $skus[$id] ?? null, $ids)));
+    }
+
+    /**
+     * What stops a permanent delete, in words for the admin - empty when it is
+     * safe. Offers and homepage sections hold product ids in JSON, decoded here.
+     *
+     * @return array<int, string>
+     */
+    public function deletionBlockers(Product $product): array
+    {
+        $variantIds = $product->variants()->pluck('id');
+
+        $counts = [
+            'order line' => DB::table('order_items')->whereIn('product_variant_id', $variantIds)->count(),
+            'review' => DB::table('reviews')->where('product_id', $product->id)->count(),
+            'offer' => $this->jsonIdUses('offers', 'selection_config', (int) $product->id),
+            'homepage section' => $this->jsonIdUses('home_sections', 'config', (int) $product->id),
+        ];
+
+        return array_values(array_filter(array_map(
+            fn (string $thing, int $count): ?string => $count > 0 ? $count.' '.$thing.($count === 1 ? '' : 's') : null,
+            array_keys($counts),
+            $counts,
+        )));
     }
 
     public function paginateForTable(TableQuery $query): LengthAwarePaginator
@@ -103,5 +128,17 @@ class ProductAdminRepository implements TableSource
                 fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection),
                 fn (Builder $builder) => $builder->orderBy('products.sort_order')->orderByDesc('products.id'),
             );
+    }
+
+    private function jsonIdUses(string $table, string $column, int $id): int
+    {
+        $uses = 0;
+
+        foreach (DB::table($table)->whereNotNull($column)->pluck($column) as $json) {
+            $ids = (array) (json_decode((string) $json, true)['product_ids'] ?? []);
+            $uses += in_array($id, array_map('intval', $ids), true) ? 1 : 0;
+        }
+
+        return $uses;
     }
 }

@@ -185,4 +185,39 @@ class ContentEndpointsTest extends ApiTestCase
 
         $this->assertSame('FLOREX', $response->json('data.settings')['brand.name'] ?? null);
     }
+
+    /**
+     * Both public endpoints serve an allow-list: mail credentials, admin alert
+     * addresses, OTP policy and internal thresholds never leave the server.
+     */
+    public function test_private_settings_never_reach_the_public_api(): void
+    {
+        $private = [
+            'mail.host' => ['smtp.example.test', 'mail'],
+            'mail.username' => ['mailer', 'mail'],
+            'mail.password' => ['ciphertext', 'mail'],
+            'notifications.admin_alert_emails' => ['ops@florex.test', 'notifications'],
+            'otp.max_attempts' => ['5', 'otp'],
+            'catalog.low_stock_threshold' => ['5', 'catalog'],
+            'delivery.near_full_percent' => ['80', 'delivery'],
+            'internal.anything_new' => ['x', 'internal'],
+        ];
+
+        foreach ($private as $key => [$value, $group]) {
+            Setting::query()->create(['key' => $key, 'value' => $value, 'group' => $group]);
+        }
+        Setting::query()->create(['key' => 'contact.phone', 'value' => '+91 90000 00000', 'group' => 'contact']);
+        app(SettingsRepository::class)->forget();
+
+        $settings = $this->getJson($this->url('content/settings'))->assertOk()->json('data');
+        $bootstrap = $this->getJson($this->url('content/bootstrap'))->assertOk()->json('data.settings');
+
+        foreach ([$settings, $bootstrap] as $served) {
+            $this->assertSame('+91 90000 00000', $served['contact.phone'] ?? null);
+
+            foreach (array_keys($private) as $key) {
+                $this->assertArrayNotHasKey($key, $served);
+            }
+        }
+    }
 }

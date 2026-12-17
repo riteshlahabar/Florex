@@ -63,13 +63,27 @@ class PinnedSignInCodeTest extends DomainTestCase
         $this->assertNull(app(SignInCodeFactory::class)->pinned());
     }
 
-    public function test_a_pinned_code_is_used_on_a_server_too(): void
+    public function test_a_pinned_code_works_on_a_staging_server(): void
+    {
+        config([SignInCodeFactory::CONFIG_KEY => '123456']);
+
+        app()->detectEnvironment(fn (): string => 'staging');
+
+        $this->assertSame('123456', app(SignInCodeFactory::class)->make());
+    }
+
+    /**
+     * The owner's rule: the fixed testing code must never work in production,
+     * even if the variable is left set by mistake.
+     */
+    public function test_a_pinned_code_is_never_used_in_production(): void
     {
         config([SignInCodeFactory::CONFIG_KEY => '123456']);
 
         app()->detectEnvironment(fn (): string => 'production');
 
-        $this->assertSame('123456', app(SignInCodeFactory::class)->make());
+        $this->assertNull(app(SignInCodeFactory::class)->pinned());
+        $this->assertMatchesRegularExpression('/^\d{6}$/', app(SignInCodeFactory::class)->make());
     }
 
     public function test_no_email_is_sent_and_the_pin_signs_in_while_a_code_is_pinned(): void

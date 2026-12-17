@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Database\Seeders;
 
+use Florex\Catalog\Enums\ProductImageKind;
 use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Colour;
 use Florex\Catalog\Models\Product;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 /**
  * The prototype catalogue: the same nine products, prices and photographs the
@@ -31,6 +33,7 @@ class CatalogProductsSeeder extends Seeder
                     'category_id' => $categories[$data['category']],
                     'name' => $data['name'],
                     'sku' => $data['sku'],
+                    'short_description' => Str::limit(Str::before($data['description'], '. ').'.', 200),
                     'description' => $data['description'],
                     'care_instructions' => $data['care'] ?? null,
                     'contains' => $data['contains'] ?? null,
@@ -61,7 +64,7 @@ class CatalogProductsSeeder extends Seeder
     private function syncVariants(Product $product, array $variants): void
     {
         foreach ($variants as $index => $variant) {
-            $product->variants()->updateOrCreate(
+            $row = $product->variants()->updateOrCreate(
                 ['sku' => $variant['sku']],
                 [
                     'name' => $variant['name'],
@@ -72,6 +75,12 @@ class CatalogProductsSeeder extends Seeder
                     'sort_order' => $index,
                 ],
             );
+
+            // A fresh install starts with sellable stock; a re-run never
+            // overwrites a count an admin has since entered.
+            if ($row->wasRecentlyCreated) {
+                $row->forceFill(['stock' => 50])->save();
+            }
         }
     }
 
@@ -81,9 +90,14 @@ class CatalogProductsSeeder extends Seeder
     private function syncImages(Product $product, array $images): void
     {
         foreach ($images as $index => [$path, $alt]) {
-            $product->images()->updateOrCreate(
+            // The first photo is the main desktop image; the rest the gallery.
+            $product->allImages()->updateOrCreate(
                 ['path' => $path],
-                ['alt' => $alt, 'sort_order' => $index],
+                [
+                    'alt' => $alt,
+                    'sort_order' => $index,
+                    'kind' => $index === 0 ? ProductImageKind::MainDesktop : ProductImageKind::GalleryDesktop,
+                ],
             );
         }
     }

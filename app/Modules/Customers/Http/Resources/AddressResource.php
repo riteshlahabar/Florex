@@ -35,6 +35,11 @@ final class AddressResource extends JsonResource
             'area' => $this->area,
             'landmark' => $this->landmark,
             'full_address' => $this->full_address,
+            // Added: the structured parts (null on addresses saved before them).
+            'house_number' => $this->house_number,
+            'street' => $this->street,
+            'city' => $this->city,
+            'state' => $this->state,
             'is_default' => (bool) $this->is_default,
         ];
     }

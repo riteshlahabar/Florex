@@ -31,8 +31,8 @@ class OrderStatusHistoryRepository
         ?OrderActorType $actorType = null,
     ): OrderStatusHistory {
         return $order->statusHistory()->create([
-            'from_status' => $from,
-            'to_status' => $to,
+            'from_status' => $from?->value,
+            'to_status' => $to->value,
             'note' => $note,
             'changed_by' => $changedBy,
             'changed_by_type' => match (true) {

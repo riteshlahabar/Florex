@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Tests\Feature\Admin;
 
 use App\Support\Dates;
+use App\Support\Images\ImageStore;
 use Florex\Admin\Enums\AdminRole;
 use Florex\Content\Models\Banner;
 use Florex\Content\Models\Faq;
 use Florex\Content\Models\Page;
 use Florex\Content\Repositories\FaqRepository;
 use Florex\Content\Repositories\PageRepository;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Pages, FAQs and banners - each checked through what the storefront reads,
@@ -93,9 +96,12 @@ class ContentAdminTest extends AdminTestCase
 
     public function test_a_banner_saves_with_a_schedule(): void
     {
+        Storage::fake(ImageStore::DISK);
+
         $this->actingAs($this->admin(AdminRole::ContentEditor), 'admin')
             ->post(route('admin.content.banners.store'), [
-                'title' => 'Roses', 'image' => 'images/florex/pink-tulip.webp', 'cta_text' => 'Shop', 'cta_link' => '/shop',
+                'title' => 'Roses', 'image_file' => UploadedFile::fake()->image('roses.jpg', 1600, 600),
+                'cta_text' => 'Shop', 'cta_link' => '/shop', 'sort_order' => '1',
                 'starts_at' => '01-02-2027 00:00', 'ends_at' => '15-02-2027 23:59', 'is_active' => '1',
             ])->assertSessionHasNoErrors();
 

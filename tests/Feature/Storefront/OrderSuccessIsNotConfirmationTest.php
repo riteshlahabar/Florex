@@ -94,8 +94,8 @@ class OrderSuccessIsNotConfirmationTest extends StorefrontTestCase
     public function test_no_pre_confirmation_state_renders_the_confirmed_wording(): void
     {
         $states = [
-            [OrderStatus::PendingPayment, PaymentStatus::Pending],
-            [OrderStatus::Paid, PaymentStatus::Paid],
+            [OrderStatus::AwaitingConfirmation, PaymentStatus::Pending],
+            [OrderStatus::AwaitingConfirmation, PaymentStatus::Failed],
             [OrderStatus::AwaitingConfirmation, PaymentStatus::Paid],
         ];
 
@@ -148,7 +148,7 @@ class OrderSuccessIsNotConfirmationTest extends StorefrontTestCase
     public function test_the_money_line_does_not_claim_payment_on_an_unpaid_order(): void
     {
         $paid = $this->myOrder(OrderStatus::AwaitingConfirmation, PaymentStatus::Paid);
-        $unpaid = $this->myOrder(OrderStatus::PendingPayment, PaymentStatus::Pending);
+        $unpaid = $this->myOrder(OrderStatus::AwaitingConfirmation, PaymentStatus::Pending);
 
         $this->get(route('order.success', $paid->order_number))
             ->assertOk()

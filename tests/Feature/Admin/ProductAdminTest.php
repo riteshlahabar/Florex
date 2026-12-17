@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
+use App\Support\Images\ImageStore;
 use Florex\Admin\Enums\AdminRole;
+use Florex\Catalog\Enums\ProductImageKind;
 use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Colour;
 use Florex\Catalog\Models\Product;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * The product record and its screen: adding one, and the colour relation.
@@ -24,6 +28,7 @@ class ProductAdminTest extends AdminTestCase
 {
     public function test_a_manager_can_add_a_product_and_is_sent_to_finish_it(): void
     {
+        Storage::fake(ImageStore::DISK);
         $category = Category::factory()->create();
 
         $response = $this->actingAs($this->admin(AdminRole::Manager), 'admin')
@@ -31,6 +36,9 @@ class ProductAdminTest extends AdminTestCase
                 'category_id' => (string) $category->id,
                 'name' => 'Red Roses Bunch',
                 'sku' => 'FLO-ROSE-010',
+                'short_description' => 'Twelve red roses, hand-tied.',
+                'tax_rate' => '5',
+                'main_desktop_file' => UploadedFile::fake()->image('roses.jpg', 900, 900),
                 'contains' => "12 red roses\n\nWrapping paper\n",
                 'is_active' => '1',
             ]);
@@ -44,6 +52,38 @@ class ProductAdminTest extends AdminTestCase
         $this->assertSame('red-roses-bunch', $product->slug);
         // One item per line, blanks dropped - nobody types JSON.
         $this->assertSame(['12 red roses', 'Wrapping paper'], $product->contains);
+        $this->assertSame(500, $product->tax_rate_bp);
+        $this->assertSame(ProductImageKind::MainDesktop, $product->allImages()->sole()->kind);
+    }
+
+    public function test_a_new_product_needs_a_short_description_and_a_main_desktop_image(): void
+    {
+        $category = Category::factory()->create();
+
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin')
+            ->post(route('admin.catalog.products.store'), [
+                'category_id' => (string) $category->id,
+                'name' => 'No photo',
+                'sku' => 'FLO-ROSE-011',
+            ])
+            ->assertSessionHasErrors(['short_description', 'main_desktop_file']);
+
+        $this->assertSame(0, Product::query()->count());
+    }
+
+    public function test_a_category_with_sub_categories_needs_a_sub_category(): void
+    {
+        $parent = Category::factory()->create(['name' => 'Roses']);
+        Category::factory()->create(['parent_id' => $parent->id]);
+
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin')
+            ->post(route('admin.catalog.products.store'), [
+                'category_id' => (string) $parent->id,
+                'name' => 'Roses bunch',
+                'sku' => 'FLO-ROSE-012',
+                'short_description' => 'Roses.',
+            ])
+            ->assertSessionHasErrors(['category_id' => 'Roses has sub-categories - choose one of them.']);
     }
 
     public function test_colours_can_be_cleared_as_well_as_set(): void
@@ -58,6 +98,7 @@ class ProductAdminTest extends AdminTestCase
                 'name' => $product->name,
                 'slug' => $product->slug,
                 'sku' => $product->sku,
+                'short_description' => 'Roses.',
                 // The form always posts one empty entry, so "no colours" is a
                 // real submission rather than an absent field. Absent would
                 // mean "leave them alone" and clearing would be impossible.

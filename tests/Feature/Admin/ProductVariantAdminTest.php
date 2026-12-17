@@ -65,6 +65,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'name' => 'Bunch of 12',
                 'sku' => 'FLO-ROSE-010-M',
                 'price' => '795',
+                'mrp' => '795',
                 'stock' => '40',
                 'is_active' => '1',
             ])
@@ -82,6 +83,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'name' => 'Bunch of 12',
                 'sku' => 'FLO-ROSE-010-M',
                 'price' => '795',
+                'mrp' => '795',
                 'stock' => '-5',
                 'is_active' => '1',
             ])
@@ -159,6 +161,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'name' => 'Bunch of 24',
                 'sku' => 'FLO-ROSE-010-L',
                 'price' => '1495',
+                'mrp' => '1495',
                 'is_default' => '1',
                 'is_active' => '1',
             ])
@@ -205,6 +208,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'name' => 'Stolen',
                 'sku' => $variant->sku,
                 'price' => '100',
+                'mrp' => '100',
             ])
             ->assertNotFound();
 
@@ -225,6 +229,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'name' => $variant->name,
                 'sku' => $variant->sku,
                 'price' => '850',
+                'mrp' => '850',
             ])
             ->assertRedirect();
 

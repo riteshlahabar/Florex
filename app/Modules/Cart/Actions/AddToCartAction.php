@@ -8,6 +8,7 @@ use Florex\Cart\Exceptions\VariantUnavailableException;
 use Florex\Cart\Models\Cart;
 use Florex\Cart\Models\CartItem;
 use Florex\Cart\Repositories\CartRepository;
+use Florex\Catalog\Exceptions\OutOfStockException;
 use Florex\Catalog\Repositories\ProductVariantRepository;
 
 /**
@@ -23,6 +24,7 @@ class AddToCartAction
 
     /**
      * @throws VariantUnavailableException
+     * @throws OutOfStockException
      */
     public function handle(Cart $cart, int $variantId, int $quantity = 1): CartItem
     {
@@ -34,9 +36,17 @@ class AddToCartAction
         }
 
         $existing = $this->carts->findItem($cart, $variantId);
+        $wanted = $quantity + ($existing instanceof CartItem ? $existing->quantity : 0);
+        $available = max(0, (int) $variant->stock - (int) $variant->reserved_stock);
+
+        // Checked again, under lock, when the order is placed. This stops an
+        // out-of-stock product being added at all.
+        if ($wanted > $available) {
+            throw OutOfStockException::for((string) $variant->product?->name, $available);
+        }
 
         if ($existing instanceof CartItem) {
-            $this->carts->setItemQuantity($existing, $existing->quantity + $quantity);
+            $this->carts->setItemQuantity($existing, $wanted);
 
             return $existing->refresh();
         }

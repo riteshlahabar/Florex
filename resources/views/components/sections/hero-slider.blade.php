@@ -1,6 +1,9 @@
 {{--
  | Hero slider. Slides are the banners the admin picked for this section, in
  | the order they picked them; autoplay interval is section config.
+ | Phones get the banner's mobile image when it has one; otherwise the desktop
+ | image is cropped by the existing .hero-image CSS. The final overlay layout
+ | follows the owner's HTML design when it arrives.
  --}}
 @props(['section', 'banners' => []])
 
@@ -22,7 +25,15 @@
                             @endif
                         </div>
                         <div class="hero-image">
-                            <img src="{{ asset($banner->image) }}" alt="{{ $banner->title }}" @if (! $loop->first) loading="lazy" @endif>
+                            {{-- A link with no button label makes the image itself the link. --}}
+                            @if ($banner->cta_link && ! $banner->cta_text)<a href="{{ $banner->cta_link }}" aria-label="{{ $banner->title }}">@endif
+                            <picture>
+                                @if ($banner->mobile_image)
+                                    <source media="(max-width: 767px)" srcset="{{ asset($banner->mobile_image) }}">
+                                @endif
+                                <img src="{{ asset($banner->image) }}" alt="{{ $banner->title }}" @if (! $loop->first) loading="lazy" @endif>
+                            </picture>
+                            @if ($banner->cta_link && ! $banner->cta_text)</a>@endif
                         </div>
                     </div>
                 @endforeach

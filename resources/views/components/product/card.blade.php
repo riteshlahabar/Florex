@@ -10,14 +10,28 @@
  --}}
 @props(['product'])
 
-@php($image = $product->images->first())
+@php
+    $image = $product->images->first();
+    $mobileImage = $product->relationLoaded('mobileImages') ? $product->mobileImages->first() : null;
+    $activeVariants = $product->relationLoaded('variants') ? $product->variants->where('is_active', true) : collect();
+    $outOfStock = $activeVariants->isNotEmpty()
+        && ! $activeVariants->contains(fn ($v): bool => (int) $v->stock - (int) $v->reserved_stock > 0);
+@endphp
 
 <article class="shop-product-card">
     <div class="shop-product-image">
+        @if ($outOfStock)
+            <span class="shop-product-tag stock-out">Out of Stock</span>
+        @endif
         <a class="shop-product-detail-link" href="{{ route('product', $product->slug) }}"
            aria-label="View {{ $product->name }} details">
             @if ($image)
-                <img src="{{ asset($image->path) }}" alt="{{ $image->alt ?? $product->name }}" loading="lazy">
+                <picture>
+                    @if ($mobileImage)
+                        <source media="(max-width: 767px)" srcset="{{ asset($mobileImage->path) }}">
+                    @endif
+                    <img src="{{ asset($image->path) }}" alt="{{ $image->alt ?? $product->name }}" loading="lazy">
+                </picture>
             @endif
         </a>
     </div>

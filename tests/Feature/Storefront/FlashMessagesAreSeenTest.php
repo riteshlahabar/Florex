@@ -9,6 +9,7 @@ use Florex\Cart\Models\CartItem;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Customers\Models\Address;
+use Florex\Delivery\Models\ServicePincode;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
 
@@ -34,6 +35,18 @@ use Florex\Orders\Models\Order;
  */
 class FlashMessagesAreSeenTest extends StorefrontTestCase
 {
+    /**
+     * Saved addresses must use a PIN FLOREX delivers to.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        foreach (['422001', '012345'] as $pincode) {
+            ServicePincode::factory()->create(['pincode' => $pincode]);
+        }
+    }
+
     public function test_adding_to_the_cart_tells_the_customer_it_worked(): void
     {
         $variant = ProductVariant::factory()->for(Product::factory())->create();

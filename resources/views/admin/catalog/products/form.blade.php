@@ -7,6 +7,7 @@
         method="POST"
         action="{{ $editing ? route('admin.catalog.products.update', $product) : route('admin.catalog.products.store') }}"
         class="theme-form"
+        enctype="multipart/form-data"
     >
         @csrf
         @if ($editing)
@@ -33,7 +34,8 @@
                            aria-describedby="sku-error" required>
                 </x-admin.field>
 
-                <x-admin.field name="category_id" label="Category" :required="true" col="col-md-5">
+                <x-admin.field name="category_id" label="Category / sub-category" :required="true" col="col-md-5"
+                               help="When a category has sub-categories, choose the sub-category.">
                     <select id="category_id" class="form-select" name="category_id" required
                             aria-invalid="{{ $errors->has('category_id') ? 'true' : 'false' }}"
                             aria-describedby="category_id-error">
@@ -58,7 +60,13 @@
                            aria-describedby="sort_order-error">
                 </x-admin.field>
 
-                <x-admin.field name="description" label="Description" col="col-12">
+                <x-admin.field name="short_description" label="Short description" :required="true" col="col-12" help="One line, shown on cards and at the top of the product page.">
+                    <input id="short_description" class="form-control" name="short_description" maxlength="500" required
+                           value="{{ old('short_description', $product?->short_description) }}"
+                           aria-invalid="{{ $errors->has('short_description') ? 'true' : 'false' }}" aria-describedby="short_description-error">
+                </x-admin.field>
+
+                <x-admin.field name="description" label="Full description" col="col-12">
                     <textarea id="description" class="form-control" name="description" rows="4"
                               aria-describedby="description-error">{{ old('description', $product?->description) }}</textarea>
                 </x-admin.field>
@@ -73,6 +81,18 @@
                     <textarea id="care_instructions" class="form-control" name="care_instructions" rows="4"
                               aria-describedby="care_instructions-error">{{ old('care_instructions', $product?->care_instructions) }}</textarea>
                 </x-admin.field>
+
+                <x-admin.field name="tax_rate" label="Tax rate (%)" col="col-md-3" help="Default 0. Added on top of each variant's selling price.">
+                    <input id="tax_rate" class="form-control" name="tax_rate" inputmode="decimal"
+                           value="{{ old('tax_rate', rtrim(rtrim(number_format(($product?->tax_rate_bp ?? 0) / 100, 2, '.', ''), '0'), '.')) }}"
+                           aria-invalid="{{ $errors->has('tax_rate') ? 'true' : 'false' }}" aria-describedby="tax_rate-error">
+                </x-admin.field>
+
+                @unless ($editing)
+                    <x-admin.image-upload name="main_desktop" label="Main desktop image" :required="true" col="col-md-6" />
+                    <x-admin.image-upload name="main_mobile" label="Main mobile image" col="col-md-6"
+                                          help="Optional. Phones use the desktop image, cropped, without one." />
+                @endunless
             </div>
         </x-admin.card>
 
@@ -100,16 +120,8 @@
             @error('colours.*')<div class="invalid-feedback d-block" id="colours-error" role="alert">{{ $message }}</div>@enderror
         </x-admin.card>
 
-        <x-admin.card title="Search listing">
+        <x-admin.card title="Product settings">
             <div class="row g-3">
-                <x-admin.field name="meta_title" label="Meta title">
-                    <input id="meta_title" class="form-control" name="meta_title" value="{{ old('meta_title', $product?->meta_title) }}">
-                </x-admin.field>
-                <x-admin.field name="meta_description" label="Meta description">
-                    <input id="meta_description" class="form-control" name="meta_description"
-                           value="{{ old('meta_description', $product?->meta_description) }}">
-                </x-admin.field>
-
                 <div class="col-12">
                     <div class="form-check form-switch">
                         <input class="form-check-input" id="is_active" type="checkbox" role="switch" name="is_active" value="1"
@@ -134,6 +146,19 @@
     @if ($editing)
         @include('admin.catalog.products.variants', ['product' => $product])
         @include('admin.catalog.products.gallery', ['product' => $product])
+
+        <x-admin.card title="Delete this product">
+            @error('product')
+                <div class="alert alert-light-danger" role="alert">{{ $message }}</div>
+            @enderror
+            <p class="f-light">Permanent - the product, its variants and photos are removed. Only possible when it has never been ordered or reviewed and no offer or homepage section lists it; otherwise switch it off.</p>
+            <form method="POST" action="{{ route('admin.catalog.products.destroy', $product) }}"
+                  onsubmit="return confirm('Delete {{ e($product->name) }} permanently?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger">Delete product</button>
+            </form>
+        </x-admin.card>
     @else
         <x-admin.card title="Variants">
             <p class="f-light mb-0">

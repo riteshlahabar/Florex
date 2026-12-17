@@ -6,7 +6,7 @@
 <x-admin.layout :title="($editing ? 'Edit ' : 'Add ').$type->label()" :heading="$heading"
                 :breadcrumbs="['Content' => null, 'Homepage' => route('admin.content.home.index'), $heading => null]">
     <form method="POST" action="{{ $editing ? route('admin.content.home.update', $section) : route('admin.content.home.store') }}"
-          class="theme-form">
+          class="theme-form" enctype="multipart/form-data">
         @csrf
         @if ($editing)
             @method('PATCH')
@@ -51,13 +51,23 @@
                                 @endforeach
                             </select>
                         @elseif ($kind === 'image')
-                            <select id="{{ $errorKey }}" class="form-select" name="config[{{ $key }}]" aria-describedby="{{ $errorKey }}-error">
-                                <option value="">None</option>
-                                @if ($value && ! array_key_exists($value, $libraryImages))<option value="{{ $value }}" selected>{{ $value }}</option>@endif
-                                @foreach ($libraryImages as $path => $imageLabel)
-                                    <option value="{{ $path }}" @selected($value === $path)>{{ $imageLabel }}</option>
-                                @endforeach
-                            </select>
+                            <div class="d-flex align-items-start gap-3" data-image-upload>
+                                <img src="{{ $value ? asset($value) : '' }}" alt="" width="120" height="90" data-preview
+                                     class="b-r-10 border object-fit-cover @if (! $value) d-none @endif">
+                                <div class="flex-grow-1">
+                                    <input id="{{ $errorKey }}" class="form-control" type="file" name="image_files[{{ $key }}]"
+                                           accept="image/jpeg,image/png,image/webp" aria-describedby="image_files.{{ $key }}-error">
+                                    @error('image_files.'.$key)
+                                        <div class="invalid-feedback d-block" role="alert">{{ $message }}</div>
+                                    @enderror
+                                    @if ($value)
+                                        <div class="form-check mt-2">
+                                            <input class="form-check-input" type="checkbox" id="remove_images_{{ $key }}" name="remove_images[{{ $key }}]" value="1">
+                                            <label class="form-check-label" for="remove_images_{{ $key }}">Remove this image</label>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
                         @elseif (in_array($kind, ['textarea', 'badges', 'html'], true))
                             <textarea id="{{ $errorKey }}" name="config[{{ $key }}]" rows="{{ $kind === 'html' ? 12 : 4 }}"
                                       @class(['form-control', 'font-monospace' => $kind !== 'textarea'])

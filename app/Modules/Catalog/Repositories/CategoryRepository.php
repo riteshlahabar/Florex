@@ -13,6 +13,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 
 /**
@@ -199,6 +200,42 @@ class CategoryRepository implements TableSource
     public function forget(): void
     {
         Cache::forget(self::MENU_CACHE_KEY);
+    }
+
+    /**
+     * What still points at a category, in words for the admin - empty when it
+     * is safe to delete. Offers and homepage sections hold category ids in JSON,
+     * so those are decoded rather than matched with LIKE.
+     *
+     * @return array<int, string>
+     */
+    public function dependencies(Category $category): array
+    {
+        $counts = [
+            'product' => $category->products()->count(),
+            'sub-category' => $category->children()->count(),
+            'offer' => $this->jsonIdUses('offers', 'selection_config', 'category_ids', $category->id),
+            'homepage section' => $this->jsonIdUses('home_sections', 'config', 'category_ids', $category->id),
+        ];
+
+        return array_values(array_filter(array_map(
+            fn (string $thing, int $count): ?string => $count > 0 ? $count.' '.$thing.($count === 1 ? '' : 's') : null,
+            array_keys($counts),
+            $counts,
+        )));
+    }
+
+    private function jsonIdUses(string $table, string $column, string $key, int $id): int
+    {
+        $uses = 0;
+
+        foreach (DB::table($table)->whereNotNull($column)->pluck($column) as $json) {
+            $ids = (array) (json_decode((string) $json, true)[$key] ?? []);
+
+            $uses += in_array($id, array_map('intval', $ids), true) ? 1 : 0;
+        }
+
+        return $uses;
     }
 
     /**

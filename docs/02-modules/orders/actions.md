@@ -60,8 +60,21 @@ cutoff setting. Refunds, releases the slot, writes history.
 
 ## `AdvanceOrderStatusAction`
 
-Admin-only fulfilment moves: `confirmed` to `preparing` to `out_for_delivery` to
+Admin-only fulfilment moves: `confirmed` to `processing` to `packed` to `dispatched` to
 `delivered`. Validates against an allow-list - illegal jumps throw.
+
+## `MarkOrderPaidAction` / `MarkPaymentFailedAction`
+
+A verified payment sets payment `paid` and confirms the order automatically
+(`pending_payment` -> `confirmed`, stock deducted, system actor). A failed attempt sets
+payment `failed` only; the order stays `pending_payment` for a retry. Neither revives an
+expired order.
+
+## `ExpireUnpaidOrdersAction`
+
+Every minute (`florex:orders:expire-unpaid`): `pending_payment` orders older than the
+payment window become `expired`; slot place and coupon use are released. Locked and
+re-checked per order, so safe against a late payment and repeated runs.
 
 ## `GetOrderTrackingAction`
 

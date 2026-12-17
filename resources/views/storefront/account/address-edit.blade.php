@@ -26,8 +26,12 @@
                     :value="$address->label" help="For example Home or Office." wrap="account-field" />
                 <x-form.input name="area" label="Area or locality" required :value="$address->area" wrap="account-field" />
                 <x-form.input name="landmark" label="Landmark" :value="$address->landmark" wrap="account-field" />
-                <x-form.textarea name="full_address" label="Full address" required :rows="3"
-                    :value="$address->full_address" wrap="account-field full" />
+                {{-- Older addresses have only the one-line address; it pre-fills House / flat so nothing is lost. --}}
+                <x-form.input name="house_number" label="House / flat number" required
+                    :value="$address->house_number ?? ($address->street === null ? $address->full_address : null)" wrap="account-field" />
+                <x-form.input name="street" label="Building / street" :value="$address->street" wrap="account-field" />
+                <x-form.input name="city" label="City" :value="$address->city ?? 'Nashik'" readonly wrap="account-field" />
+                <x-form.input name="state" label="State" :value="$address->state ?? 'Maharashtra'" readonly wrap="account-field" />
 
                 {{--
                  | An unchecked checkbox sends nothing, and

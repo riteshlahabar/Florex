@@ -1450,3 +1450,47 @@ list > city > state > India. New tables `india_pincodes` (19,300 PINs, India Pos
 - **Paused the same day** at the owner's request: only the Nashik PIN list is served. Code kept,
   commented where wired in (search "SERVICE AREAS PAUSED"); its tests are skipped, plus one test
   proving an area changes nothing while paused.
+
+### Order status and payment status separated (13-12-2026) - not deployed
+
+Order status is fulfilment only; payment status is independent and gains `refund_pending`
+and `partially_refunded`. Razorpay verification now confirms the order automatically.
+Unpaid orders expire after `orders.payment_window_minutes` (15) via
+`florex:orders:expire-unpaid` (needs the `schedule:run` cron). Cancel/reject set
+`refund_pending`, never `refunded`. Migration `2026_12_13_120000_separate_order_and_payment_status`
+plus the mapping command `florex:orders:separate-statuses` (`--dry-run` first, backup first).
+Open: COD placement and its approval timeout; admin alert for auto-confirmed orders.
+
+### Owner's requirements batch 1 (13-12-2026) - not deployed
+
+- Public settings API serves an allow-list only (no mail, OTP, admin emails).
+- Media library removed (`media` table dropped); per-module uploads through `ImageStore`,
+  with preview, replace, remove, and file deletion only when unused.
+- Products: short description, tax rate (default 0), main desktop (required) / main mobile
+  image, desktop and mobile galleries, variant image, required MRP, automatic discount;
+  products in a category with sub-categories must use a sub-category; SEO fields off the form.
+- Guarded permanent delete for products, categories and banners.
+- Banners: desktop + mobile image, optional redirect link, required display order; CSV is
+  import-only and add-only.
+- Stock: reserved at placement (`reserved_stock`), deducted at confirmation, released on
+  reject/cancel/expiry; Out of Stock shown on web and in the API.
+- Checkout: free-delivery threshold, minimum order, per-line tax (`ChargeRules`); COD with
+  admin approval, 30-minute timeout, cash-collected; cancellation requests after processing;
+  web checkout places orders (COD until Razorpay keys exist).
+- Structured addresses (house, street, area, landmark, city, state, PIN) with serviceable PIN.
+- Fixed sign-in code (AUTH_TEST_SIGN_IN_CODE) honoured only in local/development/dev/staging.
+Open: Razorpay integration (keys), WhatsApp OTP/notifications, banner HTML design,
+admin alert for auto-confirmed online orders, `npm run build` (gallery.js changed).
+
+### Owner's payment decisions (14-12-2026) - not deployed
+
+- No `pending_payment` order status: unpaid online orders are `awaiting_confirmation` +
+  payment `pending` (API adds `is_awaiting_payment`; customers see the `pending_payment`
+  label). They are excluded from the admin queue and cannot be admin-confirmed or
+  customer-cancelled; they expire after the payment window.
+- Late Razorpay payment on an expired order: payment recorded as paid, order stays expired,
+  flagged on the admin order page and list; admin may request a Razorpay refund.
+- COD cash collection writes a `payments` row (method `cash`); cancelling after collection
+  creates a cash refund (`refunds.method = cash`) read as refund pending until an admin
+  records amount, date and note (`processed_by`).
+- Email alerts unchanged (owner: decide later).

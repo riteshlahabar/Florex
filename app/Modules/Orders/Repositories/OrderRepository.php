@@ -6,6 +6,8 @@ namespace Florex\Orders\Repositories;
 
 use DateTimeInterface;
 use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Enums\PaymentMethod;
+use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -92,6 +94,22 @@ class OrderRepository
     }
 
     /**
+     * Orders on their way for the customer dashboard - an unpaid online order
+     * is not on its way yet, so it is left out.
+     */
+    public function countInProgressForUser(int $userId): int
+    {
+        return Order::query()
+            ->where('user_id', $userId)
+            ->whereIn('status', OrderStatus::inProgressStatuses())
+            ->whereNot(fn ($query) => $query
+                ->where('status', OrderStatus::AwaitingConfirmation)
+                ->where('payment_method', PaymentMethod::Razorpay)
+                ->where('payment_status', '!=', PaymentStatus::Paid))
+            ->count();
+    }
+
+    /**
      * The admin confirmation queue - the oldest order first, because an
      * unattended queue means paying customers waiting.
      *
@@ -102,6 +120,11 @@ class OrderRepository
         return Order::query()
             ->with(['items', 'slot', 'user'])
             ->where('status', OrderStatus::AwaitingConfirmation)
+            // Only orders an admin can act on: COD, or already paid online.
+            // An unpaid online order is waiting for its customer, not for FLOREX.
+            ->where(fn ($query) => $query
+                ->where('payment_method', PaymentMethod::Cod)
+                ->orWhere('payment_status', PaymentStatus::Paid))
             ->orderBy('placed_at')
             ->paginate($perPage);
     }
@@ -117,12 +140,53 @@ class OrderRepository
     {
         return Order::query()
             ->where('status', OrderStatus::AwaitingConfirmation)
+            // Only orders an admin can act on: COD, or already paid online.
+            // An unpaid online order is waiting for its customer, not for FLOREX.
+            ->where(fn ($query) => $query
+                ->where('payment_method', PaymentMethod::Cod)
+                ->orWhere('payment_status', PaymentStatus::Paid))
             ->count();
     }
 
     public function lockForUpdate(int $orderId): ?Order
     {
         return Order::query()->whereKey($orderId)->lockForUpdate()->first();
+    }
+
+    /**
+     * COD orders still waiting for an admin, placed before the cutoff. Ids
+     * only; the Action locks and re-checks each one.
+     *
+     * @return array<int, int>
+     */
+    public function unapprovedCodOrderIdsPlacedBefore(DateTimeInterface $cutoff): array
+    {
+        return Order::query()
+            ->where('status', OrderStatus::AwaitingConfirmation)
+            ->where('payment_method', PaymentMethod::Cod)
+            ->where('placed_at', '<=', $cutoff)
+            ->orderBy('id')
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
+    /**
+     * Ids only, unlocked: the expiry Action locks and re-checks each one.
+     *
+     * @return array<int, int>
+     */
+    public function unpaidOrderIdsPlacedBefore(DateTimeInterface $cutoff): array
+    {
+        return Order::query()
+            ->where('status', OrderStatus::AwaitingConfirmation)
+            ->where('payment_method', PaymentMethod::Razorpay)
+            ->where('payment_status', '!=', PaymentStatus::Paid)
+            ->where('placed_at', '<=', $cutoff)
+            ->orderBy('id')
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
     }
 
     /**
@@ -173,7 +237,7 @@ class OrderRepository
     public function salesBetween(DateTimeInterface $from, DateTimeInterface $to): array
     {
         $row = Order::query()
-            ->whereIn('status', OrderStatus::revenueStatuses())
+            ->whereIn('payment_status', PaymentStatus::revenueStatuses())
             ->whereBetween('placed_at', [$from, $to])
             ->selectRaw('count(*) as orders, coalesce(sum(total_paise), 0) as takings')
             ->first();

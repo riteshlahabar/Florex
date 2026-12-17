@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Http\Requests;
 
+use Florex\Customers\Support\AddressFields;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -30,13 +31,7 @@ class StoreAddressRequest extends FormRequest
     {
         return [
             'label' => ['nullable', 'string', 'max:40'],
-            'recipient_name' => ['required', 'string', 'min:2', 'max:100'],
-            // Indian mobile numbers: 10 digits starting 6-9, optionally +91.
-            'recipient_phone' => ['required', 'string', 'regex:/^(\+?91)?[6-9]\d{9}$/'],
-            'pincode' => ['required', 'digits:6', 'regex:/^[1-9][0-9]{5}$/'],
-            'area' => ['required', 'string', 'min:2', 'max:120'],
-            'landmark' => ['nullable', 'string', 'max:120'],
-            'full_address' => ['required', 'string', 'min:10', 'max:500'],
+            ...AddressFields::rules(),
             'is_default' => ['nullable', 'boolean'],
         ];
     }
@@ -46,17 +41,7 @@ class StoreAddressRequest extends FormRequest
      */
     public function messages(): array
     {
-        return [
-            'recipient_name.required' => 'Please enter the name of the person receiving the flowers.',
-            'recipient_phone.required' => 'Please enter a mobile number for delivery.',
-            'recipient_phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
-            'pincode.required' => 'Please enter a PIN code.',
-            'pincode.digits' => 'A PIN code is 6 digits.',
-            'pincode.regex' => 'Please enter a valid Indian PIN code.',
-            'area.required' => 'Please enter the area or locality.',
-            'full_address.required' => 'Please enter the full address.',
-            'full_address.min' => 'Please give a complete address so we can find it.',
-        ];
+        return AddressFields::messages();
     }
 
     /**
@@ -73,9 +58,9 @@ class StoreAddressRequest extends FormRequest
         // blank one is saved as "Home" rather than failing the insert.
         $validated['label'] = trim((string) ($validated['label'] ?? '')) ?: 'Home';
 
-        return array_intersect_key($validated, array_flip([
-            'label', 'recipient_name', 'recipient_phone',
-            'pincode', 'area', 'landmark', 'full_address', 'is_default',
-        ]));
+        return [
+            ...AddressFields::attributes($validated),
+            ...array_intersect_key($validated, array_flip(['label', 'is_default'])),
+        ];
     }
 }

@@ -34,10 +34,10 @@ final class OrderTrackingResource extends JsonResource
             'order' => (new OrderResource($this->resource['order']))->resolve($request),
             'timeline' => $this->resource['timeline']
                 ->map(fn (OrderStatusHistory $entry): array => [
-                    'status' => $entry->to_status->value,
+                    'status' => $entry->to_status,
                     'status_label' => setting(
-                        'orders.status_label.'.$entry->to_status->value,
-                        $entry->to_status->value,
+                        'orders.status_label.'.$entry->to_status,
+                        $entry->to_status,
                     ),
                     'note' => $entry->note,
                     'at' => Dates::dateTime($entry->created_at),

@@ -159,16 +159,18 @@ class OrderListTest extends AdminTestCase
         // proves the button uses the admin-editable label rather than the raw
         // status value.
         $this->setSettings([
-            'orders.status_label.preparing' => 'Being prepared',
-            'orders.status_label.out_for_delivery' => 'Out for delivery',
+            'orders.status_label.processing' => 'Being prepared',
+            'orders.status_label.packed' => 'Packed',
+            'orders.status_label.dispatched' => 'Out for delivery',
             'orders.status_label.delivered' => 'Delivered',
         ]);
 
         $this->actingAs($this->admin(), 'admin')
             ->get("/admin/orders/{$confirmed->order_number}")
             ->assertOk()
-            // Confirmed goes to preparing, and nowhere else in fulfilment.
+            // Confirmed goes to processing, and nowhere else in fulfilment.
             ->assertSee('Mark Being prepared')
+            ->assertDontSee('Mark Packed')
             ->assertDontSee('Mark Out for delivery')
             ->assertDontSee('Mark Delivered');
     }
@@ -178,7 +180,7 @@ class OrderListTest extends AdminTestCase
         $order = Order::factory()->confirmed()->create();
         $admin = $this->admin();
 
-        foreach ([OrderStatus::Preparing, OrderStatus::OutForDelivery, OrderStatus::Delivered] as $step) {
+        foreach ([OrderStatus::Processing, OrderStatus::Packed, OrderStatus::Dispatched, OrderStatus::Delivered] as $step) {
             $this->actingAs($admin, 'admin')
                 ->post("/admin/orders/{$order->order_number}/advance", ['to' => $step->value])
                 ->assertRedirect();
@@ -207,8 +209,8 @@ class OrderListTest extends AdminTestCase
 
     public function test_an_illegal_jump_is_refused_rather_than_crashing(): void
     {
-        // Confirmed cannot go straight to delivered - it has to be prepared and
-        // sent out first.
+        // Confirmed cannot go straight to delivered - it has to be processed,
+        // packed and dispatched first.
         $order = Order::factory()->confirmed()->create();
 
         $this->actingAs($this->admin(), 'admin')
@@ -233,7 +235,7 @@ class OrderListTest extends AdminTestCase
             ->get("/admin/orders/{$order->order_number}")
             ->assertForbidden();
         $this->actingAs($editor, 'admin')
-            ->post("/admin/orders/{$order->order_number}/advance", ['to' => OrderStatus::Preparing->value])
+            ->post("/admin/orders/{$order->order_number}/advance", ['to' => OrderStatus::Processing->value])
             ->assertForbidden();
 
         $this->assertSame(OrderStatus::Confirmed, $order->fresh()?->status);
@@ -245,7 +247,7 @@ class OrderListTest extends AdminTestCase
 
         $this->get('/admin/orders')->assertRedirect(route('admin.login'));
         $this->get("/admin/orders/{$order->order_number}")->assertRedirect(route('admin.login'));
-        $this->post("/admin/orders/{$order->order_number}/advance", ['to' => 'preparing'])
+        $this->post("/admin/orders/{$order->order_number}/advance", ['to' => 'processing'])
             ->assertRedirect(route('admin.login'));
 
         $this->assertSame(OrderStatus::Confirmed, $order->fresh()?->status);

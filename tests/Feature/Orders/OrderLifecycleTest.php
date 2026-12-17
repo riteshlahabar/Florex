@@ -22,9 +22,10 @@ use Florex\Payments\Models\Refund;
 use Tests\Feature\DomainTestCase;
 
 /**
- * Business rules 3 and 5: payment is verified server-side, and a paid order is
- * still not a confirmed sale - it waits in awaiting_confirmation until a human
- * at FLOREX accepts or rejects it, and a rejection refunds.
+ * Payment is verified server-side and confirms an online order automatically;
+ * an order waiting in awaiting_confirmation is accepted or rejected by a human
+ * at FLOREX, and a rejection asks for a refund. Order status and payment status
+ * move independently.
  */
 class OrderLifecycleTest extends DomainTestCase
 {
@@ -37,23 +38,25 @@ class OrderLifecycleTest extends DomainTestCase
         $this->admin = AdminUser::factory()->manager()->create();
     }
 
-    public function test_a_verified_payment_moves_the_order_to_awaiting_confirmation(): void
+    public function test_a_verified_payment_confirms_the_order_automatically(): void
     {
         $order = Order::factory()->create();
 
         $order = app(MarkOrderPaidAction::class)->handle($order);
 
-        $this->assertSame(OrderStatus::AwaitingConfirmation, $order->status);
+        $this->assertSame(OrderStatus::Confirmed, $order->status);
         $this->assertSame(PaymentStatus::Paid, $order->payment_status);
+        $this->assertNotNull($order->confirmed_at);
+        $this->assertNull($order->confirmed_by);
     }
 
-    public function test_paying_records_both_transitions_on_the_timeline(): void
+    public function test_paying_records_one_transition_on_the_timeline(): void
     {
         $order = app(MarkOrderPaidAction::class)->handle(Order::factory()->create());
 
         $statuses = $order->statusHistory()->orderBy('id')->pluck('to_status')->all();
 
-        $this->assertSame([OrderStatus::Paid, OrderStatus::AwaitingConfirmation], $statuses);
+        $this->assertSame([OrderStatus::Confirmed->value], $statuses);
     }
 
     public function test_marking_paid_twice_is_a_no_op(): void
@@ -63,8 +66,23 @@ class OrderLifecycleTest extends DomainTestCase
 
         $order = app(MarkOrderPaidAction::class)->handle($order);
 
-        $this->assertSame(OrderStatus::AwaitingConfirmation, $order->status);
+        $this->assertSame(OrderStatus::Confirmed, $order->status);
         $this->assertSame($historyCount, $order->statusHistory()->count());
+    }
+
+    public function test_a_late_payment_never_revives_an_expired_order_and_is_flagged(): void
+    {
+        $order = Order::factory()->create(['status' => OrderStatus::Expired]);
+
+        $order = app(MarkOrderPaidAction::class)->handle($order);
+
+        // Money received is recorded; the order stays expired for an admin.
+        $this->assertSame(OrderStatus::Expired, $order->status);
+        $this->assertSame(PaymentStatus::Paid, $order->payment_status);
+        $this->assertSame(
+            MarkOrderPaidAction::LATE_PAYMENT_NOTE,
+            $order->statusHistory()->latest('id')->firstOrFail()->note,
+        );
     }
 
     public function test_confirming_stamps_who_confirmed_it_and_when(): void
@@ -104,7 +122,8 @@ class OrderLifecycleTest extends DomainTestCase
 
         $this->assertSame(123400, $refund->amount_paise->paise);
         $this->assertSame(RefundStatus::Pending, $refund->status);
-        $this->assertSame(PaymentStatus::Refunded, $order->payment_status);
+        // Asked for, not yet returned - never "refunded" on the request alone.
+        $this->assertSame(PaymentStatus::RefundPending, $order->payment_status);
     }
 
     public function test_rejecting_releases_the_delivery_slot(): void
@@ -142,7 +161,7 @@ class OrderLifecycleTest extends DomainTestCase
         $this->assertSame(0, Refund::query()->count());
     }
 
-    public function test_a_failed_payment_gives_the_slot_back(): void
+    public function test_a_failed_payment_keeps_the_order_and_slot_for_a_retry(): void
     {
         $slot = DeliverySlot::factory()->withCapacity(3)->create();
         $order = Order::factory()->create(['delivery_slot_id' => $slot->id]);
@@ -155,8 +174,19 @@ class OrderLifecycleTest extends DomainTestCase
 
         $order = app(MarkPaymentFailedAction::class)->handle($order);
 
-        $this->assertSame(OrderStatus::PaymentFailed, $order->status);
-        $this->assertSame(0, SlotBooking::query()->firstOrFail()->booked_count);
+        $this->assertSame(OrderStatus::AwaitingConfirmation, $order->status);
+        $this->assertSame(PaymentStatus::Failed, $order->payment_status);
+        $this->assertSame(1, SlotBooking::query()->firstOrFail()->booked_count);
+    }
+
+    public function test_a_retry_after_a_failed_payment_confirms_the_order(): void
+    {
+        $order = app(MarkPaymentFailedAction::class)->handle(Order::factory()->create());
+
+        $order = app(MarkOrderPaidAction::class)->handle($order);
+
+        $this->assertSame(OrderStatus::Confirmed, $order->status);
+        $this->assertSame(PaymentStatus::Paid, $order->payment_status);
     }
 
     public function test_fulfilment_advances_confirmed_to_delivered_in_order(): void
@@ -164,8 +194,9 @@ class OrderLifecycleTest extends DomainTestCase
         $order = Order::factory()->confirmed()->create();
         $action = app(AdvanceOrderStatusAction::class);
 
-        $order = $action->handle($order, OrderStatus::Preparing, $this->admin->id);
-        $order = $action->handle($order, OrderStatus::OutForDelivery, $this->admin->id);
+        $order = $action->handle($order, OrderStatus::Processing, $this->admin->id);
+        $order = $action->handle($order, OrderStatus::Packed, $this->admin->id);
+        $order = $action->handle($order, OrderStatus::Dispatched, $this->admin->id);
         $order = $action->handle($order, OrderStatus::Delivered, $this->admin->id);
 
         $this->assertSame(OrderStatus::Delivered, $order->status);
@@ -196,7 +227,7 @@ class OrderLifecycleTest extends DomainTestCase
 
         $this->expectException(IllegalStatusTransitionException::class);
 
-        app(AdvanceOrderStatusAction::class)->handle($order, OrderStatus::Preparing, $this->admin->id);
+        app(AdvanceOrderStatusAction::class)->handle($order, OrderStatus::Processing, $this->admin->id);
     }
 
     public function test_confirm_is_not_reachable_through_the_fulfilment_action(): void

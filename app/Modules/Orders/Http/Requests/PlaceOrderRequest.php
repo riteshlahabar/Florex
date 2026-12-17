@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Http\Requests;
 
+use Florex\Customers\Support\AddressDefaults;
+use Florex\Orders\Enums\PaymentMethod;
+use Illuminate\Validation\Rule;
+
 /**
  * Placing the order.
  *
@@ -30,9 +34,17 @@ class PlaceOrderRequest extends QuoteOrderRequest
 
             'recipient_name' => ['required', 'string', 'min:2', 'max:100'],
             'recipient_phone' => ['required', 'string', 'regex:/^(\+?91)?[6-9]\d{9}$/'],
+            // The structured address (house, street, area, landmark, city,
+            // state, PIN). An older app that sends only full_address still works.
+            'house_number' => ['nullable', 'required_without:full_address', 'string', 'max:60'],
+            'street' => ['nullable', 'required_without:full_address', 'string', 'max:160'],
             'area' => ['required', 'string', 'min:2', 'max:120'],
             'landmark' => ['nullable', 'string', 'max:120'],
-            'full_address' => ['required', 'string', 'min:10', 'max:500'],
+            'city' => ['nullable', 'string', 'max:60'],
+            'state' => ['nullable', 'string', 'max:60'],
+            'full_address' => ['nullable', 'required_without_all:house_number,street', 'string', 'min:10', 'max:500'],
+            // Absent means online payment - what every app built before COD sends.
+            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
             'special_instructions' => ['nullable', 'string', 'max:500'],
 
             'expected_total_paise' => ['required', 'integer', 'min:0'],
@@ -50,7 +62,10 @@ class PlaceOrderRequest extends QuoteOrderRequest
             'recipient_phone.required' => 'Please enter a mobile number for delivery.',
             'recipient_phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
             'area.required' => 'Please enter the area or locality.',
-            'full_address.required' => 'Please enter the full delivery address.',
+            'full_address.required_without_all' => 'Please enter the house/flat number and street.',
+            'house_number.required_without' => 'Please enter the house or flat number.',
+            'street.required_without' => 'Please enter the building or street.',
+            'payment_method.enum' => 'Choose online payment or cash on delivery.',
             'full_address.min' => 'Please give a complete address so we can find it.',
             'expected_total_paise.required' => 'Please review the order total and try again.',
         ];
@@ -76,9 +91,40 @@ class PlaceOrderRequest extends QuoteOrderRequest
         return $this->trimmedOrNull('landmark');
     }
 
+    /**
+     * The one-line address every order still carries: the customer's own line
+     * from an older app, otherwise composed from the parts.
+     */
     public function fullAddress(): string
     {
-        return trim((string) $this->validated('full_address'));
+        $given = $this->trimmedOrNull('full_address');
+
+        return $given ?? implode(', ', array_filter([$this->houseNumber(), $this->street()]));
+    }
+
+    public function houseNumber(): ?string
+    {
+        return $this->trimmedOrNull('house_number');
+    }
+
+    public function street(): ?string
+    {
+        return $this->trimmedOrNull('street');
+    }
+
+    public function city(): string
+    {
+        return $this->trimmedOrNull('city') ?? AddressDefaults::CITY;
+    }
+
+    public function state(): string
+    {
+        return $this->trimmedOrNull('state') ?? AddressDefaults::STATE;
+    }
+
+    public function paymentMethod(): PaymentMethod
+    {
+        return PaymentMethod::tryFrom((string) $this->validated('payment_method')) ?? PaymentMethod::Razorpay;
     }
 
     public function specialInstructions(): ?string

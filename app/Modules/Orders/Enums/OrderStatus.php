@@ -5,23 +5,29 @@ declare(strict_types=1);
 namespace Florex\Orders\Enums;
 
 /**
- * The order state machine. Rule 3 puts payment before anything else, and rule 5
- * means a paid order is not a confirmed sale: it waits in awaiting_confirmation
- * until an admin accepts it.
+ * The order state machine - fulfilment only. Money lives in PaymentStatus and
+ * moves independently: an order is never "pending payment", "paid", "payment
+ * failed" or "refunded" here.
+ *
+ * Every new order starts awaiting_confirmation. An online (Razorpay) order is
+ * confirmed by its verified payment and expires if it is not paid in time; a
+ * COD order is confirmed by an admin and is rejected if not approved in time.
+ *
+ * Status history keeps the values it was written with, including retired ones
+ * (pending_payment, paid, preparing, out_for_delivery, payment_failed,
+ * refunded), so it is read as plain strings and never cast to this enum.
  */
 enum OrderStatus: string
 {
-    case PendingPayment = 'pending_payment';
-    case Paid = 'paid';
     case AwaitingConfirmation = 'awaiting_confirmation';
     case Confirmed = 'confirmed';
-    case Preparing = 'preparing';
-    case OutForDelivery = 'out_for_delivery';
+    case Processing = 'processing';
+    case Packed = 'packed';
+    case Dispatched = 'dispatched';
     case Delivered = 'delivered';
-    case PaymentFailed = 'payment_failed';
     case Rejected = 'rejected';
     case Cancelled = 'cancelled';
-    case Refunded = 'refunded';
+    case Expired = 'expired';
 
     /**
      * The transition allow-list. Anything not listed here is an illegal jump.
@@ -31,14 +37,12 @@ enum OrderStatus: string
     public function allowedTransitions(): array
     {
         return match ($this) {
-            self::PendingPayment => [self::Paid, self::PaymentFailed, self::Cancelled],
-            self::Paid => [self::AwaitingConfirmation],
-            self::AwaitingConfirmation => [self::Confirmed, self::Rejected, self::Cancelled],
-            self::Confirmed => [self::Preparing, self::Cancelled],
-            self::Preparing => [self::OutForDelivery, self::Cancelled],
-            self::OutForDelivery => [self::Delivered],
-            self::Rejected, self::Cancelled => [self::Refunded],
-            self::Delivered, self::PaymentFailed, self::Refunded => [],
+            self::AwaitingConfirmation => [self::Confirmed, self::Rejected, self::Cancelled, self::Expired],
+            self::Confirmed => [self::Processing, self::Cancelled],
+            self::Processing => [self::Packed, self::Cancelled],
+            self::Packed => [self::Dispatched, self::Cancelled],
+            self::Dispatched => [self::Delivered],
+            self::Delivered, self::Rejected, self::Cancelled, self::Expired => [],
         };
     }
 
@@ -54,7 +58,7 @@ enum OrderStatus: string
      */
     public static function fulfilmentStatuses(): array
     {
-        return [self::Preparing, self::OutForDelivery, self::Delivered];
+        return [self::Processing, self::Packed, self::Dispatched, self::Delivered];
     }
 
     /**
@@ -68,41 +72,33 @@ enum OrderStatus: string
     }
 
     /**
-     * Paid and not undone - what counts as a sale on the dashboard. Rejected,
-     * cancelled and refunded orders gave the money back.
+     * States an admin may cancel from - including after processing started,
+     * which is how a customer's cancellation request is approved.
      *
      * @return array<int, self>
      */
-    public static function revenueStatuses(): array
+    public static function adminCancellableStatuses(): array
     {
-        return [self::Paid, self::AwaitingConfirmation, self::Confirmed, self::Preparing, self::OutForDelivery, self::Delivered];
+        return [self::AwaitingConfirmation, self::Confirmed, self::Processing, self::Packed];
     }
 
     /**
-     * Paid and still on its way - the customer dashboard's "in progress" count.
+     * States in which the customer can only ask an admin to cancel.
+     *
+     * @return array<int, self>
+     */
+    public static function cancellationRequestStatuses(): array
+    {
+        return [self::Processing, self::Packed];
+    }
+
+    /**
+     * Accepted and still on its way - the customer dashboard's "in progress" count.
      *
      * @return array<int, self>
      */
     public static function inProgressStatuses(): array
     {
-        return [self::Paid, self::AwaitingConfirmation, self::Confirmed, self::Preparing, self::OutForDelivery];
-    }
-
-    /**
-     * States that hold a delivery slot place, so cancelling them must release it.
-     *
-     * @return array<int, self>
-     */
-    public static function slotHoldingStatuses(): array
-    {
-        return [
-            self::PendingPayment,
-            self::Paid,
-            self::AwaitingConfirmation,
-            self::Confirmed,
-            self::Preparing,
-            self::OutForDelivery,
-            self::Delivered,
-        ];
+        return [self::AwaitingConfirmation, self::Confirmed, self::Processing, self::Packed, self::Dispatched];
     }
 }

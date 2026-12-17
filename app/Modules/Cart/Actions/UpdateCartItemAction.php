@@ -7,6 +7,7 @@ namespace Florex\Cart\Actions;
 use Florex\Cart\Models\Cart;
 use Florex\Cart\Models\CartItem;
 use Florex\Cart\Repositories\CartRepository;
+use Florex\Catalog\Exceptions\OutOfStockException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
@@ -20,8 +21,18 @@ class UpdateCartItemAction
     public function handle(Cart $cart, int $cartItemId, int $quantity): CartItem
     {
         $item = $this->ownedItem($cart, $cartItemId);
+        $quantity = max(1, $quantity);
+        $variant = $item->variant;
 
-        $this->carts->setItemQuantity($item, max(1, $quantity));
+        if ($variant !== null && $quantity > $item->quantity) {
+            $available = max(0, (int) $variant->stock - (int) $variant->reserved_stock);
+
+            if ($quantity > $available) {
+                throw OutOfStockException::for((string) $variant->product?->name, $available);
+            }
+        }
+
+        $this->carts->setItemQuantity($item, $quantity);
 
         return $item->refresh();
     }

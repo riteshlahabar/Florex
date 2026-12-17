@@ -34,7 +34,7 @@ class OrderFactory extends Factory
         return [
             'order_number' => 'FX'.(++self::$sequence),
             'user_id' => User::factory(),
-            'status' => OrderStatus::PendingPayment,
+            'status' => OrderStatus::AwaitingConfirmation,
             'payment_status' => PaymentStatus::Pending,
             'subtotal_paise' => 79500,
             'discount_paise' => 0,
@@ -51,14 +51,6 @@ class OrderFactory extends Factory
             'full_address' => fake()->streetAddress(),
             'placed_at' => now(),
         ];
-    }
-
-    public function paid(): static
-    {
-        return $this->state([
-            'status' => OrderStatus::Paid,
-            'payment_status' => PaymentStatus::Paid,
-        ]);
     }
 
     public function awaitingConfirmation(): static

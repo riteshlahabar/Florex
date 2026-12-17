@@ -33,6 +33,10 @@ final class ProductVariantResource extends JsonResource
             // the percentage the same way - floored, never rounded up.
             'discount_percent' => DisplayPrice::forVariant($this->resource)->discountPercent,
             'is_default' => (bool) $this->is_default,
+            // Added: stock still free to sell (stock minus other orders' holds).
+            'available_stock' => max(0, (int) $this->stock - (int) $this->reserved_stock),
+            'is_in_stock' => (int) $this->stock - (int) $this->reserved_stock > 0,
+            'image' => $this->image === null ? null : asset($this->image),
         ];
     }
 }

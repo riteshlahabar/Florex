@@ -6,6 +6,7 @@ namespace Tests\Feature\Storefront;
 
 use Florex\Customers\Models\Address;
 use Florex\Customers\Models\User;
+use Florex\Delivery\Models\ServicePincode;
 use Tests\Feature\Storefront\Concerns\SubmitsRenderedForms;
 
 /**
@@ -24,6 +25,18 @@ use Tests\Feature\Storefront\Concerns\SubmitsRenderedForms;
  */
 class AddressScopingTest extends StorefrontTestCase
 {
+    /**
+     * Saved addresses must use a PIN FLOREX delivers to.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        foreach (['422001', '012345'] as $pincode) {
+            ServicePincode::factory()->create(['pincode' => $pincode]);
+        }
+    }
+
     use SubmitsRenderedForms;
 
     public function test_another_customers_address_cannot_be_edited(): void

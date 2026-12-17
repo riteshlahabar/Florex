@@ -72,6 +72,7 @@ class ProductRepository
             ->with([
                 'category',
                 'images' => fn ($images) => $images->orderBy('sort_order')->orderBy('id'),
+                'mobileImages' => fn ($images) => $images->orderBy('sort_order')->orderBy('id'),
                 'variants' => fn ($variants) => $variants->where('is_active', true)
                     ->orderBy('sort_order')
                     ->orderBy('id'),
@@ -226,6 +227,7 @@ class ProductRepository
         return [
             'category' => fn ($category) => $category,
             'images' => fn ($images) => $images->orderBy('sort_order')->orderBy('id'),
+            'mobileImages' => fn ($images) => $images->orderBy('sort_order')->orderBy('id'),
             'variants' => fn ($variants) => $variants->where('is_active', true)
                 ->orderBy('sort_order')
                 ->orderBy('id'),

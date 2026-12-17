@@ -7,17 +7,17 @@
  | `base` switches between the account pages' `.pill` and the dashboard's
  | `.order-status`.
  --}}
-@props(['status', 'base' => 'pill'])
+@props(['status', 'base' => 'pill', 'order' => null])
 
 @php
     $tone = match ($status) {
         \Florex\Orders\Enums\OrderStatus::Delivered => $base === 'pill' ? '' : 'delivered',
-        \Florex\Orders\Enums\OrderStatus::PaymentFailed,
         \Florex\Orders\Enums\OrderStatus::Rejected,
         \Florex\Orders\Enums\OrderStatus::Cancelled,
-        \Florex\Orders\Enums\OrderStatus::Refunded => $base === 'pill' ? 'neutral' : 'ended',
+        \Florex\Orders\Enums\OrderStatus::Expired => $base === 'pill' ? 'neutral' : 'ended',
         default => $base === 'pill' ? 'pending' : 'processing',
     };
 @endphp
 
-<span @class([$base, $tone])>{{ setting('orders.status_label.'.$status->value, $status->value) }}</span>
+{{-- Given the order, an unpaid online order reads "awaiting payment". --}}
+<span @class([$base, $tone])>{{ $order ? \Florex\Orders\Support\OrderAwaitsPayment::label($order) : setting('orders.status_label.'.$status->value, $status->value) }}</span>

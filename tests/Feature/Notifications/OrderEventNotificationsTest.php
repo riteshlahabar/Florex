@@ -126,15 +126,15 @@ class OrderEventNotificationsTest extends NotificationTestCase
         ]);
     }
 
-    public function test_going_out_for_delivery_notifies_the_customer(): void
+    public function test_dispatch_notifies_the_customer(): void
     {
         $this->seedTemplates();
         $order = Order::factory()->confirmed()->create();
 
         Event::dispatch(new OrderStatusAdvanced(
             $order,
-            OrderStatus::Preparing,
-            OrderStatus::OutForDelivery,
+            OrderStatus::Packed,
+            OrderStatus::Dispatched,
         ));
 
         $this->assertDatabaseHas('notification_logs', [
@@ -150,7 +150,7 @@ class OrderEventNotificationsTest extends NotificationTestCase
 
         Event::dispatch(new OrderStatusAdvanced(
             $order,
-            OrderStatus::OutForDelivery,
+            OrderStatus::Dispatched,
             OrderStatus::Delivered,
         ));
 
@@ -172,10 +172,10 @@ class OrderEventNotificationsTest extends NotificationTestCase
         Event::dispatch(new OrderStatusAdvanced(
             $order,
             OrderStatus::Confirmed,
-            OrderStatus::Preparing,
+            OrderStatus::Processing,
         ));
 
-        // `preparing` changes nothing the customer can act on, and a message
+        // `processing` changes nothing the customer can act on, and a message
         // per internal step trains people to ignore the ones that matter.
         $this->assertDatabaseCount('notification_logs', 0);
     }

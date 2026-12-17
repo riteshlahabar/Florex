@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Requests\Admin;
 
+use App\Support\Images\ImageStore;
+use Florex\Catalog\Enums\ProductImageKind;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
 
 /**
  * A gallery photo: an upload **or** a path picked from the media library.
@@ -29,12 +32,8 @@ class ProductImageRequest extends FormRequest
         $adding = $this->isMethod('post');
 
         return [
-            'photo' => $adding
-                ? ['required_without:photo_path', 'nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'extensions:jpg,jpeg,png,webp,gif', 'max:4096']
-                : ['prohibited'],
-            'photo_path' => $adding
-                ? ['required_without:photo', 'nullable', 'string', 'exists:media,path']
-                : ['prohibited'],
+            'photo' => $adding ? ImageStore::rules(true) : ['prohibited'],
+            'photo_kind' => $adding ? ['required', Rule::enum(ProductImageKind::class)] : ['prohibited'],
             'photo_alt' => ['nullable', 'string', 'max:255'],
             'photo_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
         ];
@@ -46,29 +45,21 @@ class ProductImageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'photo.required_without' => 'Upload a photo or pick one from the media library.',
-            'photo_path.required_without' => 'Pick a photo from the media library or upload one.',
-            'photo.image' => 'That file is not an image.',
-            'photo.mimes' => 'Photos must be JPG, PNG, WebP or GIF.',
-            'photo.extensions' => 'Photos must be JPG, PNG, WebP or GIF.',
-            'photo.max' => 'Photos can be up to 4 MB.',
-            'photo_path.exists' => 'That image is not in the media library.',
+            ...ImageStore::messages('photo', 'Photo'),
+            'photo_kind.required' => 'Choose where the photo is shown.',
             'photo_order.integer' => 'Order is a whole number.',
         ];
     }
 
-    public function upload(): ?UploadedFile
+    public function upload(): UploadedFile
     {
-        $file = $this->file('photo');
-
-        return $file instanceof UploadedFile ? $file : null;
+        /** @var UploadedFile */
+        return $this->file('photo');
     }
 
-    public function libraryPath(): ?string
+    public function kind(): ProductImageKind
     {
-        $path = $this->validated('photo_path');
-
-        return is_string($path) && $path !== '' ? $path : null;
+        return ProductImageKind::from((string) $this->validated('photo_kind'));
     }
 
     public function altText(): ?string

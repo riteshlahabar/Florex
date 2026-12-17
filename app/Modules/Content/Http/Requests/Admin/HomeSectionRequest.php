@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Content\Http\Requests\Admin;
 
+use App\Support\Images\ImageStore;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Models\HomeSection;
@@ -46,6 +47,11 @@ class HomeSectionRequest extends FormRequest
             'is_active' => ['nullable', 'boolean'],
             'config' => ['nullable', 'array'],
             ...HomeSectionFields::rules($this->sectionType()),
+            // Image fields are uploaded, not picked: image_files[field] / remove_images[field].
+            'image_files' => ['nullable', 'array'],
+            'image_files.*' => ImageStore::rules(),
+            'remove_images' => ['nullable', 'array'],
+            'remove_images.*' => ['nullable', 'boolean'],
         ];
     }
 
@@ -61,6 +67,10 @@ class HomeSectionRequest extends FormRequest
             'config.*.max' => 'This is too long, or the number is too large.',
             'config.selection.required' => 'Choose which items this section shows.',
             'config.banner_ids.*.exists' => 'One of those banners no longer exists.',
+            'image_files.*.image' => 'The image must be a JPG, PNG or WebP file.',
+            'image_files.*.mimes' => 'The image must be a JPG, PNG or WebP file.',
+            'image_files.*.extensions' => 'The image must be a JPG, PNG or WebP file.',
+            'image_files.*.max' => 'The image can be up to 4 MB.',
             'config.category_ids.*.exists' => 'One of those categories no longer exists.',
         ];
     }

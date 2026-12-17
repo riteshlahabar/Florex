@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Florex\Customers\Actions;
 
 use Florex\Cart\Repositories\WishlistRepository;
-use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Repositories\OrderRepository;
 
 /**
@@ -26,7 +25,7 @@ class BuildAccountOverviewAction
     {
         return [
             'orders' => $this->orders->countForUser($userId),
-            'in_progress' => $this->orders->countForUser($userId, OrderStatus::inProgressStatuses()),
+            'in_progress' => $this->orders->countInProgressForUser($userId),
             'wishlist' => $this->wishlist->countForUser($userId),
         ];
     }

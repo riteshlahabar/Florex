@@ -7,7 +7,7 @@
 | `order_number` | `FX…`, **unique** |
 | `user_id` | FK |
 | `status` | see the state machine |
-| `payment_status` | `pending`, `paid`, `failed`, `refunded` |
+| `payment_status` | varchar(20): `pending`, `paid`, `failed`, `refund_pending`, `partially_refunded`, `refunded` - independent of `status` |
 | `subtotal_paise` | integer |
 | `discount_paise` | integer |
 | `delivery_charge_paise` | integer |
@@ -60,7 +60,19 @@ This table **is** the customer tracking timeline. Every transition writes a row.
 `Order`, `OrderItem`, `OrderStatusHistory`. Casts and relationships only - all money
 columns use the money cast, `delivery_date` casts to a date.
 
-## Status enum
+## Status enums (separated 13-12-2026)
 
-`pending_payment`, `paid`, `awaiting_confirmation`, `confirmed`, `preparing`,
-`out_for_delivery`, `delivered`, `payment_failed`, `rejected`, `cancelled`, `refunded`.
+Order status (fulfilment only): `pending_payment`, `awaiting_confirmation`, `confirmed`,
+`processing`, `packed`, `dispatched`, `delivered`, `rejected`, `cancelled`, `expired`.
+
+Payment status (money only): `pending`, `paid`, `failed`, `refund_pending`,
+`partially_refunded`, `refunded`. Refunded / partially refunded only once a refund is
+processed.
+
+`expired_at` (nullable timestamp) records when an unpaid order ran out its payment window
+(`orders.payment_window_minutes`, default 15).
+
+Retired order statuses - `paid`, `preparing`, `out_for_delivery`, `payment_failed`,
+`refunded` - remain in `order_status_history` (never rewritten), which is why that table's
+status columns are read as plain strings. Existing `orders` rows are mapped by
+`php artisan florex:orders:separate-statuses` (run `--dry-run` first).

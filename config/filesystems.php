@@ -48,12 +48,14 @@ return [
         ],
 
         /*
-         * The admin media library. Under public/ rather than storage/app/public
-         * so an uploaded image is reachable through asset() exactly like the
-         * seeded images/florex/* files, with no storage:link to forget on a
-         * deploy. Media rows store the asset-relative path (uploads/media/...).
+         * Admin image uploads (App\Support\Images\ImageStore). Under public/
+         * rather than storage/app/public so an uploaded image is reachable
+         * through asset() exactly like the seeded images/florex/* files, with
+         * no storage:link to forget on a deploy. Records store the
+         * asset-relative path (uploads/<module>/...; older files keep their
+         * uploads/media/... paths).
          */
-        'media' => [
+        'uploads' => [
             'driver' => 'local',
             'root' => public_path('uploads'),
             'visibility' => 'public',

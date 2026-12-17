@@ -6,9 +6,12 @@ namespace Florex\Orders\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Catalog\Contracts\VerifiesPurchase;
+use Florex\Orders\Console\ExpireUnpaidOrdersCommand;
+use Florex\Orders\Console\SeparateOrderStatusesCommand;
 use Florex\Orders\Http\Livewire\Admin\OrdersTable;
 use Florex\Orders\Http\Livewire\Storefront\CheckoutForm;
 use Florex\Orders\Services\OrderPurchaseVerifier;
+use Illuminate\Console\Scheduling\Schedule;
 use Livewire\Livewire;
 
 class OrdersServiceProvider extends ModuleServiceProvider
@@ -31,5 +34,25 @@ class OrdersServiceProvider extends ModuleServiceProvider
 
         Livewire::component('admin.orders.orders-table', OrdersTable::class);
         Livewire::component('storefront.checkout-form', CheckoutForm::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([ExpireUnpaidOrdersCommand::class, SeparateOrderStatusesCommand::class]);
+        }
+
+        $this->registerSchedule();
+    }
+
+    /**
+     * Unpaid orders expire every minute so a held slot or coupon use is never
+     * out of reach for long. `withoutOverlapping` keeps a slow tick from
+     * racing the next one.
+     */
+    private function registerSchedule(): void
+    {
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command(ExpireUnpaidOrdersCommand::class)
+                ->everyMinute()
+                ->withoutOverlapping();
+        });
     }
 }

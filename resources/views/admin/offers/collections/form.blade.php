@@ -3,7 +3,7 @@
 
 <x-admin.layout :title="$heading" :breadcrumbs="['Promotions' => null, 'Offers' => route('admin.offers.collections.index'), $heading => null]">
     <form method="POST" action="{{ $editing ? route('admin.offers.collections.update', $offer) : route('admin.offers.collections.store') }}"
-          class="theme-form">
+          class="theme-form" enctype="multipart/form-data">
         @csrf
         @if ($editing) @method('PATCH') @endif
 
@@ -18,17 +18,7 @@
                            aria-invalid="{{ $errors->has('slug') ? 'true' : 'false' }}" aria-describedby="slug-error">
                 </x-admin.field>
 
-                <x-admin.field name="banner" label="Banner image">
-                    <select id="banner" class="form-select" name="banner" aria-describedby="banner-error" aria-invalid="{{ $errors->has('banner') ? 'true' : 'false' }}">
-                        <option value="">No banner</option>
-                        @if ($offer?->banner && ! array_key_exists($offer->banner, $libraryImages))
-                            <option value="{{ $offer->banner }}" selected>{{ $offer->banner }}</option>
-                        @endif
-                        @foreach ($libraryImages as $path => $label)
-                            <option value="{{ $path }}" @selected(old('banner', $offer?->banner) === $path)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </x-admin.field>
+                <x-admin.image-upload name="banner" label="Banner image" :current="$offer?->banner" col="col-12" />
 
                 <x-admin.field name="description" label="Description" col="col-12">
                     <textarea id="description" class="form-control" name="description" rows="3" aria-describedby="description-error">{{ old('description', $offer?->description) }}</textarea>

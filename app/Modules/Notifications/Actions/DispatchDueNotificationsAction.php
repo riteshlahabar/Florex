@@ -77,8 +77,9 @@ class DispatchDueNotificationsAction
     {
         return in_array($order->status, [
             OrderStatus::Confirmed,
-            OrderStatus::Preparing,
-            OrderStatus::OutForDelivery,
+            OrderStatus::Processing,
+            OrderStatus::Packed,
+            OrderStatus::Dispatched,
         ], true);
     }
 }

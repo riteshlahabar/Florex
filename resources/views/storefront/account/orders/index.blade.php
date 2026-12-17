@@ -33,7 +33,7 @@
                                 <td>{{ \App\Support\Dates::date($order->placed_at ?? $order->created_at) }}</td>
                                 <td>{{ \App\Support\Dates::date($order->delivery_date) }}</td>
                                 <td>{{ $order->total_paise->format() }}</td>
-                                <td><x-account.status-pill :status="$order->status" /></td>
+                                <td><x-account.status-pill :status="$order->status" :order="$order" /></td>
                                 <td>
                                     <a class="account-link" href="{{ route('account.orders.show', $order->order_number) }}">Track &rarr;</a>
                                 </td>

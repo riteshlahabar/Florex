@@ -93,6 +93,8 @@ class ContentSettingsSeeder extends Seeder
             ['delivery.min_lead_days', '1', 'delivery', SettingType::Integer],
             ['delivery.max_advance_days', '30', 'delivery', SettingType::Integer],
             ['delivery.default_charge_paise', '5000', 'delivery', SettingType::Integer],
+            // 0 = delivery is never free; otherwise orders at or above this are.
+            ['delivery.free_delivery_threshold_paise', '0', 'delivery', SettingType::Integer],
             // A slot at or above this share of its capacity shows amber on the
             // admin calendar and raises the slot-near-capacity alert.
             ['delivery.near_full_percent', '80', 'delivery', SettingType::Integer],
@@ -140,7 +142,7 @@ class ContentSettingsSeeder extends Seeder
             ['shop.help_card_text', 'Contact the FLOREX team for assistance with flower selection and advance booking.', 'shop', SettingType::Text],
             ['shop.search_placeholder', 'Search flowers, bouquets, garlands...', 'shop', SettingType::String],
             ['checkout.notice_text', 'Advance booking only. Same-day / instant delivery is not available. Delivery is limited to FLOREX configured Nashik PIN codes.', 'checkout', SettingType::Text],
-            ['checkout.prepaid_notice', 'Online prepaid orders only. Cash on Delivery is not available.', 'checkout', SettingType::Text],
+            ['checkout.prepaid_notice', 'Pay online, or choose cash on delivery - cash orders are confirmed by FLOREX first.', 'checkout', SettingType::Text],
             ['checkout.confirmation_notice', 'Final stock and date availability are confirmed by FLOREX before order acceptance.', 'checkout', SettingType::Text],
             ['checkout.payment_methods', (string) json_encode([
                 'upi' => 'UPI',
@@ -149,12 +151,20 @@ class ContentSettingsSeeder extends Seeder
             ]), 'checkout', SettingType::Json],
             ['cart.expiry_days', '30', 'cart', SettingType::Integer],
             ['orders.cancellation_cutoff_hours', '24', 'orders', SettingType::Integer],
+            ['orders.payment_window_minutes', '15', 'orders', SettingType::Integer],
+            ['orders.cod_approval_minutes', '30', 'orders', SettingType::Integer],
+            ['orders.minimum_order_paise', '0', 'orders', SettingType::Integer],
+            ['checkout.cod_enabled', '1', 'checkout', SettingType::Boolean],
         ];
     }
 
     /**
      * Customer-facing status wording. awaiting_confirmation must never read as
      * confirmed - that is business rule 5 in the customer language.
+     *
+     * paid, preparing, out_for_delivery, payment_failed and refunded are retired
+     * order statuses, kept so status history written before the order/payment
+     * split still reads in words.
      *
      * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
      */
@@ -165,12 +175,16 @@ class ContentSettingsSeeder extends Seeder
             'paid' => 'Payment received',
             'awaiting_confirmation' => 'Order received - awaiting FLOREX confirmation',
             'confirmed' => 'Confirmed by FLOREX',
-            'preparing' => 'Being prepared',
-            'out_for_delivery' => 'Out for delivery',
+            'processing' => 'Processing',
+            'packed' => 'Packed',
+            'dispatched' => 'Dispatched',
             'delivered' => 'Delivered',
-            'payment_failed' => 'Payment failed',
             'rejected' => 'Could not be accepted',
             'cancelled' => 'Cancelled',
+            'expired' => 'Payment not completed',
+            'preparing' => 'Being prepared',
+            'out_for_delivery' => 'Out for delivery',
+            'payment_failed' => 'Payment failed',
             'refunded' => 'Refunded',
         ];
 

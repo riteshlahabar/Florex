@@ -37,6 +37,10 @@ trait ExportsRows
      */
     public function export(string $format): ?StreamedResponse
     {
+        if (! $this->exportable()) {
+            return null;
+        }
+
         $chosen = SpreadsheetFormat::tryFrom($format);
 
         if (! $chosen instanceof SpreadsheetFormat) {
@@ -63,6 +67,16 @@ trait ExportsRows
 
             return null;
         }
+    }
+
+    /**
+     * Whether this screen offers export at all. A screen the owner has made
+     * import-only (banners) turns it off; the buttons then do not render and a
+     * crafted call exports nothing.
+     */
+    protected function exportable(): bool
+    {
+        return true;
     }
 
     /**

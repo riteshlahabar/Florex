@@ -16,6 +16,7 @@
                     <h4 @if ($address->is_default) style="margin-top:12px" @endif>{{ $address->label }} &middot; {{ $address->recipient_name }}</h4>
                     <p>
                         {{ $address->full_address }}<br>
+                        {{ $address->area }}, {{ $address->city ?? 'Nashik' }}, {{ $address->state ?? 'Maharashtra' }}<br>
                         {{ $address->area }}@if ($address->landmark), near {{ $address->landmark }}@endif &ndash; {{ $address->pincode }}<br>
                         Mobile: {{ $address->recipient_phone }}
                     </p>
@@ -61,7 +62,10 @@
                 <x-form.input name="label" label="Address type" required help="For example Home or Office." wrap="account-field" />
                 <x-form.input name="area" label="Area or locality" required wrap="account-field" />
                 <x-form.input name="landmark" label="Landmark" wrap="account-field" />
-                <x-form.textarea name="full_address" label="Full address" required :rows="3" placeholder="Flat / building, street" wrap="account-field full" />
+                <x-form.input name="house_number" label="House / flat number" required wrap="account-field" />
+                <x-form.input name="street" label="Building / street" wrap="account-field" />
+                <x-form.input name="city" label="City" value="Nashik" readonly wrap="account-field" />
+                <x-form.input name="state" label="State" value="Maharashtra" readonly wrap="account-field" />
 
                 <div class="account-field full">
                     <label><input type="checkbox" name="is_default" value="1" style="width:auto"> Make this my default delivery address</label>

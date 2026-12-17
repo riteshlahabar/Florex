@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Actions;
 
+use App\Support\Images\ImageStore;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,14 +27,28 @@ use Illuminate\Support\Facades\DB;
  */
 class SaveProductVariantAction
 {
-    public function __construct(private readonly FlagLowStockAction $flagLowStock) {}
+    public function __construct(
+        private readonly FlagLowStockAction $flagLowStock,
+        private readonly ImageStore $images,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $attributes
      */
-    public function handle(Product $product, ?ProductVariant $variant, array $attributes): ProductVariant
-    {
-        return DB::transaction(function () use ($product, $variant, $attributes): ProductVariant {
+    public function handle(
+        Product $product,
+        ?ProductVariant $variant,
+        array $attributes,
+        ?UploadedFile $image = null,
+        bool $removeImage = false,
+    ): ProductVariant {
+        $oldImage = $variant?->image;
+
+        if ($image !== null || $removeImage) {
+            $attributes['image'] = $this->images->resolve($image, $removeImage, $oldImage, 'variants');
+        }
+
+        $saved = DB::transaction(function () use ($product, $variant, $attributes): ProductVariant {
             $variant ??= new ProductVariant(['product_id' => $product->id]);
 
             // Read before the fill. An admin dropping a count to its last few
@@ -57,5 +73,11 @@ class SaveProductVariantAction
 
             return $variant;
         });
+
+        if ($oldImage !== null && $saved->image !== $oldImage) {
+            $this->images->deleteIfUnused($oldImage);
+        }
+
+        return $saved;
     }
 }

@@ -27,7 +27,7 @@
                 <div class="success-mark">✓</div>
                 <span class="flow-eyebrow">THANK YOU FOR SHOPPING WITH FLOREX</span>
                 <h2 class="flow-title success-title">
-                    {{ setting('orders.status_label.'.$order->status->value, $order->status->value) }}
+                    {{ \Florex\Orders\Support\OrderAwaitsPayment::label($order) }}
                 </h2>
                 <p class="success-text">{{ setting('checkout.confirmation_notice') }}</p>
 

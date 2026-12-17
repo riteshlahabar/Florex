@@ -9,7 +9,6 @@ use Florex\Content\Http\Livewire\Admin\BannersTable;
 use Florex\Content\Http\Livewire\Admin\ContactSubmissionsTable;
 use Florex\Content\Http\Livewire\Admin\FaqsTable;
 use Florex\Content\Http\Livewire\Admin\HomeSectionsTable;
-use Florex\Content\Http\Livewire\Admin\MediaTable;
 use Florex\Content\Http\Livewire\Admin\MenuItemsTable;
 use Florex\Content\Http\Livewire\Admin\PagesTable;
 use Florex\Content\Http\Livewire\Admin\SettingsTable;
@@ -33,7 +32,6 @@ class ContentServiceProvider extends ModuleServiceProvider
          */
         View::composer('components.layouts.storefront', StorefrontChromeComposer::class);
 
-        Livewire::component('admin.content.media-table', MediaTable::class);
         Livewire::component('admin.content.pages-table', PagesTable::class);
         Livewire::component('admin.content.faqs-table', FaqsTable::class);
         Livewire::component('admin.content.banners-table', BannersTable::class);

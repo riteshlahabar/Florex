@@ -7,6 +7,7 @@ namespace Florex\Orders\Http\Resources;
 use App\Support\Dates;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
+use Florex\Orders\Support\OrderAwaitsPayment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -34,10 +35,20 @@ final class OrderResource extends JsonResource
         return [
             'order_number' => $this->order_number,
             'status' => $this->status->value,
-            'status_label' => setting('orders.status_label.'.$this->status->value, $this->status->value),
+            // Unpaid online orders read "awaiting payment" (OrderAwaitsPayment).
+            'status_label' => OrderAwaitsPayment::label($this->resource),
             'payment_status' => $this->payment_status->value,
-            'is_awaiting_confirmation' => $this->status === OrderStatus::AwaitingConfirmation,
+            // Waiting for FLOREX. An unpaid online order is waiting for its
+            // payment instead, which `is_awaiting_payment` (added) says.
+            'is_awaiting_confirmation' => $this->status === OrderStatus::AwaitingConfirmation
+                && ! OrderAwaitsPayment::check($this->resource),
+            'is_awaiting_payment' => OrderAwaitsPayment::check($this->resource),
             'is_cancellable' => in_array($this->status, OrderStatus::cancellableStatuses(), true),
+            // Added: payment method, and the ask-to-cancel flow once work has started.
+            'payment_method' => $this->payment_method->value,
+            'can_request_cancellation' => $this->cancellation_requested_at === null
+                && in_array($this->status, OrderStatus::cancellationRequestStatuses(), true),
+            'cancellation_requested_on' => Dates::dateTime($this->cancellation_requested_at),
 
             'items' => OrderItemResource::collection($this->whenLoaded('items'))->resolve($request),
 
@@ -66,6 +77,11 @@ final class OrderResource extends JsonResource
                 'area' => $this->area,
                 'landmark' => $this->landmark,
                 'full_address' => $this->full_address,
+                // Added: the structured parts (empty on orders placed before them).
+                'house_number' => $this->house_number,
+                'street' => $this->street,
+                'city' => $this->city,
+                'state' => $this->state,
             ],
 
             'special_instructions' => $this->special_instructions,

@@ -8,8 +8,8 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
- * An image path the storefront passes to `asset()` - a media-library path
- * (`uploads/media/...`) or a seeded one (`images/florex/...`).
+ * An image path the storefront passes to `asset()` - an uploaded file
+ * (`uploads/...`) or a seeded one (`images/florex/...`).
  *
  * Relative, no `..`, no scheme and an image extension: the value is printed
  * into an `src` attribute on every page, so it must not be able to name a
@@ -22,7 +22,7 @@ final class PublicImagePath implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) || preg_match(self::PATTERN, $value) !== 1) {
-            $fail('Use an image path from the media library, e.g. uploads/media/2026/12/rose.webp.');
+            $fail('Use an image path on this site, e.g. uploads/banners/2026/12/rose.webp.');
         }
     }
 }

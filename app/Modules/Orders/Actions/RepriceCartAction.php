@@ -55,6 +55,7 @@ class RepriceCartAction
                 sku: $variant->sku,
                 quantity: $item->quantity,
                 unitPrice: $variant->price_paise,
+                taxRateBp: (int) $variant->product->tax_rate_bp,
             );
         }
 

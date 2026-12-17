@@ -24,6 +24,8 @@ final readonly class OrderQuote
         public Money $tax,
         public Money $total,
         public ?CouponEvaluation $coupon = null,
+        public bool $freeDelivery = false,
+        public ?Money $freeDeliveryThreshold = null,
     ) {}
 
     /**
@@ -38,6 +40,8 @@ final readonly class OrderQuote
                 'quantity' => $line->quantity,
                 'unit_price' => $line->unitPrice->toArray(),
                 'line_total' => $line->lineTotal()->toArray(),
+                'tax_rate_percent' => round($line->taxRateBp / 100, 2),
+                'tax' => Money::fromPaise($line->taxPaise)->toArray(),
             ], $this->lines),
             'subtotal' => $this->subtotal->toArray(),
             'discount' => $this->discount->toArray(),
@@ -45,6 +49,9 @@ final readonly class OrderQuote
             'tax' => $this->tax->toArray(),
             'total' => $this->total->toArray(),
             'coupon' => $this->coupon?->toArray(),
+            // Added: whether delivery was made free, and from what amount.
+            'free_delivery' => $this->freeDelivery,
+            'free_delivery_threshold' => $this->freeDeliveryThreshold?->toArray(),
         ];
     }
 }

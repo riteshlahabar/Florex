@@ -122,7 +122,7 @@ abstract class DataTable extends Component
             'emptyMessage' => $this->emptyMessage(),
             'searchPlaceholder' => $this->searchPlaceholder(),
             'sortKey' => $this->resolvedSortKey(),
-            'formats' => SpreadsheetFormat::cases(),
+            'formats' => $this->exportable() ? SpreadsheetFormat::cases() : [],
         ]);
     }
 

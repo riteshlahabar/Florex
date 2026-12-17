@@ -9,6 +9,7 @@ use Florex\Admin\Enums\AdminRole;
 use Florex\Delivery\Models\DeliverySlot;
 use Florex\Delivery\Models\SlotBooking;
 use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
 
 class DashboardTest extends AdminTestCase
@@ -19,7 +20,16 @@ class DashboardTest extends AdminTestCase
         $kept->forceFill(['placed_at' => now(), 'total_paise' => 120000])->save();
 
         $rejected = $this->queuedOrder();
-        $rejected->forceFill(['placed_at' => now(), 'status' => OrderStatus::Rejected, 'total_paise' => 99900])->save();
+        $rejected->forceFill([
+            'placed_at' => now(),
+            'status' => OrderStatus::Rejected,
+            'payment_status' => PaymentStatus::RefundPending,
+            'total_paise' => 99900,
+        ])->save();
+
+        // Placed online but not paid: not a sale, and not in the admin queue.
+        $unpaid = $this->queuedOrder();
+        $unpaid->forceFill(['placed_at' => now(), 'payment_status' => PaymentStatus::Pending, 'total_paise' => 70000])->save();
 
         $old = $this->queuedOrder();
         $old->forceFill(['placed_at' => now()->subDays(10), 'status' => OrderStatus::Delivered, 'total_paise' => 50000])->save();

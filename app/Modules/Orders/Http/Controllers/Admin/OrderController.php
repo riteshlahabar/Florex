@@ -60,7 +60,7 @@ final class OrderController extends Controller
     /**
      * POST /admin/orders/{orderNumber}/advance
      *
-     * Preparing, out for delivery, delivered. The Action refuses anything that
+     * Processing, packed, dispatched, delivered. The Action refuses anything that
      * is not a fulfilment move, and refuses an illegal transition - so two
      * admins clicking the same button cannot both believe they did it.
      */

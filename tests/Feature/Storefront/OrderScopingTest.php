@@ -139,7 +139,7 @@ class OrderScopingTest extends StorefrontTestCase
 
         app(OrderStatusHistoryRepository::class)->record(
             $order,
-            OrderStatus::Paid,
+            OrderStatus::AwaitingConfirmation,
             OrderStatus::AwaitingConfirmation,
             'Stock checked.',
             $collidingCustomer->id,

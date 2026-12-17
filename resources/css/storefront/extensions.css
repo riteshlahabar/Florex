@@ -254,3 +254,10 @@
 .auth-link:hover{color:#672b49}
 .auth-link:disabled{color:#b9aab2;cursor:not-allowed;text-decoration:none}
 .auth-resend-wait{display:block;margin-top:5px;font-size:12px;color:#a8979f}
+
+/* Hero banner: <picture> (mobile image) and an image-only link fill the frame like the bare <img> did. */
+.hero-image picture,.hero-image>a{display:block;width:100%;height:100%}
+.gallery-main picture{display:contents}
+.shop-product-image picture{display:contents}
+.stock-badge.out{display:inline-block;color:#a2384b;background:#fdecef;border:1px solid #f4c9d2;padding:4px 9px;font-size:12px;font-weight:700;letter-spacing:.04em;border-radius:3px}
+.shop-product-tag.stock-out{background:#6f5965}

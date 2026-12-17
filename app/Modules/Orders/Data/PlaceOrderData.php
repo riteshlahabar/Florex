@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Orders\Data;
 
 use Carbon\CarbonImmutable;
+use Florex\Orders\Enums\PaymentMethod;
 
 /**
  * Everything placement needs, already resolved from the request. The address is
@@ -32,5 +33,10 @@ final readonly class PlaceOrderData
          * only for callers that have no quote to compare against.
          */
         public ?int $expectedTotalPaise = null,
+        public PaymentMethod $paymentMethod = PaymentMethod::Razorpay,
+        public ?string $houseNumber = null,
+        public ?string $street = null,
+        public ?string $city = null,
+        public ?string $state = null,
     ) {}
 }

@@ -11,6 +11,7 @@ use Florex\Delivery\Models\DeliverySlot;
 use Florex\Offers\Models\Coupon;
 use Florex\Orders\Database\Factories\OrderFactory;
 use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Payments\Models\Payment;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -25,10 +26,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * editing or deleting that address later must not rewrite order history.
  */
 #[Fillable([
-    'order_number', 'user_id', 'status', 'payment_status',
+    'order_number', 'user_id', 'status', 'payment_status', 'payment_method',
     'subtotal_paise', 'discount_paise', 'delivery_charge_paise', 'tax_paise', 'total_paise',
     'coupon_id', 'delivery_date', 'delivery_slot_id',
-    'recipient_name', 'recipient_phone', 'pincode', 'area', 'landmark', 'full_address',
+    'recipient_name', 'recipient_phone', 'house_number', 'street', 'pincode', 'area', 'landmark',
+    'city', 'state', 'full_address',
     'special_instructions', 'placed_at',
 ])]
 #[UseFactory(OrderFactory::class)]
@@ -45,6 +47,7 @@ class Order extends Model
         return [
             'status' => OrderStatus::class,
             'payment_status' => PaymentStatus::class,
+            'payment_method' => PaymentMethod::class,
             'subtotal_paise' => MoneyCast::class,
             'discount_paise' => MoneyCast::class,
             'delivery_charge_paise' => MoneyCast::class,
@@ -56,6 +59,8 @@ class Order extends Model
             'rejected_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'delivered_at' => 'datetime',
+            'expired_at' => 'datetime',
+            'cancellation_requested_at' => 'datetime',
         ];
     }
 

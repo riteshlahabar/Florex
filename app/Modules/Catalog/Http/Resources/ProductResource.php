@@ -34,6 +34,7 @@ final class ProductResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'sku' => $this->sku,
+            'short_description' => $this->short_description,
             'description' => $this->description,
             'care_instructions' => $this->care_instructions,
             // Cast to array on the model; an empty list rather than null so the
@@ -44,6 +45,16 @@ final class ProductResource extends JsonResource
                 fn () => $this->category === null ? null : (new CategoryResource($this->category))->resolve($request),
             ),
             'images' => $this->whenLoaded('images', fn () => $this->images
+                ->map(fn (ProductImage $image): array => [
+                    'url' => $this->imageUrl($image->path),
+                    'alt' => $image->alt ?? $this->name,
+                ])
+                ->values()
+                ->all()),
+            // Added for phones: the mobile main image and gallery. Empty means
+            // use `images` (desktop), cropped. `images` itself is unchanged and
+            // still starts with the main desktop image.
+            'mobile_images' => $this->whenLoaded('mobileImages', fn () => $this->mobileImages
                 ->map(fn (ProductImage $image): array => [
                     'url' => $this->imageUrl($image->path),
                     'alt' => $image->alt ?? $this->name,
@@ -62,11 +73,17 @@ final class ProductResource extends JsonResource
             'mrp' => $display?->mrp?->toArray(),
             // Floored, from GetDisplayPriceAction - never computed here.
             'discount_percent' => $display?->discountPercent ?? 0,
+            // Prices above are before tax; the rate is the product's own (default 0).
+            'tax_rate_percent' => round(((int) $this->tax_rate_bp) / 100, 2),
             'rating' => [
                 'average' => (float) $this->rating_avg,
                 'count' => (int) $this->rating_count,
             ],
             'is_available' => $display !== null,
+            'is_in_stock' => $this->resource->relationLoaded('variants')
+                && $this->variants->where('is_active', true)->contains(
+                    fn ($variant): bool => (int) $variant->stock - (int) $variant->reserved_stock > 0,
+                ),
             'meta' => [
                 'title' => $this->meta_title ?? $this->name,
                 'description' => $this->meta_description,

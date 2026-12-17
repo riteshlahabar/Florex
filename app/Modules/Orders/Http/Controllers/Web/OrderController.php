@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Http\Controllers\Web;
 
-use Florex\Orders\Actions\CancelOrderAction;
+use Florex\Orders\Actions\CustomerCancelOrderAction;
 use Florex\Orders\Actions\GetOrderTrackingAction;
 use Florex\Orders\Actions\ListCustomerOrdersAction;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
@@ -62,18 +62,21 @@ class OrderController
         string $orderNumber,
         Request $request,
         GetOrderTrackingAction $getTracking,
-        CancelOrderAction $cancelOrder,
+        CustomerCancelOrderAction $cancelOrder,
     ): RedirectResponse {
         $tracking = $getTracking->handle($orderNumber, $request->user()->id);
+        $reason = trim((string) $request->input('reason', ''));
 
         try {
-            $cancelOrder->handle($tracking['order'], $request->user()->id);
+            $order = $cancelOrder->handle($tracking['order'], $request->user()->id, $reason === '' ? null : mb_substr($reason, 0, 500));
         } catch (OrderNotCancellableException $e) {
             return back()->withErrors(['order' => $e->getMessage()]);
         }
 
         return redirect()
             ->route('account.orders.show', $orderNumber)
-            ->with('status', 'Your order has been cancelled.');
+            ->with('status', $order->cancellation_requested_at !== null
+                ? 'Your cancellation request has been sent. FLOREX will let you know.'
+                : 'Your order has been cancelled.');
     }
 }

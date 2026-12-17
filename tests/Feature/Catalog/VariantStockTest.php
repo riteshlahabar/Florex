@@ -11,6 +11,7 @@ use Florex\Catalog\Events\VariantStockLow;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Orders\Actions\ConfirmOrderAction;
+use Florex\Orders\Actions\MarkOrderPaidAction;
 use Florex\Orders\Actions\RejectOrderAction;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Models\OrderItem;
@@ -36,7 +37,7 @@ class VariantStockTest extends DomainTestCase
 
     public function test_a_variant_starts_with_no_recorded_stock(): void
     {
-        $variant = ProductVariant::factory()->create();
+        $variant = ProductVariant::factory()->withStock(0)->create();
 
         $this->assertSame(0, $variant->stock);
     }
@@ -120,8 +121,19 @@ class VariantStockTest extends DomainTestCase
         $variant = ProductVariant::factory()->withStock(40)->create();
         $this->awaitingOrderFor([[$variant, 12]]);
 
-        // Rule 5: paid is a request FLOREX has not accepted yet.
+        // Waiting for a human is a request FLOREX has not accepted yet.
         $this->assertSame(40, $variant->refresh()->stock);
+    }
+
+    public function test_a_verified_online_payment_takes_the_stock_once(): void
+    {
+        $variant = ProductVariant::factory()->withStock(40)->create();
+        $order = $this->awaitingOrderFor([[$variant, 12]], Order::factory()->create());
+
+        app(MarkOrderPaidAction::class)->handle($order);
+        app(MarkOrderPaidAction::class)->handle($order);
+
+        $this->assertSame(28, $variant->refresh()->stock);
     }
 
     public function test_rejecting_an_order_spends_no_stock(): void
@@ -206,9 +218,9 @@ class VariantStockTest extends DomainTestCase
      *
      * @param  array<int, array{0: ProductVariant, 1: int}>  $lines
      */
-    private function awaitingOrderFor(array $lines): Order
+    private function awaitingOrderFor(array $lines, ?Order $order = null): Order
     {
-        $order = Order::factory()->awaitingConfirmation()->create();
+        $order ??= Order::factory()->awaitingConfirmation()->create();
 
         foreach ($lines as [$variant, $quantity]) {
             OrderItem::query()->create([

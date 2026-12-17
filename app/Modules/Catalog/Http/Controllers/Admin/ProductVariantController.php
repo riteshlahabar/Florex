@@ -32,7 +32,7 @@ final class ProductVariantController extends Controller
         Product $product,
         SaveProductVariantAction $save,
     ): RedirectResponse {
-        $variant = $save->handle($product, null, $request->variantAttributes());
+        $variant = $save->handle($product, null, $request->variantAttributes(), $request->variantImage());
 
         return back()->with('status', "Variant {$variant->name} added at ₹{$variant->price_paise->rupees()}.");
     }
@@ -43,7 +43,7 @@ final class ProductVariantController extends Controller
         ProductVariant $variant,
         SaveProductVariantAction $save,
     ): RedirectResponse {
-        $save->handle($product, $variant, $request->variantAttributes());
+        $save->handle($product, $variant, $request->variantAttributes(), $request->variantImage(), $request->boolean('remove_image'));
 
         return back()->with('status', "Variant {$variant->name} updated.");
     }

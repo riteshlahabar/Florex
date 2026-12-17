@@ -8,10 +8,11 @@
  | chosen date and can sell out, so they are loaded for the date the customer
  | picks rather than baked in here (business rule 4).
  |
- | Placing the order is not wired yet - it needs the Razorpay keys the client
- | has still to supply, and an order must never exist without a
- | server-verified payment (business rule 3). Until then the controls are
- | shown but nothing submits.
+ | Every control belongs to the one #place-order form (HTML `form=` attribute),
+ | because the delivery-schedule step is a Livewire component with its own
+ | markup. Cash on delivery places the order for FLOREX to approve; online
+ | payment is offered once the Razorpay keys are configured. Every rule is
+ | re-checked by PlaceOrderAction, and a refusal returns here with its message.
  --}}
 <x-layouts.storefront title="Checkout">
     <section class="inner-hero">
@@ -26,6 +27,13 @@
     </section>
 
     <section class="inner-wrap">
+        <form id="place-order" method="post" action="{{ route('checkout.store') }}">
+            @csrf
+            <input type="hidden" name="expected_total_paise" value="{{ $totals->total->paise }}">
+        </form>
+        @if ($errors->any())
+            <div class="container"><div class="notice" role="alert">{{ $errors->first() }}</div></div>
+        @endif
         <div class="container checkout-layout">
             <div>
                 <section class="checkout-section">
@@ -40,14 +48,14 @@
                     @else
                         @foreach ($addresses as $address)
                             <label class="payment-choice">
-                                <input type="radio" name="address_id" value="{{ $address->id }}" @checked($address->is_default)>
+                                <input type="radio" name="address_id" form="place-order" value="{{ $address->id }}" @checked(old('address_id') ? (int) old('address_id') === $address->id : $address->is_default)>
                                 <span>
                                     <b>{{ $address->label }}</b>
                                     @if ($address->is_default)<small class="address-default">Default</small>@endif
                                     <br>
                                     <small class="muted">
                                         {{ $address->recipient_name }} &middot; {{ $address->recipient_phone }}<br>
-                                        {{ $address->full_address }}, {{ $address->area }} &ndash; {{ $address->pincode }}
+                                        {{ $address->full_address }}, {{ $address->area }}, {{ $address->city ?? 'Nashik' }} &ndash; {{ $address->pincode }}
                                     </small>
                                 </span>
                             </label>
@@ -62,12 +70,24 @@
                 <section class="checkout-section">
                     <h2>03 &nbsp; Payment method</h2>
 
-                    @foreach ($paymentMethods as $method => $label)
+                    @php
+                        $firstAvailable = collect($paymentMethods)->filter(fn (array $m): bool => $m['available'])->keys()->first();
+                    @endphp
+                    @foreach ($paymentMethods as $method => $option)
                         <label class="payment-choice">
-                            <input type="radio" name="payment_method" value="{{ $method }}" @checked($loop->first)>
-                            <span><b>{{ $label }}</b></span>
+                            <input type="radio" name="payment_method" form="place-order" value="{{ $method }}"
+                                   @disabled(! $option['available']) @checked(old('payment_method', $firstAvailable) === $method)>
+                            <span>
+                                <b>{{ $option['label'] }}</b>
+                                @unless ($option['available'])<br><small class="muted">Not available yet</small>@endunless
+                            </span>
                         </label>
                     @endforeach
+
+                    <div class="field">
+                        <label for="special_instructions">Note for the florist (optional)</label>
+                        <input id="special_instructions" name="special_instructions" form="place-order" maxlength="500" value="{{ old('special_instructions') }}">
+                    </div>
 
                     <p class="muted checkout-hint">{{ setting('checkout.prepaid_notice') }}</p>
                 </section>
@@ -106,10 +126,16 @@
                     @endif
                     <div class="checkout-total-row grand"><span>Total payable</span><b>{{ $totals->total->format() }}</b></div>
 
-                    <button class="btn-primary checkout-submit" type="button" disabled>
-                        PLACE ORDER &amp; PAY {{ $totals->total->format() }}
+                    @if ($totals->freeDeliveryThreshold !== null && $totals->deliveryCharge->paise > 0)
+                        <p class="muted checkout-hint">Free delivery on orders of {{ $totals->freeDeliveryThreshold->format() }} or more.</p>
+                    @endif
+                    @unless ($totals->meetsMinimum())
+                        <p class="notice" role="alert">The minimum order is {{ $totals->minimumOrder->format() }}. Please add a little more to your cart.</p>
+                    @endunless
+                    <button class="btn-primary checkout-submit" type="submit" form="place-order" @disabled($addresses->isEmpty() || $firstAvailable === null || ! $totals->meetsMinimum())>
+                        PLACE ORDER &middot; {{ $totals->total->format() }}
                     </button>
-                    <p class="secure-note">♧ &nbsp; Secure checkout &middot; Online prepaid payment</p>
+                    <p class="secure-note">♧ &nbsp; Delivery date, slot, stock and prices are checked again when you place the order.</p>
                 </section>
 
                 <div class="notice">{{ setting('checkout.confirmation_notice') }}</div>

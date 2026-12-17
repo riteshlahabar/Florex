@@ -47,11 +47,11 @@ class FormValidationMessagesTest extends StorefrontTestCase
             ->assertRedirect(route('account.addresses'))
             ->assertSessionHasErrors([
                 'label' => 'Give this address a name, for example Home or Office.',
-                'recipient_name' => 'Please enter who the flowers are for.',
-                'recipient_phone' => 'Enter a valid 10-digit Indian mobile number.',
+                'recipient_name' => 'Please enter the name of the person receiving the flowers.',
+                'recipient_phone' => 'Please enter a valid 10-digit Indian mobile number.',
                 'pincode' => 'A PIN code is exactly 6 digits.',
                 'area' => 'Please enter the area or locality.',
-                'full_address' => 'Please enter the full delivery address.',
+                'house_number' => 'Please enter the house or flat number.',
             ]);
     }
 

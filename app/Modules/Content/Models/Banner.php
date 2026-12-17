@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
-    'title', 'subtitle', 'image', 'cta_text', 'cta_link',
+    'title', 'subtitle', 'image', 'mobile_image', 'cta_text', 'cta_link',
     'sort_order', 'starts_at', 'ends_at', 'is_active',
 ])]
 class Banner extends Model

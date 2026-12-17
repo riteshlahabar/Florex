@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Florex\Content\Http\Requests\Admin;
 
 use App\Support\Dates;
+use App\Support\Images\ImageStore;
 use App\Support\Rules\IstDateTime;
-use App\Support\Rules\PublicImagePath;
 use App\Support\Rules\SafeLink;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -30,12 +30,16 @@ class BannerRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:255'],
-            'image' => ['required', new PublicImagePath],
-            'cta_text' => ['nullable', 'required_with:cta_link', 'string', 'max:60'],
+            // Required on a new banner; an existing one keeps its image unless replaced.
+            'image_file' => ImageStore::rules($this->route('banner') === null),
+            'mobile_image_file' => ImageStore::rules(),
+            'remove_mobile_image' => ['nullable', 'boolean'],
+            'cta_text' => ['nullable', 'string', 'max:60'],
+            // The redirect link stands on its own; a button label needs one.
             'cta_link' => ['nullable', 'required_with:cta_text', 'string', 'max:255', new SafeLink],
             'starts_at' => ['nullable', new IstDateTime],
             'ends_at' => ['nullable', new IstDateTime],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }
@@ -47,9 +51,11 @@ class BannerRequest extends FormRequest
     {
         return [
             'title.required' => 'Please give the banner a heading.',
-            'image.required' => 'Choose the banner image.',
-            'cta_text.required_with' => 'A button needs a label.',
-            'cta_link.required_with' => 'A button needs a link.',
+            'cta_link.required_with' => 'A button label needs a link to go to.',
+            'sort_order.required' => 'Give the banner a display order, e.g. 1.',
+            'sort_order.integer' => 'Display order is a whole number.',
+            ...ImageStore::messages('image_file', 'Desktop image'),
+            ...ImageStore::messages('mobile_image_file', 'Mobile image'),
         ];
     }
 
@@ -72,7 +78,6 @@ class BannerRequest extends FormRequest
         return [
             'title' => trim((string) $this->validated('title')),
             'subtitle' => $this->validated('subtitle'),
-            'image' => (string) $this->validated('image'),
             'cta_text' => $this->validated('cta_text'),
             'cta_link' => $this->validated('cta_link'),
             'starts_at' => $this->filled('starts_at') ? Dates::parseDateTime((string) $this->validated('starts_at')) : null,

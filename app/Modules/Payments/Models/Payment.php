@@ -26,6 +26,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[UseFactory(PaymentFactory::class)]
 class Payment extends Model
 {
+    /** Cash collected on delivery and recorded by an admin - no Razorpay ids. */
+    public const METHOD_CASH = 'cash';
+
     /** @use HasFactory<PaymentFactory> */
     use HasFactory;
 

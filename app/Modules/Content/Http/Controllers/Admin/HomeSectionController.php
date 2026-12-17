@@ -12,10 +12,10 @@ use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Http\Requests\Admin\HomeSectionRequest;
 use Florex\Content\Models\HomeSection;
 use Florex\Content\Repositories\Admin\BannerAdminRepository;
-use Florex\Content\Repositories\MediaRepository;
 use Florex\Content\Support\HomeSectionFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\View\View;
 
 /**
@@ -40,7 +40,7 @@ final class HomeSectionController extends Controller
 
     public function store(HomeSectionRequest $request, SaveHomeSectionAction $save): RedirectResponse
     {
-        $save->handle(null, $request->sectionAttributes());
+        $save->handle(null, $request->sectionAttributes(), $this->uploads($request), $this->removals($request));
 
         return redirect()->route('admin.content.home.index')->with('status', 'Section added to the homepage.');
     }
@@ -52,7 +52,7 @@ final class HomeSectionController extends Controller
 
     public function update(HomeSectionRequest $request, HomeSection $section, SaveHomeSectionAction $save): RedirectResponse
     {
-        $save->handle($section, $request->sectionAttributes());
+        $save->handle($section, $request->sectionAttributes(), $this->uploads($request), $this->removals($request));
 
         return redirect()->route('admin.content.home.index')->with('status', 'Section saved. The homepage shows it now.');
     }
@@ -78,7 +78,22 @@ final class HomeSectionController extends Controller
                 ->skusFor(array_map('intval', (array) ($config['product_ids'] ?? [])))),
             'banners' => app(BannerAdminRepository::class)->options(),
             'categories' => app(CategoryRepository::class)->selectableParents(),
-            'libraryImages' => app(MediaRepository::class)->pickerOptions(),
         ]);
+    }
+
+    /**
+     * @return array<string, UploadedFile>
+     */
+    private function uploads(HomeSectionRequest $request): array
+    {
+        return array_filter((array) $request->file('image_files', []), fn (mixed $file): bool => $file instanceof UploadedFile);
+    }
+
+    /**
+     * @return array<string, bool>
+     */
+    private function removals(HomeSectionRequest $request): array
+    {
+        return array_map(fn (mixed $flag): bool => (bool) $flag, (array) $request->input('remove_images', []));
     }
 }

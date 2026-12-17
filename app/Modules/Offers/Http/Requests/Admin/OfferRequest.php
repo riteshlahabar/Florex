@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Florex\Offers\Http\Requests\Admin;
 
 use App\Support\Dates;
+use App\Support\Images\ImageStore;
 use App\Support\Rules\IstDateTime;
-use App\Support\Rules\PublicImagePath;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Florex\Offers\Enums\OfferSelectionType;
 use Illuminate\Foundation\Http\FormRequest;
@@ -34,7 +34,6 @@ class OfferRequest extends FormRequest
 
         $this->merge([
             'slug' => $slug !== '' ? $slug : Str::slug((string) $this->input('title', '')),
-            'banner' => $this->input('banner') === '' ? null : $this->input('banner'),
         ]);
     }
 
@@ -47,7 +46,8 @@ class OfferRequest extends FormRequest
             'title' => ['required', 'string', 'min:2', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
                 Rule::unique('offers', 'slug')->ignore($this->route('offer'))],
-            'banner' => ['nullable', new PublicImagePath],
+            'banner_file' => ImageStore::rules(),
+            'remove_banner' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string', 'max:5000'],
             'selection_type' => ['required', Rule::enum(OfferSelectionType::class)],
             'skus' => ['nullable', 'required_if:selection_type,manual', 'string', 'max:5000'],
@@ -67,6 +67,7 @@ class OfferRequest extends FormRequest
     {
         return [
             'title.required' => 'Please give the offer a title.',
+            ...ImageStore::messages('banner_file', 'Banner image'),
             'slug.regex' => 'A slug is lowercase letters, numbers and hyphens, e.g. valentines-week.',
             'slug.unique' => 'Another offer already uses that slug.',
             'selection_type.required' => 'Choose which products the offer shows.',
@@ -105,7 +106,6 @@ class OfferRequest extends FormRequest
         return [
             'title' => trim((string) $this->validated('title')),
             'slug' => (string) $this->validated('slug'),
-            'banner' => $this->validated('banner'),
             'description' => $this->validated('description'),
             'selection_type' => OfferSelectionType::from((string) $this->validated('selection_type')),
             'starts_at' => $this->filled('starts_at') ? Dates::parseDateTime((string) $this->validated('starts_at')) : null,

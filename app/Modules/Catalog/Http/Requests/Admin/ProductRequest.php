@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Requests\Admin;
 
+use App\Support\Images\ImageStore;
+use Closure;
+use Florex\Catalog\Models\Category;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -60,7 +64,8 @@ class ProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            // A category that has sub-categories needs one of those instead.
+            'category_id' => ['required', 'integer', 'exists:categories,id', $this->leafCategory()],
             'name' => ['required', 'string', 'min:2', 'max:180'],
             'slug' => [
                 'required', 'string', 'max:200', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
@@ -72,7 +77,13 @@ class ProductRequest extends FormRequest
                 'required', 'string', 'max:40', 'regex:/^[A-Z0-9]+(-[A-Z0-9]+)*$/',
                 Rule::unique('products', 'sku')->ignore($this->route('product')),
             ],
+            'short_description' => ['required', 'string', 'max:500'],
             'description' => ['nullable', 'string', 'max:10000'],
+            // Percent as typed, up to two decimals. Default 0 - no rate is assumed.
+            'tax_rate' => ['nullable', 'regex:/^\d{1,3}(\.\d{1,2})?$/', 'numeric', 'min:0', 'max:100'],
+            // The main desktop image is required when the product is created.
+            'main_desktop_file' => ImageStore::rules($this->route('product') === null),
+            'main_mobile_file' => ImageStore::rules(),
             'care_instructions' => ['nullable', 'string', 'max:5000'],
             'contains' => ['nullable', 'string', 'max:2000'],
             'colours' => ['nullable', 'array'],
@@ -80,8 +91,6 @@ class ProductRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
-            'meta_title' => ['nullable', 'string', 'max:255'],
-            'meta_description' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -100,6 +109,11 @@ class ProductRequest extends FormRequest
             'sku.regex' => 'A SKU is uppercase letters, numbers and hyphens, e.g. FLO-ROSE-010.',
             'sku.unique' => 'Another product already uses that SKU.',
             'colours.*.exists' => 'One of the colours chosen no longer exists.',
+            'short_description.required' => 'Please add a short description - one line about the product.',
+            'tax_rate.regex' => 'Tax rate is a percentage, e.g. 0, 5 or 12.5.',
+            'tax_rate.max' => 'Tax rate cannot be over 100%.',
+            ...ImageStore::messages('main_desktop_file', 'Main desktop image'),
+            ...ImageStore::messages('main_mobile_file', 'Main mobile image'),
         ];
     }
 
@@ -118,7 +132,11 @@ class ProductRequest extends FormRequest
             'sku' => strtoupper((string) $validated['sku']),
         ];
 
-        foreach (['description', 'care_instructions', 'meta_title', 'meta_description'] as $optional) {
+        if (array_key_exists('tax_rate', $validated)) {
+            $attributes['tax_rate_bp'] = (int) round(((float) ($validated['tax_rate'] ?? 0)) * 100);
+        }
+
+        foreach (['short_description', 'description', 'care_instructions'] as $optional) {
             if (array_key_exists($optional, $validated)) {
                 $attributes[$optional] = $validated[$optional];
             }
@@ -176,5 +194,34 @@ class ProductRequest extends FormRequest
         $lines = preg_split('/\r\n|\r|\n/', (string) ($this->validated()['contains'] ?? '')) ?: [];
 
         return array_values(array_filter(array_map('trim', $lines), fn (string $line): bool => $line !== ''));
+    }
+
+    public function mainDesktopImage(): ?UploadedFile
+    {
+        $file = $this->file('main_desktop_file');
+
+        return $file instanceof UploadedFile ? $file : null;
+    }
+
+    public function mainMobileImage(): ?UploadedFile
+    {
+        $file = $this->file('main_mobile_file');
+
+        return $file instanceof UploadedFile ? $file : null;
+    }
+
+    /**
+     * A product sits in the most specific category: when a category has
+     * sub-categories, one of them must be chosen.
+     */
+    private function leafCategory(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $category = Category::query()->withCount('children')->find((int) $value);
+
+            if ($category !== null && $category->children_count > 0) {
+                $fail("{$category->name} has sub-categories - choose one of them.");
+            }
+        };
     }
 }

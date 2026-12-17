@@ -10,6 +10,7 @@ use Florex\Cart\Models\Wishlist;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Customers\Models\Address;
+use Florex\Delivery\Models\ServicePincode;
 
 /**
  * Every write driven with the types a browser actually sends.
@@ -60,6 +61,18 @@ use Florex\Customers\Models\Address;
  */
 class BrowserShapedPayloadsTest extends StorefrontTestCase
 {
+    /**
+     * Saved addresses must use a PIN FLOREX delivers to.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        foreach (['422001', '012345'] as $pincode) {
+            ServicePincode::factory()->create(['pincode' => $pincode]);
+        }
+    }
+
     /**
      * A checked checkbox sends the string `"1"`. `addressAttributes()` hands
      * that straight to the Action, so the boolean the database ends up with

@@ -21,6 +21,7 @@ use Florex\Delivery\Imports\BlackoutDateImporter;
 use Florex\Delivery\Imports\PincodeImporter;
 use Florex\Delivery\Imports\SlotImporter;
 use Florex\Orders\Http\Controllers\Admin\ConfirmationQueueController;
+use Florex\Orders\Http\Controllers\Admin\OrderActionController;
 use Florex\Orders\Http\Controllers\Admin\OrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -97,6 +98,29 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->where('orderNumber', 'FX[0-9]+')
                 ->name('advance');
 
+            // Cancel (also approves a customer's request), decline a request,
+            // and record COD cash as collected. Money moves only through these.
+            Route::post('{orderNumber}/cancel', [OrderActionController::class, 'cancel'])
+                ->middleware('admin.can:orders.confirm')
+                ->where('orderNumber', 'FX[0-9]+')
+                ->name('cancel');
+            Route::post('{orderNumber}/decline-cancellation', [OrderActionController::class, 'declineCancellation'])
+                ->middleware('admin.can:orders.confirm')
+                ->where('orderNumber', 'FX[0-9]+')
+                ->name('decline-cancellation');
+            Route::post('{orderNumber}/cash-collected', [OrderActionController::class, 'cashCollected'])
+                ->middleware('admin.can:orders.fulfil')
+                ->where('orderNumber', 'FX[0-9]+')
+                ->name('cash-collected');
+            Route::post('{orderNumber}/cash-refund', [OrderActionController::class, 'cashRefund'])
+                ->middleware('admin.can:orders.confirm')
+                ->where('orderNumber', 'FX[0-9]+')
+                ->name('cash-refund');
+            Route::post('{orderNumber}/refund-late-payment', [OrderActionController::class, 'refundLatePayment'])
+                ->middleware('admin.can:orders.confirm')
+                ->where('orderNumber', 'FX[0-9]+')
+                ->name('refund-late-payment');
+
             Route::post('{order}/confirm', [ConfirmationQueueController::class, 'confirm'])
                 ->middleware('admin.can:orders.confirm')
                 ->whereNumber('order')
@@ -128,6 +152,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->whereNumber('product')->name('products.toggle');
             Route::post('products/{product}/feature', [ProductController::class, 'feature'])
                 ->whereNumber('product')->name('products.feature');
+            Route::delete('products/{product}', [ProductController::class, 'destroy'])
+                ->whereNumber('product')->name('products.destroy');
 
             /*
              * Variants carry the price, and they are nested with SCOPED
@@ -163,6 +189,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->whereNumber('category')->name('categories.update');
             Route::post('categories/{category}/toggle', [CategoryController::class, 'toggle'])
                 ->whereNumber('category')->name('categories.toggle');
+            Route::delete('categories/{category}', [CategoryController::class, 'destroy'])
+                ->whereNumber('category')->name('categories.destroy');
             Route::get('colours', [ColourController::class, 'index'])->name('colours.index');
             Route::post('colours', [ColourController::class, 'store'])->name('colours.store');
             Route::post('colours/import', ImportController::class)

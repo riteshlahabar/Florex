@@ -36,6 +36,9 @@ final class ProductCardResource extends JsonResource
             'slug' => $this->slug,
             'sku' => $this->sku,
             'image' => $this->imageUrl($this->primaryImagePath()),
+            // Added: the phone image when one exists, otherwise the same as `image`.
+            'mobile_image' => $this->imageUrl($this->mobileImagePath() ?? $this->primaryImagePath()),
+            'short_description' => $this->short_description,
             'category' => $this->whenLoaded('category', fn () => [
                 'name' => $this->category?->name,
                 'slug' => $this->category?->slug,
@@ -53,12 +56,29 @@ final class ProductCardResource extends JsonResource
             // No active variant means nothing to add to a cart, whatever else
             // the row says - and no price, rather than a price of zero.
             'is_available' => $display !== null,
+            // Added: false when every active variant is sold out - show "Out of
+            // Stock" and disable buying, but keep the product listed.
+            'is_in_stock' => $this->resource->relationLoaded('variants')
+                && $this->variants->where('is_active', true)->contains(
+                    fn ($variant): bool => (int) $variant->stock - (int) $variant->reserved_stock > 0,
+                ),
         ];
     }
 
+    private function mobileImagePath(): ?string
+    {
+        if (! $this->resource->relationLoaded('mobileImages')) {
+            return null;
+        }
+
+        /** @var ProductImage|null $image */
+        $image = $this->mobileImages->first();
+
+        return $image?->path;
+    }
+
     /**
-     * The gallery is already ordered by sort_order, so the first image is the
-     * one an admin put first.
+     * `images` puts the main desktop image first, then the gallery in order.
      */
     private function primaryImagePath(): ?string
     {

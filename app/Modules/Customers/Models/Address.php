@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'user_id', 'label', 'recipient_name', 'recipient_phone',
-    'pincode', 'area', 'landmark', 'full_address', 'is_default',
+    'user_id', 'label', 'recipient_name', 'recipient_phone', 'house_number', 'street',
+    'pincode', 'area', 'landmark', 'city', 'state', 'full_address', 'is_default',
 ])]
 class Address extends Model
 {

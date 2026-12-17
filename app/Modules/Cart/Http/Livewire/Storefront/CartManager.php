@@ -12,6 +12,7 @@ use Florex\Cart\Actions\UpdateCartItemAction;
 use Florex\Cart\Http\Controllers\Web\Concerns\ResolvesCurrentCart;
 use Florex\Cart\Http\Support\GuestCartSession;
 use Florex\Cart\Models\Cart;
+use Florex\Catalog\Exceptions\OutOfStockException;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -54,7 +55,15 @@ class CartManager extends Component
             ],
         );
 
-        $update->handle($this->cart($getCart), $itemId, (int) $this->quantities[$itemId]);
+        try {
+            $update->handle($this->cart($getCart), $itemId, (int) $this->quantities[$itemId]);
+        } catch (OutOfStockException $e) {
+            $this->addError("quantities.{$itemId}", $e->getMessage());
+            $this->quantities[$itemId] = (int) $this->cart($getCart)->items->firstWhere('id', $itemId)?->quantity;
+
+            return;
+        }
+
         $this->announceCount();
     }
 

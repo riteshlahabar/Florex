@@ -50,3 +50,18 @@
         focusFirstInvalid();
     })();
 </script>
+<script>
+    // Image upload controls: preview a chosen file before the form is saved.
+    document.addEventListener('change', function (event) {
+        const input = event.target;
+        const box = input.closest && input.closest('[data-image-upload]');
+        if (!box || input.type !== 'file' || !input.files || !input.files[0]) {
+            return;
+        }
+        const preview = box.querySelector('[data-preview]');
+        if (preview) {
+            preview.src = URL.createObjectURL(input.files[0]);
+            preview.classList.remove('d-none');
+        }
+    });
+</script>

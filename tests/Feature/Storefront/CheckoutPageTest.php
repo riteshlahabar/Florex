@@ -53,17 +53,20 @@ class CheckoutPageTest extends CheckoutTestCase
     }
 
     /**
-     * The payment choices are an admin row, not a hardcoded list - which is
-     * what keeps the prepaid-only rule editable without a deploy.
+     * Two payment methods: online (Razorpay) and cash on delivery. Online is
+     * shown but not selectable until the Razorpay keys are configured; COD is
+     * an admin switch.
      */
-    public function test_the_payment_methods_come_from_the_setting(): void
+    public function test_cod_is_offered_and_online_payment_waits_for_razorpay_keys(): void
     {
+        config(['services.razorpay.key_id' => null, 'services.razorpay.key_secret' => null]);
         $this->guestCartWith();
 
         $this->get(route('checkout'))
             ->assertOk()
-            ->assertSee('SENTINEL-UPI')
-            ->assertSee('SENTINEL-Card');
+            ->assertSee('Cash on delivery')
+            ->assertSee('Online (Razorpay)')
+            ->assertSee('Not available yet');
     }
 
     public function test_a_guest_is_told_to_add_an_address_rather_than_shown_an_empty_list(): void

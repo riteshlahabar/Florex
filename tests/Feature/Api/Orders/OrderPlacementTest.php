@@ -6,6 +6,7 @@ namespace Tests\Feature\Api\Orders;
 
 use Florex\Customers\Models\Address;
 use Florex\Delivery\Models\DeliverySlot;
+use Florex\Delivery\Models\ServicePincode;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
 
@@ -61,7 +62,7 @@ class OrderPlacementTest extends OrderTestCase
         $this->asCustomer($token, 'POST', 'orders', $this->orderPayload(84500))
             ->assertCreated()
             // Rule 3: nothing happens until payment is verified server-side.
-            ->assertJsonPath('data.status', OrderStatus::PendingPayment->value)
+            ->assertJsonPath('data.status', OrderStatus::AwaitingConfirmation->value)
             ->assertJsonPath('data.payment_status', 'pending')
             ->assertJsonPath('data.is_awaiting_confirmation', false)
             ->assertJsonPath('data.totals.total.paise', 84500)
@@ -70,7 +71,7 @@ class OrderPlacementTest extends OrderTestCase
 
         $this->assertDatabaseHas('orders', [
             'user_id' => $user->id,
-            'status' => OrderStatus::PendingPayment->value,
+            'status' => OrderStatus::AwaitingConfirmation->value,
             'total_paise' => 84500,
         ]);
     }
@@ -164,6 +165,7 @@ class OrderPlacementTest extends OrderTestCase
             ->json('data.order_number');
 
         // The customer later moves house and edits the saved address.
+        ServicePincode::factory()->create(['pincode' => '411001']);
         $this->asCustomer($token, 'PATCH', "addresses/{$address->id}", [
             'label' => 'Old place',
             'recipient_name' => 'Someone Else',

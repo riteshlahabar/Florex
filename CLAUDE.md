@@ -27,12 +27,19 @@ them is a bug.
 2. **PIN-gated delivery.** Only admin-configured Nashik PIN codes are serviceable.
    Checked on the product page *and* re-validated at checkout. Never trust the client.
    (City / state / all-India service areas are built but paused - see decision D4b.)
-3. **Prepaid only. No COD.** Razorpay. Payment is verified server-side.
+3. **Razorpay or cash on delivery.** Razorpay is verified server-side and its
+   verification confirms the order automatically. COD orders wait for an admin and
+   are paid only when cash is recorded as collected. (Changed 13-12-2026.)
 4. **Date + time slot with capacity.** Slots are admin-defined and can sell out.
    Capacity is enforced with a locked counter row, not an optimistic count.
-5. **FLOREX confirms stock before accepting an order.** Placing an order creates an
-   `awaiting_confirmation` record, *not* a confirmed sale. An admin confirms or rejects;
-   rejection triggers a refund.
+5. **Stock is checked and held.** Placing an order reserves stock under row locks;
+   confirmation deducts it; rejection, cancellation and expiry release it. Every order
+   starts `awaiting_confirmation` with payment `pending`: COD waits for an admin
+   (auto-rejected after `orders.cod_approval_minutes`); online waits for its payment
+   (expires after `orders.payment_window_minutes`) and is not an admin's to accept.
+   Order status and payment status are separate; an order is never "refunded" until
+   a refund is processed. A late online payment is flagged, never auto-confirmed or
+   auto-refunded. COD cash refunds are recorded by an admin. (Changed 13/14-12-2026.)
 
 ## Storefront is fully dynamic
 
@@ -62,7 +69,8 @@ The API serves the same dynamic content, so the Flutter home screen is admin-dri
 | Payments | **Razorpay** — server-side signature verification + webhook |
 | Admin UI | **Cuba Blade template. No Filament.** Livewire tables, not Cuba's DataTables |
 | Admin roles | Four fixed roles as an enum (`Admin\Enums\AdminRole`) with abilities. **No `spatie/laravel-permission`** |
-| Notifications | FCM push + email + SMS. WhatsApp out of scope, kept pluggable |
+| Notifications | FCM push + email + SMS. WhatsApp required (owner, 13-12-2026) - driver not built yet |
+| Images | No central media library: each module uploads its own images via `App\Support\Images\ImageStore` |
 | Build order | Engine first: schema → API → storefront → admin |
 | Database | MySQL `florex` |
 

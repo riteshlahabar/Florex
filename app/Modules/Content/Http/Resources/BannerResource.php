@@ -26,6 +26,9 @@ final class BannerResource extends JsonResource
             'title' => $this->title,
             'subtitle' => $this->subtitle,
             'image' => $this->image === null ? null : asset($this->image),
+            // Added: the phone image, or the desktop one when none was uploaded.
+            // `image` is unchanged, so an app built before this keeps working.
+            'mobile_image' => ($this->mobile_image ?? $this->image) === null ? null : asset($this->mobile_image ?? $this->image),
             'cta_text' => $this->cta_text,
             'cta_link' => $this->cta_link,
         ];

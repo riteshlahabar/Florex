@@ -4,39 +4,37 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Actions;
 
-use Florex\Delivery\Actions\ReleaseSlotAction;
 use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
+use Florex\Orders\Repositories\OrderRepository;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Payment never completed. The held delivery place is given back immediately -
- * without that, capacity leaks and slots look full when they are not.
+ * An online payment attempt failed. Only the payment status changes: the order
+ * stays awaiting confirmation so the customer can retry inside the payment
+ * window, and it keeps its slot and stock until then. ExpireUnpaidOrdersAction
+ * releases them if no payment ever succeeds.
  */
 class MarkPaymentFailedAction
 {
-    public function __construct(
-        private readonly TransitionOrderStatusAction $transition,
-        private readonly ReleaseSlotAction $releaseSlot,
-    ) {}
+    public function __construct(private readonly OrderRepository $orders) {}
 
-    public function handle(Order $order, ?string $note = null): Order
+    public function handle(Order $order): Order
     {
-        if ($order->status !== OrderStatus::PendingPayment) {
-            return $order;
-        }
+        return DB::transaction(function () use ($order): Order {
+            $locked = $this->orders->lockForUpdate((int) $order->getKey()) ?? $order;
 
-        return DB::transaction(function () use ($order, $note): Order {
-            $this->releaseSlot->handle($order->delivery_date->toImmutable(), $order->delivery_slot_id);
+            if ($locked->status !== OrderStatus::AwaitingConfirmation
+                || $locked->payment_method !== PaymentMethod::Razorpay
+                || $locked->payment_status === PaymentStatus::Paid) {
+                return $locked;
+            }
 
-            return $this->transition->handle(
-                $order,
-                OrderStatus::PaymentFailed,
-                $note ?? 'Payment was not completed.',
-                null,
-                ['payment_status' => PaymentStatus::Failed],
-            );
+            $this->orders->update($locked, ['payment_status' => PaymentStatus::Failed]);
+
+            return $locked->refresh();
         });
     }
 }

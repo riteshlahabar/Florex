@@ -14,7 +14,7 @@ use Florex\Content\Repositories\Admin\BannerAdminRepository;
 class BannersTable extends DataTable
 {
     /** @var array<int, string> */
-    public const HEADINGS = ['Title', 'Subtitle', 'Image', 'Button label', 'Button link', 'Starts', 'Ends', 'Order', 'Status'];
+    public const HEADINGS = ['Title', 'Subtitle', 'Image', 'Mobile image', 'Button label', 'Button link', 'Starts', 'Ends', 'Order', 'Status'];
 
     protected function columns(): array
     {
@@ -53,10 +53,18 @@ class BannersTable extends DataTable
         return 'Search by heading';
     }
 
+    /**
+     * Banners are import-only: the owner removed banner export.
+     */
+    protected function exportable(): bool
+    {
+        return false;
+    }
+
     protected function exportRow(mixed $row): array
     {
         /** @var Banner $row */
-        return [$row->title, $row->subtitle, $row->image, $row->cta_text, $row->cta_link,
+        return [$row->title, $row->subtitle, $row->image, $row->mobile_image, $row->cta_text, $row->cta_link,
             Dates::dateTime($row->starts_at), Dates::dateTime($row->ends_at), $row->sort_order,
             $row->is_active ? 'Active' : 'Inactive'];
     }

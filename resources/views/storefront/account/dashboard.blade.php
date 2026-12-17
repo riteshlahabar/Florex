@@ -63,7 +63,7 @@
                 </div>
                 <div class="order-total">
                     <strong>{{ $order->total_paise->format() }}</strong>
-                    <x-account.status-pill :status="$order->status" base="order-status" />
+                    <x-account.status-pill :status="$order->status" :order="$order" base="order-status" />
                 </div>
                 <a class="order-arrow" href="{{ route('account.orders.show', $order->order_number) }}" aria-label="View order {{ $order->order_number }}">&rarr;</a>
             </div>

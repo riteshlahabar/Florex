@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Florex\Catalog\Actions\DeleteCategoryAction;
 use Florex\Catalog\Actions\SaveCategoryAction;
 use Florex\Catalog\Http\Requests\Admin\CategoryRequest;
 use Florex\Catalog\Models\Category;
@@ -19,10 +20,11 @@ use Illuminate\View\View;
  * carries a description, an image and two meta fields, and cramming eleven
  * inputs into a table row makes the list unreadable.
  *
- * No delete. `products.category_id` references a category and the menu tree is
- * cached from it, so switching one off is the reversible decision - and a
- * category removed and re-added would lose its slug, which may already be a
- * link the client has shared.
+ * Permanent delete only when nothing depends on the category (products,
+ * sub-categories, offers, homepage sections); otherwise the admin is told why
+ * and can switch it off instead.
+ *
+ * The image is uploaded on this form - there is no central library.
  */
 final class CategoryController extends Controller
 {
@@ -43,7 +45,11 @@ final class CategoryController extends Controller
 
     public function store(CategoryRequest $request, SaveCategoryAction $save): RedirectResponse
     {
-        $category = $save->handle(null, $request->categoryAttributes());
+        $category = $save->handle(
+            null,
+            $request->categoryAttributes(),
+            $request->file('image_file'),
+        );
 
         return redirect()
             ->route('admin.catalog.categories.index')
@@ -66,11 +72,27 @@ final class CategoryController extends Controller
         Category $category,
         SaveCategoryAction $save,
     ): RedirectResponse {
-        $save->handle($category, $request->categoryAttributes());
+        $save->handle(
+            $category,
+            $request->categoryAttributes(),
+            $request->file('image_file'),
+            $request->boolean('remove_image'),
+        );
 
         return redirect()
             ->route('admin.catalog.categories.index')
             ->with('status', "Category {$category->name} updated.");
+    }
+
+    public function destroy(Category $category, DeleteCategoryAction $delete): RedirectResponse
+    {
+        $name = $category->name;
+
+        $delete->handle($category);
+
+        return redirect()
+            ->route('admin.catalog.categories.index')
+            ->with('status', "Category {$name} deleted.");
     }
 
     /**

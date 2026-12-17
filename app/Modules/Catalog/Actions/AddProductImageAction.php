@@ -4,39 +4,44 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Actions;
 
+use App\Support\Images\ImageStore;
+use Florex\Catalog\Enums\ProductImageKind;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductImage;
 use Florex\Catalog\Repositories\Admin\ProductImageRepository;
-use Florex\Content\Actions\UploadMediaAction;
 use Illuminate\Http\UploadedFile;
 
 /**
- * Adds a photo to a product's gallery - either a fresh upload, which also
- * lands in the media library, or an image already in the library.
+ * Uploads a product photo of one kind.
  *
- * An upload goes through the library's own Action rather than being stored
- * here, so every image in the shop is in one place, renamed the same way and
- * protected by the same "still in use" check on delete.
+ * A main image (desktop or mobile) is one per product: uploading another
+ * replaces it, and the old file is deleted when nothing else uses it. Gallery
+ * photos are added to the end of their gallery unless an order is given.
  */
 class AddProductImageAction
 {
     public function __construct(
         private readonly ProductImageRepository $images,
-        private readonly UploadMediaAction $upload,
+        private readonly ImageStore $files,
     ) {}
 
     public function handle(
         Product $product,
-        ?UploadedFile $file,
-        ?string $libraryPath,
+        UploadedFile $file,
+        ProductImageKind $kind,
         ?string $alt,
         ?int $sortOrder,
-        ?int $uploadedBy,
     ): ProductImage {
-        $path = $file instanceof UploadedFile
-            ? $this->upload->handle($file, $alt ?? $product->name, $uploadedBy)->path
-            : (string) $libraryPath;
+        $path = $this->files->store($file, 'products');
 
-        return $this->images->add($product, $path, $alt, $sortOrder);
+        if ($kind->isMain() && ($current = $this->images->main($product, $kind)) !== null) {
+            $oldPath = $current->path;
+            $this->images->update($current, ['path' => $path, 'alt' => $alt ?? $current->alt]);
+            $this->files->deleteIfUnused($oldPath);
+
+            return $current->refresh();
+        }
+
+        return $this->images->add($product, $path, $kind, $alt, $kind->isMain() ? 0 : $sortOrder);
     }
 }

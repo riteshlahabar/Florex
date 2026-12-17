@@ -2,9 +2,9 @@
     $statusLabel = setting('orders.status_label.'.$order->status->value, $order->status->value);
     // Colour only: green once FLOREX has said yes, red when the sale is off, amber while someone must act.
     $statusBadge = match ($order->status->value) {
-        'confirmed', 'preparing', 'out_for_delivery', 'delivered' => 'badge-light-success',
-        'payment_failed', 'rejected', 'cancelled' => 'badge-light-danger',
-        'refunded' => 'badge-light-secondary',
+        'confirmed', 'processing', 'packed', 'dispatched', 'delivered' => 'badge-light-success',
+        'rejected', 'cancelled' => 'badge-light-danger',
+        'expired' => 'badge-light-secondary',
         default => 'badge-light-warning',
     };
 @endphp
@@ -65,6 +65,8 @@
                 </x-admin.card>
             @endif
 
+            @include('admin.orders.actions', ['order' => $order])
+
             <x-admin.card title="History" body-class="p-0">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
@@ -79,7 +81,7 @@
                         @foreach ($order->statusHistory->sortBy('id') as $entry)
                             <tr>
                                 <td class="text-nowrap">{{ \App\Support\Dates::dateTime($entry->created_at) }}</td>
-                                <td>{{ setting('orders.status_label.'.$entry->to_status->value, $entry->to_status->value) }}</td>
+                                <td>{{ setting('orders.status_label.'.$entry->to_status, $entry->to_status) }}</td>
                                 <td>{{ $entry->note }}</td>
                             </tr>
                         @endforeach
@@ -92,6 +94,8 @@
         <div class="col-xl-4">
             <x-admin.card :title="$order->order_number">
                 <span class="badge {{ $statusBadge }}">{{ $statusLabel }}</span>
+                <span class="badge badge-light-info">{{ $order->payment_status->label() }}</span>
+                <span class="badge badge-light-secondary">{{ $order->payment_method->label() }}</span>
                 <p class="f-light mt-2 mb-0">
                     placed {{ \App\Support\Dates::dateTime($order->placed_at) }}
                     &middot; {{ $order->total_paise->format() }}
@@ -108,7 +112,7 @@
                 <span class="f-light">
                     {{ $order->recipient_phone }}<br>
                     {{ $order->full_address }}<br>
-                    {{ $order->area }}, {{ $order->pincode }}
+                    {{ $order->area }}, {{ $order->city ? $order->city.', ' : '' }}{{ $order->state ? $order->state.' ' : '' }}{{ $order->pincode }}
                     @if ($order->landmark)<br>Near {{ $order->landmark }}@endif
                 </span>
                 @if ($order->special_instructions)
@@ -124,6 +128,8 @@
                     <dd class="col-6 text-end">{{ $order->discount_paise->format() }}</dd>
                     <dt class="col-6 f-light fw-normal">Delivery</dt>
                     <dd class="col-6 text-end">{{ $order->delivery_charge_paise->format() }}</dd>
+                    <dt class="col-6 f-light fw-normal">Tax</dt>
+                    <dd class="col-6 text-end">{{ $order->tax_paise->format() }}</dd>
                     <dd class="col-12 text-end border-top pt-2 mb-0"><strong>{{ $order->total_paise->format() }}</strong></dd>
                 </dl>
             </x-admin.card>

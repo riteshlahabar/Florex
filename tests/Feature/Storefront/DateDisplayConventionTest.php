@@ -75,7 +75,7 @@ class DateDisplayConventionTest extends StorefrontTestCase
 
         $entry = app(OrderStatusHistoryRepository::class)->record(
             $order,
-            OrderStatus::Paid,
+            OrderStatus::AwaitingConfirmation,
             OrderStatus::AwaitingConfirmation,
             'Payment received.',
             null,

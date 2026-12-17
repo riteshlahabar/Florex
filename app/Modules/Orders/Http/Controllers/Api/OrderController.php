@@ -6,15 +6,17 @@ namespace Florex\Orders\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
+use Florex\Cart\Actions\ClearCartAction;
 use Florex\Cart\Actions\GetCartAction;
 use Florex\Cart\Models\Cart;
 use Florex\Customers\Models\User;
-use Florex\Orders\Actions\CancelOrderAction;
+use Florex\Orders\Actions\CustomerCancelOrderAction;
 use Florex\Orders\Actions\GetOrderTrackingAction;
 use Florex\Orders\Actions\ListCustomerOrdersAction;
 use Florex\Orders\Actions\PlaceOrderAction;
 use Florex\Orders\Actions\QuoteOrderAction;
 use Florex\Orders\Data\PlaceOrderData;
+use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Http\Requests\CancelOrderRequest;
 use Florex\Orders\Http\Requests\PlaceOrderRequest;
 use Florex\Orders\Http\Requests\QuoteOrderRequest;
@@ -67,7 +69,7 @@ final class OrderController extends Controller
      * verified server-side (rule 3) and then an admin confirms or rejects it
      * (rule 5).
      */
-    public function store(PlaceOrderRequest $request, PlaceOrderAction $placeOrder, GetCartAction $getCart): JsonResponse
+    public function store(PlaceOrderRequest $request, PlaceOrderAction $placeOrder, GetCartAction $getCart, ClearCartAction $clearCart): JsonResponse
     {
         $cart = $this->cart($request, $getCart);
 
@@ -87,7 +89,18 @@ final class OrderController extends Controller
             // Always sent, never null: this is what makes a moved total a
             // PRICE_CHANGED (409) instead of a silent charge.
             expectedTotalPaise: $request->expectedTotalPaise(),
+            paymentMethod: $request->paymentMethod(),
+            houseNumber: $request->houseNumber(),
+            street: $request->street(),
+            city: $request->city(),
+            state: $request->state(),
         ));
+
+        // A COD order is final once placed, so the cart is emptied. An online
+        // order keeps the cart until its payment is verified, as before.
+        if ($order->payment_method === PaymentMethod::Cod) {
+            $clearCart->handle($cart);
+        }
 
         return ApiResponse::created(
             new OrderResource($order->load(['items', 'slot', 'coupon'])),
@@ -150,7 +163,7 @@ final class OrderController extends Controller
         CancelOrderRequest $request,
         string $orderNumber,
         GetOrderTrackingAction $getTracking,
-        CancelOrderAction $cancelOrder,
+        CustomerCancelOrderAction $cancelOrder,
     ): JsonResponse {
         $callerId = $this->callerId($request);
 
@@ -158,12 +171,9 @@ final class OrderController extends Controller
         // cancellation rule is considered.
         $tracking = $getTracking->handle($orderNumber, $callerId);
 
-        $cancelled = $cancelOrder->handle(
-            $tracking['order'],
-            cancelledBy: $callerId,
-            reason: $request->reason(),
-            byAdmin: false,
-        );
+        // Before processing this cancels; once FLOREX has started it files a
+        // request for an admin (see `can_request_cancellation`).
+        $cancelled = $cancelOrder->handle($tracking['order'], $callerId, $request->reason());
 
         return ApiResponse::data(
             new OrderResource($cancelled->load(['items', 'slot', 'coupon'])),

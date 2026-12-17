@@ -10,5 +10,11 @@
         <small class="f-light">{{ $row->recipient_phone }}</small>
     </td>
     <td class="text-end">{{ $row->total_paise->format() }}</td>
-    <td><span class="badge badge-light-primary">{{ \Florex\Orders\Http\Livewire\Admin\OrdersTable::label($row->status) }}</span></td>
+    <td>
+        <span class="badge badge-light-primary">{{ \Florex\Orders\Http\Livewire\Admin\OrdersTable::label($row->status) }}</span><br>
+        <small class="f-light">{{ $row->payment_status->label() }}</small>
+        @if ($row->status === \Florex\Orders\Enums\OrderStatus::Expired && $row->payment_status === \Florex\Orders\Enums\PaymentStatus::Paid)
+            <br><span class="badge badge-light-danger">Late payment - review</span>
+        @endif
+    </td>
 </tr>

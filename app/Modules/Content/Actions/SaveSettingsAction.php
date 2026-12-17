@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Florex\Content\Actions;
 
+use App\Support\Images\ImageStore;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\Admin\SettingsAdminRepository;
 use Florex\Content\Repositories\SettingsRepository;
 use Florex\Content\Support\SettingRules;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,15 +25,23 @@ class SaveSettingsAction
     public function __construct(
         private readonly SettingsAdminRepository $settings,
         private readonly SettingsRepository $cached,
+        private readonly ImageStore $images,
     ) {}
 
     /**
      * @param  array<string, mixed>  $values  key => submitted value
+     * @param  array<string, UploadedFile>  $imageUploads  key => new image for an image setting
      * @return int how many settings changed
      */
-    public function handle(array $values): int
+    public function handle(array $values, array $imageUploads = []): int
     {
         $changed = 0;
+        $replaced = [];
+
+        foreach ($imageUploads as $key => $file) {
+            $replaced[] = $values[$key] ?? null;
+            $values[$key] = $this->images->store($file, 'settings');
+        }
 
         DB::transaction(function () use ($values, &$changed): void {
             foreach ($this->settings->byKeys(array_keys($values)) as $key => $setting) {
@@ -42,6 +52,10 @@ class SaveSettingsAction
         });
 
         $this->cached->forget();
+
+        foreach ($replaced as $path) {
+            $this->images->deleteIfUnused($path);
+        }
 
         return $changed;
     }
