@@ -16,33 +16,42 @@ use Illuminate\Database\Eloquent\Collection;
  * Settings as rows to edit. Keys are a contract with the code that reads
  * them, so the panel edits values only - it never adds or renames a key.
  *
+ * The groups in SettingLabels::HIDDEN are left out of every list here: their
+ * values keep working, the admin simply does not see them.
+ *
  * @extends SimpleTableSource<Setting>
  */
 class SettingsAdminRepository extends SimpleTableSource
 {
     /**
-     * @return array<string, string> group => its name on screen
+     * Company profile reads top to bottom: who the shop is, how to reach it,
+     * then where it is in the standard address order. Other keys follow by key.
+     */
+    private const array FORM_ORDER = [
+        'brand.name', 'brand.tagline', 'brand.logo', 'brand.favicon', 'brand.footer_blurb', 'brand.copyright',
+        'contact.phone', 'contact.email', 'contact.whatsapp',
+    ];
+
+    /**
+     * @return array<string, string> group => its name on screen, by name
      */
     public function groups(): array
     {
-        return Setting::query()->distinct()->pluck('group', 'group')
+        return Setting::query()->whereNotIn('group', SettingLabels::HIDDEN)->distinct()->pluck('group', 'group')
             ->map(fn (string $group): string => SettingLabels::group($group))
             ->sort()
             ->all();
     }
 
     /**
-     * By key, except that the shop's own address comes first and in the
-     * standard order.
-     *
      * @return Collection<int, Setting>
      */
     public function forGroup(string $group): Collection
     {
-        $address = array_flip(array_values(BusinessAddress::SETTINGS));
+        $order = array_flip([...self::FORM_ORDER, ...array_values(BusinessAddress::SETTINGS)]);
 
         return Setting::query()->where('group', $group)->orderBy('key')->get()
-            ->sortBy(fn (Setting $setting): int => $address[$setting->key] ?? count($address))
+            ->sortBy(fn (Setting $setting): int => $order[$setting->key] ?? count($order))
             ->values();
     }
 
@@ -52,6 +61,14 @@ class SettingsAdminRepository extends SimpleTableSource
     public function byKeys(array $keys): Collection
     {
         return Setting::query()->whereIn('key', $keys)->get()->keyBy('key');
+    }
+
+    /**
+     * A setting the admin can reach: not in a hidden group.
+     */
+    public function visibleByKey(string $key): ?Setting
+    {
+        return Setting::query()->where('key', $key)->whereNotIn('group', SettingLabels::HIDDEN)->first();
     }
 
     public function updateValue(Setting $setting, ?string $value): void
@@ -81,6 +98,8 @@ class SettingsAdminRepository extends SimpleTableSource
 
     protected function applyFilters(Builder $builder, TableQuery $query): void
     {
+        $builder->whereNotIn('group', SettingLabels::HIDDEN);
+
         if ($query->filter('group') !== null) {
             $builder->where('group', (string) $query->filter('group'));
         }

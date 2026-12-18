@@ -3,7 +3,7 @@
         <div class="row g-3">
             @foreach ($menus as $menu)
                 <div class="col-sm-6 col-xl-3">
-                    <form method="POST" action="{{ route('admin.content.menus.rename', $menu) }}" class="card mb-0 h-100 border">
+                    <form novalidate method="POST" action="{{ route('admin.content.menus.rename', $menu) }}" class="card mb-0 h-100 border">
                         @csrf
                         @method('PATCH')
                         <div class="card-body">

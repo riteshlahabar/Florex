@@ -42,7 +42,7 @@ is no longer sent. See [content api](../02-modules/content/api.md).
 | P | `GET` | `/products/{slug}` |
 | P | `GET` | `/products/{slug}/related` |
 | P | `GET` | `/products/{slug}/reviews` |
-| A | `POST` | `/products/{slug}/reviews` |
+| A | `POST` | `/products/{slug}/reviews` - throttled `review`; the detail's `my_review_status` and order items' `is_reviewed` show what is already reviewed |
 | P | `GET` | `/search` |
 
 Each variant in `/products/{slug}` has `image` (first photo URL or null, unchanged) and, added

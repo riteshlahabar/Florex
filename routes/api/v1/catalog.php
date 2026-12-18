@@ -39,6 +39,6 @@ Route::get('products/{slug}/reviews', [ReviewController::class, 'index'])
 // Writing a review is the one authenticated action in the catalogue. It lands
 // pending for moderation, so it publishes nothing on its own.
 Route::post('products/{slug}/reviews', [ReviewController::class, 'store'])
-    ->middleware('auth:sanctum')
+    ->middleware(['auth:sanctum', 'throttle:review'])
     ->where('slug', '[a-z0-9-]+')
     ->name('api.v1.products.reviews.store');

@@ -42,6 +42,11 @@ final class RateLimits
         // Profile photo upload and removal: each call writes a file to disk.
         RateLimiter::for('avatar', fn (Request $request): Limit => Limit::perMinute(10)->by(self::callerKey($request)));
 
+        // Writing a review: each one is a row a moderator has to read. Per
+        // customer, the same limit on the website and the app.
+        RateLimiter::for('review', fn (Request $request): Limit => Limit::perMinute(5)
+            ->by(self::customerKey($request)));
+
         // The contact form writes a row per call.
         RateLimiter::for('contact', fn (Request $request): Limit => Limit::perMinutes(10, 3)->by($request->ip() ?? 'unknown'));
 

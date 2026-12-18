@@ -108,6 +108,17 @@ catch-all and still 404'd.
 | `pages/register.html` | `/register` redirects to `/login`: one phone-OTP flow signs in and signs up |
 | Prototype header mega-menu | It listed every demo page (Checkout, Order Confirmation, Registration...). The header uses the admin-managed menu instead |
 
+### Product page review form
+
+`#write-review` sits at the end of the `product-reviews` block (`<x-product.review-form>`,
+class `Catalog\View\Components\ReviewForm`). Guests get a sign-in link to
+`GET /product/{slug}/review` (`product.review`, `auth`), which sends them back to the form
+after signing in. A customer who already reviewed sees the moderation state instead of the
+form. The prototype has no review form, so its markup is new: `review-write`, `star-input`
+(five radio buttons, required), styled in `page-extensions.css`. Every word is a `reviews.*`
+setting (`Catalog\Support\ReviewCopy`). A delivered order's items on `/account/orders/{n}`
+link to it, or show "Reviewed".
+
 ## Write routes
 
 The pages above are the GET surface. These are the writes, each backed by a Form Request
@@ -130,6 +141,7 @@ under `Http/Requests/Web/` with per-field messages.
 | `POST /account/wishlist` | `account.wishlist.store` | `WishlistRequest` |
 | `DELETE /account/wishlist/{product}` | `account.wishlist.destroy` | — |
 | `POST /account/orders/{orderNumber}/cancel` | `account.orders.cancel` | — |
+| `POST /product/{slug}/reviews` | `product.review.store` | `StoreReviewRequest` (extends the API's `SubmitReviewRequest`; throttled `review`) |
 | `POST /contact` | `contact.store` | `ContactRequest` (throttled `6,1`) |
 | `POST /checkout/coupon` | `checkout.coupon.store` | `CheckoutCouponRequest` (throttled `coupon`) |
 | `POST /checkout/coupon/remove` | `checkout.coupon.destroy` | — |
@@ -202,6 +214,8 @@ breakdown.
 | `RenderedFormsMatchTheirRoutesTest` | Every rendered form resolves to its route on the verb it submits |
 | `OrderSuccessIsNotConfirmationTest` | Business rule 5 on the order-received page |
 | `ApprovedReviewsRenderTest` | The review branches of the product page and home testimonials |
+| `ReviewFormTest` | The product page review form: states, validation, pending, duplicate, verified, CSRF/auth |
+| `OrderReviewLinkTest` | "Write a review" / "Reviewed" on a delivered order's items only |
 | `DateDisplayConventionTest` | `dd-mm-yyyy`, `dd-mm-yyyy HH:mm`, and the IST wall clock the customer booked |
 | `CheckoutPageTest` | The checkout screen composing: cart lines, notices, payment methods, address book |
 | `CheckoutDeliveryChargeTest` | What delivery charge is quoted, and against which address |

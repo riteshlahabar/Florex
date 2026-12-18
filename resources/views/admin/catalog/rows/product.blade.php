@@ -35,7 +35,7 @@
         <div class="row-actions">
             <x-admin.row-edit :href="route('admin.catalog.products.edit', $row)" :name="$row->name" />
             <x-admin.row-delete :action="route('admin.catalog.products.destroy', $row)" :name="$row->name" />
-            <form method="POST" action="{{ route('admin.catalog.products.feature', $row) }}" class="d-inline">
+            <form novalidate method="POST" action="{{ route('admin.catalog.products.feature', $row) }}" class="d-inline">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-light">{{ $row->is_featured ? 'Unfeature' : 'Feature' }}</button>
             </form>

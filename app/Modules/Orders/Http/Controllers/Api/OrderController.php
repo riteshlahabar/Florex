@@ -100,7 +100,7 @@ final class OrderController extends Controller
         ));
 
         return ApiResponse::created(
-            new OrderResource($order->load(['items', 'slot', 'coupon'])),
+            new OrderResource($order->load(['items.variant.product', 'slot', 'coupon'])),
         );
     }
 
@@ -125,7 +125,7 @@ final class OrderController extends Controller
         $tracking = $getTracking->handle($orderNumber, $this->callerId($request));
 
         return ApiResponse::data(
-            new OrderResource($tracking['order']->load(['items', 'slot', 'coupon'])),
+            new OrderResource($tracking['order']->load(['items.variant.product', 'slot', 'coupon'])),
         );
     }
 
@@ -140,7 +140,7 @@ final class OrderController extends Controller
     {
         $tracking = $getTracking->handle($orderNumber, $this->callerId($request));
 
-        $tracking['order']->load(['items', 'slot', 'coupon']);
+        $tracking['order']->load(['items.variant.product', 'slot', 'coupon']);
 
         return ApiResponse::data(new OrderTrackingResource($tracking));
     }
@@ -170,7 +170,7 @@ final class OrderController extends Controller
         $cancelled = $cancelOrder->handle($tracking['order'], $callerId, $request->reason());
 
         return ApiResponse::data(
-            new OrderResource($cancelled->load(['items', 'slot', 'coupon'])),
+            new OrderResource($cancelled->load(['items.variant.product', 'slot', 'coupon'])),
         );
     }
 

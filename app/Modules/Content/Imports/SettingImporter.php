@@ -50,11 +50,12 @@ final class SettingImporter implements HasHeadingAliases, RowImporter
 
     public function save(array $row): void
     {
-        $setting = $this->settings->byKeys([(string) $row['key']])->first();
+        $setting = $this->settings->visibleByKey((string) $row['key']);
         $value = $row['value'] ?? null;
 
+        // A setting in a hidden group is not the admin's to change, by screen or by sheet.
         if ($setting === null) {
-            return;
+            throw ValidationException::withMessages(['file' => "{$row['key']} is not a setting you can change here."]);
         }
 
         // The key as well: it is how the admin finds the row in their sheet.

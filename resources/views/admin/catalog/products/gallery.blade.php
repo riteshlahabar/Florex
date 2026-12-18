@@ -39,7 +39,7 @@
             @foreach ($photos as $image)
                 <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
                     <img src="{{ asset($image->path) }}" alt="{{ $image->alt }}" width="90" height="90" class="b-r-10 border object-fit-cover">
-                    <form method="POST" action="{{ route('admin.catalog.products.images.update', [$product, $image]) }}" class="d-flex flex-wrap align-items-end gap-2">
+                    <form novalidate method="POST" action="{{ route('admin.catalog.products.images.update', [$product, $image]) }}" class="d-flex flex-wrap align-items-end gap-2">
                         @csrf
                         @method('PATCH')
                         <div>
@@ -55,7 +55,7 @@
                         <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
                     </form>
                     @unless ($kind === ProductImageKind::MainDesktop)
-                        <form method="POST" action="{{ route('admin.catalog.products.images.destroy', [$product, $image]) }}">
+                        <form novalidate method="POST" action="{{ route('admin.catalog.products.images.destroy', [$product, $image]) }}">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
@@ -64,7 +64,7 @@
                 </div>
             @endforeach
 
-                <form method="POST" action="{{ route('admin.catalog.products.images.store', $product) }}" enctype="multipart/form-data"
+                <form novalidate method="POST" action="{{ route('admin.catalog.products.images.store', $product) }}" enctype="multipart/form-data"
                       class="d-flex flex-wrap align-items-end gap-2" data-image-upload>
                     @csrf
                     <input type="hidden" name="photo_kind" value="{{ $kind->value }}">

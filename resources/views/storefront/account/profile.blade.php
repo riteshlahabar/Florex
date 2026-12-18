@@ -35,6 +35,39 @@
             </div>
         </form>
 
+        {{-- Profile photo: the same rules and Actions as the app's /me/avatar. --}}
+        <div class="account-panel-head profile-photo-head">
+            <h3>Profile photo</h3>
+        </div>
+        <div class="profile-photo">
+            <div class="account-avatar profile-photo-preview">
+                @if ($customer->avatar)
+                    <img src="{{ asset($customer->avatar) }}" alt="{{ $customer->name ?: $customer->email }}">
+                @else
+                    <span aria-hidden="true">✿</span>
+                @endif
+            </div>
+
+            <form method="post" action="{{ route('account.profile.photo.store') }}" enctype="multipart/form-data" class="profile-photo-form">
+                @csrf
+                <div class="form-field account-field">
+                    <x-form.label for="photo" :required="true">{{ $customer->avatar ? 'Replace photo' : 'Upload a photo' }}</x-form.label>
+                    <input class="form-control" type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" required
+                        @if ($errors->has('photo')) aria-invalid="true" aria-describedby="photo-error" @endif>
+                    <small class="field-help">JPG, PNG or WebP, under 2 MB.</small>
+                    <x-form.error name="photo" />
+                </div>
+                <button type="submit" class="account-btn">{{ $customer->avatar ? 'Replace photo' : 'Upload photo' }}</button>
+            </form>
+
+            @if ($customer->avatar)
+                <form method="post" action="{{ route('account.profile.photo.destroy') }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="account-btn light">Remove photo</button>
+                </form>
+            @endif
+        </div>
         {{-- No password panel: FLOREX accounts have none (emailed code sign-in). --}}
         <p class="account-note">You sign in with a one-time code emailed to you, so there is no password to change.</p>
     </section>

@@ -26,6 +26,8 @@ final readonly class Column
         public ?string $sortColumn = null,
         public bool $numeric = false,
         public bool $exported = true,
+        public string $align = 'start',
+        public ?string $width = null,
     ) {}
 
     public static function make(string $key, string $label): self
@@ -34,13 +36,13 @@ final readonly class Column
     }
 
     /**
-     * The buttons column. Not sortable, and **not exported**: a spreadsheet
-     * with an empty trailing column for every row is a column someone will
-     * eventually try to read.
+     * The buttons column, headed "Action" and centred over its icons. Not
+     * sortable, and **not exported**: a spreadsheet with an empty trailing
+     * column for every row is a column someone will eventually try to read.
      */
     public static function actions(string $key = 'actions'): self
     {
-        return new self($key, '', null, false, false);
+        return new self($key, 'Action', null, false, false, 'center');
     }
 
     /**
@@ -48,7 +50,7 @@ final readonly class Column
      */
     public function sortable(?string $column = null): self
     {
-        return new self($this->key, $this->label, $column ?? $this->key, $this->numeric, $this->exported);
+        return new self($this->key, $this->label, $column ?? $this->key, $this->numeric, $this->exported, $this->align, $this->width);
     }
 
     /**
@@ -56,7 +58,24 @@ final readonly class Column
      */
     public function numeric(): self
     {
-        return new self($this->key, $this->label, $this->sortColumn, true, $this->exported);
+        return new self($this->key, $this->label, $this->sortColumn, true, $this->exported, 'end', $this->width);
+    }
+
+    /**
+     * Centred, for a status switch or a short badge.
+     */
+    public function centered(): self
+    {
+        return new self($this->key, $this->label, $this->sortColumn, $this->numeric, $this->exported, 'center', $this->width);
+    }
+
+    /**
+     * A fixed header width, e.g. `15%`, so a table's columns stay evenly
+     * spaced whatever its rows hold.
+     */
+    public function width(string $width): self
+    {
+        return new self($this->key, $this->label, $this->sortColumn, $this->numeric, $this->exported, $this->align, $width);
     }
 
     public function isSortable(): bool

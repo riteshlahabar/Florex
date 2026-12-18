@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Florex\Content\Http\Requests\Admin;
 
 use App\Support\Images\ImageStore;
-use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
+use Florex\Content\Data\SectionChildren;
 use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Models\HomeSection;
 use Florex\Content\Support\HomeSectionFields;
@@ -25,6 +25,7 @@ use Illuminate\Validation\Validator;
 class HomeSectionRequest extends FormRequest
 {
     use HomeSectionBannerRules;
+    use HomeSectionFaqRules;
 
     public function authorize(): bool
     {
@@ -58,6 +59,7 @@ class HomeSectionRequest extends FormRequest
             'remove_images' => ['nullable', 'array'],
             'remove_images.*' => ['nullable', 'boolean'],
             ...$this->bannerRules(),
+            ...$this->faqRules(),
         ];
     }
 
@@ -69,7 +71,12 @@ class HomeSectionRequest extends FormRequest
         return [
             // First: a specific message must come before the config.* ones, the first match wins.
             ...$this->bannerMessages(),
+            ...$this->faqMessages(),
             'config.category_ids.*.integer' => 'Choose categories from the list.',
+            'config.category_ids.required_if' => 'Choose at least one category.',
+            'config.product_ids.required_if' => 'Choose at least one product.',
+            'config.product_ids.*.integer' => 'Choose products from the list.',
+            'config.product_ids.*.exists' => 'One of those products no longer exists.',
             'config.category_ids.*.exists' => 'One of those categories no longer exists. Reload the page and choose again.',
             'type.required' => 'Choose what kind of section this is.',
             'type.prohibited' => 'A section\'s type cannot be changed. Add a new section instead.',
@@ -88,12 +95,6 @@ class HomeSectionRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            $missing = array_diff($this->skus(), array_keys($this->productIdsBySku()));
-
-            if ($validator->errors()->isEmpty() && $missing !== []) {
-                $validator->errors()->add('config.product_skus', 'No product has the SKU '.implode(', ', $missing).'.');
-            }
-
             $this->checkBannerCount($validator);
             $this->rememberChosenBanners($validator);
         });
@@ -105,18 +106,13 @@ class HomeSectionRequest extends FormRequest
     public function sectionAttributes(): array
     {
         $type = $this->sectionType();
-        $bySku = $this->productIdsBySku();
 
         return [
             'type' => $type,
             'title' => $this->validated('title'),
             'subtitle' => $this->validated('subtitle'),
             'is_active' => $this->boolean('is_active'),
-            'config' => HomeSectionFields::toConfig(
-                $type,
-                (array) ($this->validated('config') ?? []),
-                array_values(array_filter(array_map(fn (string $sku): ?int => $bySku[$sku] ?? null, $this->skus()))),
-            ),
+            'config' => HomeSectionFields::toConfig($type, (array) ($this->validated('config') ?? [])),
         ];
     }
 
@@ -137,23 +133,10 @@ class HomeSectionRequest extends FormRequest
     }
 
     /**
-     * @return array<int, string>
+     * The banners and FAQ questions posted with the section.
      */
-    private function skus(): array
+    public function children(): SectionChildren
     {
-        $raw = (string) ($this->input('config.product_skus') ?? '');
-
-        return array_values(array_unique(array_filter(array_map(
-            fn (string $sku): string => strtoupper(trim($sku)),
-            preg_split('/[\s,]+/', $raw) ?: [],
-        ))));
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private function productIdsBySku(): array
-    {
-        return app(ProductAdminRepository::class)->idsBySku($this->skus());
+        return new SectionChildren($this->keptBannerIds(), $this->bannerUploads(), $this->faqRows());
     }
 }

@@ -22,8 +22,8 @@
         {{ $row->total_paise->format() }}<br>
         <small class="f-light">{{ $isPaid ? 'Paid online' : 'Cash on delivery' }}</small>
     </td>
-    <td class="w-25">
-        <form method="POST" action="{{ route('admin.orders.confirm', $row) }}" class="d-inline">
+    <td class="w-25 text-center">
+        <form novalidate method="POST" action="{{ route('admin.orders.confirm', $row) }}" class="d-inline">
             @csrf
             <button type="submit" class="btn btn-sm btn-success">Confirm</button>
         </form>
@@ -37,7 +37,7 @@
             worse than no message at all.
         --}}
         <div class="collapse" id="reject-{{ $row->id }}">
-            <form method="POST" action="{{ route('admin.orders.reject', $row) }}" class="theme-form mt-2">
+            <form novalidate method="POST" action="{{ route('admin.orders.reject', $row) }}" class="theme-form mt-2 text-start">
                 @csrf
                 <label class="form-label" for="reason-{{ $row->id }}">
                     Reason <span class="txt-danger">*</span>

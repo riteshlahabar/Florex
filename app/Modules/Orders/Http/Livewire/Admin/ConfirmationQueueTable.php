@@ -22,7 +22,7 @@ class ConfirmationQueueTable extends OrdersTable
             Column::make('delivery_date', 'Delivery')->sortable(),
             Column::make('recipient_name', 'Recipient')->sortable(),
             Column::make('total_paise', 'Total')->sortable()->numeric(),
-            Column::make('decision', 'Decision'),
+            Column::actions('decision'),
         ];
     }
 

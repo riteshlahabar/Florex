@@ -30,6 +30,42 @@ class ReviewRepository
     }
 
     /**
+     * The customer's own reviews of the given products, any status - the one
+     * read where a pending review is shown, and only ever to its author.
+     *
+     * @param  array<int, int>  $productIds
+     * @return array<int, ReviewStatus> product id => status
+     */
+    public function statusesByAuthor(int $userId, array $productIds): array
+    {
+        if ($productIds === []) {
+            return [];
+        }
+
+        return Review::query()
+            ->where('user_id', $userId)
+            ->whereIn('product_id', $productIds)
+            ->get(['product_id', 'status'])
+            ->mapWithKeys(fn (Review $review): array => [(int) $review->product_id => $review->status])
+            ->all();
+    }
+
+    /**
+     * Every product the customer has reviewed, any status. Small - one row per
+     * product the customer ever reviewed - so it is read whole, once a request.
+     *
+     * @return array<int, int>
+     */
+    public function productIdsReviewedBy(int $userId): array
+    {
+        return Review::query()
+            ->where('user_id', $userId)
+            ->pluck('product_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+    }
+
+    /**
      * Writes a review including the server-decided columns - `is_verified` and
      * `status` - which are deliberately not mass assignable on the model, so
      * this has to bypass the guard.

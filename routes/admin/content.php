@@ -3,16 +3,15 @@
 declare(strict_types=1);
 
 use Florex\Admin\Http\Controllers\ImportController;
-use Florex\Content\Http\Controllers\Admin\FaqController;
 use Florex\Content\Http\Controllers\Admin\HomeSectionController;
 use Florex\Content\Http\Controllers\Admin\MenuController;
 use Florex\Content\Http\Controllers\Admin\PageController;
 use Florex\Content\Http\Controllers\Admin\SettingsController;
-use Florex\Content\Imports\FaqImporter;
 use Florex\Content\Imports\HomeSectionImporter;
 use Florex\Content\Imports\MenuItemImporter;
 use Florex\Content\Imports\PageImporter;
 use Florex\Content\Imports\SettingImporter;
+use Florex\Content\Support\SettingLabels;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,12 +28,11 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('content')->name('content.')->middleware('admin.can:content.manage')->group(function (): void {
 
     /*
-     * Pages, FAQs and home sections share one shape: list, form,
+     * Pages and home sections share one shape: list, form,
      * toggle, import. Home sections also move and delete, below.
      */
     $crud = [
         'pages' => [PageController::class, 'page', PageImporter::class],
-        'faqs' => [FaqController::class, 'faq', FaqImporter::class],
         'home' => [HomeSectionController::class, 'section', HomeSectionImporter::class],
     ];
 
@@ -73,13 +71,17 @@ Route::prefix('content')->name('content.')->middleware('admin.can:content.manage
  * sit behind their own ability - a content editor cannot change them.
  */
 Route::prefix('content/settings')->name('content.settings.')->middleware('admin.can:settings.manage')->group(function (): void {
+    // No list of its own: the sidebar lists the groups, so this opens the first.
     Route::get('/', [SettingsController::class, 'index'])->name('index');
+    Route::get('import-export', [SettingsController::class, 'sheet'])->name('sheet');
     Route::post('import', ImportController::class)
         ->defaults('importer', SettingImporter::class)->name('import');
 
     // Before the {group} routes: a literal path must not be read as a group.
     Route::post('test-mail', [SettingsController::class, 'testMail'])->name('test-mail');
 
-    Route::get('{group}', [SettingsController::class, 'edit'])->where('group', '[a-z_]+')->name('edit');
-    Route::patch('{group}', [SettingsController::class, 'update'])->where('group', '[a-z_]+')->name('update');
+    // A group in SettingLabels::HIDDEN matches neither route, so its URL is a 404.
+    $group = SettingLabels::visibleGroupPattern();
+    Route::get('{group}', [SettingsController::class, 'edit'])->where('group', $group)->name('edit');
+    Route::patch('{group}', [SettingsController::class, 'update'])->where('group', $group)->name('update');
 });

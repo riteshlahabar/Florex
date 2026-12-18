@@ -53,7 +53,7 @@
                     --}}
                     <div class="d-flex flex-wrap gap-2">
                         @foreach ($nextStatuses as $next)
-                            <form method="POST" action="{{ route('admin.orders.advance', $order->order_number) }}" class="d-inline">
+                            <form novalidate method="POST" action="{{ route('admin.orders.advance', $order->order_number) }}" class="d-inline">
                                 @csrf
                                 <input type="hidden" name="to" value="{{ $next->value }}">
                                 <button type="submit" class="btn btn-success">

@@ -4,19 +4,30 @@ declare(strict_types=1);
 
 namespace Florex\Content\Repositories\Admin;
 
-use App\Support\Admin\SimpleTableSource;
-use App\Support\Admin\TableQuery;
 use Florex\Content\Models\Faq;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
- * @extends SimpleTableSource<Faq>
+ * Writes to the FAQs, edited as one ordered list on the homepage FAQ section
+ * form. The `faqs` table stays the one source the FAQ page, the API and the
+ * homepage FAQ block all read.
  */
-class FaqAdminRepository extends SimpleTableSource
+class FaqAdminRepository
 {
-    public function findByQuestion(string $question): ?Faq
+    /**
+     * @return Collection<int, Faq>
+     */
+    public function allOrdered(): Collection
     {
-        return Faq::query()->where('question', $question)->first();
+        return Faq::query()->orderBy('sort_order')->orderBy('id')->get();
+    }
+
+    /**
+     * @return array<int, string> the groups already in use, for suggestions
+     */
+    public function categories(): array
+    {
+        return Faq::query()->distinct()->orderBy('category')->pluck('category')->filter()->values()->all();
     }
 
     /**
@@ -27,36 +38,14 @@ class FaqAdminRepository extends SimpleTableSource
         $faq ??= new Faq;
         $faq->fill($attributes)->save();
 
-        return $faq->refresh();
+        return $faq;
     }
 
     /**
-     * @return array<string, string>
+     * @param  array<int, int>  $keepIds
      */
-    public function categories(): array
+    public function deleteExcept(array $keepIds): void
     {
-        return Faq::query()->distinct()->orderBy('category')->pluck('category', 'category')->all();
-    }
-
-    protected function model(): string
-    {
-        return Faq::class;
-    }
-
-    protected function searchColumns(): array
-    {
-        return ['question', 'answer', 'category'];
-    }
-
-    protected function applyFilters(Builder $builder, TableQuery $query): void
-    {
-        if ($query->filter('category') !== null) {
-            $builder->where('category', (string) $query->filter('category'));
-        }
-    }
-
-    protected function defaultOrder(Builder $builder): void
-    {
-        $builder->orderBy('category')->orderBy('sort_order')->orderBy('id');
+        Faq::query()->whereNotIn('id', $keepIds === [] ? [0] : $keepIds)->delete();
     }
 }

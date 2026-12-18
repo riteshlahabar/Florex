@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Http\Controllers\Web;
 
+use Florex\Catalog\Actions\GetOwnReviewStatusesAction;
 use Florex\Orders\Actions\CustomerCancelOrderAction;
 use Florex\Orders\Actions\GetOrderTrackingAction;
 use Florex\Orders\Actions\ListCustomerOrdersAction;
+use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
 use Florex\Orders\Support\CustomerCancellationRule;
@@ -38,12 +40,23 @@ class OrderController
         Request $request,
         GetOrderTrackingAction $getTracking,
         CustomerCancellationRule $cancellation,
+        GetOwnReviewStatusesAction $ownReviews,
     ): View {
         $tracking = $getTracking->handle($orderNumber, $request->user()->id);
+        $order = $tracking['order'];
+
+        // Only a delivered order invites a review; null hides the links.
+        $reviewed = $order->status === OrderStatus::Delivered
+            ? $ownReviews->handle($request->user()->id, $order->items
+                ->map(fn ($item): ?int => $item->variant?->product_id)
+                ->filter()
+                ->all())
+            : null;
 
         return view('storefront.account.orders.show', [
             'tracking' => $tracking,
-            'canCancel' => $cancellation->allows($tracking['order']),
+            'canCancel' => $cancellation->allows($order),
+            'reviewed' => $reviewed,
         ]);
     }
 

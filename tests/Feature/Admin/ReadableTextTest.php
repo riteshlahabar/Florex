@@ -43,7 +43,7 @@ class ReadableTextTest extends AdminTestCase
                 && str_starts_with($route->uri(), 'admin/') && ! str_contains($route->uri(), '{'))
             ->map(fn ($route): string => '/'.$route->uri())
             ->merge(Setting::query()->distinct()->pluck('group')->map(fn (string $group): string => "/admin/content/settings/{$group}"))
-            ->push('/admin/content/settings?per=100');
+            ->push('/admin/content/settings/import-export?per=100');
 
         $this->assertGreaterThan(30, $urls->count());
 
@@ -82,12 +82,15 @@ class ReadableTextTest extends AdminTestCase
         $this->seedSettings();
 
         Livewire::actingAs($this->admin(AdminRole::SuperAdmin), 'admin')->test(SettingsTable::class)
-            ->set('search', 'Default delivery charge')
-            ->assertSee('Default delivery charge')
-            ->assertSee('₹50')
+            ->set('search', 'Low stock alert level')
+            ->assertSee('Low stock alert level')
+            ->assertSee('You are alerted when this many or fewer are left.')
             ->assertDontSee('Brand name')
             ->set('search', 'How emails are sent')
-            ->assertSee('Log file (no email is sent)');
+            ->assertSee('Log file (no email is sent)')
+            // A hidden group (SettingLabels::HIDDEN) is not in the list.
+            ->set('search', 'Default delivery charge')
+            ->assertDontSee('Default delivery charge');
     }
 
     public function test_the_export_still_carries_the_key_the_import_matches_on(): void

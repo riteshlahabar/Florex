@@ -1,10 +1,10 @@
 {{--
-    Searchable multi-select of categories. For "Products from categories" the
-    offer shows these categories' products; for hand-picked products it only
+    Searchable multi-select of categories (CatalogPicker). In the category mode
+    the form shows these categories' products; for hand-picked products it only
     narrows the Products list. `wire:ignore.self` keeps the dropdown open or
     shut as the admin left it while Livewire redraws its contents.
 --}}
-@php($error = $fieldErrors['category_ids'] ?? null)
+@php($error = $fieldErrors['categories'] ?? null)
 
 <div class="col-md-6" data-invalid="{{ $error ? 'true' : 'false' }}">
     <label class="form-label" for="category_search">
@@ -33,7 +33,7 @@
                 @endforelse
             </div>
             @if ($moreCategories)
-                <p class="form-text mb-0">Showing the first {{ \Florex\Offers\Http\Livewire\Admin\OfferProductPicker::LIMIT }}, refine your search.</p>
+                <p class="form-text mb-0">Showing the first {{ \Florex\Catalog\Http\Livewire\Admin\CatalogPicker::LIMIT }}, refine your search.</p>
             @endif
         </div>
     </details>
@@ -46,7 +46,7 @@
                     <button type="button" class="btn-close" style="font-size: .55rem" aria-label="Remove {{ $category->name }}"
                             wire:click="toggleCategory({{ $category->id }})"></button>
                 </span>
-                <input type="hidden" name="category_ids[]" value="{{ $category->id }}">
+                <input type="hidden" name="{{ $fields['categories'] }}[]" value="{{ $category->id }}">
             </li>
         @endforeach
     </ul>
@@ -55,7 +55,7 @@
         <div class="invalid-feedback d-block" id="category_ids-error" role="alert">{{ $error }}</div>
     @else
         <div class="form-text" id="category_ids-help">
-            {{ $manual ? 'Optional: narrows the Products list below.' : 'The offer shows every product in these categories.' }}
+            {{ $manual ? $help['categories_manual'] : $help['categories'] }}
         </div>
     @endif
 </div>

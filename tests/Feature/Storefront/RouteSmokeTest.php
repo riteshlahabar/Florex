@@ -42,6 +42,8 @@ class RouteSmokeTest extends StorefrontTestCase
      */
     private const COVERED_GET_ROUTES = [
         'home', 'shop', 'categories', 'search', 'category', 'product',
+        // Exercised in ReviewFormTest: a redirect to the form, never a page.
+        'product.review',
         'offers', 'offer', 'cart', 'checkout',
         'login', 'login.verify', 'register',
         'account.dashboard', 'account.profile', 'account.addresses',

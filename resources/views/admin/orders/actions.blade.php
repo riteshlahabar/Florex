@@ -18,14 +18,14 @@
             <em>{{ $order->cancellation_request_reason }}</em>
         </p>
         <div class="row g-3">
-            <form method="POST" action="{{ route('admin.orders.cancel', $order->order_number) }}" class="col-md-6">
+            <form novalidate method="POST" action="{{ route('admin.orders.cancel', $order->order_number) }}" class="col-md-6">
                 @csrf
                 <x-admin.field name="reason" label="Approve - reason" :required="true" col="">
                     <input id="reason" class="form-control" name="reason" value="{{ old('reason', 'Cancelled at your request.') }}" required>
                 </x-admin.field>
                 <button type="submit" class="btn btn-danger mt-2">Approve and cancel</button>
             </form>
-            <form method="POST" action="{{ route('admin.orders.decline-cancellation', $order->order_number) }}" class="col-md-6">
+            <form novalidate method="POST" action="{{ route('admin.orders.decline-cancellation', $order->order_number) }}" class="col-md-6">
                 @csrf
                 <x-admin.field name="decline_reason" label="Decline - reason" :required="true" col="">
                     <input id="decline_reason" class="form-control" name="decline_reason" value="{{ old('decline_reason') }}" required>
@@ -36,8 +36,7 @@
     </x-admin.card>
 @elseif ($canCancel)
     <x-admin.card title="Cancel this order">
-        <p class="f-light">Releases the delivery slot and coupon, gives back stock that was not yet used, and asks Razorpay for a refund if the order was paid online.</p>
-        <form method="POST" action="{{ route('admin.orders.cancel', $order->order_number) }}" class="row g-2 align-items-end"
+        <form novalidate method="POST" action="{{ route('admin.orders.cancel', $order->order_number) }}" class="row g-2 align-items-end"
               onsubmit="return confirm('Cancel order {{ $order->order_number }}?');">
             @csrf
             <x-admin.field name="reason" label="Reason (the customer sees it)" :required="true" col="col-md-9">
@@ -52,7 +51,7 @@
     <x-admin.card title="Cash on delivery">
         @error('payment')<div class="alert alert-light-danger" role="alert">{{ $message }}</div>@enderror
         <p class="f-light">Payment stays pending until the cash is in hand.</p>
-        <form method="POST" action="{{ route('admin.orders.cash-collected', $order->order_number) }}">
+        <form novalidate method="POST" action="{{ route('admin.orders.cash-collected', $order->order_number) }}">
             @csrf
             <button type="submit" class="btn btn-success">Cash collected ({{ $order->total_paise->format() }})</button>
         </form>
@@ -63,7 +62,7 @@
     <x-admin.card title="Late payment - needs review">
         @error('late_payment')<div class="alert alert-light-danger" role="alert">{{ $message }}</div>@enderror
         <p>Razorpay received {{ $order->total_paise->format() }} after this order expired. The order was not confirmed and nothing was refunded automatically. Check the payment in Razorpay, then decide.</p>
-        <form method="POST" action="{{ route('admin.orders.refund-late-payment', $order->order_number) }}" class="row g-2 align-items-end">
+        <form novalidate method="POST" action="{{ route('admin.orders.refund-late-payment', $order->order_number) }}" class="row g-2 align-items-end">
             @csrf
             <x-admin.field name="late_reason" label="Refund reason" :required="true" col="col-md-9">
                 <input id="late_reason" class="form-control" name="late_reason" value="{{ old('late_reason', 'Payment arrived after the order expired.') }}" required>
@@ -76,7 +75,7 @@
 @if ($order->payment_method === PaymentMethod::Cod && $order->payment_status === PaymentStatus::RefundPending)
     <x-admin.card title="Cash refund pending">
         <p class="f-light">The cash collected for this order must be handed back. Record it here once it is done - the payment stays "Refund pending" until then.</p>
-        <form method="POST" action="{{ route('admin.orders.cash-refund', $order->order_number) }}" class="row g-2 align-items-end">
+        <form novalidate method="POST" action="{{ route('admin.orders.cash-refund', $order->order_number) }}" class="row g-2 align-items-end">
             @csrf
             <x-admin.field name="refund_amount" label="Amount returned (₹)" :required="true" col="col-md-3">
                 <input id="refund_amount" class="form-control" name="refund_amount" inputmode="decimal" required

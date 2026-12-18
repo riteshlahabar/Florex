@@ -8,12 +8,12 @@
 @endphp
 
 <x-admin.layout :title="$heading" :breadcrumbs="['Promotions' => null, 'Coupons' => route('admin.offers.coupons.index'), $heading => null]">
-    <form method="POST" action="{{ $editing ? route('admin.offers.coupons.update', $coupon) : route('admin.offers.coupons.store') }}"
+    <form novalidate method="POST" action="{{ $editing ? route('admin.offers.coupons.update', $coupon) : route('admin.offers.coupons.store') }}"
           class="theme-form">
         @csrf
         @if ($editing) @method('PATCH') @endif
 
-        <x-admin.card :title="$heading" sub="Amounts are in rupees. Dates and times are dd-mm-yyyy HH:mm, Indian time.">
+        <x-admin.card :title="$heading">
             <div class="row g-3">
                 <x-admin.field name="code" label="Code" :required="true" help="Customers type this. Stored in capitals.">
                     <input id="code" class="form-control" name="code" value="{{ old('code', $coupon?->code) }}" required maxlength="32"

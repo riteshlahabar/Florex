@@ -3,7 +3,7 @@
     <td><span class="badge badge-light-primary">{{ $row->type->label() }}</span></td>
     <td>
         {{-- Only the charge is edited in place; a different place is a new area. --}}
-        <form method="POST" action="{{ route('admin.delivery.areas.update', $row) }}" class="row g-2 align-items-end">
+        <form novalidate method="POST" action="{{ route('admin.delivery.areas.update', $row) }}" class="row g-2 align-items-end">
             @csrf
             @method('PATCH')
             {{ $form->marker() }}
@@ -27,7 +27,7 @@
     </td>
     <td><span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $row->is_active ? 'Delivering' : 'Not delivering' }}</span></td>
     <td class="text-nowrap">
-        <form method="POST" action="{{ route('admin.delivery.areas.toggle', $row) }}" class="d-inline">
+        <form novalidate method="POST" action="{{ route('admin.delivery.areas.toggle', $row) }}" class="d-inline">
             @csrf
             <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">
                 {{ $row->is_active ? 'Stop delivering' : 'Start delivering' }}

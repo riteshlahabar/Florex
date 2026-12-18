@@ -25,11 +25,13 @@
                     @endphp
                     <div @class(['hero-slide', 'active' => $loop->first]) aria-hidden="{{ $loop->first ? 'false' : 'true' }}">
                         <div class="hero-copy">
-                            @if ($subtitle)
-                                <span class="hero-kicker">{{ $subtitle }}</span>
-                            @endif
+                            {{-- The subtitle is a sentence, so it reads under the title in the
+                                 prototype's paragraph style, not as the small uppercase kicker. --}}
                             @if ($title)
                                 <h1>{{ $title }}</h1>
+                            @endif
+                            @if ($subtitle)
+                                <p>{{ $subtitle }}</p>
                             @endif
                             @if ($banner->cta_text && $banner->cta_link)
                                 <a class="primary-btn" href="{{ $banner->cta_link }}">{{ $banner->cta_text }} &nbsp; &rarr;</a>

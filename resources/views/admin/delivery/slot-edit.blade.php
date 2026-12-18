@@ -7,7 +7,7 @@
         @csrf
         @method('PATCH')
         {{ $form->marker() }}
-        <x-admin.card :title="$heading" sub="Orders already booked in this slot are unaffected by a change.">
+        <x-admin.card :title="$heading">
             @include('admin.delivery.partials.slot-fields', ['form' => $form, 'slot' => $slot])
 
             <div class="mt-4">

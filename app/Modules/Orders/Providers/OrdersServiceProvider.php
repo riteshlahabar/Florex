@@ -12,6 +12,7 @@ use Florex\Orders\Http\Livewire\Admin\ConfirmationQueueTable;
 use Florex\Orders\Http\Livewire\Admin\OrdersTable;
 use Florex\Orders\Http\Livewire\Storefront\CheckoutForm;
 use Florex\Orders\Services\OrderPurchaseVerifier;
+use Florex\Orders\Support\ReviewedProducts;
 use Illuminate\Console\Scheduling\Schedule;
 use Livewire\Livewire;
 
@@ -27,6 +28,9 @@ class OrdersServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(VerifiesPurchase::class, OrderPurchaseVerifier::class);
+
+        // One reviewed-products read per request for the API's order items.
+        $this->app->scoped(ReviewedProducts::class);
     }
 
     public function boot(): void

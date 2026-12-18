@@ -70,7 +70,9 @@ products shown, then categories + products; starts + ends; active switch.
 
 There is **no SKU text box** on the form (owner, 18-12-2026). Products shown, Categories and
 Products are the Livewire component `OfferProductPicker` (`admin.offers.offer-product-picker`,
-registered in `OffersServiceProvider`, views in `admin/offers/collections/picker/`):
+registered in `OffersServiceProvider`), a subclass of the shared
+`Catalog\Http\Livewire\Admin\CatalogPicker` (views `admin/pickers/catalog/`, also used by the
+homepage product carousel):
 
 - **Categories**: a dropdown with a search box and ticks; several can be chosen. Required (`*`)
   for "Products from categories", whose offer shows every active product in them. For

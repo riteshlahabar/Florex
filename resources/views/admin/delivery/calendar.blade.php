@@ -51,7 +51,7 @@
                                         <a class="d-block small mt-1" href="{{ route('admin.orders.index', ['filters' => ['delivery' => $cell['date']->format('Y-m-d')]]) }}">Orders</a>
                                     @endif
                                     @if (! $cell['past'] && $cell['blackout'] === null)
-                                        <form method="POST" action="{{ route('admin.delivery.blackouts.store') }}" class="mt-1">
+                                        <form novalidate method="POST" action="{{ route('admin.delivery.blackouts.store') }}" class="mt-1">
                                             @csrf
                                             <input type="hidden" name="date" value="{{ \App\Support\Dates::date($cell['date']) }}">
                                             <button type="submit" class="btn btn-xs btn-outline-danger">Close day</button>

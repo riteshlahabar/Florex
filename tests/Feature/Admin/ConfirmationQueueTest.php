@@ -31,8 +31,7 @@ class ConfirmationQueueTest extends AdminTestCase
             ->assertOk()
             ->assertSee($waiting->order_number)
             // Only what needs a decision. A confirmed order is not waiting.
-            ->assertDontSee($confirmed->order_number)
-            ->assertSee('already paid', false);
+            ->assertDontSee($confirmed->order_number);
     }
 
     public function test_an_empty_queue_says_so_rather_than_showing_an_empty_table(): void

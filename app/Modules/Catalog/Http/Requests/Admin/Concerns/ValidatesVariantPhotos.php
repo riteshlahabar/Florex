@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Catalog\Http\Requests\Admin\Concerns;
 
 use App\Support\Images\ImageStore;
+use Closure;
 use Florex\Catalog\Actions\SyncVariantPhotosAction;
 use Florex\Catalog\Repositories\Admin\ProductVariantImageRepository;
 use Illuminate\Http\UploadedFile;
@@ -30,7 +31,13 @@ trait ValidatesVariantPhotos
         return [
             'variants.*.image_files' => ['nullable', 'array', 'max:'.SyncVariantPhotosAction::MAX],
             'variants.*.image_files.*' => ImageStore::rules(),
-            'variants.*.photos' => ['nullable', 'array', 'max:'.SyncVariantPhotosAction::MAX],
+            // Counted without the empty placeholder the page always posts, so
+            // five kept photos are five, not six.
+            'variants.*.photos' => ['nullable', 'array', function (string $attribute, mixed $value, Closure $fail): void {
+                if (is_array($value) && count($this->keptPhotoIds(['photos' => $value]) ?? []) > SyncVariantPhotosAction::MAX) {
+                    $fail($this->tooManyVariantPhotos());
+                }
+            }],
             'variants.*.photos.*' => ['nullable', 'integer'],
         ];
     }
@@ -43,7 +50,6 @@ trait ValidatesVariantPhotos
         return [
             'variants.*.image_files.max' => $this->tooManyVariantPhotos(),
             'variants.*.image_files.array' => 'The photos could not be read. Please choose them again.',
-            'variants.*.photos.max' => $this->tooManyVariantPhotos(),
             'variants.*.photos.*.integer' => 'A photo could not be read. Please reload the page.',
             ...ImageStore::messages('variants.*.image_files.*', 'Each variant photo'),
         ];

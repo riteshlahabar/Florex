@@ -68,9 +68,12 @@ final class AuthController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        // Only the admin guard: the session is shared with the storefront, and
+        // invalidate() would sign out a customer in the same browser too.
         Auth::guard('admin')->logout();
 
-        $request->session()->invalidate();
+        $request->session()->forget('url.intended');
+        $request->session()->migrate(true);
         $request->session()->regenerateToken();
 
         return redirect()->route('admin.login');

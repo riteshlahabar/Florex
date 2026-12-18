@@ -9,6 +9,7 @@ use App\Support\Money;
 use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\Admin\SettingsAdminRepository;
+use Florex\Content\Support\SettingLabels;
 use Florex\Content\Support\SettingRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -69,6 +70,8 @@ class SettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
+            // Field-named messages first: the first matching message wins.
+            ...$this->fieldMessages(),
             'settings.*.regex' => 'Enter an amount in rupees, such as 500 or 499.50.',
             'settings.*.integer' => 'This must be a whole number.',
             'settings.*.min' => 'This value is too small.',
@@ -81,6 +84,28 @@ class SettingsRequest extends FormRequest
             'settings.*.in' => 'Choose one of the listed options.',
             ...ImageStore::messages('setting_files.*', 'The image'),
         ];
+    }
+
+    /**
+     * Messages that name their field: a blank required setting, and a phone
+     * number (whose regex would otherwise read as the rupees message).
+     *
+     * @return array<string, string>
+     */
+    private function fieldMessages(): array
+    {
+        $messages = [
+            'settings.contact__phone.regex' => 'Enter a valid phone number, such as 98765 43210 or +91 98765 43210.',
+            'settings.contact__whatsapp.regex' => 'Enter a valid WhatsApp number, such as 98765 43210 or +91 98765 43210.',
+        ];
+
+        foreach ($this->groupSettings() as $setting) {
+            if (SettingRules::isRequired($setting->key)) {
+                $messages['settings.'.self::field($setting->key).'.required'] = SettingLabels::label($setting->key).' is required.';
+            }
+        }
+
+        return $messages;
     }
 
     /**

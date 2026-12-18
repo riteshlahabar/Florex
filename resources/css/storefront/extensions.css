@@ -296,3 +296,10 @@
 /* Account sidebar: the customer's profile photo fills the initials circle. */
 .account-avatar{overflow:hidden}
 .account-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* PIN check result on the product page: unserviceable in the storefront's error red, serviceable in green. */
+.pin-result.pin-no{color:#c0392b;font-weight:600}
+.pin-result.pin-ok{color:var(--green-dark)}
+
+/* Cart quantity: the minus button is unavailable at the minimum of 1. */
+.qty-control button:disabled{opacity:.35;cursor:not-allowed}

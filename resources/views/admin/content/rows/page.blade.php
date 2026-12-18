@@ -7,7 +7,7 @@
     <td>
         <div class="row-actions">
             <x-admin.row-edit :href="route('admin.content.pages.edit', $row)" :name="$row->title" />
-            <form method="POST" action="{{ route('admin.content.pages.toggle', $row) }}" class="d-inline">
+            <form novalidate method="POST" action="{{ route('admin.content.pages.toggle', $row) }}" class="d-inline">
                 @csrf
                 <button type="submit" class="btn btn-sm {{ $row->is_published ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_published ? 'Unpublish' : 'Publish' }}</button>
             </form>

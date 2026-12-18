@@ -55,3 +55,5 @@
         data-max-bytes="{{ \App\Support\Images\UploadLimits::imageBytes() }}"
         data-form-bytes="{{ \App\Support\Images\UploadLimits::formBytes() }}"
         data-max-files="{{ \App\Support\Images\UploadLimits::files() }}"></script>
+{{-- New photos chosen in a multi-photo input: remove, and move earlier / later, before saving. --}}
+<script src="{{ asset('admin/js/new-photos.js') }}?v={{ filemtime(public_path('admin/js/new-photos.js')) }}" defer></script>

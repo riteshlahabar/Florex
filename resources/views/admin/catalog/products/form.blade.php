@@ -4,7 +4,7 @@
 
 @php($form = \App\Support\Admin\FormState::main('product'))
 <x-admin.layout :title="$title" :heading="$heading" :breadcrumbs="['Catalogue' => null, 'Products' => route('admin.catalog.products.index'), $heading => null]">
-    <form
+    <form novalidate
         method="POST"
         action="{{ $editing ? route('admin.catalog.products.update', $product) : route('admin.catalog.products.store') }}"
         class="theme-form"
@@ -62,7 +62,7 @@
                               aria-describedby="care_instructions-error">{{ $form->old('care_instructions', $product?->care_instructions) }}</textarea>
                 </x-admin.field>
 
-                @php($chosen = collect($form->old('colours', $editing ? $product->colours->pluck('id')->all() : []))->map('intval')->all())
+                @php($chosen = collect($form->old('colours', $editing ? $product->colours->pluck('id')->all() : []))->map(fn (mixed $id): int => (int) $id)->all())
                 <x-admin.field :form="$form" name="colours.*" id="colours" label="Colour" col="col-12">
                     {{--
                         Always submitted, so ticking none is a real choice: an absent
@@ -91,7 +91,7 @@
         </x-admin.card>
 
         @unless ($editing)
-            <x-admin.card title="Photos" sub="{{ \App\Support\Images\ImageStore::HELP }}">
+            <x-admin.card title="Photos">
                 <div class="row g-3">
                     <x-admin.image-upload :form="$form" name="main_desktop" label="Main desktop image" :required="true" help="The cover in the shop." />
                     <x-admin.image-upload :form="$form" name="main_mobile" label="Main mobile image"
@@ -155,7 +155,7 @@
                 <div class="alert alert-light-danger" role="alert">{{ $message }}</div>
             @enderror
             <p class="f-light">Permanent - the product, its variants and photos are removed. Only possible when it has never been ordered or reviewed and no offer or homepage section lists it; otherwise make it inactive.</p>
-            <form method="POST" action="{{ route('admin.catalog.products.destroy', $product) }}"
+            <form novalidate method="POST" action="{{ route('admin.catalog.products.destroy', $product) }}"
                   onsubmit="return confirm('Delete {{ e($product->name) }} permanently?');">
                 @csrf
                 @method('DELETE')

@@ -11,7 +11,7 @@
                             </a>
                         </div>
                         <div class="login-main">
-                            <form method="POST" action="{{ route('admin.login.attempt') }}" class="theme-form">
+                            <form novalidate method="POST" action="{{ route('admin.login.attempt') }}" class="theme-form">
                                 @csrf
                                 <h4>Sign in to account</h4>
                                 <p>Staff sign-in. Customers sign in on the storefront.</p>

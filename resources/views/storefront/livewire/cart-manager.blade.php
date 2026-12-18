@@ -51,7 +51,7 @@
                                  --}}
                                 <button type="submit" class="sr-only">Update</button>
                                 <button type="submit" name="quantity" value="{{ max(1, $item->quantity - 1) }}" class="qty-minus"
-                                    wire:click.prevent="step({{ $item->id }}, -1)" aria-label="One fewer">&minus;</button>
+                                    @disabled($item->quantity <= 1) wire:click.prevent="step({{ $item->id }}, -1)" aria-label="One fewer">&minus;</button>
                                 <button type="submit" name="quantity" value="{{ min(99, $item->quantity + 1) }}"
                                     wire:click.prevent="step({{ $item->id }}, 1)" aria-label="One more">+</button>
                             </form>

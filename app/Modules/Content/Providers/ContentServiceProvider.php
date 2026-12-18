@@ -6,7 +6,7 @@ namespace Florex\Content\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Content\Http\Livewire\Admin\ContactSubmissionsTable;
-use Florex\Content\Http\Livewire\Admin\FaqsTable;
+use Florex\Content\Http\Livewire\Admin\HomeCarouselPicker;
 use Florex\Content\Http\Livewire\Admin\HomeSectionsTable;
 use Florex\Content\Http\Livewire\Admin\MenuItemsTable;
 use Florex\Content\Http\Livewire\Admin\PagesTable;
@@ -32,8 +32,8 @@ class ContentServiceProvider extends ModuleServiceProvider
         View::composer('components.layouts.storefront', StorefrontChromeComposer::class);
 
         Livewire::component('admin.content.pages-table', PagesTable::class);
-        Livewire::component('admin.content.faqs-table', FaqsTable::class);
         Livewire::component('admin.content.home-sections-table', HomeSectionsTable::class);
+        Livewire::component('admin.content.home-carousel-picker', HomeCarouselPicker::class);
         Livewire::component('admin.content.menu-items-table', MenuItemsTable::class);
         Livewire::component('admin.content.settings-table', SettingsTable::class);
         // Listed under Customers in the panel; the model lives here.

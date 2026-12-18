@@ -2,11 +2,11 @@
 <tr wire:key="home-section-{{ $row->id }}">
     <td class="text-end text-nowrap">
         {{ $row->sort_order }}
-        <form method="POST" action="{{ route('admin.content.home.move', [$row, 'up']) }}" class="d-inline">
+        <form novalidate method="POST" action="{{ route('admin.content.home.move', [$row, 'up']) }}" class="d-inline">
             @csrf
             <button type="submit" class="btn btn-sm btn-light px-2 py-0" title="Move up" aria-label="Move {{ $name }} up">&uarr;</button>
         </form>
-        <form method="POST" action="{{ route('admin.content.home.move', [$row, 'down']) }}" class="d-inline">
+        <form novalidate method="POST" action="{{ route('admin.content.home.move', [$row, 'down']) }}" class="d-inline">
             @csrf
             <button type="submit" class="btn btn-sm btn-light px-2 py-0" title="Move down" aria-label="Move {{ $name }} down">&darr;</button>
         </form>

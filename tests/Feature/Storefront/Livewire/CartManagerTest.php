@@ -42,7 +42,7 @@ class CartManagerTest extends TestCase
         $this->assertSame(3, $line->refresh()->quantity);
     }
 
-    public function test_a_quantity_out_of_range_is_refused_with_a_message(): void
+    public function test_a_typed_zero_becomes_the_minimum_of_one(): void
     {
         $user = User::factory()->create();
         $line = $this->cartWithLine($user, 2);
@@ -51,8 +51,22 @@ class CartManagerTest extends TestCase
             ->test(CartManager::class)
             ->set("quantities.{$line->id}", 0)
             ->call('updateQuantity', $line->id)
-            ->assertHasErrors("quantities.{$line->id}")
-            ->assertSee('Choose at least one, or remove the item.');
+            ->assertHasNoErrors()
+            ->assertSet("quantities.{$line->id}", 1);
+
+        $this->assertSame(1, $line->refresh()->quantity);
+    }
+
+    public function test_a_quantity_above_the_maximum_is_refused_with_a_message(): void
+    {
+        $user = User::factory()->create();
+        $line = $this->cartWithLine($user, 2);
+
+        Livewire::actingAs($user)
+            ->test(CartManager::class)
+            ->set("quantities.{$line->id}", 100)
+            ->call('updateQuantity', $line->id)
+            ->assertHasErrors("quantities.{$line->id}");
 
         $this->assertSame(2, $line->refresh()->quantity);
     }
@@ -71,7 +85,8 @@ class CartManagerTest extends TestCase
             ->call('step', $line->id, -1)
             ->assertHasNoErrors()
             ->call('step', $line->id, -1)
-            ->assertHasErrors("quantities.{$line->id}");
+            ->assertHasNoErrors()
+            ->assertSet("quantities.{$line->id}", 1);
 
         $this->assertSame(1, $line->refresh()->quantity);
     }

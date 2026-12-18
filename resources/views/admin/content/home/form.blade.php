@@ -11,7 +11,7 @@
 
 <x-admin.layout :title="($editing ? 'Edit ' : 'Add ').$type->label()" :heading="$heading"
                 :breadcrumbs="['Content' => null, 'Homepage' => route('admin.content.home.index'), $heading => null]">
-    <form method="POST" action="{{ $editing ? route('admin.content.home.update', $section) : route('admin.content.home.store') }}"
+    <form novalidate method="POST" action="{{ $editing ? route('admin.content.home.update', $section) : route('admin.content.home.store') }}"
           class="theme-form" enctype="multipart/form-data">
         @csrf
         @if ($editing)
@@ -36,8 +36,19 @@
                 @endif
 
                 @foreach ($fields as $key => $field)
-                    @include('admin.content.home.config-field')
+                    @if ($field[1] === 'catalog')
+                        {{-- Products shown, Categories and Products: the shared searchable picker. --}}
+                        <div class="col-12">
+                            <livewire:admin.content.home-carousel-picker :section="$section" />
+                        </div>
+                    @else
+                        @include('admin.content.home.config-field')
+                    @endif
                 @endforeach
+
+                @if ($type === \Florex\Content\Enums\HomeSectionType::FaqList)
+                    @include('admin.content.home.faqs-field')
+                @endif
 
                 <div class="col-md-6 d-flex align-items-end">
                     <div class="form-check form-switch">

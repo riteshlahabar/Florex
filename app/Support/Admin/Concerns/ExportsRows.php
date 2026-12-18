@@ -8,6 +8,7 @@ use App\Support\Admin\Column;
 use App\Support\Admin\Export\ExportTooLargeException;
 use App\Support\Admin\Export\SpreadsheetFormat;
 use App\Support\Admin\Export\TableExport;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -97,8 +98,15 @@ trait ExportsRows
         ));
     }
 
+    /**
+     * A name a person can read, e.g. `florex-products-18-12-2026` (the
+     * extension is added by the format): the screen's class name without
+     * "Table", in words, and today's date in dd-mm-yyyy.
+     */
     protected function exportFilename(): string
     {
-        return 'florex-'.class_basename(static::class).'-'.now()->format('Y-m-d-His');
+        $name = Str::kebab(Str::beforeLast(class_basename(static::class), 'Table'));
+
+        return 'florex-'.$name.'-'.now()->format('d-m-Y');
     }
 }

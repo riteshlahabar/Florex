@@ -59,6 +59,20 @@ class VariantPhotosTest extends AdminTestCase
         $this->assertCount(5, Storage::disk(ImageStore::DISK)->allFiles());
     }
 
+    public function test_five_kept_photos_save_with_the_placeholder_and_a_sixth_is_refused(): void
+    {
+        $this->save(['image_files' => $this->photos(5)]);
+        $kept = array_map('strval', $this->variant->images()->pluck('id')->all());
+
+        // The page always posts one empty photos[] before the kept ids.
+        $this->save(['photos' => ['', ...$kept]])->assertSessionHasNoErrors();
+        $this->assertCount(5, $this->paths());
+
+        $this->save(['photos' => ['', ...$kept], 'image_files' => $this->photos(1)])
+            ->assertSessionHasErrors(['variants.0.image_files' => 'A variant can have at most 5 photos.']);
+        $this->assertCount(5, $this->paths());
+    }
+
     public function test_removing_one_makes_room_for_another(): void
     {
         $this->save(['image_files' => $this->photos(5)]);

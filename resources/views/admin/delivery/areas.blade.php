@@ -1,6 +1,6 @@
 @php($form = \App\Support\Admin\FormState::main('area'))
 <x-admin.layout title="Service areas" :breadcrumbs="['Delivery' => null, 'Service areas' => null]">
-    <form method="POST" action="{{ route('admin.delivery.areas.store') }}" class="theme-form" id="areaForm">
+    <form novalidate method="POST" action="{{ route('admin.delivery.areas.store') }}" class="theme-form" id="areaForm">
         @csrf
         {{ $form->marker() }}
         <x-admin.card title="Add an area">

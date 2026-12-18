@@ -20,7 +20,11 @@
 @else
     <details class="account-menu">
         <summary class="head-action" aria-label="Your account">
-            <x-storefront.menu-icon name="user" class="head-icon" />{{ $firstName !== '' ? $firstName : 'Account' }}
+            @if ($customer->avatar)
+                <img class="head-avatar" src="{{ asset($customer->avatar) }}" alt="">
+            @else
+                <x-storefront.menu-icon name="user" class="head-icon" />
+            @endif{{ $firstName !== '' ? $firstName : 'Account' }}
             <span class="account-menu-caret" aria-hidden="true">&#9662;</span>
         </summary>
 

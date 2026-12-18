@@ -60,8 +60,7 @@ final class HomeSectionImporter implements RowImporter
             'subtitle' => $row['subtitle'] ?? null,
             'sort_order' => (int) ($row['order'] ?? 0),
             'is_active' => isset($row['status']) ? Flag::parse($row['status']) : true,
-            'config' => HomeSectionFields::toConfig($type, $form + ['selection' => $type === HomeSectionType::Testimonials ? 'auto_by_rating' : 'featured'],
-                array_map('intval', (array) ($config['product_ids'] ?? []))),
+            'config' => HomeSectionFields::toConfig($type, $form + ['selection' => $type === HomeSectionType::Testimonials ? 'auto_by_rating' : 'featured']),
         ]);
     }
 }

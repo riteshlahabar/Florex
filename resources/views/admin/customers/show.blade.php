@@ -19,7 +19,7 @@
                 </p>
 
                 @if (auth('admin')->user()?->can('customers.manage'))
-                    <form method="POST" action="{{ route('admin.customers.toggle', $customer) }}" class="mt-4">
+                    <form novalidate method="POST" action="{{ route('admin.customers.toggle', $customer) }}" class="mt-4">
                         @csrf
                         @if ($customer->is_active)
                             <button type="submit" class="btn btn-outline-danger">Disable this account</button>

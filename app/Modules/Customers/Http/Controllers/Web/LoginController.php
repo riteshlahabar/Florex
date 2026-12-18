@@ -149,9 +149,16 @@ class LoginController
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::logout();
+        /*
+         | Only the customer guard. The storefront and the admin panel share one
+         | session cookie, so invalidate() would also sign out an admin using
+         | the same browser. A new session id and CSRF token still end this
+         | sign-in for anyone holding the old ones.
+         */
+        Auth::guard('web')->logout();
 
-        $request->session()->invalidate();
+        $request->session()->forget('url.intended');
+        $request->session()->migrate(true);
         $request->session()->regenerateToken();
 
         return redirect()->route('home');

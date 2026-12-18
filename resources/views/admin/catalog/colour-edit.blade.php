@@ -2,7 +2,7 @@
 
 <x-admin.layout :title="$heading" :breadcrumbs="['Catalogue' => null, 'Colours' => route('admin.catalog.colours.index'), $heading => null]">
     <x-admin.card :title="$heading">
-        <form method="POST" action="{{ route('admin.catalog.colours.update', $colour) }}" class="theme-form">
+        <form novalidate method="POST" action="{{ route('admin.catalog.colours.update', $colour) }}" class="theme-form">
             @csrf
             @method('PATCH')
             @include('admin.catalog.colour-fields', ['colour' => $colour])

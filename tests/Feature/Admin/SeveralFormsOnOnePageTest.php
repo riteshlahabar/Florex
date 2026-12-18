@@ -25,7 +25,7 @@ class SeveralFormsOnOnePageTest extends AdminTestCase
         return [
             'product' => ['admin.catalog.products.create'], 'category' => ['admin.catalog.categories.create'],
             'colour' => ['admin.catalog.colours.index'],
-            'faq' => ['admin.content.faqs.create'], 'menu link' => ['admin.content.menus.create'],
+            'menu link' => ['admin.content.menus.create'],
             'page' => ['admin.content.pages.create'], 'offer' => ['admin.offers.collections.create'], 'coupon' => ['admin.offers.coupons.create'],
         ];
     }

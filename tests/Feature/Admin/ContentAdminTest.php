@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Admin;
 
 use Florex\Admin\Enums\AdminRole;
-use Florex\Content\Models\Faq;
 use Florex\Content\Models\Page;
-use Florex\Content\Repositories\FaqRepository;
 use Florex\Content\Repositories\PageRepository;
 
 /**
- * Pages, FAQs and the homepage - each checked through what the storefront reads,
+ * Pages and the homepage - each checked through what the storefront reads,
  * because every one of these is cached and an edit that does not clear its
  * cache looks, to the admin, like a save that did nothing.
  */
@@ -65,25 +63,12 @@ class ContentAdminTest extends AdminTestCase
             ->assertSessionHasNoErrors();
     }
 
-    public function test_saving_an_faq_clears_the_faq_cache(): void
-    {
-        app(FaqRepository::class)->groupedActive();
-
-        $this->actingAs($this->admin(AdminRole::ContentEditor), 'admin')
-            ->post(route('admin.content.faqs.store'), [
-                'category' => 'Delivery', 'question' => 'Do you deliver on Sundays?', 'answer' => 'Yes.', 'is_active' => '1',
-            ])->assertSessionHasNoErrors();
-
-        $this->assertSame(1, app(FaqRepository::class)->groupedActive()->flatten()->count());
-        $this->assertSame(1, Faq::query()->count());
-    }
-
     public function test_content_screens_render_and_are_closed_to_operations(): void
     {
         $editor = $this->admin(AdminRole::ContentEditor);
         $page = Page::query()->create(['slug' => 'x', 'title' => 'X', 'is_published' => true]);
 
-        foreach (['pages', 'faqs', 'home'] as $screen) {
+        foreach (['pages', 'home'] as $screen) {
             $this->actingAs($editor, 'admin')->get(route("admin.content.{$screen}.index"))->assertOk();
             $this->actingAs($editor, 'admin')->get(route("admin.content.{$screen}.create"))->assertOk();
         }

@@ -45,6 +45,10 @@ owner only - there is no id to point at. The file is stored by `ImageStore` unde
 file after the commit, if nothing else uses it. `avatar` is not mass assignable, so
 `PATCH /me` cannot set it. The website account sidebar shows the photo, or the initials.
 
+The website does the same from /account/profile: `POST` and `DELETE /account/profile/photo`
+(`Web\AvatarController`, same Request and Actions, `throttle:avatar`, session auth). The header
+account menu shows the photo too.
+
 ## Resources
 
 `UserResource` exposes `id`, `name`, `email`, `phone` (nullable), `avatar_url` (absolute URL,

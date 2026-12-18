@@ -222,6 +222,8 @@
 
             return image;
         }));
+        // new-photos.js adds remove and move to each thumbnail.
+        strip.dispatchEvent(new CustomEvent('photos:previewed', { bubbles: true }));
     }
 
     function submitButtons(form) {

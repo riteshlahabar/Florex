@@ -53,4 +53,6 @@
 
         {{ $detail->reviews->withQueryString()->links() }}
     @endif
+
+    <x-product.review-form :product="$product" />
 </section>

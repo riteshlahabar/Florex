@@ -89,7 +89,7 @@ class DeliveryChargeInRupeesTest extends AdminTestCase
 
     public function test_sheets_read_the_new_headings_and_the_old_ones_alike(): void
     {
-        Setting::query()->updateOrCreate(['key' => 'orders.minimum_paise'], ['group' => 'orders', 'type' => 'integer', 'value' => '0']);
+        Setting::query()->updateOrCreate(['key' => 'orders.minimum_paise'], ['group' => 'catalog', 'type' => 'integer', 'value' => '0']);
 
         foreach (['Value' => '150', 'Value (percent or INR)' => '160.50'] as $heading => $value) {
             $this->import('admin.offers.coupons.import', "Code,Type,{$heading}\nFLAT,Fixed,{$value}\n");

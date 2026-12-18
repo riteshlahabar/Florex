@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Content\Database\Seeders;
 
+use Florex\Catalog\Support\ReviewCopy;
 use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
@@ -47,6 +48,7 @@ class ContentSettingsSeeder extends Seeder
             ...$this->shopAndCheckout(),
             ...$this->orderStatusLabels(),
             ...$this->errorPages(),
+            ...$this->reviewCopy(),
         ];
     }
 
@@ -93,18 +95,18 @@ class ContentSettingsSeeder extends Seeder
     private function contact(): array
     {
         return [
-            ['contact.address', 'Nashik, Maharashtra, India', 'contact', SettingType::String],
+            // Shown in Company profile (the brand group); the keys stay contact.* for their readers.
+            ['contact.address', 'Nashik, Maharashtra, India', 'brand', SettingType::String],
             // The rest of the standard address, blank for the owner to fill in.
-            ['contact.area', null, 'contact', SettingType::String],
-            ['contact.city', null, 'contact', SettingType::String],
-            ['contact.landmark', null, 'contact', SettingType::String],
-            ['contact.district', null, 'contact', SettingType::String],
-            ['contact.state', null, 'contact', SettingType::String],
-            ['contact.pincode', null, 'contact', SettingType::String],
-            ['contact.email', 'hello@florex.example', 'contact', SettingType::String],
-            ['contact.phone', null, 'contact', SettingType::String],
-            ['contact.whatsapp', null, 'contact', SettingType::String],
-            ['contact.map_embed', null, 'contact', SettingType::Text],
+            ['contact.area', null, 'brand', SettingType::String],
+            ['contact.city', null, 'brand', SettingType::String],
+            ['contact.landmark', null, 'brand', SettingType::String],
+            ['contact.district', null, 'brand', SettingType::String],
+            ['contact.state', null, 'brand', SettingType::String],
+            ['contact.pincode', null, 'brand', SettingType::String],
+            ['contact.email', 'hello@florex.example', 'brand', SettingType::String],
+            ['contact.phone', null, 'brand', SettingType::String],
+            ['contact.whatsapp', null, 'brand', SettingType::String],
             ['contact.delivery_area', 'Configured Nashik PIN codes', 'contact', SettingType::String],
             ['contact.topics', (string) json_encode([
                 'Product enquiry', 'Order support', 'Delivery enquiry', 'Payment enquiry', 'Other',
@@ -204,6 +206,23 @@ class ContentSettingsSeeder extends Seeder
             ],
             array_keys(OrderStatusLabel::DEFAULTS),
             OrderStatusLabel::DEFAULTS,
+        ));
+    }
+
+    /**
+     * The words around the product page review form, from the list the code
+     * falls back to.
+     *
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function reviewCopy(): array
+    {
+        return array_values(array_map(
+            fn (string $key, string $text): array => [
+                ReviewCopy::SETTING_PREFIX.$key, $text, 'reviews', SettingType::String,
+            ],
+            array_keys(ReviewCopy::DEFAULTS),
+            ReviewCopy::DEFAULTS,
         ));
     }
 }

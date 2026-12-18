@@ -9,6 +9,7 @@ use App\Support\Api\ApiResponse;
 use App\Support\Api\ErrorCode;
 use Florex\Catalog\Actions\FindCategoryAction;
 use Florex\Catalog\Actions\FindProductAction;
+use Florex\Catalog\Actions\GetOwnReviewStatusesAction;
 use Florex\Catalog\Actions\GetProductDetailAction;
 use Florex\Catalog\Actions\GetRelatedProductsAction;
 use Florex\Catalog\Actions\ListProductsAction;
@@ -16,6 +17,7 @@ use Florex\Catalog\Http\Requests\ProductIndexRequest;
 use Florex\Catalog\Http\Resources\ProductCardResource;
 use Florex\Catalog\Http\Resources\ProductDetailResource;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -60,15 +62,26 @@ final class ProductController extends Controller
      * The whole product page in one call: gallery, sellable variants, colours,
      * related products, rating breakdown and the first page of reviews.
      */
-    public function show(string $slug, GetProductDetailAction $getProductDetail): JsonResponse
-    {
+    public function show(
+        Request $request,
+        string $slug,
+        GetProductDetailAction $getProductDetail,
+        GetOwnReviewStatusesAction $ownReviews,
+    ): JsonResponse {
         $detail = $getProductDetail->handle($slug);
 
         if ($detail === null) {
             return $this->notFound('That product is no longer available.');
         }
 
-        return ApiResponse::data(new ProductDetailResource($detail));
+        // The route is public, so the token is read optionally: a guest gets
+        // null. Per-caller, so it is added here and never cached with the detail.
+        $userId = $request->user('sanctum')?->getAuthIdentifier();
+        $myReviewStatus = $userId === null
+            ? null
+            : ($ownReviews->handle((int) $userId, [$detail->product->id])[$detail->product->id] ?? null);
+
+        return ApiResponse::data(new ProductDetailResource($detail, $myReviewStatus));
     }
 
     /**

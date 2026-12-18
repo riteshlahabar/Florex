@@ -26,7 +26,7 @@
                 </p>
 
                 @if (auth('admin')->user()?->can('customers.manage'))
-                    <form method="POST" action="{{ route('admin.customers.messages.update', $submission) }}" class="theme-form">
+                    <form novalidate method="POST" action="{{ route('admin.customers.messages.update', $submission) }}" class="theme-form">
                         @csrf
                         @method('PATCH')
                         <div class="row g-3">

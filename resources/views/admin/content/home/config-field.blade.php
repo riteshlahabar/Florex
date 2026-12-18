@@ -6,7 +6,7 @@
     [$label, $kind] = $field;
     $errorKey = "config.{$key}";
     $value = old("config.{$key}", $values[$key] ?? null);
-    $required = in_array($kind, ['carousel', 'testimonials', 'seconds'], true);
+    $required = in_array($kind, ['testimonials', 'seconds'], true);
     $col = in_array($kind, ['html', 'textarea', 'categories'], true) ? 'col-12' : 'col-md-6';
 @endphp
 <x-admin.field :name="$kind === 'categories' ? $errorKey.'*' : $errorKey" :id="$errorKey" :label="$label" :required="$required" :help="$field[2] ?? null" :col="$col">
@@ -28,12 +28,10 @@
                 <span class="f-light">No categories yet.</span>
             @endforelse
         </div>
-    @elseif (in_array($kind, ['carousel', 'testimonials'], true))
+    @elseif ($kind === 'testimonials')
         <select id="{{ $errorKey }}" class="form-select" name="config[{{ $key }}]" required aria-describedby="{{ $errorKey }}-error"
                 aria-invalid="{{ $errors->has($errorKey) ? 'true' : 'false' }}">
-            @foreach ($kind === 'carousel'
-                ? ['featured' => 'Featured flowers', 'newest' => 'Newest flowers', 'offer' => 'Flowers on offer', 'manual' => 'Hand-picked', 'category' => 'From categories']
-                : ['auto_by_rating' => 'Best-rated reviews', 'manual' => 'Hand-picked reviews'] as $option => $optionLabel)
+            @foreach (['auto_by_rating' => 'Best-rated reviews', 'manual' => 'Hand-picked reviews'] as $option => $optionLabel)
                 <option value="{{ $option }}" @selected($value === $option)>{{ $optionLabel }}</option>
             @endforeach
         </select>

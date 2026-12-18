@@ -10,8 +10,15 @@ Prefix `/api/v1`. Catalogue reads are **public** - prices are public.
 | `GET` | `/products/{slug}` | Detail - gallery, variants, contains, care, reviews |
 | `GET` | `/products/{slug}/related` | Related products |
 | `GET` | `/products/{slug}/reviews` | Approved reviews, paginated, rating breakdown |
-| `POST` | `/products/{slug}/reviews` | **Auth.** Submit a review - created as pending |
+| `POST` | `/products/{slug}/reviews` | **Auth**, throttled `review` (5/min per customer). Submit a review - created as pending |
 | `GET` | `/search` | Search with pagination |
+
+## Review state for the app
+
+`GET /products/{slug}` returns `my_review_status`: `null` for a guest or a caller who has
+not reviewed the product, else `pending`, `approved` or `rejected` - the signed-in caller's
+own review only (the bearer token is read optionally; the route stays public). It is added
+in the controller, never cached with the product detail.
 
 ## Query parameters on `/products`
 

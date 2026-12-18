@@ -1,7 +1,7 @@
 {{-- The delete icon in a list row. Asks first; the Action refuses a record still in use. --}}
 @props(['action', 'name'])
 
-<form method="POST" action="{{ $action }}" class="d-inline"
+<form novalidate method="POST" action="{{ $action }}" class="d-inline"
       onsubmit="return confirm({{ Illuminate\Support\Js::from("Delete {$name} permanently?") }});">
     @csrf
     @method('DELETE')

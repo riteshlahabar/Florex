@@ -49,12 +49,32 @@
                                 @if ($item->showsBadge())
                                     <label class="badge badge-light-primary">{{ $item->badge }}</label>
                                 @endif
-                                <a @class(['sidebar-link', 'sidebar-title', 'link-nav', 'active' => $item->isActive])
-                                    href="{{ $item->url }}" @if ($item->isActive) aria-current="page" @endif>
-                                    <svg class="stroke-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#stroke-'.$item->icon) }}"></use></svg>
-                                    <svg class="fill-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#fill-'.$item->icon) }}"></use></svg>
-                                    <span>{{ $item->label }}</span>
-                                </a>
+                                @if ($item->hasChildren())
+                                    {{-- Cuba's sub-menu: sidebar-menu.js adds the arrow and toggles the list, and opens it on the current page. --}}
+                                    <a @class(['sidebar-link', 'sidebar-title', 'active' => $item->isActive]) href="#" aria-expanded="{{ $item->isActive ? 'true' : 'false' }}">
+                                        <svg class="stroke-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#stroke-'.$item->icon) }}"></use></svg>
+                                        <svg class="fill-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#fill-'.$item->icon) }}"></use></svg>
+                                        <span>{{ $item->label }}</span>
+                                    </a>
+                                    <ul class="sidebar-submenu"@if ($item->isActive) style="display: block;"@endif>
+                                        @foreach ($item->children as $child)
+                                            <li>
+                                                @if ($child->isActive)
+                                                    <a class="active" href="{{ $child->url }}" aria-current="page">{{ $child->label }}</a>
+                                                @else
+                                                    <a href="{{ $child->url }}">{{ $child->label }}</a>
+                                                @endif
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    <a @class(['sidebar-link', 'sidebar-title', 'link-nav', 'active' => $item->isActive])
+                                        href="{{ $item->url }}" @if ($item->isActive) aria-current="page" @endif>
+                                        <svg class="stroke-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#stroke-'.$item->icon) }}"></use></svg>
+                                        <svg class="fill-icon" aria-hidden="true"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#fill-'.$item->icon) }}"></use></svg>
+                                        <span>{{ $item->label }}</span>
+                                    </a>
+                                @endif
                             </li>
                         @endforeach
                     @endforeach

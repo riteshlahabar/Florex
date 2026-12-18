@@ -82,7 +82,7 @@
                     <thead class="bg-primary">
                         <tr>
                             @foreach ($columns as $column)
-                                <th scope="col" @class(['text-end' => $column->numeric])>
+                                <th scope="col" @class(['text-end' => $column->align === 'end', 'text-center' => $column->align === 'center']) @style(["width: {$column->width}" => $column->width !== null])>
                                     @if ($column->isSortable())
                                         <a
                                             href="#"

@@ -19,6 +19,26 @@ use Illuminate\Validation\Rule;
  */
 final class SettingRules
 {
+    /** A phone number as people write it: digits, spaces, +, - and brackets. */
+    public const string PHONE = '/^\+?[0-9][0-9\s\-()]{8,18}$/';
+
+    /**
+     * Settings the shop cannot do without - the Company profile's name, how to
+     * reach the shop and where it is. Marked with an asterisk on the form.
+     *
+     * @var array<int, string>
+     */
+    public const array REQUIRED = [
+        'brand.name',
+        'contact.phone',
+        'contact.email',
+        'contact.address',
+        'contact.city',
+        'contact.district',
+        'contact.state',
+        'contact.pincode',
+    ];
+
     /**
      * Per-key rules that replace the type's own.
      *
@@ -30,6 +50,9 @@ final class SettingRules
         'mail.from_address' => ['nullable', 'email:rfc', 'max:255'],
 
         'contact.pincode' => ['nullable', 'digits:6'],
+        'contact.email' => ['nullable', 'email:rfc', 'max:255'],
+        'contact.phone' => ['nullable', 'regex:'.self::PHONE],
+        'contact.whatsapp' => ['nullable', 'regex:'.self::PHONE],
 
         // A code shorter than 4 digits is guessable; longer than 8 is a chore
         // to type off a phone screen.
@@ -46,6 +69,23 @@ final class SettingRules
      * @return array<int, mixed>
      */
     public static function for(SettingType $type, ?string $key = null): array
+    {
+        $rules = self::typeOrKeyRules($type, $key);
+
+        return $key !== null && self::isRequired($key)
+            ? ['required', ...array_values(array_filter($rules, fn (mixed $rule): bool => $rule !== 'nullable'))]
+            : $rules;
+    }
+
+    public static function isRequired(string $key): bool
+    {
+        return in_array($key, self::REQUIRED, true);
+    }
+
+    /**
+     * @return array<int, mixed>
+     */
+    private static function typeOrKeyRules(SettingType $type, ?string $key): array
     {
         if ($key !== null && isset(self::KEY_RULES[$key])) {
             return self::KEY_RULES[$key];

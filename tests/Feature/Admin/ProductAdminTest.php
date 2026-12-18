@@ -108,6 +108,32 @@ class ProductAdminTest extends AdminTestCase
         $this->assertSame(1, $product->refresh()->colours()->count());
     }
 
+    public function test_a_refused_save_keeps_the_colours_ticked(): void
+    {
+        $category = Category::factory()->create();
+        [$red, $white] = Colour::factory()->count(2)->create()->all();
+
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin')
+            ->from(route('admin.catalog.products.create'))
+            ->post(route('admin.catalog.products.store'), [
+                '_form' => 'product',
+                'category_id' => (string) $category->id,
+                'name' => 'Ticked colours',
+                'sku' => 'FLO-ROSE-012',
+                'colours' => ['', (string) $red->id, (string) $white->id],
+            ])
+            ->assertSessionHasErrors('short_description')->assertSessionHasInput('colours');
+
+        $page = $this->actingAs($this->admin(AdminRole::Manager), 'admin')
+            ->get(route('admin.catalog.products.create'))
+            ->assertOk()
+            ->getContent();
+
+        foreach ([$red, $white] as $colour) {
+            $this->assertMatchesRegularExpression('/id="colour-'.$colour->id.'"[^>]*checked/s', $page);
+        }
+    }
+
     public function test_operations_cannot_reach_products(): void
     {
         $this->actingAs($this->admin(AdminRole::Operations), 'admin')

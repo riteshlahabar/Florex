@@ -11,12 +11,12 @@
         <small class="f-light">{{ $row->is_verified ? 'Verified purchase' : 'Not a verified purchase' }}</small>
     </td>
     <td>{{ \App\Support\Dates::date($row->created_at) }}</td>
-    <td class="text-nowrap">
+    <td class="text-nowrap text-center">
         @unless ($pending)
             <span class="badge mb-1 {{ $approved ? 'badge-light-success' : 'badge-light-danger' }}">{{ $approved ? 'Published' : 'Turned down' }}</span><br>
         @endunless
         @unless ($approved)
-            <form method="POST" action="{{ route('admin.reviews.approve', $row) }}" class="d-inline">
+            <form novalidate method="POST" action="{{ route('admin.reviews.approve', $row) }}" class="d-inline">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-success">Publish</button>
             </form>
@@ -27,7 +27,7 @@
             would hand them an unlimited retry.
         --}}
         @if ($pending || $approved)
-            <form method="POST" action="{{ route('admin.reviews.reject', $row) }}" class="d-inline">
+            <form novalidate method="POST" action="{{ route('admin.reviews.reject', $row) }}" class="d-inline">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-outline-danger">Turn down</button>
             </form>

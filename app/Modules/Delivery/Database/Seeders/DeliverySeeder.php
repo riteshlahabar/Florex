@@ -35,12 +35,13 @@ class DeliverySeeder extends Seeder
             );
         }
 
-        foreach ($this->slots() as [$label, $startTime, $endTime, $capacity]) {
+        // Keyed on the times, and labelled by the same builder as a slot the
+        // admin adds (SaveSlotAction), so seeded and new slots read alike.
+        foreach ($this->slots() as [$startTime, $endTime, $capacity]) {
             DeliverySlot::query()->updateOrCreate(
-                ['label' => $label],
+                ['start_time' => $startTime, 'end_time' => $endTime],
                 [
-                    'start_time' => $startTime,
-                    'end_time' => $endTime,
+                    'label' => SlotTimes::label($startTime, $endTime),
                     'capacity' => $capacity,
                     'sort_order' => SlotTimes::sortOrder($startTime),
                     'is_active' => true,
@@ -74,14 +75,14 @@ class DeliverySeeder extends Seeder
      * The three prototype slots. Capacity is per date, enforced by the locked
      * slot_bookings counter.
      *
-     * @return array<int, array{0: string, 1: string, 2: string, 3: int}>
+     * @return array<int, array{0: string, 1: string, 2: int}>
      */
     private function slots(): array
     {
         return [
-            ['9:00 AM - 12:00 PM', '09:00:00', '12:00:00', 25],
-            ['12:00 PM - 3:00 PM', '12:00:00', '15:00:00', 25],
-            ['3:00 PM - 6:00 PM', '15:00:00', '18:00:00', 25],
+            ['09:00:00', '12:00:00', 25],
+            ['12:00:00', '15:00:00', 25],
+            ['15:00:00', '18:00:00', 25],
         ];
     }
 }

@@ -2,7 +2,7 @@
 @php($heading = $editing ? 'Edit '.$category->name : 'Add a category')
 
 <x-admin.layout :title="$heading" :breadcrumbs="['Catalogue' => null, 'Categories' => route('admin.catalog.categories.index'), $heading => null]">
-    <form
+    <form novalidate
         method="POST"
         action="{{ $editing ? route('admin.catalog.categories.update', $category) : route('admin.catalog.categories.store') }}"
         class="theme-form"
@@ -32,7 +32,7 @@
                 <div class="alert alert-light-danger" role="alert">{{ $message }}</div>
             @enderror
             <p class="f-light">Permanent. Only possible when no products, offers or homepage sections use it - otherwise switch it off instead.</p>
-            <form method="POST" action="{{ route('admin.catalog.categories.destroy', $category) }}"
+            <form novalidate method="POST" action="{{ route('admin.catalog.categories.destroy', $category) }}"
                   onsubmit="return confirm('Delete {{ e($category->name) }} permanently?');">
                 @csrf
                 @method('DELETE')

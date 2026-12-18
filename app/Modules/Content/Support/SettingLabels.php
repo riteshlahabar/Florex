@@ -19,7 +19,7 @@ final class SettingLabels
 {
     /** @var array<string, string> */
     private const array GROUPS = [
-        'brand' => 'Brand',
+        'brand' => 'Company profile',
         'cart' => 'Cart',
         'catalog' => 'Stock alerts',
         'checkout' => 'Checkout',
@@ -30,10 +30,33 @@ final class SettingLabels
         'notifications' => 'Alerts and reminders',
         'orders' => 'Orders',
         'otp' => 'Sign-in codes',
+        'reviews' => 'Product reviews',
         'seo' => 'Search engines',
         'shop' => 'Shop page',
         'social' => 'Social media',
         'topstrip' => 'Top announcement bar',
+    ];
+
+    /**
+     * Groups kept out of the admin: no sidebar item, no edit screen (their
+     * URLs match no route), no row in the settings sheet. Their values and
+     * defaults still work - the code that reads them is unchanged. Take a group
+     * off this list to bring its screen back.
+     *
+     * `contact` keeps only what Company profile does not show: the contact
+     * page's delivery-area line and the contact form's topics.
+     *
+     * @var array<int, string>
+     */
+    public const array HIDDEN = [
+        'cart',
+        'checkout',
+        'contact',
+        'delivery',
+        'notifications',
+        'orders',
+        'seo',
+        'shop',
     ];
 
     /**
@@ -60,17 +83,16 @@ final class SettingLabels
         'checkout.payment_methods' => ['Online payment methods', 'A list in JSON format. Change only the words on the right of each colon.'],
         'checkout.prepaid_notice' => ['Payment notice', 'Shown in the cart and beside the payment choices. The standard text changes by itself with the payment methods you offer; your own text is shown as written.'],
 
-        'contact.address' => ['Shop address', 'House or shop number, building and street.'],
-        'contact.area' => ['Shop area/locality'],
-        'contact.city' => ['Shop city/village'],
+        'contact.address' => ['Address', 'House or shop number, building and street.'],
+        'contact.area' => ['Area/Locality'],
+        'contact.city' => ['City/Village'],
         'contact.delivery_area' => ['Delivery area text', 'Shown on the contact page.'],
-        'contact.district' => ['Shop district'],
+        'contact.district' => ['District'],
         'contact.email' => ['Contact email'],
-        'contact.landmark' => ['Shop landmark'],
-        'contact.map_embed' => ['Map embed code'],
+        'contact.landmark' => ['Landmark'],
         'contact.phone' => ['Contact phone'],
-        'contact.pincode' => ['Shop PIN code'],
-        'contact.state' => ['Shop state'],
+        'contact.pincode' => ['PIN code'],
+        'contact.state' => ['State'],
         'contact.topics' => ['Contact form topics', 'What a customer can write to you about. A list in JSON format.'],
         'contact.whatsapp' => ['WhatsApp number'],
 
@@ -118,6 +140,18 @@ final class SettingLabels
         'seo.default_description' => ['Default page description', 'Shown under the page title in search results.'],
         'seo.default_title' => ['Default page title'],
 
+        'reviews.body_label' => ['Review box label'],
+        'reviews.body_placeholder' => ['Review box hint'],
+        'reviews.form_title' => ['Form heading', 'Also the link on a delivered order\'s items.'],
+        'reviews.own_approved' => ['Already reviewed: published'],
+        'reviews.own_pending' => ['Already reviewed: waiting', 'Shown instead of the form while the review waits for approval.'],
+        'reviews.own_rejected' => ['Already reviewed: not published'],
+        'reviews.rating_label' => ['Star rating label'],
+        'reviews.reviewed_label' => ['Reviewed mark', 'Shown on a delivered order\'s item the customer has reviewed.'],
+        'reviews.sign_in_link' => ['Sign-in link', 'What a visitor who is not signed in sees.'],
+        'reviews.submit_button' => ['Submit button'],
+        'reviews.thanks' => ['Thank-you message', 'Shown after a review is sent.'],
+
         'shop.empty_state_text' => ['No results: text'],
         'shop.empty_state_title' => ['No results: heading', 'Shown when a search finds nothing.'],
         'shop.help_card_text' => ['Help card: text'],
@@ -160,6 +194,20 @@ final class SettingLabels
         'refunded' => ['Refunded', self::OLD_ORDERS],
         'rejected' => ['Rejected', 'Shown when the order is turned down.'],
     ];
+
+    public static function isHidden(string $group): bool
+    {
+        return in_array($group, self::HIDDEN, true);
+    }
+
+    /**
+     * A route requirement matching any group name but a hidden one, so a
+     * hidden group's URL is a plain 404.
+     */
+    public static function visibleGroupPattern(): string
+    {
+        return '(?!(?:'.implode('|', self::HIDDEN).')$)[a-z_]+';
+    }
 
     public static function group(string $group): string
     {

@@ -12,20 +12,20 @@
     @if ($group === 'mail')
         {{-- The mail group is the only group whose values can be proved to work from here. --}}
         <x-admin.card title="Check these credentials" sub="Sends one test email with the values saved below. Save first, then send.">
-            <form method="POST" action="{{ route('admin.content.settings.test-mail') }}">
+            <form novalidate method="POST" action="{{ route('admin.content.settings.test-mail') }}">
                 @csrf
                 <button type="submit" class="btn btn-outline-primary">Send a test email to {{ auth('admin')->user()->email }}</button>
             </form>
         </x-admin.card>
     @endif
 
-    <form method="POST" action="{{ route('admin.content.settings.update', $group) }}" class="theme-form" enctype="multipart/form-data">
+    <form novalidate method="POST" action="{{ route('admin.content.settings.update', $group) }}" class="theme-form" enctype="multipart/form-data">
         @csrf
         @method('PATCH')
 
         <x-admin.card :title="$heading">
             <x-slot:actions>
-                <a href="{{ route('admin.content.settings.index') }}" class="btn btn-light">All settings</a>
+                <a href="{{ route('admin.content.settings.sheet') }}" class="btn btn-light">Import / export</a>
             </x-slot:actions>
 
             <div class="row g-3">
@@ -42,8 +42,14 @@
                         $help = $setting->type->isSecret()
                             ? 'Currently '.$setting->displayValue().'. Leave blank to keep it.'
                             : SettingLabels::description($setting->key);
+                        // Two columns; long text, JSON and images take the whole row.
+                        $wide = in_array($setting->type, [SettingType::Text, SettingType::Json, SettingType::Image], true);
                     @endphp
-                    <x-admin.field :name="$errorKey" :label="$label" :help="$help" col="col-12">
+                    @if ($setting->key === \Florex\Content\Support\BusinessAddress::SETTINGS['full_address'])
+                        <div class="col-12"><h6 class="mb-0 mt-2">Business address</h6></div>
+                    @endif
+                    <x-admin.field :name="$errorKey" :label="$label" :help="$help" :required="SettingRules::isRequired($setting->key)"
+                                   :col="$wide ? 'col-12' : 'col-md-6'">
                         @if ($setting->type === SettingType::Boolean)
                             <input type="hidden" name="{{ $name }}" value="0">
                             <div class="form-check form-switch">

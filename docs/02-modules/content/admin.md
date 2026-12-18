@@ -5,8 +5,23 @@ customer can read it, there is a screen here for it.
 
 ## Site settings
 
-Grouped tabs: Brand, Top strip, Contact, Social, Delivery, Shop, Checkout, SEO, Cart,
-**Mail** and **OTP**.
+**Settings is a sidebar sub-menu (18-12-2026):** the Settings item has an arrow and opens one
+item per visible group - Company profile, Email account, Error pages, Product reviews, Sign-in
+codes, Social media, Stock alerts, Top announcement bar - plus **Import and export**
+(`/admin/content/settings/import-export`, also linked from every group page). The open group is
+highlighted. `/admin/content/settings` redirects to the first group. The sub-menu comes from
+`Content\Support\SettingsNavChildren`, named as the item's `children` in `config/admin-nav.php`.
+
+**Company profile** (group `brand`): brand name, tagline, logo, browser tab icon, footer text,
+copyright; then phone, email, WhatsApp; then the business address in the standard format -
+Address, Area/Locality, City/Village, Landmark, District, State, PIN code. Two columns; brand
+name, phone, email, address, city, district, state and PIN code are required (red asterisk,
+`SettingRules::REQUIRED`, a message naming the field).
+
+**Hidden groups** (`SettingLabels::HIDDEN`): Cart, Checkout, Contact (delivery-area text and
+contact form topics), Delivery, Orders, Search engines, Shop page, Alerts and reminders. Not in
+the sidebar, the settings list, the export or the import; their URLs are 404. The values and
+defaults keep working. Take a group off the list to bring its screen back.
 
 Image settings upload on the form; there is no media library. Money settings accept rupees and store paise.
 Boolean settings are toggles. A `select` setting renders its allowed options rather than
@@ -40,6 +55,19 @@ refused save - `home/banners-field.blade.php` + `public/admin/js/home-banners.js
 **Seconds per slide** (2-30, default 5). Banners belong to their section; the separate Banners
 screen and menu item were removed.
 
+**Product carousel (18-12-2026):** the SKU box is gone. "Products shown" (featured, newest, on
+offer, hand-picked, from categories), then a searchable Categories dropdown and a searchable
+Products dropdown listing the chosen categories' products (all when none), chips in the order
+picked. This is the shared `Catalog\Http\Livewire\Admin\CatalogPicker` (also the offer form's);
+the carousel's subclass is `Content\Http\Livewire\Admin\HomeCarouselPicker`, posting
+`config[selection]`, `config[category_ids][]`, `config[product_ids][]` (the keys the resolver
+reads). A config saved with `product_skus` opens with those products chosen.
+
+**FAQ block (18-12-2026):** side card heading / text, how many on the homepage, and the
+**Questions** list - the site's FAQs: Question, Group on the FAQ page, Answer, Active switch,
+up / down, remove, "+ Add a question" (`home/faqs-field`, `home/faq-row`,
+`public/admin/js/home-faqs.js`). Saved by `SyncFaqsAction` in the section's transaction.
+
 **Category tiles:** a checkbox per category (an "Off" tag on switched-off ones); the ones the
 homepage shows now come ticked, in their order.
 
@@ -66,7 +94,9 @@ Seeded: about, contact, delivery, policies.
 
 ## FAQs
 
-List grouped by category, drag-reorderable. Form: category, question, answer, active.
+No separate screen since 18-12-2026: the FAQs are edited on the homepage **FAQ block** section
+form (see Homepage builder). The FAQs menu item, `FaqController`, `FaqsTable`, `FaqImporter`,
+`FaqRequest` and `SaveFaqAction` were removed.
 
 ## Media library
 

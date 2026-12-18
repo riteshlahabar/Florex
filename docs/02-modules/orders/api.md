@@ -35,7 +35,7 @@ current-order card so it needs no per-order tracking call):
 |---|---|
 | `is_active` | bool - the status is in the active set |
 | `delivery_slot_label` | string or null |
-| `items` | the `OrderItemResource` rows: `id`, `product_name`, `variant_name`, `sku`, `quantity`, `unit_price`, `line_total` |
+| `items` | the `OrderItemResource` rows: `id`, `product_name`, `variant_name`, `sku`, `quantity`, `unit_price`, `line_total`, `product_slug` (live, null if the product is gone), `is_reviewed` (the caller has reviewed that product) |
 | `timeline` | status history, oldest first: `{ status, status_label, note, at, at_iso }` - the same rows as `/tracking` |
 | `latest_update` | the last `timeline` entry, or null |
 

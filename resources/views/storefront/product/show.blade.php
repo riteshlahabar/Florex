@@ -3,8 +3,11 @@
     $images = $product->images;
     $activeVariants = $product->variants->where('is_active', true);
     $anyInStock = $activeVariants->contains(fn ($v): bool => $v->isInStock());
-    // The option ticked on load (old input after a refused add, else the quoted one): the gallery opens on its photos.
-    $chosenVariant = $activeVariants->firstWhere('id', (int) old('variant_id', $displayVariant?->id)) ?? $displayVariant;
+    // The option ticked on load: old input after a refused add, else the one kept
+    // across a PIN check (?variant=, in stock only), else the quoted one. The
+    // gallery, price and SKU open on it.
+    $keptVariant = $activeVariants->first(fn ($v): bool => $v->id === (int) request()->query('variant') && $v->isInStock());
+    $chosenVariant = $activeVariants->firstWhere('id', (int) old('variant_id', $keptVariant?->id ?? $displayVariant?->id)) ?? $displayVariant;
 @endphp
 
 <x-layouts.storefront :title="$product->meta_title ?? $product->name" :meta-description="$product->meta_description">
@@ -57,6 +60,9 @@
                                 :discount-percent="$variantPrice->discountPercent" class="price-display" />
                         </template>
                     @endforeach
+                    @foreach ($activeVariants as $variant)
+                        <template data-sku-for="{{ $variant->id }}">{{ $variant->sku }}</template>
+                    @endforeach
 
                     {{--
                      | Add to cart. The variant choice lives inside this form
@@ -87,7 +93,7 @@
                                         @foreach ($activeVariants as $variant)
                                             <label class="variant-card">
                                                 <input type="radio" name="variant_id" value="{{ $variant->id }}" @disabled(! $variant->isInStock())
-                                                    @checked((int) old('variant_id', $displayVariant->id) === $variant->id)>
+                                                    @checked($chosenVariant?->id === $variant->id)>
                                                 @if ($photo = $variant->images->first()?->path ?? $images->first()?->path)
                                                     <img src="{{ asset($photo) }}" alt="">
                                                 @endif
@@ -111,6 +117,8 @@
                     <div class="delivery-picker">
                         <b>⌖ &nbsp; Check delivery availability</b>
                         <form method="get" action="{{ route('product', $product->slug) }}">
+                            {{-- The ticked option, so the page reloads on the same variant. --}}
+                            <input type="hidden" name="variant" value="{{ $chosenVariant?->id }}" data-variant-keep>
                             <label class="sr-only" for="pincode">Delivery PIN code</label>
                             <div class="delivery-input">
                                 <input id="pincode" name="pincode" value="{{ request('pincode') }}"
@@ -159,8 +167,8 @@
                         </div>
                     @endif
 
-                    @if ($displayVariant?->sku)
-                        <div class="sku-line">SKU Number: <b>{{ $displayVariant->sku }}</b></div>
+                    @if ($chosenVariant?->sku)
+                        <div class="sku-line">SKU Number: <b data-variant-sku>{{ $chosenVariant->sku }}</b></div>
                     @endif
 
                     <p class="delivery-note">{{ setting('delivery.earliest_delivery_text') }}</p>

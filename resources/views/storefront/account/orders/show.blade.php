@@ -50,6 +50,15 @@
                 <div style="flex:1">
                     <b>{{ $item->product_name }}</b>
                     <small>{{ $item->variant_name }} &middot; Qty {{ $item->quantity }}</small>
+                    {{-- $reviewed is null unless the order is delivered. --}}
+                    @php($reviewProduct = $item->variant?->product)
+                    @if (($reviewed ?? null) !== null && $reviewProduct?->is_active)
+                        @if (isset($reviewed[$reviewProduct->id]))
+                            <small class="order-review-done">&#10003; {{ \Florex\Catalog\Support\ReviewCopy::get('reviewed_label') }}</small>
+                        @else
+                            <a class="order-review-link" href="{{ route('product', $reviewProduct->slug) }}#write-review">{{ \Florex\Catalog\Support\ReviewCopy::get('form_title') }}</a>
+                        @endif
+                    @endif
                 </div>
                 <b>{{ $item->unit_price_paise->format() }}</b>
             </div>

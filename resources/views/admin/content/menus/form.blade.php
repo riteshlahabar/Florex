@@ -2,7 +2,7 @@
 @php($heading = $editing ? 'Edit '.$item->label : 'Add a menu link')
 
 <x-admin.layout :title="$heading" :breadcrumbs="['Content' => null, 'Menus' => route('admin.content.menus.index'), $heading => null]">
-    <form method="POST" action="{{ $editing ? route('admin.content.menus.update', $item) : route('admin.content.menus.store') }}"
+    <form novalidate method="POST" action="{{ $editing ? route('admin.content.menus.update', $item) : route('admin.content.menus.store') }}"
           class="theme-form">
         @csrf
         @if ($editing) @method('PATCH') @endif

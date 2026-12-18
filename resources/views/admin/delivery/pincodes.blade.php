@@ -1,6 +1,6 @@
 @php($form = \App\Support\Admin\FormState::main('pincode'))
 <x-admin.layout title="Serviceable PIN codes" :breadcrumbs="['Delivery' => null, 'PIN codes' => null]">
-    <form method="POST" action="{{ route('admin.delivery.pincodes.store') }}" class="theme-form">
+    <form novalidate method="POST" action="{{ route('admin.delivery.pincodes.store') }}" class="theme-form">
         @csrf
         {{ $form->marker() }}
         <x-admin.card title="Add a PIN code">

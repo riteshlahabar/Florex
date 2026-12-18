@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Florex\Admin\Enums\AdminAbility;
+use Florex\Content\Support\SettingsNavChildren;
 
 /*
 |--------------------------------------------------------------------------
@@ -204,18 +205,13 @@ return [
                 'active' => ['admin.content.pages.*'],
             ],
             [
-                'label' => 'FAQs',
-                'icon' => 'faq',
-                'route' => 'admin.content.faqs.index',
-                'ability' => AdminAbility::ManageContent->value,
-                'active' => ['admin.content.faqs.*'],
-            ],
-            [
                 'label' => 'Settings',
                 'icon' => 'widget',
                 'route' => 'admin.content.settings.index',
                 'ability' => AdminAbility::ManageSettings->value,
                 'active' => ['admin.content.settings.*'],
+                // A sub-menu with one item per settings group the admin can see.
+                'children' => SettingsNavChildren::class,
             ],
         ],
     ],

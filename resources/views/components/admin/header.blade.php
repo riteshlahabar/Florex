@@ -33,7 +33,7 @@
                     </div>
                     <ul class="profile-dropdown onhover-show-div">
                         <li>
-                            <form method="POST" action="{{ route('admin.logout') }}">
+                            <form novalidate method="POST" action="{{ route('admin.logout') }}">
                                 @csrf
                                 <button type="submit" class="btn-logout"><i data-feather="log-in"></i><span>Log out</span></button>
                             </form>

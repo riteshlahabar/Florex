@@ -6,6 +6,7 @@ use Florex\Cart\Http\Controllers\Web\CartController;
 use Florex\Cart\Http\Controllers\Web\WishlistController;
 use Florex\Catalog\Http\Controllers\Web\CategoriesController;
 use Florex\Catalog\Http\Controllers\Web\ProductController;
+use Florex\Catalog\Http\Controllers\Web\ReviewController;
 use Florex\Catalog\Http\Controllers\Web\ShopController;
 use Florex\Content\Http\Controllers\Web\ContactController;
 use Florex\Content\Http\Controllers\Web\FaqController;
@@ -13,6 +14,7 @@ use Florex\Content\Http\Controllers\Web\HomeController;
 use Florex\Content\Http\Controllers\Web\PageController;
 use Florex\Customers\Http\Controllers\Web\AccountController;
 use Florex\Customers\Http\Controllers\Web\AddressController;
+use Florex\Customers\Http\Controllers\Web\AvatarController;
 use Florex\Customers\Http\Controllers\Web\LoginController;
 use Florex\Customers\Http\Controllers\Web\ProfileController;
 use Florex\Customers\Http\Controllers\Web\RegisterController;
@@ -46,6 +48,14 @@ Route::get('/search', [ShopController::class, 'search'])->name('search');
 Route::get('/categories', CategoriesController::class)->name('categories');
 Route::get('/category/{slug}', [ShopController::class, 'category'])->name('category');
 Route::get('/product/{slug}', [ProductController::class, 'show'])->name('product');
+
+// Reviews land pending for moderation. The GET is the guest's "sign in to
+// review" link: `auth` remembers it as the intended URL, so signing in returns
+// to the form. The write is throttled like the API's, per customer.
+Route::get('/product/{slug}/review', [ReviewController::class, 'create'])->middleware('auth')->name('product.review');
+Route::post('/product/{slug}/reviews', [ReviewController::class, 'store'])
+    ->middleware(['auth', 'throttle:review'])
+    ->name('product.review.store');
 
 Route::get('/offers', [OfferController::class, 'index'])->name('offers');
 Route::get('/offers/{slug}', [OfferController::class, 'show'])->name('offer');
@@ -109,6 +119,12 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::controller(ProfileController::class)->group(function (): void {
         Route::get('/profile', 'edit')->name('profile');
         Route::patch('/profile', 'update')->name('profile.update');
+    });
+
+    // Each call writes or deletes a file, so both are throttled per customer.
+    Route::controller(AvatarController::class)->middleware('throttle:avatar')->group(function (): void {
+        Route::post('/profile/photo', 'store')->name('profile.photo.store');
+        Route::delete('/profile/photo', 'destroy')->name('profile.photo.destroy');
     });
 
     Route::controller(AddressController::class)->group(function (): void {

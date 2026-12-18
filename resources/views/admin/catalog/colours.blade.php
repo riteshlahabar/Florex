@@ -1,6 +1,6 @@
 <x-admin.layout title="Flower colours" :breadcrumbs="['Catalogue' => null, 'Colours' => null]">
     <x-admin.card title="Add a colour">
-        <form method="POST" action="{{ route('admin.catalog.colours.store') }}" class="theme-form">
+        <form novalidate method="POST" action="{{ route('admin.catalog.colours.store') }}" class="theme-form">
             @csrf
             @include('admin.catalog.colour-fields', ['colour' => null])
 

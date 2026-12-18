@@ -26,7 +26,7 @@ class ReviewsTable extends DataTable
             Column::make('body', 'Review'),
             Column::make('customer', 'Customer'),
             Column::make('created_at', 'Submitted')->sortable(),
-            Column::make('status', 'Decision'),
+            Column::actions('status'),
         ];
     }
 

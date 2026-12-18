@@ -21,11 +21,11 @@ class PincodesTable extends DataTable
     protected function columns(): array
     {
         return [
-            Column::make('pincode', 'PIN')->sortable(),
-            Column::make('area_name', 'Area')->sortable(),
-            Column::make('charge', 'Delivery charge (INR)')->sortable('delivery_charge_paise')->numeric(),
-            Column::make('status', 'Status'),
-            Column::actions(),
+            Column::make('pincode', 'PIN')->sortable()->width('15%'),
+            Column::make('area_name', 'Area')->sortable()->width('31%'),
+            Column::make('charge', 'Delivery charge (INR)')->sortable('delivery_charge_paise')->numeric()->width('20%'),
+            Column::make('status', 'Status')->centered()->width('17%'),
+            Column::actions()->width('17%'),
         ];
     }
 

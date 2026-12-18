@@ -2,7 +2,7 @@
 @php($heading = $editing ? 'Edit '.$page->title : 'Add a page')
 
 <x-admin.layout :title="$heading" :breadcrumbs="['Content' => null, 'Pages' => route('admin.content.pages.index'), $heading => null]">
-    <form method="POST" action="{{ $editing ? route('admin.content.pages.update', $page) : route('admin.content.pages.store') }}"
+    <form novalidate method="POST" action="{{ $editing ? route('admin.content.pages.update', $page) : route('admin.content.pages.store') }}"
           class="theme-form">
         @csrf
         @if ($editing) @method('PATCH') @endif

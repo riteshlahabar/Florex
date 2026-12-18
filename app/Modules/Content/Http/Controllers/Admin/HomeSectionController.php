@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Florex\Content\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Florex\Content\Actions\DeleteHomeSectionAction;
 use Florex\Content\Actions\MoveHomeSectionAction;
 use Florex\Content\Actions\SaveHomeSectionAction;
@@ -13,6 +12,7 @@ use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Http\Requests\Admin\HomeSectionRequest;
 use Florex\Content\Models\HomeSection;
 use Florex\Content\Repositories\Admin\BannerAdminRepository;
+use Florex\Content\Repositories\Admin\FaqAdminRepository;
 use Florex\Content\Support\CategoryChoices;
 use Florex\Content\Support\HomeSectionFields;
 use Illuminate\Http\RedirectResponse;
@@ -42,8 +42,7 @@ final class HomeSectionController extends Controller
 
     public function store(HomeSectionRequest $request, SaveHomeSectionAction $save): RedirectResponse
     {
-        $save->handle(null, $request->sectionAttributes(), $request->imageUploads(), $request->imageRemovals(),
-            null, $request->bannerUploads());
+        $save->handle(null, $request->sectionAttributes(), $request->imageUploads(), $request->imageRemovals(), $request->children());
 
         return redirect()->route('admin.content.home.index')->with('status', 'Section added to the end of the homepage.');
     }
@@ -55,8 +54,7 @@ final class HomeSectionController extends Controller
 
     public function update(HomeSectionRequest $request, HomeSection $section, SaveHomeSectionAction $save): RedirectResponse
     {
-        $save->handle($section, $request->sectionAttributes(), $request->imageUploads(), $request->imageRemovals(),
-            $request->keptBannerIds(), $request->bannerUploads());
+        $save->handle($section, $request->sectionAttributes(), $request->imageUploads(), $request->imageRemovals(), $request->children());
 
         return redirect()->route('admin.content.home.index')->with('status', 'Section saved. The homepage shows it now.');
     }
@@ -94,9 +92,10 @@ final class HomeSectionController extends Controller
             'section' => $section,
             'type' => $type,
             'fields' => HomeSectionFields::for($type),
-            'values' => HomeSectionFields::toForm($type, $config, app(ProductAdminRepository::class)
-                ->skusFor(array_map('intval', (array) ($config['product_ids'] ?? [])))),
+            'values' => HomeSectionFields::toForm($type, $config),
             'banners' => $section === null ? collect() : app(BannerAdminRepository::class)->forSection($section),
+            'faqs' => $type === HomeSectionType::FaqList ? app(FaqAdminRepository::class)->allOrdered() : collect(),
+            'faqGroups' => $type === HomeSectionType::FaqList ? app(FaqAdminRepository::class)->categories() : [],
             'categoryChoices' => app(CategoryChoices::class)->forForm($type, $config,
                 session()->hasOldInput() ? (array) old('config.category_ids', []) : null),
         ]);

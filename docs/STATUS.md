@@ -1619,10 +1619,14 @@ Before going live:
   clamped 2-30). down() restores the columns empty and `banner_ids`, not the dropped rows.
 - [ ] The same `migrate` runs `2026_12_18_170100_remove_usp_badges_home_sections`: deletes the
   "Why-us badges" homepage sections. One-way. Deploy `public/admin/js/home-banners.js`.
+- [ ] The same `migrate` runs `2026_12_18_180000_merge_contact_details_into_company_profile`: the
+  phone, email, WhatsApp and address settings move to the `brand` group (Company profile; keys and
+  values unchanged) and `contact.map_embed` is deleted. down() moves them back and re-adds the key empty.
 - [ ] `php artisan db:seed --class="Florex\Delivery\Database\Seeders\IndiaPincodesSeeder" --force`,
   so district and state fill in from the PIN.
-- [ ] Owner: in Settings > Contact, fill in FLOREX's area, city, district, state and PIN code
-  (landmark optional), and shorten the Address line so the city is not shown twice.
+- [ ] Owner: in Settings > Company profile, fill in the phone and FLOREX's area, city, district,
+  state and PIN code (landmark optional), and shorten the Address line so the city is not shown
+  twice. These are required there, so the page cannot be saved until they are filled.
 - [ ] `php artisan florex:orders:separate-statuses --dry-run`, then without it, typing "yes".
 - [ ] `npm run build`, then deploy all of `public/build` and `public/admin`, and run
   `php artisan optimize:clear`.
@@ -1768,3 +1772,90 @@ Before going live (security):
 - [x] "Why-us badges" section type removed (enum case, form kind, partial, `PaymentWording::resolveBadges`,
   seeder). Tests: `HomeSectionBannersTest` (12), `HomeSectionRowActionsTest` (7),
   `HomeSectionCategoryChoicesTest` (4), `MoveBannersIntoSectionsMigrationTest` (2), `HomeSliderClientsTest` (4).
+
+### Homepage: product carousel picker, FAQs merged into the FAQ block (18-12-2026) - not deployed
+- [x] Product carousel: SKU box removed; the offer form's picker generalised into
+  `Catalog\Http\Livewire\Admin\CatalogPicker` (views moved to `admin/pickers/catalog/`),
+  subclassed by `OfferProductPicker` (unchanged behaviour) and `Content\...\HomeCarouselPicker`.
+  Config keeps `selection`, `category_ids`, `product_ids`; old `product_skus` configs open pre-selected.
+- [x] Content > FAQs menu and screen removed; the FAQ block section form edits the FAQ list
+  (question, group, answer, active, add / remove / reorder) via `SyncFaqsAction`. The `faqs`
+  table stays the single source for /faq, `GET /api/v1/content/faqs` and the home block - no
+  migration. Deploy `public/admin/js/home-faqs.js`.
+  Tests: `HomeCarouselPickerTest` (7), `HomeFaqSectionTest` (6).
+
+### Browser QA fixes (18-12-2026) - not deployed
+- [x] Variant with exactly 5 photos saves: the `photos[]` count ignores the empty placeholder
+  (`ValidatesVariantPhotos`); 5 kept + 1 new is still refused. Colours stay ticked after a refused
+  product save (the view's `map('intval')` passed the array key as intval's base). Tests:
+  `VariantPhotosTest` (+1), `ProductAdminTest` (+1).
+- [x] Product page: the SKU follows the chosen variant (server-rendered `template[data-sku-for]`,
+  swapped by `variant-price.js`); the PIN check carries a hidden `variant` and reopens on it (in
+  stock only). Tab title adds " | FLOREX" only when the title does not name the brand
+  (`App\Support\Html\PageTitle`). Tests: `ProductPageVariantSkuTest` (4), `PageTitleTest` (2).
+- [x] Web profile photo: upload / replace / remove on /account/profile (`Web\AvatarController`,
+  same `UpdateAvatarRequest` and Customers Actions as the API, `throttle:avatar`); photo in the
+  header account menu. Test: `WebProfilePhotoTest` (4).
+- [x] Sign-out signs out only its own guard (customer `web`, admin `admin`): the session is shared,
+  so no `invalidate()`; the session id and CSRF token are renewed instead. Test:
+  `SignOutKeepsTheOtherGuardTest` (2).
+- [x] Explanatory sub-headings removed (coupon, slots, slot edit, PIN edit, product Photos card,
+  Cancel order card, Confirmation queue now shows only the count, every import card).
+- [x] Every admin `<form>` has `novalidate`. Test: `AdminFormsAreNotBrowserValidatedTest` (2).
+- [x] Header nav: only the link whose path is the page is active (`Content\Support\ActiveMenuItem`).
+  Test: `CategoriesMenuLinkTest` (3).
+- [x] Exports are named `florex-<list>-dd-mm-yyyy.<ext>`, e.g. `florex-products-18-12-2026.csv`.
+- [x] Slot labels: the seeder uses `SlotTimes::label` and is keyed on the times. Test: `SlotLabelsTest` (2).
+- [x] New (unsaved) photos in any multi-photo input get remove and move left / right
+  (`public/admin/js/new-photos.js`, fed by an event from `image-upload.js`). Test: `NewPhotoControlsTest` (2).
+
+Before going live (add to the list above):
+- [ ] The same `migrate` runs `2026_12_18_190000_point_categories_menu_links_at_categories`: menu
+  rows labelled "Categories" still on `/shop` move to `/categories`. One-way.
+- [ ] The same `migrate` runs `2026_12_18_190100_relabel_delivery_slots_from_their_times`: every
+  slot's label is rebuilt from its times ("9 AM - 12 PM"). One-way.
+- [ ] Deploy `public/admin/js/new-photos.js`, `public/admin/js/image-upload.js` and `public/build`.
+
+### Content > Settings as a sidebar sub-menu (18-12-2026) - not deployed
+- [x] Sidebar "Settings" opens a Cuba sub-menu (arrow, `sidebar-submenu`), one item per visible
+  group plus "Import and export"; the open group is highlighted. The row of group buttons is gone;
+  `/admin/content/settings` redirects to the first group. Import / export moved to
+  `/admin/content/settings/import-export` (`admin.content.settings.sheet`), linked from every group page.
+  Generic: a nav item may name a `children` class (`Admin\Contracts\NavChildren`); Settings uses
+  `Content\Support\SettingsNavChildren`.
+- [x] "Brand" is now **Company profile**: brand fields, then phone, email, WhatsApp and the business
+  address in the standard format (Address, Area/Locality, City/Village, Landmark, District, State,
+  PIN code). Two columns; brand name, phone, email, address, city, district, state and PIN are
+  required (red asterisk, per-field messages); phone / WhatsApp are checked as phone numbers.
+  Keys stay `contact.*` (footer, contact page, API and app read them unchanged). Removed:
+  `contact.map_embed` (nothing read it). Kept but hidden: `contact.delivery_area` (contact page) and
+  `contact.topics` (contact form, web + API + app).
+- [x] Hidden groups, one list in `SettingLabels::HIDDEN`: Cart, Checkout, Contact (the rest of it),
+  Delivery, Orders, Search engines, Shop page, Alerts and reminders. Their URLs match no route (404),
+  they are left out of the sidebar, the settings list / export, and the import refuses their keys;
+  their values and defaults still work. Remove a group from the list to bring it back.
+- [x] Tests: `SettingsMenuTest` (10); `MoneySettingsTest`, `SiteBuilderAdminTest`,
+  `DeliveryChargeInRupeesTest`, `ReadableTextTest` moved off the hidden groups.
+
+### Customer review form on the website + review state in the API (18-12-2026) - not deployed
+- [x] Product page "Write a review" (`#write-review`, inside `components/product/reviews`):
+  class component `Catalog\View\Components\ReviewForm` - guest sign-in link
+  (`GET /product/{slug}/review`, `auth`, returns to the form), radio-star rating (required,
+  keyboard-usable), optional review text, thank-you after submit, "You reviewed this product.
+  It is waiting for approval / published / was not published" instead of the form.
+- [x] `POST /product/{slug}/reviews` (`product.review.store`, `auth`, `throttle:review`, CSRF):
+  `Web\ReviewController` -> `SubmitReviewAction` (same Action as the API). `Web\StoreReviewRequest`
+  extends the API's `SubmitReviewRequest` (same rules and messages). Duplicate -> friendly notice.
+- [x] New `review` limiter (5 a minute per customer) on the web and API review writes.
+- [x] Account order details: a delivered order's items show "Write a review" (to
+  `product#write-review`) or "Reviewed" (`GetOwnReviewStatusesAction`).
+- [x] Copy is admin-editable: settings group `reviews` (Settings > Product reviews), seeded from
+  `Catalog\Support\ReviewCopy::DEFAULTS`, which is also the fallback when a row is missing.
+- [x] API: `GET /products/{slug}` adds `my_review_status` (null for guests; pending / approved /
+  rejected for the signed-in caller, never cached). Order items add `product_slug` and
+  `is_reviewed` (one reviews query per request via scoped `Orders\Support\ReviewedProducts`;
+  order details/cancel/place now eager-load `items.variant.product`).
+- Tests: `ReviewFormTest` (12), `OrderReviewLinkTest` (3), `Api\ReviewStateEndpointsTest` (5).
+
+Before going live: re-run `ContentSettingsSeeder` (adds the `reviews.*` rows; defaults show
+until then) and deploy `public/build`.

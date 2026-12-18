@@ -44,10 +44,9 @@ final class HomeSectionFields
                 'category_ids' => ['Categories', 'categories', 'Tick the categories to show; ticked ones show in the order listed. None ticked shows every menu category.'],
             ],
             HomeSectionType::ProductCarousel => [
-                'selection' => ['Products', 'carousel'],
+                // The shared catalog picker: mode, categories and products (HomeCarouselPicker).
+                'selection' => ['Products shown', 'catalog'],
                 'limit' => ['How many', 'int'],
-                'product_skus' => ['Product SKUs', 'text', 'Hand-picked only, comma separated.'],
-                'category_ids' => ['Categories', 'categories', 'Category selection only.'],
             ],
             HomeSectionType::CtaStrip => [
                 'text' => ['Text', 'textarea'],
@@ -66,7 +65,7 @@ final class HomeSectionFields
             HomeSectionType::FaqList => [
                 'intro_title' => ['Side card heading', 'text'],
                 'intro_text' => ['Side card text', 'textarea'],
-                'limit' => ['How many questions', 'int', 'Taken from the active FAQs, in FAQ order.'],
+                'limit' => ['How many on the homepage', 'int', 'The first active questions below, in this order. The FAQ page shows them all.'],
             ],
         };
     }
@@ -85,7 +84,7 @@ final class HomeSectionFields
                 'int' => ['nullable', 'integer', 'min:0', 'max:60'],
                 'seconds' => ['required', 'integer', 'min:'.self::MIN_SECONDS, 'max:'.self::MAX_SECONDS],
                 'categories' => ['nullable', 'array'],
-                'carousel' => ['required', 'in:featured,newest,offer,manual,category'],
+                'catalog' => ['required', 'in:featured,newest,offer,manual,category'],
                 'testimonials' => ['required', 'in:auto_by_rating,manual'],
                 'link' => ['nullable', 'string', 'max:255', new SafeLink],
                 'image' => ['nullable', new PublicImagePath],
@@ -97,20 +96,27 @@ final class HomeSectionFields
             if ($kind === 'categories') {
                 $rules["config.{$field}.*"] = ['integer', 'exists:categories,id'];
             }
+
+            if ($kind === 'catalog') {
+                $rules += [
+                    'config.category_ids' => ['nullable', 'array', 'required_if:config.selection,category'],
+                    'config.category_ids.*' => ['integer', 'exists:categories,id'],
+                    'config.product_ids' => ['nullable', 'array', 'required_if:config.selection,manual'],
+                    'config.product_ids.*' => ['integer', 'exists:products,id'],
+                ];
+            }
         }
 
         return $rules;
     }
 
     /**
-     * Submitted fields to stored config. `$productIds` are the SKUs already
-     * resolved by the request.
+     * Submitted fields to stored config.
      *
      * @param  array<string, mixed>  $input
-     * @param  array<int, int>  $productIds
      * @return array<string, mixed>
      */
-    public static function toConfig(HomeSectionType $type, array $input, array $productIds = []): array
+    public static function toConfig(HomeSectionType $type, array $input): array
     {
         $ints = fn (string $key): array => array_values(array_map('intval', (array) ($input[$key] ?? [])));
         $int = fn (string $key, int $default): int => isset($input[$key]) && $input[$key] !== '' ? (int) $input[$key] : $default;
@@ -122,7 +128,7 @@ final class HomeSectionFields
             HomeSectionType::ProductCarousel => [
                 'selection' => (string) $input['selection'],
                 'limit' => max(1, min(24, $int('limit', 8))),
-                'product_ids' => $productIds,
+                'product_ids' => array_values(array_unique($ints('product_ids'))),
                 CategorySelection::KEY => $ints('category_ids'),
             ],
             HomeSectionType::CtaStrip => [
@@ -146,16 +152,12 @@ final class HomeSectionFields
      * Stored config back to form values, for the edit screen.
      *
      * @param  array<string, mixed>  $config
-     * @param  array<int, string>  $skus
      * @return array<string, mixed>
      */
-    public static function toForm(HomeSectionType $type, array $config, array $skus = []): array
+    public static function toForm(HomeSectionType $type, array $config): array
     {
         $form = $config;
 
-        if ($type === HomeSectionType::ProductCarousel) {
-            $form['product_skus'] = implode(', ', $skus);
-        }
         if (in_array($type, [HomeSectionType::CategoryGrid, HomeSectionType::ProductCarousel], true)) {
             $form['category_ids'] = CategorySelection::fromConfig($config);
         }

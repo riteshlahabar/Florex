@@ -46,6 +46,13 @@ class CartManager extends Component
 
     public function updateQuantity(int $itemId, GetCartAction $getCart, UpdateCartItemAction $update): void
     {
+        // A typed 0 or negative number becomes 1, so the box never shows a
+        // quantity the line total is not priced for.
+        $typed = $this->quantities[$itemId] ?? null;
+        if (is_numeric($typed) && (int) $typed < 1) {
+            $this->quantities[$itemId] = 1;
+        }
+
         $this->validate(
             ["quantities.{$itemId}" => ['required', 'integer', 'min:1', 'max:99']],
             [
@@ -74,7 +81,8 @@ class CartManager extends Component
      */
     public function step(int $itemId, int $delta, GetCartAction $getCart, UpdateCartItemAction $update): void
     {
-        $this->quantities[$itemId] = (int) ($this->quantities[$itemId] ?? 0) + ($delta < 0 ? -1 : 1);
+        // The minus button stops at 1: zero is not a quantity, removing a line is REMOVE.
+        $this->quantities[$itemId] = max(1, min(99, (int) ($this->quantities[$itemId] ?? 1) + ($delta < 0 ? -1 : 1)));
         $this->updateQuantity($itemId, $getCart, $update);
     }
 

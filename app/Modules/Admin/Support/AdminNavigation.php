@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Admin\Support;
 
+use Florex\Admin\Contracts\NavChildren;
 use Florex\Admin\Data\NavItem;
 use Florex\Admin\Data\NavSection;
 use Florex\Admin\Models\AdminUser;
@@ -74,10 +75,30 @@ class AdminNavigation
                 isActive: $this->isActive($item['active'] ?? [$route]),
                 badge: isset($item['badge']) ? $this->badges->count((string) $item['badge']) : null,
                 icon: (string) ($item['icon'] ?? 'file'),
+                children: $this->childrenOf($item),
             );
         }
 
         return $items;
+    }
+
+    /**
+     * A sub-menu from the class the item names. Reached only after the
+     * parent's ability check, so a child is never shown to an admin the parent
+     * route would refuse.
+     *
+     * @param  array<string, mixed>  $item
+     * @return array<int, NavItem>
+     */
+    private function childrenOf(array $item): array
+    {
+        $class = $item['children'] ?? null;
+
+        if (! is_string($class) || ! is_subclass_of($class, NavChildren::class)) {
+            return [];
+        }
+
+        return app($class)->children();
     }
 
     /**

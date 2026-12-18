@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Content\Actions;
 
 use App\Support\Images\ImageStore;
+use Florex\Content\Data\SectionChildren;
 use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Models\HomeSection;
 use Florex\Content\Repositories\Admin\HomeSectionAdminRepository;
@@ -18,8 +19,9 @@ use Illuminate\Support\Facades\DB;
  * homepage and the app's home screen are both built from.
  *
  * A new section goes last unless an order is given (a sheet import). A banner
- * slider's slides are saved in the same transaction (SyncSectionBannersAction),
- * so a refused slide list leaves the section as it was.
+ * slider's slides (SyncSectionBannersAction) and the FAQ block's questions
+ * (SyncFaqsAction) are saved in the same transaction, so a refused list
+ * leaves everything as it was.
  */
 class SaveHomeSectionAction
 {
@@ -28,6 +30,7 @@ class SaveHomeSectionAction
         private readonly HomeSectionRepository $published,
         private readonly ImageStore $images,
         private readonly SyncSectionBannersAction $banners,
+        private readonly SyncFaqsAction $faqs,
     ) {}
 
     /**
@@ -38,20 +41,18 @@ class SaveHomeSectionAction
      * @param  array<string, mixed>  $attributes
      * @param  array<string, UploadedFile>  $imageUploads  keyed by config field
      * @param  array<string, bool>  $removeImages  keyed by config field
-     * @param  array<int, int>|null  $keepBannerIds  null leaves the slides as they are
-     * @param  array<int, UploadedFile>  $bannerUploads
      */
     public function handle(
         ?HomeSection $section,
         array $attributes,
         array $imageUploads = [],
         array $removeImages = [],
-        ?array $keepBannerIds = null,
-        array $bannerUploads = [],
+        ?SectionChildren $children = null,
     ): HomeSection {
         $replaced = [];
+        $children ??= new SectionChildren;
 
-        $saved = DB::transaction(function () use ($section, $attributes, $imageUploads, $removeImages, $keepBannerIds, $bannerUploads, &$replaced): HomeSection {
+        $saved = DB::transaction(function () use ($section, $attributes, $imageUploads, $removeImages, $children, &$replaced): HomeSection {
             if (isset($attributes['config'], $attributes['type'])) {
                 [$attributes['config'], $replaced] = $this->withImages($section, $attributes, $imageUploads, $removeImages);
             }
@@ -63,7 +64,11 @@ class SaveHomeSectionAction
             $saved = $this->sections->save($section, $attributes);
 
             if ($saved->type === HomeSectionType::HeroSlider) {
-                $this->banners->handle($saved, $keepBannerIds, $bannerUploads);
+                $this->banners->handle($saved, $children->keepBannerIds, $children->bannerUploads);
+            }
+
+            if ($saved->type === HomeSectionType::FaqList && $children->faqs !== null) {
+                $this->faqs->handle($children->faqs);
             }
 
             return $saved;

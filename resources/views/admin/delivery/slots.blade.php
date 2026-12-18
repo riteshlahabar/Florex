@@ -3,7 +3,7 @@
     <form method="POST" action="{{ route('admin.delivery.slots.store') }}" class="theme-form" novalidate>
         @csrf
         {{ $form->marker() }}
-        <x-admin.card title="Add a slot" sub="The label customers read, e.g. 9 AM - 12 PM, is made from the times.">
+        <x-admin.card title="Add a slot">
             @include('admin.delivery.partials.slot-fields', ['form' => $form, 'slot' => null])
 
             <div class="mt-4">

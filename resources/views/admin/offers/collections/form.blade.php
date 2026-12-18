@@ -2,7 +2,7 @@
 @php($heading = $editing ? 'Edit '.$offer->title : 'Add an offer')
 
 <x-admin.layout :title="$heading" :breadcrumbs="['Promotions' => null, 'Offers' => route('admin.offers.collections.index'), $heading => null]">
-    <form method="POST" action="{{ $editing ? route('admin.offers.collections.update', $offer) : route('admin.offers.collections.store') }}"
+    <form novalidate method="POST" action="{{ $editing ? route('admin.offers.collections.update', $offer) : route('admin.offers.collections.store') }}"
           class="theme-form" enctype="multipart/form-data">
         @csrf
         @if ($editing) @method('PATCH') @endif

@@ -74,7 +74,9 @@ class ResolveHomeSectionsAction
             HomeSectionType::CategoryGrid => $this->gridCategories($config),
             HomeSectionType::ProductCarousel => $this->carouselProducts($config),
             HomeSectionType::Testimonials => $this->testimonials($config),
-            HomeSectionType::FaqList => $this->faqs->groupedActive()->flatten(1)->take($this->limit($config, 5))->values(),
+            // The FAQ list in the order set on the section form; the FAQ page groups them.
+            HomeSectionType::FaqList => $this->faqs->groupedActive()->flatten(1)
+                ->sortBy([['sort_order', 'asc'], ['id', 'asc']])->take($this->limit($config, 5))->values(),
             default => new Collection,
         };
     }

@@ -1,7 +1,8 @@
 /*
- | Product page: when a variant is chosen, show that variant's price in the
- | headline. Every price is rendered by the server into a <template>; this only
- | swaps markup, so no price or discount is worked out in the browser.
+ | Product page: when a variant is chosen, show that variant's price and SKU.
+ | Every price and SKU is rendered by the server into a <template>; this only
+ | swaps markup, so no price or discount is worked out in the browser. The PIN
+ | check form carries the ticked option, so its reload opens on the same one.
  */
 export function registerVariantPrice() {
     const headline = document.querySelector('[data-variant-price]');
@@ -11,11 +12,25 @@ export function registerVariantPrice() {
         return;
     }
 
-    const show = (variantId) => {
-        const template = document.querySelector(`template[data-price-for="${CSS.escape(variantId)}"]`);
+    const sku = document.querySelector('[data-variant-sku]');
+    const keep = document.querySelector('[data-variant-keep]');
 
-        if (template) {
-            headline.replaceChildren(template.content.cloneNode(true));
+    const swap = (target, selector) => {
+        const template = document.querySelector(selector);
+
+        if (target && template) {
+            target.replaceChildren(template.content.cloneNode(true));
+        }
+    };
+
+    const show = (variantId) => {
+        const id = CSS.escape(variantId);
+
+        swap(headline, `template[data-price-for="${id}"]`);
+        swap(sku, `template[data-sku-for="${id}"]`);
+
+        if (keep) {
+            keep.value = variantId;
         }
     };
 

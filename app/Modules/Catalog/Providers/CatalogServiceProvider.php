@@ -11,6 +11,7 @@ use Florex\Catalog\Http\Livewire\Admin\ProductsTable;
 use Florex\Catalog\Http\Livewire\Admin\ReviewsTable;
 use Florex\Catalog\Http\Livewire\Storefront\ShopFilters;
 use Florex\Catalog\View\Components\DisplayPrice;
+use Florex\Catalog\View\Components\ReviewForm;
 use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
 
@@ -38,5 +39,6 @@ class CatalogServiceProvider extends ModuleServiceProvider
         // Class-based so the price Action is constructor-injected, not
         // resolved with app() inside the view.
         Blade::component('product.display-price', DisplayPrice::class);
+        Blade::component('product.review-form', ReviewForm::class);
     }
 }

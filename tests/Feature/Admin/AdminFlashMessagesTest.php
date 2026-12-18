@@ -72,7 +72,6 @@ class AdminFlashMessagesTest extends AdminTestCase
         $this->actingAs($this->admin(), 'admin')
             ->get('/admin/orders/confirmation-queue')
             ->assertOk()
-            ->assertSee('cash on delivery orders are not paid yet')
             ->assertSee('Reject order')
             ->assertDontSee('Reject and refund');
 

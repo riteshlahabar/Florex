@@ -80,3 +80,29 @@
 .offer-products{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.offer-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .category-card-image{width:100%;height:210px;object-fit:cover;border-radius:9px}
+
+/* Product page "Write a review" form: five radio stars, filled up to the choice. */
+.review-write{margin-top:26px;padding-top:22px;border-top:1px solid var(--line);max-width:640px}
+.review-write-title{font:500 var(--fs-h3) Georgia,serif;color:#4a263b;margin:0 0 14px}
+.review-form{display:grid;gap:16px}
+.review-form .btn-primary{justify-self:start}
+.star-input{border:0;margin:0;padding:0;min-width:0}
+.star-input legend{padding:0;margin-bottom:6px;font-weight:600;color:#4b3040}
+.star-input-stars{display:inline-flex;gap:4px}
+.star-input-stars label{font-size:30px;line-height:1;color:#e3d6dc;cursor:pointer;padding:2px}
+.star-input-stars:has(input:checked) label{color:#c99535}
+.star-input-stars input:checked+label~label{color:#e3d6dc}
+.star-input-stars.star-input-stars:hover label{color:#c99535}
+.star-input-stars.star-input-stars label:hover~label{color:#e3d6dc}
+.star-input-stars input:focus-visible+label{outline:2px solid var(--wine);outline-offset:2px;border-radius:4px}
+.star-input[data-invalid="true"] .star-input-stars label{color:#f0b9c9}
+.order-review-link,.order-review-done{display:inline-block;margin-top:6px;font-size:var(--fs-sm);font-weight:700}
+.order-review-link{color:var(--wine);text-decoration:underline}
+.order-review-done{color:#3d7a4f}
+
+/* Header account menu and the profile page's photo panel. */
+.head-avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;margin-right:6px;vertical-align:middle}
+.profile-photo-head{margin-top:26px}
+.profile-photo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px}
+.profile-photo .profile-photo-preview{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:#fbf2f6;color:var(--pink);font-size:28px;flex:none}
+.profile-photo-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}

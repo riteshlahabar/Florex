@@ -152,6 +152,17 @@ one default variant, and syncs colours and related products in one transaction.
 ### `ReorderGalleryAction`
 Persists `sort_order` for `product_images`.
 
+### `GetOwnReviewStatusesAction` / `ListReviewedProductIdsAction`
+`GetOwnReviewStatusesAction::handle(int $userId, array $productIds): array<int, ReviewStatus>` -
+the customer's own reviews of those products, any status (product page form state, order
+details links, API `my_review_status`). `ListReviewedProductIdsAction::handle(int $userId)` -
+every product the customer reviewed (API order items' `is_reviewed`, read once a request by
+`Orders\Support\ReviewedProducts`). Both read through `ReviewRepository` and only ever for
+the author.
+
+The website's review form (`Web\ReviewController`) and the API both call
+`SubmitReviewAction`.
+
 ### `ModerateReviewAction`
 Approve or reject. On approval, recalculates `rating_avg` and `rating_count` on the
 product. On rejection, records the moderator.
@@ -253,6 +264,6 @@ How many reviews wait for moderation; read by the admin dashboard and sidebar ba
 
 ## Picker Actions (`SearchPickerCategoriesAction`, `FindPickerCategoriesAction`, `SearchPickerProductsAction`, `FindPickerProductsAction`)
 
-The offer form's category / product picker (Offers module) reads Catalog only through
+The shared `CatalogPicker` Livewire component (offer form, homepage product carousel) reads Catalog only through
 these four. Search returns at most the limit given; find returns the rows for the ids
 given, in that order, dropping unknown ids. Active and inactive rows alike.

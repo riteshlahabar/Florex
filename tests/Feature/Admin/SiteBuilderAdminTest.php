@@ -27,37 +27,37 @@ class SiteBuilderAdminTest extends AdminTestCase
 {
     public function test_a_super_admin_saves_a_settings_group_and_the_shop_reads_it(): void
     {
-        Setting::query()->create(['key' => 'brand.name', 'value' => 'FLOREX', 'group' => 'brand', 'type' => SettingType::String]);
-        Setting::query()->create(['key' => 'topstrip.enabled', 'value' => '1', 'group' => 'brand', 'type' => SettingType::Boolean]);
+        Setting::query()->create(['key' => 'topstrip.text', 'value' => 'Hello', 'group' => 'topstrip', 'type' => SettingType::String]);
+        Setting::query()->create(['key' => 'topstrip.enabled', 'value' => '1', 'group' => 'topstrip', 'type' => SettingType::Boolean]);
         app(SettingsRepository::class)->all();
 
         $this->actingAs($this->admin(AdminRole::SuperAdmin), 'admin')
-            ->patch(route('admin.content.settings.update', 'brand'), [
-                'settings' => ['brand__name' => 'FLOREX Nashik', 'topstrip__enabled' => '0'],
+            ->patch(route('admin.content.settings.update', 'topstrip'), [
+                'settings' => ['topstrip__text' => 'FLOREX Nashik', 'topstrip__enabled' => '0'],
             ])->assertSessionHasNoErrors();
 
-        $this->assertSame('FLOREX Nashik', app(SettingsRepository::class)->get('brand.name'));
+        $this->assertSame('FLOREX Nashik', app(SettingsRepository::class)->get('topstrip.text'));
         $this->assertFalse(app(SettingsRepository::class)->boolean('topstrip.enabled', true));
     }
 
     public function test_a_setting_is_validated_by_its_type_and_other_groups_are_untouched(): void
     {
         $this->setSettings([]);
-        Setting::query()->updateOrCreate(['key' => 'delivery.min_lead_days'], ['value' => '1', 'group' => 'delivery', 'type' => SettingType::Integer]);
+        Setting::query()->updateOrCreate(['key' => 'catalog.low_stock_threshold'], ['value' => '1', 'group' => 'catalog', 'type' => SettingType::Integer]);
         Setting::query()->create(['key' => 'brand.name', 'value' => 'FLOREX', 'group' => 'brand', 'type' => SettingType::String]);
 
         $admin = $this->admin(AdminRole::SuperAdmin);
 
         $this->actingAs($admin, 'admin')
-            ->patch(route('admin.content.settings.update', 'delivery'), ['settings' => ['delivery__min_lead_days' => 'soon']])
-            ->assertSessionHasErrors('settings.delivery__min_lead_days');
+            ->patch(route('admin.content.settings.update', 'catalog'), ['settings' => ['catalog__low_stock_threshold' => 'soon']])
+            ->assertSessionHasErrors('settings.catalog__low_stock_threshold');
 
         // A key from another group posted to this group's form is ignored.
         $this->actingAs($admin, 'admin')
-            ->patch(route('admin.content.settings.update', 'delivery'), ['settings' => ['delivery__min_lead_days' => '2', 'brand__name' => 'Hacked']]);
+            ->patch(route('admin.content.settings.update', 'catalog'), ['settings' => ['catalog__low_stock_threshold' => '2', 'brand__name' => 'Hacked']]);
 
         $this->assertSame('FLOREX', Setting::query()->where('key', 'brand.name')->value('value'));
-        $this->assertSame('2', Setting::query()->where('key', 'delivery.min_lead_days')->value('value'));
+        $this->assertSame('2', Setting::query()->where('key', 'catalog.low_stock_threshold')->value('value'));
     }
 
     public function test_settings_are_closed_to_a_manager(): void
@@ -74,7 +74,7 @@ class SiteBuilderAdminTest extends AdminTestCase
         $this->actingAs($this->admin(AdminRole::ContentEditor), 'admin')
             ->post(route('admin.content.home.store'), [
                 'type' => 'product_carousel', 'title' => 'Staff picks', 'is_active' => '1',
-                'config' => ['selection' => 'manual', 'limit' => '40', 'product_skus' => 'flo-rose-001'],
+                'config' => ['selection' => 'manual', 'limit' => '40', 'product_ids' => [(string) $rose->id]],
             ])->assertSessionHasNoErrors();
 
         $section = app(HomeSectionRepository::class)->activeOrdered()->firstOrFail();
@@ -169,7 +169,7 @@ class SiteBuilderAdminTest extends AdminTestCase
             route('admin.content.home.index'), route('admin.content.home.create'),
             route('admin.content.home.create', ['type' => 'hero_slider']), route('admin.content.home.edit', $section),
             route('admin.content.menus.index'), route('admin.content.menus.create'), route('admin.content.menus.edit', $item),
-            route('admin.content.settings.index'), route('admin.content.settings.edit', 'brand'),
+            route('admin.content.settings.sheet'), route('admin.content.settings.edit', 'brand'),
         ] as $url) {
             $this->actingAs($admin, 'admin')->get($url)->assertOk();
         }

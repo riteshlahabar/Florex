@@ -8,7 +8,7 @@
 --}}
 @props(['action', 'id', 'active', 'name'])
 
-<form method="POST" action="{{ $action }}">
+<form novalidate method="POST" action="{{ $action }}">
     @csrf
     <div class="form-check form-switch row-toggle">
         <input class="form-check-input" id="{{ $id }}" type="checkbox" role="switch" autocomplete="off"

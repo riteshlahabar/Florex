@@ -120,9 +120,11 @@
 // List row actions ----------------------------------------------------------
 // One line of 32px controls. Cuba's `.table-hover tbody tr td svg` (30px wide,
 // padded, with a right margin) is what made these icons big and off-centre.
+// Centred under the shared "Action" header (Column::actions()).
 .row-actions {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     white-space: nowrap;
 

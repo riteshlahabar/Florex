@@ -21,9 +21,24 @@ final class SettingsController extends Controller
 {
     public function __construct(private readonly SettingsAdminRepository $settings) {}
 
-    public function index(): View
+    /**
+     * The sidebar lists the groups, so the settings link opens the first one.
+     */
+    public function index(): RedirectResponse
     {
-        return view('admin.content.settings.index', ['groups' => $this->settings->groups()]);
+        $first = array_key_first($this->settings->groups());
+
+        return $first === null
+            ? redirect()->route('admin.content.settings.sheet')
+            : redirect()->route('admin.content.settings.edit', $first);
+    }
+
+    /**
+     * Every setting the admin can reach, as a list to export and import.
+     */
+    public function sheet(): View
+    {
+        return view('admin.content.settings.index');
     }
 
     public function edit(string $group): View

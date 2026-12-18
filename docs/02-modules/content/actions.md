@@ -87,8 +87,7 @@ while the section list itself is cached. The banner schedule was removed 18-12-2
 
 ## Write side - each invalidates its own cache key
 
-`UpdateSettingsAction`, `CreatePageAction`, `UpdatePageAction`, `CreateFaqAction`,
-`UpdateFaqAction`, `ReorderFaqsAction`,
+`UpdateSettingsAction`, `CreatePageAction`, `UpdatePageAction`, `SyncFaqsAction`,
 `CreateHomeSectionAction`, `UpdateHomeSectionAction`, `ReorderHomeSectionsAction`,
 `CreateMenuItemAction`, `UpdateMenuItemAction`, `ReorderMenuItemsAction`.
 
@@ -106,6 +105,13 @@ unrelated keys and cause a thundering herd.
 - `DeleteHomeSectionAction` - deletes the section and its banners, then each banner and config
   image file that no other record uses. No guard: nothing references a section.
 - `MoveHomeSectionAction` - the list's up / down arrows; renumbers every section 0..n.
+- `SyncFaqsAction` - the FAQ block form's question list: adds / edits each row (an id is used
+  only if it is an existing FAQ), sets `sort_order` to the order shown, deletes FAQs left out
+  (at most 100), clears the FAQ cache. The `faqs` table stays the one source: the FAQ page and
+  `GET /content/faqs` group it by category, the homepage block shows the first N active in
+  form order. No migration was needed. Section children travel as `Data\SectionChildren`.
+- Product carousel: `HomeSectionRequest` validates `config.product_ids` (required for
+  hand-picked, ids must exist) and `config.category_ids` (required for "from categories").
 - `Support\CategoryChoices` - the category checkboxes: ticked ones first in saved order (all
   menu categories for a grid that chose none), then the rest; old input wins after a refused save.
 

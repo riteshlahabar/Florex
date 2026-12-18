@@ -20,7 +20,14 @@ final readonly class NavItem
         public bool $isActive,
         public ?int $badge = null,
         public string $icon = 'file',
+        /** @var array<int, NavItem> a sub-menu; the item itself is then only its toggle */
+        public array $children = [],
     ) {}
+
+    public function hasChildren(): bool
+    {
+        return $this->children !== [];
+    }
 
     /**
      * A badge is shown only when there is something to act on. Zero waiting

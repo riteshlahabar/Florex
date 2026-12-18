@@ -163,7 +163,7 @@ class DataTableTest extends AdminTestCase
             Livewire::actingAs($this->admin(AdminRole::Manager))
                 ->test(ColoursTable::class)
                 ->call('export', $format)
-                ->assertFileDownloaded();
+                ->assertFileDownloaded('florex-colours-'.now()->format('d-m-Y').'.'.$format);
         }
     }
 

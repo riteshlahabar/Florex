@@ -1,10 +1,10 @@
 @php($heading = 'Edit PIN code '.$pincode->pincode)
 <x-admin.layout :title="$heading" :breadcrumbs="['Delivery' => null, 'PIN codes' => route('admin.delivery.pincodes'), $heading => null]">
-    <form method="POST" action="{{ route('admin.delivery.pincodes.update', $pincode) }}" class="theme-form">
+    <form novalidate method="POST" action="{{ route('admin.delivery.pincodes.update', $pincode) }}" class="theme-form">
         @csrf
         @method('PATCH')
 
-        <x-admin.card :title="$heading" sub="The PIN code can be changed only while no order or saved address uses it.">
+        <x-admin.card :title="$heading">
             <div class="row g-3">
                 <x-admin.field name="pincode" label="PIN code" :required="true">
                     <input id="pincode" class="form-control" name="pincode" value="{{ old('pincode', $pincode->pincode) }}" inputmode="numeric" required maxlength="6"
