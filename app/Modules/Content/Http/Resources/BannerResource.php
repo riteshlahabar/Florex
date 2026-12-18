@@ -9,8 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A hero slide. Liveness against starts_at/ends_at is decided in the
- * repository, so anything reaching this Resource is already live.
+ * A slide of a banner slider section. The field names are the ones the app
+ * already reads; title, subtitle and button are null on uploaded slides
+ * (HomeSectionResource fills title and subtitle from the section).
  *
  * @mixin Banner
  */
@@ -26,8 +27,7 @@ final class BannerResource extends JsonResource
             'title' => $this->title,
             'subtitle' => $this->subtitle,
             'image' => $this->image === null ? null : asset($this->image),
-            // Added: the phone image, or the desktop one when none was uploaded.
-            // `image` is unchanged, so an app built before this keeps working.
+            // The phone image, or the desktop one when none was uploaded.
             'mobile_image' => ($this->mobile_image ?? $this->image) === null ? null : asset($this->mobile_image ?? $this->image),
             'cta_text' => $this->cta_text,
             'cta_link' => $this->cta_link,

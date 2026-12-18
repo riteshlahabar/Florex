@@ -4,62 +4,55 @@ declare(strict_types=1);
 
 namespace Florex\Content\Repositories\Admin;
 
-use App\Support\Admin\SimpleTableSource;
 use Florex\Content\Models\Banner;
-use Illuminate\Support\Facades\DB;
+use Florex\Content\Models\HomeSection;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
- * @extends SimpleTableSource<Banner>
+ * Writes to a banner slider section's own slides. Every query is scoped to
+ * the section, so an id from another section is never moved or deleted.
  */
-class BannerAdminRepository extends SimpleTableSource
+class BannerAdminRepository
 {
-    public function findByTitle(string $title): ?Banner
+    /**
+     * @return Collection<int, Banner>
+     */
+    public function forSection(HomeSection $section): Collection
     {
-        return Banner::query()->where('title', $title)->first();
+        return Banner::query()->where('home_section_id', $section->id)->orderBy('sort_order')->orderBy('id')->get();
     }
 
-    /**
-     * @param  array<string, mixed>  $attributes
-     */
-    /**
-     * Homepage sections that list this banner by id - each one would quietly
-     * lose a slide if the banner were deleted.
-     */
-    public function sectionsUsing(Banner $banner): int
+    public function add(HomeSection $section, string $path, int $order): Banner
     {
-        $uses = 0;
+        return Banner::query()->create(['home_section_id' => $section->id, 'image' => $path, 'sort_order' => $order]);
+    }
 
-        foreach (DB::table('home_sections')->whereNotNull('config')->pluck('config') as $json) {
-            $ids = (array) (json_decode((string) $json, true)['banner_ids'] ?? []);
-            $uses += in_array((int) $banner->id, array_map('intval', $ids), true) ? 1 : 0;
+    public function setOrder(Banner $banner, int $order): void
+    {
+        if ($banner->sort_order !== $order) {
+            $banner->forceFill(['sort_order' => $order])->save();
         }
-
-        return $uses;
-    }
-
-    public function save(?Banner $banner, array $attributes): Banner
-    {
-        $banner ??= new Banner;
-        $banner->fill($attributes)->save();
-
-        return $banner->refresh();
     }
 
     /**
-     * @return array<int, string> id => title, for the hero slider picker
+     * @param  array<int, int>  $ids
      */
-    public function options(): array
+    public function delete(HomeSection $section, array $ids): void
     {
-        return Banner::query()->orderBy('sort_order')->orderBy('id')->pluck('title', 'id')->all();
+        if ($ids !== []) {
+            Banner::query()->where('home_section_id', $section->id)->whereIn('id', $ids)->delete();
+        }
     }
 
-    protected function model(): string
+    /**
+     * Every image path the section's slides use, for clean-up after a delete.
+     *
+     * @return array<int, string>
+     */
+    public function imagePaths(HomeSection $section): array
     {
-        return Banner::class;
-    }
-
-    protected function searchColumns(): array
-    {
-        return ['title', 'subtitle'];
+        return $this->forSection($section)
+            ->flatMap(fn (Banner $banner): array => [$banner->image, $banner->mobile_image])
+            ->filter()->unique()->values()->all();
     }
 }

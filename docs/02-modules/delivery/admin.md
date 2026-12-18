@@ -16,14 +16,55 @@ Bulk: activate, deactivate.
 spreadsheet rather than typing it in. Import validates each row and reports per-row
 errors.
 
+### As built - row actions (18-12-2026)
+
+- Add form: PIN code, area name, delivery charge. No active switch - a new PIN code is
+  active (`SavePincodeAction` sets `is_active = true` when creating; `PincodeRequest` no
+  longer accepts `is_active`). The importer's Status column still sets it.
+- Columns: PIN (links to edit), area, delivery charge, Status (the `x-admin.row-toggle`
+  Active / Inactive switch), actions (`x-admin.row-edit`, `x-admin.row-delete`), as on
+  Coupons and Offers. Filter: Active / Inactive.
+- Edit page `GET /admin/delivery/pincodes/{id}/edit` -> `PATCH` (two columns, red asterisks,
+  per-field messages). Changing the PIN itself is refused with a field message while any
+  order or saved address uses the old PIN; area and charge can always be edited.
+- `DELETE /admin/delivery/pincodes/{id}` -> `DeletePincodeAction`: refused with "This PIN
+  code is in use on orders or saved addresses - switch it off instead." when
+  `PincodeAdminRepository::isInUse()` finds the PIN on `orders.pincode` or
+  `addresses.pincode` (both store the PIN by value); otherwise deleted and the cached
+  active list cleared.
+- All routes `whereNumber('pincode')` under `admin.can:delivery.manage`.
+
 ## Delivery slots
 
-List: label, window, capacity, order, active, plus bookings today.
+### As built - dates, row actions (18-12-2026)
 
-Form: label, start time, end time, capacity, order, active.
+- Add form (`slots.blade.php`) and edit page (`GET /admin/delivery/slots/{id}/edit` ->
+  `PATCH`, `slot-edit.blade.php`) share `partials/slot-fields.blade.php`, two columns:
+  - **Dates**: From / To, each a dd-mm-yyyy text field with a calendar button
+    (`x-admin.date-input`: the browser's own date picker writes the day back as
+    dd-mm-yyyy; no package). Both optional - empty means every day. To must be on or
+    after From; From cannot be in the past when adding.
+  - **Time**: From / To (`start_time` / `end_time`, To after From) and **Capacity**
+    (red asterisks, per-field messages, scroll to the first error).
+- No Label, Order shown or active switch on the form. `SaveSlotAction` writes the label
+  from the times ("9 AM - 12 PM", "9:30 AM - 1 PM" - `Support\SlotTimes`) and
+  `sort_order` as the start time in minutes, so slots list by start time. A new slot is
+  active.
+- Columns: Label (links to edit), Dates ("Every day" when none), Time, Capacity, Status
+  (the `x-admin.row-toggle` Active / Inactive switch), actions (`x-admin.row-edit`,
+  `x-admin.row-delete`), as on Coupons and Offers. The old inline capacity form and
+  Close / Reopen button are gone. Filter: Active / Inactive.
+- `DELETE /admin/delivery/slots/{id}` -> `DeleteSlotAction`: refused with "This slot is
+  used by orders - switch it off instead." when any order names the slot; otherwise
+  deleted (its booking counters cascade) and the cached slot list cleared.
+- Import / export headings: `Label, Available from, Available until, Starts, Ends,
+  Capacity, Status`. Dates dd-mm-yyyy and optional; Label is exported for reading and
+  ignored on import. Rows match on start, end, from and until, so the same times on two
+  ranges are two slots.
+- All routes `whereNumber('slot')` under `admin.can:delivery.manage`.
 
-Reducing capacity below the current booked count is allowed but warns. Existing orders are
-never invalidated.
+Reducing capacity below the current booked count is allowed. Existing orders are never
+invalidated.
 
 ## Delivery calendar
 
@@ -54,12 +95,11 @@ Changing `min_lead_days` affects only new orders. Existing bookings are untouche
 ## As built - lists (05-12-2026)
 
 PIN codes and slots are Livewire tables (`PincodesTable`, `SlotsTable`) with search,
-sorting, a status filter, export and import. Each row keeps its inline edit form.
+sorting, a status filter, export and import. Both use row actions (see above).
 
 - PIN import matches on the PIN; headings `PIN code, Area, Delivery charge (INR), Status`.
   An empty charge means "use the default from settings", as on the form.
-- Slot import matches on the label; headings `Label, Starts, Ends, Capacity, Order, Status`,
-  times as HH:MM.
+- Slot import: see Delivery slots above.
 - Both validate every row first and save nothing if any row fails.
 
 ## As built - calendar and blackouts (05-12-2026)

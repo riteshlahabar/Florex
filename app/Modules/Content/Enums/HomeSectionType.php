@@ -15,7 +15,6 @@ enum HomeSectionType: string
     case ProductCarousel = 'product_carousel';
     case CtaStrip = 'cta_strip';
     case Testimonials = 'testimonials';
-    case UspBadges = 'usp_badges';
     case RichText = 'rich_text';
     case FaqList = 'faq_list';
 
@@ -35,7 +34,6 @@ enum HomeSectionType: string
             self::ProductCarousel => 'Product carousel',
             self::CtaStrip => 'Call-to-action strip',
             self::Testimonials => 'Customer reviews',
-            self::UspBadges => 'Why-us badges',
             self::RichText => 'Text block',
             self::FaqList => 'FAQ block',
         };
@@ -45,7 +43,7 @@ enum HomeSectionType: string
     {
         return match ($this) {
             self::HeroSlider, self::CategoryGrid, self::ProductCarousel, self::Testimonials, self::FaqList => true,
-            self::CtaStrip, self::UspBadges, self::RichText => false,
+            self::CtaStrip, self::RichText => false,
         };
     }
 }

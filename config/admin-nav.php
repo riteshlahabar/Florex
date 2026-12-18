@@ -197,13 +197,6 @@ return [
                 'active' => ['admin.content.home.*'],
             ],
             [
-                'label' => 'Menus',
-                'icon' => 'sitemap',
-                'route' => 'admin.content.menus.index',
-                'ability' => AdminAbility::ManageContent->value,
-                'active' => ['admin.content.menus.*'],
-            ],
-            [
                 'label' => 'Pages',
                 'icon' => 'file',
                 'route' => 'admin.content.pages.index',
@@ -216,13 +209,6 @@ return [
                 'route' => 'admin.content.faqs.index',
                 'ability' => AdminAbility::ManageContent->value,
                 'active' => ['admin.content.faqs.*'],
-            ],
-            [
-                'label' => 'Banners',
-                'icon' => 'gallery',
-                'route' => 'admin.content.banners.index',
-                'ability' => AdminAbility::ManageContent->value,
-                'active' => ['admin.content.banners.*'],
             ],
             [
                 'label' => 'Settings',

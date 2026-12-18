@@ -6,14 +6,18 @@ namespace Florex\Delivery\Imports;
 
 use App\Support\Admin\Import\Flag;
 use App\Support\Admin\Import\RowImporter;
+use App\Support\Dates;
+use App\Support\Rules\IstDate;
 use Florex\Delivery\Actions\SaveSlotAction;
 use Florex\Delivery\Http\Livewire\Admin\SlotsTable;
 use Florex\Delivery\Repositories\Admin\SlotAdminRepository;
+use Florex\Delivery\Rules\OnOrAfterDate;
 use Illuminate\Support\Str;
 
 /**
- * Delivery slots from a sheet, matched on the label customers read.
- * Times are HH:MM in 24-hour form.
+ * Delivery slots from a sheet, matched on their times and date range. Times
+ * are HH:MM in 24-hour form; dates dd-mm-yyyy, both optional (empty = every
+ * day). The Label column is ignored: it is always made from the times.
  */
 final class SlotImporter implements RowImporter
 {
@@ -32,11 +36,12 @@ final class SlotImporter implements RowImporter
     public function rules(): array
     {
         return [
-            'label' => ['required', 'string', 'min:2', 'max:60', 'distinct'],
+            'available_from' => ['nullable', 'string', new IstDate],
+            'available_until' => ['nullable', 'string', new IstDate,
+                new OnOrAfterDate('available_from', 'Available until must be on or after Available from.')],
             'starts' => ['required', self::TIME],
             'ends' => ['required', self::TIME, 'after:starts'],
             'capacity' => ['required', 'integer', 'min:0', 'max:1000'],
-            'order' => ['nullable', 'integer', 'min:0', 'max:255'],
             'status' => Flag::rule(),
         ];
     }
@@ -44,10 +49,9 @@ final class SlotImporter implements RowImporter
     public function messages(): array
     {
         return [
-            'label.required' => 'Every row needs a label - customers read it at checkout.',
-            'label.distinct' => 'This label appears twice in the file.',
             'starts.required' => 'Every row needs a start time.',
             'starts.regex' => 'Write the start time as HH:MM, e.g. 09:00.',
+            'ends.required' => 'Every row needs an end time.',
             'ends.regex' => 'Write the end time as HH:MM, e.g. 12:00.',
             'ends.after' => 'The slot must end after it starts.',
             'capacity.required' => 'Every row needs a capacity. Use 0 to stop new bookings.',
@@ -57,23 +61,30 @@ final class SlotImporter implements RowImporter
 
     public function save(array $row): void
     {
-        $label = trim((string) $row['label']);
+        $start = Str::substr((string) $row['starts'], 0, 5);
+        $end = Str::substr((string) $row['ends'], 0, 5);
+        $from = $this->isoDate($row['available_from'] ?? null);
+        $until = $this->isoDate($row['available_until'] ?? null);
 
         $attributes = [
-            'label' => $label,
-            'start_time' => Str::substr((string) $row['starts'], 0, 5),
-            'end_time' => Str::substr((string) $row['ends'], 0, 5),
+            'start_time' => $start,
+            'end_time' => $end,
+            'available_from' => $from,
+            'available_until' => $until,
             'capacity' => (int) $row['capacity'],
         ];
-
-        if (($row['order'] ?? null) !== null) {
-            $attributes['sort_order'] = (int) $row['order'];
-        }
 
         if (($row['status'] ?? null) !== null) {
             $attributes['is_active'] = Flag::parse($row['status']);
         }
 
-        $this->save->handle($this->slots->findByLabel($label), $attributes);
+        $this->save->handle($this->slots->findMatching($start.':00', $end.':00', $from, $until), $attributes);
+    }
+
+    private function isoDate(mixed $value): ?string
+    {
+        $value = trim((string) $value);
+
+        return $value === '' ? null : Dates::parseDate($value)->format('Y-m-d');
     }
 }

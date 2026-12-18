@@ -11,8 +11,8 @@ use Florex\Delivery\Models\ServicePincode;
 use Florex\Delivery\Repositories\Admin\PincodeAdminRepository;
 
 /**
- * Serviceable PIN codes - business rule 2's whole footprint. Each row keeps
- * its inline area / charge form.
+ * Serviceable PIN codes - business rule 2's whole footprint. Each row has the
+ * standard Active / Inactive toggle, edit icon and guarded delete icon.
  */
 class PincodesTable extends DataTable
 {
@@ -22,7 +22,8 @@ class PincodesTable extends DataTable
     {
         return [
             Column::make('pincode', 'PIN')->sortable(),
-            Column::make('area_name', 'Area and charge')->sortable(),
+            Column::make('area_name', 'Area')->sortable(),
+            Column::make('charge', 'Delivery charge (INR)')->sortable('delivery_charge_paise')->numeric(),
             Column::make('status', 'Status'),
             Column::actions(),
         ];
@@ -41,7 +42,7 @@ class PincodesTable extends DataTable
     protected function filterOptions(): array
     {
         return [
-            'status' => ['label' => 'Status', 'options' => ['active' => 'Delivering', 'inactive' => 'Not delivering']],
+            'status' => ['label' => 'Status', 'options' => ['active' => 'Active', 'inactive' => 'Inactive']],
         ];
     }
 

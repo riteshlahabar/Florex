@@ -85,25 +85,6 @@ class PaymentWording
         return $text === null ? null : self::STANDARD[trim($text)][$this->offered()] ?? $text;
     }
 
-    /**
-     * The badges of a homepage section, worded the same way.
-     *
-     * @param  array<string, mixed>  $config
-     * @return array<string, mixed>
-     */
-    public function resolveBadges(array $config): array
-    {
-        foreach ((array) ($config['badges'] ?? []) as $index => $badge) {
-            foreach (['label', 'text'] as $part) {
-                if (is_string($badge[$part] ?? null)) {
-                    $config['badges'][$index][$part] = $this->resolve($badge[$part]);
-                }
-            }
-        }
-
-        return $config;
-    }
-
     private function offered(): string
     {
         $online = RazorpayConfig::isConfigured();

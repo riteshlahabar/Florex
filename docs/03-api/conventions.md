@@ -103,7 +103,7 @@ reused once shipped; a new failure gets a new code. Switch on these, never on `m
 | `CUSTOMER_DISABLED` | 422 | An admin has disabled this customer |
 | `PIN_NOT_SERVICEABLE` | 422 | Rule 2 — the PIN is not an admin-configured one |
 | `DATE_NOT_ELIGIBLE` | 422 | Rule 1 — outside the lead time / advance window, or blacked out |
-| `SLOT_UNAVAILABLE` | 422 | Rule 4 — the slot is full or inactive |
+| `SLOT_UNAVAILABLE` | 422 | Rule 4 — the slot is full, inactive, or not running on that date (outside its date range) |
 | `CART_EMPTY` | 422 | Nothing to place |
 | `VARIANT_UNAVAILABLE` | 422 | A line's variant went inactive or out of stock |
 | `COUPON_INVALID` | 422 | Not found, not started, expired, or a limit was reached |

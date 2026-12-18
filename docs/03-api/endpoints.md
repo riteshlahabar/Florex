@@ -27,6 +27,11 @@ Prefix `/api/v1`. `P` public, `A` requires a Sanctum token, `G` works either way
 | P | `GET` | `/content/faqs` |
 | P | `POST` | `/content/contact` |
 
+`/content/home` (and the sections in `/content/bootstrap`): a `hero_slider` section's
+`items` are its banners in order (`image` absolute URL, `title` / `subtitle` falling back to
+the section's) and `config.seconds_per_slide` (2-30) is the autoplay interval. `usp_badges`
+is no longer sent. See [content api](../02-modules/content/api.md).
+
 ## Catalog
 
 | | Method | Path |

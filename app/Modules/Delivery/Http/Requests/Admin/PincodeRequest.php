@@ -9,12 +9,11 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * A serviceable PIN code.
+ * A serviceable PIN code: the add form and the edit page.
  *
- * `attributes()` **intersects** rather than spreading the validated array. An
- * unchecked checkbox submits nothing, so a spread would turn "field absent"
- * into `false` and silently deactivate a PIN on an unrelated edit - the exact
- * bug the storefront's address form shipped with. Absent means unchanged.
+ * There is no active switch on either form. A new PIN code is active (the
+ * Action defaults it); the list's Active / Inactive toggle owns the flag
+ * after that, so an edit can never switch delivery off by omission.
  */
 class PincodeRequest extends FormRequest
 {
@@ -39,7 +38,6 @@ class PincodeRequest extends FormRequest
             // Null is meaningful: it falls back to the delivery.default_charge_paise
             // setting rather than meaning free delivery.
             'delivery_charge' => ['nullable', RupeeAmount::RULE],
-            'is_active' => ['nullable', 'boolean'],
         ];
     }
 
@@ -78,12 +76,6 @@ class PincodeRequest extends FormRequest
 
         if (array_key_exists('delivery_charge', $validated)) {
             $attributes['delivery_charge_paise'] = $this->chargePaise();
-        }
-
-        // The toggle is read explicitly, and only when the form actually
-        // carried it, so an edit form that omits it leaves the flag alone.
-        if ($this->has('is_active')) {
-            $attributes['is_active'] = $this->boolean('is_active');
         }
 
         return $attributes;

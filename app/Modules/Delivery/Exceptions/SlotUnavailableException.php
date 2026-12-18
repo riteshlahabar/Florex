@@ -18,6 +18,11 @@ class SlotUnavailableException extends DomainRuleException
         return new self("The {$label} slot is fully booked for that date. Please choose another slot.");
     }
 
+    public static function notOnDate(string $label, string $date): self
+    {
+        return new self("The {$label} slot is not available on {$date}. Please choose another slot or date.");
+    }
+
     public static function unknown(): self
     {
         return new self('Please choose a delivery time slot.');

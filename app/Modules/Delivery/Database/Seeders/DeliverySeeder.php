@@ -6,6 +6,7 @@ namespace Florex\Delivery\Database\Seeders;
 
 use Florex\Delivery\Models\DeliverySlot;
 use Florex\Delivery\Models\ServicePincode;
+use Florex\Delivery\Support\SlotTimes;
 use Illuminate\Database\Seeder;
 
 /**
@@ -34,14 +35,14 @@ class DeliverySeeder extends Seeder
             );
         }
 
-        foreach ($this->slots() as $index => [$label, $startTime, $endTime, $capacity]) {
+        foreach ($this->slots() as [$label, $startTime, $endTime, $capacity]) {
             DeliverySlot::query()->updateOrCreate(
                 ['label' => $label],
                 [
                     'start_time' => $startTime,
                     'end_time' => $endTime,
                     'capacity' => $capacity,
-                    'sort_order' => $index,
+                    'sort_order' => SlotTimes::sortOrder($startTime),
                     'is_active' => true,
                 ],
             );

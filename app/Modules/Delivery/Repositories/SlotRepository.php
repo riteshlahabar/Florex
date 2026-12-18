@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Florex\Delivery\Repositories;
 
 use App\Support\Cache\ModelCache;
+use Carbon\CarbonInterface;
 use Florex\Delivery\Models\DeliverySlot;
+use Florex\Delivery\Support\SlotDateRange;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -17,6 +19,8 @@ class SlotRepository
     public const CACHE_KEY = 'slots.active';
 
     /**
+     * Every active slot, whatever its date range.
+     *
      * @return Collection<int, DeliverySlot>
      */
     public function active(): Collection
@@ -30,6 +34,19 @@ class SlotRepository
                 ->orderBy('start_time')
                 ->get()
         );
+    }
+
+    /**
+     * The active slots that run on a date - its date range covers it, or it
+     * has none. The one list every customer-facing date and slot answer uses.
+     *
+     * @return Collection<int, DeliverySlot>
+     */
+    public function activeOn(CarbonInterface $date): Collection
+    {
+        return $this->active()
+            ->filter(fn (DeliverySlot $slot): bool => SlotDateRange::covers($slot, $date))
+            ->values();
     }
 
     /**

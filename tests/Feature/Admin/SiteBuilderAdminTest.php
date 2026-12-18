@@ -73,7 +73,7 @@ class SiteBuilderAdminTest extends AdminTestCase
 
         $this->actingAs($this->admin(AdminRole::ContentEditor), 'admin')
             ->post(route('admin.content.home.store'), [
-                'type' => 'product_carousel', 'title' => 'Staff picks', 'sort_order' => '3', 'is_active' => '1',
+                'type' => 'product_carousel', 'title' => 'Staff picks', 'is_active' => '1',
                 'config' => ['selection' => 'manual', 'limit' => '40', 'product_skus' => 'flo-rose-001'],
             ])->assertSessionHasNoErrors();
 
@@ -82,23 +82,23 @@ class SiteBuilderAdminTest extends AdminTestCase
         $this->assertSame(24, $section->config['limit'], 'The limit is clamped to what the resolver allows.');
     }
 
-    public function test_a_section_type_cannot_be_changed_and_badges_parse(): void
+    public function test_a_section_type_cannot_be_changed(): void
     {
-        $section = HomeSection::query()->create(['type' => HomeSectionType::UspBadges, 'config' => [], 'is_active' => true]);
+        $section = HomeSection::query()->create(['type' => HomeSectionType::RichText, 'config' => [], 'is_active' => true]);
 
         $this->actingAs($this->admin(AdminRole::ContentEditor), 'admin')
-            ->patch(route('admin.content.home.update', $section), ['type' => 'rich_text'])
+            ->patch(route('admin.content.home.update', $section), ['type' => 'cta_strip'])
             ->assertSessionHasErrors('type');
 
-        $this->actingAs($this->admin(AdminRole::ContentEditor), 'admin')
-            ->patch(route('admin.content.home.update', $section), [
-                'is_active' => '1',
-                'config' => ['badges' => "pin | Nashik delivery | Selected PIN codes\nrocket | Fast | Quick"],
-            ])->assertSessionHasNoErrors();
+        $this->assertSame(HomeSectionType::RichText, $section->refresh()->type);
+    }
 
-        $badges = $section->refresh()->config['badges'];
-        $this->assertSame(['icon' => 'pin', 'label' => 'Nashik delivery', 'text' => 'Selected PIN codes'], $badges[0]);
-        $this->assertSame('flower', $badges[1]['icon'], 'An unknown icon falls back to the flower.');
+    public function test_the_why_us_badges_type_is_gone(): void
+    {
+        $this->assertNull(HomeSectionType::tryFrom('usp_badges'));
+
+        $this->actingAs($this->admin(AdminRole::ContentEditor), 'admin')
+            ->get(route('admin.content.home.create'))->assertOk()->assertDontSee('Why-us badges');
     }
 
     public function test_a_rich_text_section_is_sanitised(): void

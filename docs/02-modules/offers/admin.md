@@ -96,7 +96,9 @@ saved from the old SKU box (stored as product ids). Livewire updates re-run `adm
 (persistent middleware) and the component also refuses an admin without that ability.
 
 Search queries live in the read-only Catalog repositories `Admin\CategoryPickerRepository` and
-`Admin\ProductPickerRepository`. The offers sheet import / export still lists product SKUs.
+`Admin\ProductPickerRepository`, reached from Offers only through the Catalog Actions
+`SearchPickerCategoriesAction`, `FindPickerCategoriesAction`, `SearchPickerProductsAction` and
+`FindPickerProductsAction`. The offers sheet import / export still lists product SKUs.
 
 ## Storefront impact
 

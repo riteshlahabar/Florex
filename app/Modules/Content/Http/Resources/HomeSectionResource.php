@@ -62,7 +62,7 @@ final class HomeSectionResource extends JsonResource
     }
 
     /**
-     * The self-contained types (CTA strip, USP badges, rich text) carry their
+     * The self-contained types (CTA strip, rich text) carry their
      * content in `config` and resolve to no rows at all - an empty list, not a
      * null, so the client iterates without a type check.
      *
@@ -73,14 +73,30 @@ final class HomeSectionResource extends JsonResource
         $items = $this->resource->items;
 
         return match ($this->resource->type) {
-            HomeSectionType::HeroSlider => BannerResource::collection($items)->resolve($request),
+            HomeSectionType::HeroSlider => $this->slides(BannerResource::collection($items)->resolve($request)),
             HomeSectionType::CategoryGrid => CategoryResource::collection($items)->resolve($request),
             HomeSectionType::ProductCarousel => ProductCardResource::collection($items)->resolve($request),
             HomeSectionType::Testimonials => ReviewResource::collection($items)->resolve($request),
             HomeSectionType::FaqList => FaqResource::collection($items)->resolve($request),
             HomeSectionType::CtaStrip,
-            HomeSectionType::UspBadges,
             HomeSectionType::RichText => [],
         };
+    }
+
+    /**
+     * Banner slides in the admin's order. A slide uploaded on the section
+     * form has no text of its own, so it carries the section's title and
+     * subtitle - the app reads them from each slide.
+     *
+     * @param  array<int, array<string, mixed>>  $slides
+     * @return array<int, array<string, mixed>>
+     */
+    private function slides(array $slides): array
+    {
+        return array_map(fn (array $slide): array => [
+            ...$slide,
+            'title' => $slide['title'] ?? $this->resource->title,
+            'subtitle' => $slide['subtitle'] ?? $this->resource->subtitle,
+        ], $slides);
     }
 }

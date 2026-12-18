@@ -250,3 +250,9 @@ use - apply the same rule.
 ## `CountPendingReviewsAction`
 
 How many reviews wait for moderation; read by the admin dashboard and sidebar badge.
+
+## Picker Actions (`SearchPickerCategoriesAction`, `FindPickerCategoriesAction`, `SearchPickerProductsAction`, `FindPickerProductsAction`)
+
+The offer form's category / product picker (Offers module) reads Catalog only through
+these four. Search returns at most the limit given; find returns the rows for the ids
+given, in that order, dropping unknown ids. Active and inactive rows alike.

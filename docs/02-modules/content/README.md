@@ -10,7 +10,7 @@ item, banner and page the customer sees is a row owned here.
 - `settings` - every site-wide value, cached
 - `pages` - about, contact, delivery, policies as CMS pages
 - `faqs` - the FAQ page
-- `banners` - hero slider slides
+- `banners` - the slides of a banner slider section, owned by that section
 - `home_sections` - the typed, orderable homepage composition
 - `menus` and `menu_items` - header and footer navigation
 - `media` - the upload library backing every image

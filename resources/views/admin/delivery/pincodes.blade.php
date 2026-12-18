@@ -1,8 +1,5 @@
 @php($form = \App\Support\Admin\FormState::main('pincode'))
 <x-admin.layout title="Serviceable PIN codes" :breadcrumbs="['Delivery' => null, 'PIN codes' => null]">
-    <x-admin.card title="Serviceable PIN codes">
-    </x-admin.card>
-
     <form method="POST" action="{{ route('admin.delivery.pincodes.store') }}" class="theme-form">
         @csrf
         {{ $form->marker() }}
@@ -20,14 +17,8 @@
                     <input id="delivery_charge" class="form-control" name="delivery_charge" value="{{ $form->old('delivery_charge') }}" inputmode="decimal"
                            aria-invalid="{{ $form->hasError('delivery_charge') ? 'true' : 'false' }}" aria-describedby="delivery_charge-error">
                 </x-admin.field>
-                <div class="col-12">
-                    <div class="form-check form-switch">
-                        <input type="hidden" name="is_active" value="0">
-                        <input class="form-check-input" id="is_active" type="checkbox" role="switch" name="is_active" value="1" @checked($form->old('is_active', true))>
-                        <label class="form-check-label" for="is_active">Delivering now</label>
-                    </div>
-                </div>
             </div>
+            {{-- No switch: a new PIN code is active. The list's toggle turns it off. --}}
 
             <div class="mt-4">
                 <button type="submit" class="btn btn-success">Add PIN code</button>

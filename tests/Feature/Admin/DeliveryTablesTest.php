@@ -72,16 +72,17 @@ class DeliveryTablesTest extends AdminTestCase
         $this->actingAs($this->admin(), 'admin')
             ->post(route('admin.delivery.slots.import'), ['file' => $this->csv([
                 implode(',', SlotsTable::HEADINGS),
-                'Morning,09:00,12:00,20,1,Active',
-                'Evening,17:00,20:00,0,2,Inactive',
+                'Morning,,,09:00,12:00,20,Active',
+                'Evening,,,17:00,20:00,0,Inactive',
             ])])
             ->assertSessionHas('status', 'Imported 2 rows.');
 
-        $this->assertSame(20, DeliverySlot::query()->where('label', 'Morning')->value('capacity'));
+        // The Label column is ignored: it is made from the times.
+        $this->assertSame(20, DeliverySlot::query()->where('label', '9 AM - 12 PM')->value('capacity'));
 
         $this->post(route('admin.delivery.slots.import'), ['file' => $this->csv([
             implode(',', SlotsTable::HEADINGS),
-            'Backwards,12:00,09:00,5,,',
+            'Backwards,,,12:00,09:00,5,',
         ])])->assertSessionHasErrors();
 
         $this->assertSame(2, DeliverySlot::query()->count());

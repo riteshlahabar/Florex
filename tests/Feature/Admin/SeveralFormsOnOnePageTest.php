@@ -8,8 +8,6 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use Florex\Admin\Enums\AdminRole;
-use Florex\Delivery\Models\DeliverySlot;
-use Florex\Delivery\Models\ServicePincode;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -19,40 +17,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class SeveralFormsOnOnePageTest extends AdminTestCase
 {
-    public function test_a_failed_pincode_edit_does_not_fill_the_add_form(): void
-    {
-        $pincode = ServicePincode::factory()->create(['pincode' => '422001', 'area_name' => 'College Road']);
-
-        $page = $this->submit(route('admin.delivery.pincodes'), "/pincodes/{$pincode->id}", ['area_name' => 'Typed area', 'delivery_charge' => '-5']);
-
-        $this->assertSame('Typed area', $this->value($page, route('admin.delivery.pincodes.update', $pincode), 'area_name'));
-        $this->assertSame('', $this->value($page, route('admin.delivery.pincodes.store'), 'area_name'));
-        $this->assertSame('', $this->value($page, route('admin.delivery.pincodes.store'), 'pincode'));
-        $this->assertSame([], $this->errorsIn($page, route('admin.delivery.pincodes.store')));
-    }
-
-    public function test_a_failed_slot_edit_does_not_fill_the_add_form(): void
-    {
-        $slot = DeliverySlot::factory()->withCapacity(5)->create();
-
-        $page = $this->submit(route('admin.delivery.slots'), "/slots/{$slot->id}", ['capacity' => '-1']);
-
-        $this->assertSame('-1', $this->value($page, route('admin.delivery.slots.update', $slot), 'capacity'));
-        $this->assertSame('', $this->value($page, route('admin.delivery.slots.store'), 'label'));
-        $this->assertSame([], $this->errorsIn($page, route('admin.delivery.slots.store')));
-    }
-
-    public function test_a_new_pincode_and_slot_switched_off_are_saved_off(): void
-    {
-        $this->submit(route('admin.delivery.pincodes'), '/pincodes', ['pincode' => '422001', 'area_name' => 'College Road', 'is_active' => null]);
-        $this->submit(route('admin.delivery.slots'), '/slots', [
-            'label' => 'Evening', 'start_time' => '17:00', 'end_time' => '20:00', 'capacity' => '5', 'is_active' => null,
-        ]);
-
-        $this->assertFalse((bool) ServicePincode::query()->where('pincode', '422001')->sole()->is_active);
-        $this->assertFalse((bool) DeliverySlot::query()->where('label', 'Evening')->sole()->is_active);
-    }
-
     /**
      * @return array<string, array{0: string}>
      */
@@ -60,10 +24,9 @@ class SeveralFormsOnOnePageTest extends AdminTestCase
     {
         return [
             'product' => ['admin.catalog.products.create'], 'category' => ['admin.catalog.categories.create'],
-            'colour' => ['admin.catalog.colours.index'], 'banner' => ['admin.content.banners.create'],
+            'colour' => ['admin.catalog.colours.index'],
             'faq' => ['admin.content.faqs.create'], 'menu link' => ['admin.content.menus.create'],
             'page' => ['admin.content.pages.create'], 'offer' => ['admin.offers.collections.create'], 'coupon' => ['admin.offers.coupons.create'],
-            'PIN code' => ['admin.delivery.pincodes'], 'slot' => ['admin.delivery.slots'],
         ];
     }
 

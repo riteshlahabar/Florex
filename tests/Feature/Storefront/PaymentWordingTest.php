@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Storefront;
 
-use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Models\Faq;
-use Florex\Content\Models\HomeSection;
 use Florex\Content\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -25,32 +23,30 @@ class PaymentWordingTest extends CheckoutTestCase
     {
         parent::setUp();
 
-        HomeSection::query()->create(['type' => HomeSectionType::UspBadges, 'title' => 'Why FLOREX', 'is_active' => true, 'sort_order' => 1,
-            'config' => ['badges' => [['icon' => 'lock', 'label' => 'Secure prepaid checkout', 'text' => 'Online payment only']]]]);
         Faq::query()->create(['category' => 'Payment', 'question' => 'Which payment methods can I use?', 'answer' => self::OLD_FAQ, 'is_active' => true]);
         Cache::flush();
     }
 
     /**
-     * @return array<string, array{0: bool, 1: bool, 2: string, 3: string, 4: string}>
+     * @return array<string, array{0: bool, 1: bool, 2: string, 3: string}>
      */
     public static function methods(): array
     {
         return [
-            'online and cash' => [true, true, 'Pay online, or choose cash on delivery', 'Online payment or cash on delivery', 'and cash on delivery.'],
-            'cash only' => [false, true, 'Pay by cash on delivery.', 'Cash on delivery', 'you pay when your order arrives'],
-            'online only' => [true, false, self::OLD_NOTICE, 'Online payment only', 'Cash on Delivery is not offered.'],
+            'online and cash' => [true, true, 'Pay online, or choose cash on delivery', 'and cash on delivery.'],
+            'cash only' => [false, true, 'Pay by cash on delivery.', 'you pay when your order arrives'],
+            'online only' => [true, false, self::OLD_NOTICE, 'Cash on Delivery is not offered.'],
         ];
     }
 
     #[DataProvider('methods')]
-    public function test_the_old_stored_texts_follow_the_methods_on_offer(bool $online, bool $cash, string $notice, string $badge, string $faq): void
+    public function test_the_old_stored_texts_follow_the_methods_on_offer(bool $online, bool $cash, string $notice, string $faq): void
     {
         $this->offer($online, $cash, self::OLD_NOTICE);
         $customer = $this->signIn();
         $this->lineOn($this->cartFor($customer), 1, 79500);
 
-        $pages = [route('cart') => $notice, route('checkout') => $notice, route('home') => $badge, route('faq') => $faq];
+        $pages = [route('cart') => $notice, route('checkout') => $notice, route('faq') => $faq];
 
         foreach ($pages as $url => $text) {
             $response = $this->get($url)->assertOk()->assertSee($text);

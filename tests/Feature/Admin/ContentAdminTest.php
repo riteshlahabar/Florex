@@ -4,19 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
-use App\Support\Dates;
-use App\Support\Images\ImageStore;
 use Florex\Admin\Enums\AdminRole;
-use Florex\Content\Models\Banner;
 use Florex\Content\Models\Faq;
 use Florex\Content\Models\Page;
 use Florex\Content\Repositories\FaqRepository;
 use Florex\Content\Repositories\PageRepository;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 /**
- * Pages, FAQs and banners - each checked through what the storefront reads,
+ * Pages, FAQs and the homepage - each checked through what the storefront reads,
  * because every one of these is cached and an edit that does not clear its
  * cache looks, to the admin, like a save that did nothing.
  */
@@ -83,37 +78,12 @@ class ContentAdminTest extends AdminTestCase
         $this->assertSame(1, Faq::query()->count());
     }
 
-    public function test_a_banner_link_cannot_run_script(): void
-    {
-        $this->actingAs($this->admin(AdminRole::ContentEditor), 'admin')
-            ->post(route('admin.content.banners.store'), [
-                'title' => 'Roses', 'image' => 'images/florex/pink-tulip.webp',
-                'cta_text' => 'Shop', 'cta_link' => 'javascript:alert(1)',
-            ])->assertSessionHasErrors('cta_link');
-
-        $this->assertSame(0, Banner::query()->count());
-    }
-
-    public function test_a_banner_saves_with_a_schedule(): void
-    {
-        Storage::fake(ImageStore::DISK);
-
-        $this->actingAs($this->admin(AdminRole::ContentEditor), 'admin')
-            ->post(route('admin.content.banners.store'), [
-                'title' => 'Roses', 'image_file' => UploadedFile::fake()->image('roses.jpg', 1600, 600),
-                'cta_text' => 'Shop', 'cta_link' => '/shop', 'sort_order' => '1',
-                'starts_at' => '01-02-2027 00:00', 'ends_at' => '15-02-2027 23:59', 'is_active' => '1',
-            ])->assertSessionHasNoErrors();
-
-        $this->assertSame('15-02-2027 23:59', Dates::dateTime(Banner::query()->firstOrFail()->ends_at));
-    }
-
     public function test_content_screens_render_and_are_closed_to_operations(): void
     {
         $editor = $this->admin(AdminRole::ContentEditor);
         $page = Page::query()->create(['slug' => 'x', 'title' => 'X', 'is_published' => true]);
 
-        foreach (['pages', 'faqs', 'banners'] as $screen) {
+        foreach (['pages', 'faqs', 'home'] as $screen) {
             $this->actingAs($editor, 'admin')->get(route("admin.content.{$screen}.index"))->assertOk();
             $this->actingAs($editor, 'admin')->get(route("admin.content.{$screen}.create"))->assertOk();
         }

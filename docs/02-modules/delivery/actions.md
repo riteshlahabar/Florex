@@ -17,7 +17,8 @@
 - Starts at today plus `delivery.min_lead_days`
 - Ends at today plus `delivery.max_advance_days`
 - Excludes `delivery_blackout_dates`
-- Excludes dates where **every** slot is at capacity
+- Excludes dates where **every** slot that runs on the date is at capacity; a date no
+  active slot runs on (outside every slot's `available_from` - `available_until`) is not offered
 - All date maths in `Asia/Kolkata` - a timezone slip here shifts a customer delivery by a
   day
 
@@ -26,6 +27,8 @@
 **Rule 4.** Input: a date. Output: each active slot with remaining capacity.
 
 - Reads `slot_bookings` live, never from cache
+- Lists only the slots that run on the date (`SlotRepository::activeOn()`, using
+  `Support\SlotDateRange::covers()`); a slot with no range runs every day
 - Marks a slot unavailable when `booked_count >= capacity`
 - Re-validates that the date itself is still eligible
 
@@ -53,12 +56,22 @@ this, capacity leaks and slots appear full when they are not.
 ## `ValidateDeliveryScheduleAction`
 
 The combined guard used by `PlaceOrderAction`: re-checks the PIN, the date eligibility and
-the slot in one call, so the order path cannot forget one of the three.
+the slot in one call, so the order path cannot forget one of the three. A slot whose date
+range does not cover the date is refused with `SlotUnavailableException::notOnDate()`
+("The 9 AM - 12 PM slot is not available on dd-mm-yyyy. Please choose another slot or date.",
+`SLOT_UNAVAILABLE`, field `delivery_slot_id`).
 
 ## Admin-facing
 
-`CreatePincodeAction`, `UpdatePincodeAction`, `ImportPincodesAction` (CSV / XLSX / XLS),
-`CreateSlotAction`, `UpdateSlotAction`, `SetBlackoutDateAction`.
+`SavePincodeAction` (add / edit / toggle; refuses changing a PIN in use), `DeletePincodeAction`
+(refuses a PIN on orders or saved addresses), `PincodeImporter` (CSV / XLSX / XLS),
+`SaveSlotAction` (add / edit / toggle; writes the label and `sort_order` from the times),
+`DeleteSlotAction` (refused while any order uses the slot), `SetBlackoutDateAction`.
+
+Web checkout (`CheckoutController`, `CheckoutForm`) and the API (`DeliveryController`) both
+call `AvailableDatesAction` / `AvailableSlotsAction`, and both place orders through
+`ValidateDeliveryScheduleAction`, so the slot date range is applied once for both clients.
+The admin calendar and dashboard outlook show a slot only on the dates it runs.
 
 Reducing a slot capacity below its current `booked_count` is allowed but warns - existing
 orders are never invalidated.

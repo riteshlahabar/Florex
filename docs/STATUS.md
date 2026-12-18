@@ -4,7 +4,7 @@ Single source of truth for progress. **Update this file whenever a task changes 
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` completed · `[!]` blocked
 
-Last updated: **08-12-2026**
+Last updated: **18-12-2026**
 
 ---
 
@@ -1608,6 +1608,17 @@ Before going live:
 - [ ] The same `migrate` runs `2026_12_18_150000_create_product_variant_images_table`: each variant's
   photo moves to `product_variant_images` as its first photo and `product_variants.image` is dropped.
   down() copies the first photo back (any 2nd to 5th are lost). Deploy `public/admin/js/variant-photos.js`.
+- [ ] The same `migrate` runs `2026_12_18_160000_add_available_dates_to_delivery_slots_table`: nullable
+  `delivery_slots.available_from` / `available_until` (existing slots keep running every day) and
+  `sort_order` reset to each slot's start time in minutes. down() drops the two columns.
+- [ ] The same `migrate` runs `2026_12_18_170000_move_banners_into_home_sections`: each banner slider
+  section takes the banners it showed (its named ones in order, or every live banner when it named
+  none), with images, text and link; a banner shown by two sliders is copied. Banners no slider
+  showed (off, expired, not yet started) are deleted (their files stay on disk); `starts_at`,
+  `ends_at`, `is_active` are dropped; `autoplay_seconds` becomes `seconds_per_slide` (0 -> 5,
+  clamped 2-30). down() restores the columns empty and `banner_ids`, not the dropped rows.
+- [ ] The same `migrate` runs `2026_12_18_170100_remove_usp_badges_home_sections`: deletes the
+  "Why-us badges" homepage sections. One-way. Deploy `public/admin/js/home-banners.js`.
 - [ ] `php artisan db:seed --class="Florex\Delivery\Database\Seeders\IndiaPincodesSeeder" --force`,
   so district and state fill in from the PIN.
 - [ ] Owner: in Settings > Contact, fill in FLOREX's area, city, district, state and PIN code
@@ -1626,6 +1637,16 @@ Before going live:
   method and will be refused at checkout.
 
 ### 18-12-2026 - not deployed
+- [x] Delivery > Slots: Add / Edit form is Dates From - To (dd-mm-yyyy with a calendar button, optional,
+  empty = every day; To on or after From; From not in the past when adding), Time From - To and
+  Capacity. Label ("9 AM - 12 PM") and order are made from the times; new slots are Active. Rows have
+  the Active / Inactive switch, edit and delete (refused while an order uses the slot - "switch it off
+  instead"); the inline capacity form and Close / Reopen button are gone. A slot is offered at web
+  checkout and `GET /api/v1/delivery/dates|slots` only on dates inside its range, and placement outside
+  it is refused (`SLOT_UNAVAILABLE`). Import / export add `Available from`, `Available until` (Order
+  column dropped; Label ignored on import). Migration
+  `2026_12_18_160000_add_available_dates_to_delivery_slots_table`. Tests: `SlotDateRangeAdminTest` (11),
+  `CheckoutSlotDateRangeTest` (3), `SlotDateRangeApiTest` (4).
 - [x] Variant photos: up to 5 per variant (`product_variant_images`, migration
   `2026_12_18_150000_create_product_variant_images_table`, old `image` moved in as the first photo).
   Admin Add/Edit product: several at once with previews, saved ones with move arrows and remove (x),
@@ -1641,6 +1662,14 @@ Before going live:
   Coupons. `DeleteOfferAction` refuses an offer a menu item, banner or homepage section links to
   (`/offers/{slug}`) and says to switch it off; otherwise deletes it and its unused banner. Status
   filter / export read Active / Inactive / Expired. Tests: `OfferRowActionsTest`.
+- [x] Delivery > PIN codes: the add form's "Delivering now" switch is gone (a new PIN is active;
+  `SavePincodeAction` defaults it, the importer keeps its Status column). Rows have the Active /
+  Inactive switch, edit icon and delete icon instead of "Stop delivering" and the inline area / charge
+  form. New edit page `GET /admin/delivery/pincodes/{id}/edit` (two columns, PIN / area / charge);
+  changing the PIN is refused while an order or saved address uses it. `DELETE
+  /admin/delivery/pincodes/{id}` via `DeletePincodeAction` refuses a PIN used on orders or saved
+  addresses (`PincodeAdminRepository::isInUse`, matched by value) and says to switch it off.
+  Tests: `PincodeRowActionsTest` (10).
 - [x] Add / Edit coupon and Add / Edit offer forms are two columns (`col-md-6`), one on phones.
   Tests: `PromotionFormColumnsTest`.
 - [x] Add / Edit offer: products are chosen in a picker, not typed. The "Product SKUs" box is gone.
@@ -1724,3 +1753,18 @@ Before going live (security):
   `latest_update`, all eager-loaded (query count constant in the number of orders). The timeline row is
   `OrderTimelineEntryResource`, shared with `/orders/{orderNumber}/tracking`.
   Tests: `Api\Orders\OrderListFilterTest` (9).
+
+### Homepage: banners merged into the slider section, why-us badges removed (18-12-2026) - not deployed
+- [x] Content > Banners menu, screen, routes, `BannerController`, `BannersTable`, `BannerRequest`,
+  `BannerImporter`, `SaveBannerAction`, `DeleteBannerAction` removed. Banners are uploaded on the
+  banner slider section's form (several at once, preview, remove, reorder, max 10, "choose again"),
+  owned via `banners.home_section_id` (`SyncSectionBannersAction`, `HomeSectionBannerRules`).
+  Seconds per slide 2-30 (default 5) drives storefront autoplay (paused for reduced motion, hover
+  and focus) and `config.seconds_per_slide` in the API. API slide fields unchanged for the app.
+- [x] Section form in two columns, no Order field (new sections go last; up / down arrows on the
+  list, `MoveHomeSectionAction`). Rows: standard Active / Inactive switch, edit and delete icons
+  (`DeleteHomeSectionAction` removes its banner files unless another record uses them).
+- [x] Category tiles: checkboxes, current home categories pre-ticked in order (`CategoryChoices`).
+- [x] "Why-us badges" section type removed (enum case, form kind, partial, `PaymentWording::resolveBadges`,
+  seeder). Tests: `HomeSectionBannersTest` (12), `HomeSectionRowActionsTest` (7),
+  `HomeSectionCategoryChoicesTest` (4), `MoveBannersIntoSectionsMigrationTest` (2), `HomeSliderClientsTest` (4).

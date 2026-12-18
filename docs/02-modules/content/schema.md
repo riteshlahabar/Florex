@@ -43,10 +43,14 @@ split into several pages (privacy, terms, refund, shipping).
 
 ## `banners`
 
-`title`, `subtitle`, `image`, `cta_text`, `cta_link`, `sort_order`, `starts_at`,
-`ends_at`, `is_active`.
+`home_section_id` (the banner slider section that owns it, cascade delete), `title`, `subtitle`,
+`image`, `mobile_image`, `cta_text`, `cta_link` (all nullable except `image`), `sort_order`.
 
-The date window lets the client schedule a festival banner in advance.
+Banners are uploaded on their slider section's form and belong to it (18-12-2026). Uploaded
+slides carry only `image` and `sort_order`; the text, phone image and link columns are filled
+only on banners moved in from the old Banners screen by `2026_12_18_170000`, which also
+dropped `starts_at`, `ends_at` and `is_active` (nothing could set them any more).
+`home_section_id` stays nullable at the database level; every write sets it.
 
 ## `home_sections`
 
@@ -54,15 +58,15 @@ The date window lets the client schedule a festival banner in advance.
 
 | `type` | `config` holds |
 |---|---|
-| `hero_slider` | which banners, autoplay interval |
-| `category_grid` | category ids, columns |
+| `hero_slider` | `seconds_per_slide` (2-30, default 5); the slides are its own `banners` rows |
+| `category_grid` | `category_ids` (ticked on the form; empty = every menu category), columns |
 | `product_carousel` | selection mode (manual, category, featured, newest, offer), ids, limit |
 | `cta_strip` | heading, text, button label, link, background image |
 | `testimonials` | selected review ids, or auto by rating |
-| `usp_badges` | repeatable icon plus label |
 | `rich_text` | free copy block |
 
-A fixed type list - see [D7](../../00-overview/decisions.md).
+A fixed type list - see [D7](../../00-overview/decisions.md). `usp_badges` (why-us badges) was
+removed 18-12-2026; `2026_12_18_170100` deletes its rows.
 
 ## `menus` and `menu_items`
 

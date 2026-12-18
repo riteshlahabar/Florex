@@ -46,19 +46,18 @@ are the consumer's business - and `items`, the resolved rows.
 
 | Type | `items` resolves to | From `config` |
 |---|---|---|
-| `hero_slider` | live `Banner`s, in the admin's order | `banner_ids`; empty = every live banner |
+| `hero_slider` | the section's own `Banner`s, in the admin's order (`BannerRepository::forSection`) | — (`seconds_per_slide` is for the clients) |
 | `category_grid` | `Category` tree rows | `category_ids`; empty = the whole menu tree |
 | `product_carousel` | `Product`s | `selection` = `manual` / `category` / `featured` / `newest` / `offer`, plus `limit` |
 | `testimonials` | approved `Review`s by rating | `limit` |
-| `cta_strip`, `usp_badges`, `rich_text` | empty - the config *is* the content | — |
+| `cta_strip`, `rich_text` | empty - the config *is* the content | — |
 
 Defensive choices worth knowing:
 
 - An unrecognised `selection` falls back to `featured`. A typo in an admin config must
   not blank out the homepage.
 - `limit` is clamped to 1-24, so a bad value cannot pull the whole catalogue.
-- A named banner that is outside its schedule still stays out: `BannerRepository` decides
-  liveness against the clock, and this only orders what it returns.
+- A slider with no banners resolves empty and is skipped.
 - Sections that resolve to nothing are dropped by default - an empty carousel, or
   testimonials on a fresh install with no approved reviews. Pass `skipEmpty: false` to
   keep them, which is what the phase 4 admin preview will want.
@@ -82,24 +81,33 @@ and an error envelope.
 `handle(): Collection` - active FAQs keyed by category string, each group in its own sort
 order, cached.
 
-### Live banners (`BannerRepository::activeForSlider`)
-`GetBannersAction` was removed 18-12-2026 (only tests called it); the home slider reads
-the repository through `ResolveHomeSectionsAction`. Active banners whose `starts_at`/`ends_at` window covers now,
-ordered. A null bound means "no bound", so an unscheduled banner is always live.
-
-**Deliberately not cached.** A banner scheduled to start at noon has to actually appear
-at noon; caching it forever would hold yesterday's slider. Do not wrap it in a cache or
-a caching view composer.
+### Slider banners (`BannerRepository::forSection`)
+A slider section's own banners, by `sort_order`. Not cached: one small query per slider,
+while the section list itself is cached. The banner schedule was removed 18-12-2026.
 
 ## Write side - each invalidates its own cache key
 
 `UpdateSettingsAction`, `CreatePageAction`, `UpdatePageAction`, `CreateFaqAction`,
-`UpdateFaqAction`, `ReorderFaqsAction`, `CreateBannerAction`, `UpdateBannerAction`,
+`UpdateFaqAction`, `ReorderFaqsAction`,
 `CreateHomeSectionAction`, `UpdateHomeSectionAction`, `ReorderHomeSectionsAction`,
 `CreateMenuItemAction`, `UpdateMenuItemAction`, `ReorderMenuItemsAction`.
 
 Each invalidates **only** its own key. No blanket `cache:clear` on save - that would flush
 unrelated keys and cause a thundering herd.
+
+## Homepage sections, as built (18-12-2026)
+
+- `SaveHomeSectionAction` - add / edit / switch. A new section goes last
+  (`HomeSectionAdminRepository::nextOrder`) unless an import gives an order. For a banner
+  slider it calls `SyncSectionBannersAction` in the same transaction.
+- `SyncSectionBannersAction` - the kept banners (`banners[]`, only this section's ids, in the
+  posted order) then the new uploads; at most `MAX` = 10, checked before any file is stored;
+  removed files go through `ImageStore::deleteIfUnused` after the commit.
+- `DeleteHomeSectionAction` - deletes the section and its banners, then each banner and config
+  image file that no other record uses. No guard: nothing references a section.
+- `MoveHomeSectionAction` - the list's up / down arrows; renumbers every section 0..n.
+- `Support\CategoryChoices` - the category checkboxes: ticked ones first in saved order (all
+  menu categories for a grid that chose none), then the rest; old input wins after a refused save.
 
 ## `UploadMediaAction`
 

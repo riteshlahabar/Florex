@@ -13,7 +13,6 @@ use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Models\HomeSection;
 use Florex\Content\Repositories\BannerRepository;
 use Florex\Content\Repositories\FaqRepository;
-use Florex\Payments\Support\PaymentWording;
 use Illuminate\Support\Collection;
 
 /**
@@ -38,7 +37,6 @@ class ResolveHomeSectionsAction
         private readonly ReviewRepository $reviews,
         private readonly BannerRepository $banners,
         private readonly FaqRepository $faqs,
-        private readonly PaymentWording $paymentWording,
     ) {}
 
     /**
@@ -50,7 +48,7 @@ class ResolveHomeSectionsAction
             fn (HomeSection $section): ResolvedHomeSection => ResolvedHomeSection::fromSection(
                 $section,
                 $this->itemsFor($section),
-                $this->paymentWording->resolveBadges($section->config ?? []),
+                $section->config ?? [],
             )
         );
 
@@ -71,38 +69,14 @@ class ResolveHomeSectionsAction
         $config = $section->config ?? [];
 
         return match ($section->type) {
-            HomeSectionType::HeroSlider => $this->heroBanners($config),
+            // The slider's own uploaded banners, in the admin's order.
+            HomeSectionType::HeroSlider => $this->banners->forSection($section->id)->toBase(),
             HomeSectionType::CategoryGrid => $this->gridCategories($config),
             HomeSectionType::ProductCarousel => $this->carouselProducts($config),
             HomeSectionType::Testimonials => $this->testimonials($config),
             HomeSectionType::FaqList => $this->faqs->groupedActive()->flatten(1)->take($this->limit($config, 5))->values(),
             default => new Collection,
         };
-    }
-
-    /**
-     * Named banner ids in the admin's order, or every live banner when the list
-     * is empty. Scheduling is still decided by BannerRepository against the
-     * clock, so a listed-but-expired banner stays out.
-     *
-     * @param  array<string, mixed>  $config
-     * @return Collection<int, mixed>
-     */
-    private function heroBanners(array $config): Collection
-    {
-        $live = $this->banners->activeForSlider();
-        $ids = $this->intList($config['banner_ids'] ?? []);
-
-        if ($ids === []) {
-            return $live->values();
-        }
-
-        $keyed = $live->keyBy('id');
-
-        return (new Collection($ids))
-            ->map(fn (int $id) => $keyed->get($id))
-            ->filter()
-            ->values();
     }
 
     /**

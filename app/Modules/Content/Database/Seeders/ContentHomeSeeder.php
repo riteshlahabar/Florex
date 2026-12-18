@@ -10,7 +10,8 @@ use Florex\Content\Models\HomeSection;
 use Illuminate\Database\Seeder;
 
 /**
- * The prototype homepage, expressed as banners plus typed orderable sections.
+ * The prototype homepage, expressed as typed orderable sections; the banner
+ * slider carries its own banners.
  *
  * Every section here can be retitled, reordered or switched off in admin, and
  * the API serves the same payload - so the Flutter home screen is admin-driven
@@ -20,20 +21,19 @@ class ContentHomeSeeder extends Seeder
 {
     public function run(): void
     {
-        $banners = $this->seedBanners();
-
-        foreach ($this->sections($banners) as $index => $section) {
-            HomeSection::query()->updateOrCreate(
+        foreach ($this->sections() as $index => $section) {
+            $saved = HomeSection::query()->updateOrCreate(
                 ['type' => $section['type']->value, 'title' => $section['title']],
                 [...$section, 'sort_order' => $index, 'is_active' => true],
             );
+
+            if ($saved->type === HomeSectionType::HeroSlider) {
+                $this->seedBanners($saved);
+            }
         }
     }
 
-    /**
-     * @return array<int, int> banner ids in slide order
-     */
-    private function seedBanners(): array
+    private function seedBanners(HomeSection $slider): void
     {
         $slides = [
             [
@@ -59,43 +59,25 @@ class ContentHomeSeeder extends Seeder
             ],
         ];
 
-        $ids = [];
-
         foreach ($slides as $index => $slide) {
-            $banner = Banner::query()->updateOrCreate(
-                ['title' => $slide['title']],
-                [...$slide, 'sort_order' => $index, 'is_active' => true],
+            Banner::query()->updateOrCreate(
+                ['home_section_id' => $slider->id, 'title' => $slide['title']],
+                [...$slide, 'sort_order' => $index],
             );
-
-            $ids[] = $banner->id;
         }
-
-        return $ids;
     }
 
     /**
-     * @param  array<int, int>  $bannerIds
      * @return array<int, array{type: HomeSectionType, title: string|null, subtitle: string|null, config: array<string, mixed>}>
      */
-    private function sections(array $bannerIds): array
+    private function sections(): array
     {
         return [
             [
                 'type' => HomeSectionType::HeroSlider,
                 'title' => 'Hero slider',
                 'subtitle' => null,
-                'config' => ['banner_ids' => $bannerIds, 'autoplay_seconds' => 6],
-            ],
-            [
-                'type' => HomeSectionType::UspBadges,
-                'title' => 'Why FLOREX',
-                'subtitle' => null,
-                'config' => ['badges' => [
-                    ['icon' => 'flower', 'label' => 'Curated flower selection', 'text' => 'Flowers for every occasion'],
-                    ['icon' => 'clock', 'label' => 'Advance booking', 'text' => 'Choose your future delivery slot'],
-                    ['icon' => 'pin', 'label' => 'Nashik delivery', 'text' => 'Selected serviceable PIN codes'],
-                    ['icon' => 'lock', 'label' => 'Secure prepaid checkout', 'text' => 'Online payment only'],
-                ]],
+                'config' => ['seconds_per_slide' => 6],
             ],
             [
                 'type' => HomeSectionType::CategoryGrid,

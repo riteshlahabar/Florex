@@ -17,10 +17,6 @@
                 <x-sections.hero-slider :section="$section" :banners="$section->items" />
                 @break
 
-            @case(HomeSectionType::UspBadges)
-                <x-sections.usp-badges :section="$section" />
-                @break
-
             @case(HomeSectionType::CategoryGrid)
                 <x-sections.category-grid :section="$section" :categories="$section->items" />
                 @break

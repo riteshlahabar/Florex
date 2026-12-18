@@ -29,19 +29,26 @@ whether they are configured.
 
 The headline screen. A list of the homepage sections, drag-reorderable, each toggleable.
 
-Add a section by choosing a type: hero slider, category grid, product carousel, CTA strip,
-testimonials, USP badges, rich text. Each type opens its own config form.
+Add a section by choosing a type: banner slider, category tiles, product carousel, CTA strip,
+customer reviews, text block, FAQ block. Each type opens its own form, laid out in two
+columns (title | subtitle, then the type's fields; the banner uploader, category checkboxes
+and long text span the row). There is no order field: a new section goes last.
+
+**Banner slider (18-12-2026):** Title, Subtitle, **Upload banners** (several at once, previews,
+x to remove, left / right to reorder, at least 1 and at most 10, "choose again" after a
+refused save - `home/banners-field.blade.php` + `public/admin/js/home-banners.js`) and
+**Seconds per slide** (2-30, default 5). Banners belong to their section; the separate Banners
+screen and menu item were removed.
+
+**Category tiles:** a checkbox per category (an "Off" tag on switched-off ones); the ones the
+homepage shows now come ticked, in their order.
+
+**List rows:** order with up / down arrows, the standard Active / Inactive switch, edit and
+delete icons. Delete removes the section and its own banner images (files another record
+still uses are kept). The "Why-us badges" type was removed 18-12-2026.
 
 Fixed types, so the client can reorder and retitle freely but cannot break the layout.
 Includes a preview link.
-
-## Banners
-
-List: image, title, window, order, active. Form: image, title, subtitle, CTA text and
-link, date window, order.
-
-The date window lets a festival banner be scheduled in advance rather than published by
-hand at midnight.
 
 ## Menus
 
@@ -89,7 +96,7 @@ toggle, and a send-test action. See
 
 ## As built (05-12-2026)
 
-- Settings, homepage sections, menus, pages, FAQs, banners and media are live under
+- Settings, homepage sections (with their banners), menus, pages, FAQs and media are live under
   `routes/admin/content.php`; settings sit behind `settings.manage`. Every list is a
   Livewire table with CSV / XLSX / XLS export and an import that validates every row
   before saving any (`App\Support\Admin\Import\TableImport`).

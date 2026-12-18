@@ -71,7 +71,7 @@ trait ExportsRows
 
     /**
      * Whether this screen offers export at all. A screen the owner has made
-     * import-only (banners) turns it off; the buttons then do not render and a
+     * import-only turns it off; the buttons then do not render and a
      * crafted call exports nothing.
      */
     protected function exportable(): bool

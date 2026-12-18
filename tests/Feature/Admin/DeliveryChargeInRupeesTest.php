@@ -36,7 +36,7 @@ class DeliveryChargeInRupeesTest extends AdminTestCase
         $save = fn (string $charge) => $this->patch(route('admin.delivery.pincodes.update', $pin),
             ['pincode' => '422001', 'area_name' => 'College Road', 'delivery_charge' => $charge]);
 
-        $this->get(route('admin.delivery.pincodes'))->assertOk()
+        $this->get(route('admin.delivery.pincodes.edit', $pin))->assertOk()
             ->assertSee('value="19.95"', false)->assertDontSee('in paise');
 
         foreach (['19.95' => 1995, '0' => 0, '75' => 7500, '8.2' => 820] as $typed => $paise) {

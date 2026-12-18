@@ -149,8 +149,9 @@ class ImageUploadLimitsTest extends AdminTestCase
 
     public function test_every_image_form_says_larger_photos_are_reduced_and_loads_the_script(): void
     {
-        foreach (['admin.catalog.categories.create', 'admin.catalog.products.create', 'admin.content.banners.create', 'admin.offers.collections.create'] as $route) {
-            $this->asManager()->get(route($route))->assertOk()
+        foreach ([route('admin.catalog.categories.create'), route('admin.catalog.products.create'),
+            route('admin.content.home.create', ['type' => 'hero_slider']), route('admin.offers.collections.create')] as $url) {
+            $this->asManager()->get($url)->assertOk()
                 ->assertSee('Larger photos are reduced to under 2 MB.')
                 ->assertSee('admin/js/image-upload.js', false)
                 ->assertSee('data-max-bytes="'.UploadLimits::imageBytes().'"', false)

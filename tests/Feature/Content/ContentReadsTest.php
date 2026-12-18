@@ -153,39 +153,16 @@ class ContentReadsTest extends DomainTestCase
         $this->assertSame('When?', $grouped['Delivery']->first()->question);
     }
 
-    public function test_an_unscheduled_banner_is_always_live(): void
+    public function test_a_slider_reads_only_its_own_banners_in_order(): void
     {
-        $this->banner('Always on');
+        $slider = $this->homeSection(HomeSectionType::HeroSlider);
+        $other = $this->homeSection(HomeSectionType::HeroSlider, sortOrder: 1);
+        Banner::query()->create(['home_section_id' => $slider->id, 'image' => 'uploads/banners/b.jpg', 'sort_order' => 1]);
+        Banner::query()->create(['home_section_id' => $slider->id, 'image' => 'uploads/banners/a.jpg', 'sort_order' => 0]);
+        Banner::query()->create(['home_section_id' => $other->id, 'image' => 'uploads/banners/c.jpg', 'sort_order' => 0]);
 
-        $this->assertCount(1, app(BannerRepository::class)->activeForSlider());
-    }
-
-    public function test_a_banner_scheduled_for_later_is_not_live_yet(): void
-    {
-        $this->banner('Later', startsAt: now()->addDay());
-
-        $this->assertCount(0, app(BannerRepository::class)->activeForSlider());
-    }
-
-    public function test_a_banner_whose_window_has_closed_is_not_live(): void
-    {
-        $this->banner('Done', startsAt: now()->subWeek(), endsAt: now()->subDay());
-
-        $this->assertCount(0, app(BannerRepository::class)->activeForSlider());
-    }
-
-    public function test_a_banner_inside_its_window_is_live(): void
-    {
-        $this->banner('Running', startsAt: now()->subDay(), endsAt: now()->addDay());
-
-        $this->assertSame(['Running'], app(BannerRepository::class)->activeForSlider()->pluck('title')->all());
-    }
-
-    public function test_a_disabled_banner_is_never_live(): void
-    {
-        $this->banner('Off', isActive: false);
-
-        $this->assertCount(0, app(BannerRepository::class)->activeForSlider());
+        $this->assertSame(['uploads/banners/a.jpg', 'uploads/banners/b.jpg'],
+            app(BannerRepository::class)->forSection($slider->id)->pluck('image')->all());
     }
 
     private function homeSection(
@@ -197,22 +174,6 @@ class ContentReadsTest extends DomainTestCase
             'type' => $type->value,
             'title' => $type->value,
             'sort_order' => $sortOrder,
-            'is_active' => $isActive,
-        ]);
-    }
-
-    private function banner(
-        string $title,
-        mixed $startsAt = null,
-        mixed $endsAt = null,
-        bool $isActive = true,
-    ): Banner {
-        return Banner::query()->create([
-            'title' => $title,
-            'image' => 'banners/'.$title.'.jpg',
-            'sort_order' => 0,
-            'starts_at' => $startsAt,
-            'ends_at' => $endsAt,
             'is_active' => $isActive,
         ]);
     }

@@ -11,7 +11,8 @@ use Florex\Delivery\Repositories\SlotBookingRepository;
 use Florex\Delivery\Repositories\SlotRepository;
 
 /**
- * Rule 4. Each active slot for a date with the places left, read live from the
+ * Rule 4. Each active slot that runs on a date (its date range covers it, or
+ * it has none), with the places left, read live from the
  * counter. Caching availability would let two customers both see the last place
  * as free, so only the slot definitions come from cache.
  */
@@ -31,7 +32,7 @@ class AvailableSlotsAction
         $date = $this->validateDate->handle($date);
         $counts = $this->bookings->countsForDate($date);
 
-        return $this->slots->active()
+        return $this->slots->activeOn($date)
             ->map(fn (DeliverySlot $slot): SlotAvailability => new SlotAvailability(
                 slotId: $slot->id,
                 label: $slot->label,

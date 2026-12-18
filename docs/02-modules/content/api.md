@@ -38,6 +38,16 @@ screen with no app release - which is the point of D6.
 An unknown `type` must be **skipped silently** by the client, so a new section type does
 not break older app versions.
 
+### Banner slider (`type: hero_slider`)
+
+`config.seconds_per_slide` (2-30) is the autoplay interval. `items` are the slides in order,
+each `{id, title, subtitle, image, mobile_image, cta_text, cta_link}` - the names the app
+already reads. `image` is an absolute URL. An uploaded slide has no text of its own, so its
+`title` / `subtitle` are the section's; `cta_*` are null except on banners moved in from the
+old Banners screen. `config.banner_ids` and `autoplay_seconds` are gone (18-12-2026).
+
+`usp_badges` is no longer sent (the type was removed); clients already skip unknown types.
+
 ## Public settings only
 
 `/content/settings` exposes a whitelisted subset. Internal keys are never serialised, and

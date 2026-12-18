@@ -7,9 +7,11 @@ namespace Florex\Delivery\Actions;
 use App\Support\Dates;
 use Carbon\CarbonImmutable;
 use Florex\Delivery\Data\SlotAvailability;
+use Florex\Delivery\Models\DeliverySlot;
 use Florex\Delivery\Repositories\Admin\BlackoutDateAdminRepository;
 use Florex\Delivery\Repositories\SlotBookingRepository;
 use Florex\Delivery\Repositories\SlotRepository;
+use Florex\Delivery\Support\SlotDateRange;
 
 /**
  * The next few delivery days, slot by slot - the dashboard's "upcoming
@@ -40,7 +42,7 @@ final class DeliveryOutlookAction
             $key = $date->format('Y-m-d');
             $daySlots = [];
 
-            foreach ($slots as $slot) {
+            foreach ($slots->filter(fn (DeliverySlot $slot): bool => SlotDateRange::covers($slot, $date)) as $slot) {
                 $daySlots[] = new SlotAvailability(
                     $slot->id, $slot->label, $date, (int) $slot->capacity, $counts[$key.':'.$slot->id] ?? 0,
                 );

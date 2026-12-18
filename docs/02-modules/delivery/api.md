@@ -27,7 +27,7 @@ On failure, `serviceable` is `false` with an admin-managed message. The response
 ## `GET /delivery/dates`
 
 Returns dates already filtered by lead time, advance window, blackout dates and
-all-slots-full. Each entry carries the date in `dd-mm-yyyy` plus an ISO value for the
+all-slots-full; a date no active slot runs on (slot date ranges) is left out. Each entry carries the date in `dd-mm-yyyy` plus an ISO value for the
 client date picker.
 
 ## `GET /delivery/slots`
@@ -38,6 +38,9 @@ label       -> "12:00 PM to 3:00 PM"
 available   -> true
 remaining   -> 4
 ```
+
+Only slots whose date range covers the date are listed (a slot with no range runs every
+day). Response shape unchanged.
 
 `remaining` is read live, never cached. A full slot returns `available: false` rather than
 being omitted, so the app can show it greyed out as the prototype does.
@@ -53,6 +56,6 @@ service area.
 |---|---|
 | `PIN_NOT_SERVICEABLE` | PIN missing or inactive |
 | `DATE_NOT_ELIGIBLE` | Too soon, too far out, or a blackout date |
-| `SLOT_UNAVAILABLE` | Slot at capacity |
+| `SLOT_UNAVAILABLE` | Slot at capacity, inactive, unknown, or not running on that date (outside its date range) |
 
 These same codes surface from order placement, so the Flutter client maps them once.

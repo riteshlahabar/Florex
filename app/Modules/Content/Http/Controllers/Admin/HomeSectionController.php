@@ -6,21 +6,23 @@ namespace Florex\Content\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
-use Florex\Catalog\Repositories\CategoryRepository;
+use Florex\Content\Actions\DeleteHomeSectionAction;
+use Florex\Content\Actions\MoveHomeSectionAction;
 use Florex\Content\Actions\SaveHomeSectionAction;
 use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Http\Requests\Admin\HomeSectionRequest;
 use Florex\Content\Models\HomeSection;
 use Florex\Content\Repositories\Admin\BannerAdminRepository;
+use Florex\Content\Support\CategoryChoices;
 use Florex\Content\Support\HomeSectionFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\View\View;
 
 /**
  * The homepage, as an ordered list of typed sections - the fixed set of
  * section types the storefront knows how to draw, never a free-form builder.
+ * A banner slider's banners are uploaded on its own form.
  */
 final class HomeSectionController extends Controller
 {
@@ -40,9 +42,10 @@ final class HomeSectionController extends Controller
 
     public function store(HomeSectionRequest $request, SaveHomeSectionAction $save): RedirectResponse
     {
-        $save->handle(null, $request->sectionAttributes(), $this->uploads($request), $this->removals($request));
+        $save->handle(null, $request->sectionAttributes(), $request->imageUploads(), $request->imageRemovals(),
+            null, $request->bannerUploads());
 
-        return redirect()->route('admin.content.home.index')->with('status', 'Section added to the homepage.');
+        return redirect()->route('admin.content.home.index')->with('status', 'Section added to the end of the homepage.');
     }
 
     public function edit(HomeSection $section): View
@@ -52,7 +55,8 @@ final class HomeSectionController extends Controller
 
     public function update(HomeSectionRequest $request, HomeSection $section, SaveHomeSectionAction $save): RedirectResponse
     {
-        $save->handle($section, $request->sectionAttributes(), $this->uploads($request), $this->removals($request));
+        $save->handle($section, $request->sectionAttributes(), $request->imageUploads(), $request->imageRemovals(),
+            $request->keptBannerIds(), $request->bannerUploads());
 
         return redirect()->route('admin.content.home.index')->with('status', 'Section saved. The homepage shows it now.');
     }
@@ -66,6 +70,22 @@ final class HomeSectionController extends Controller
         return back()->with('status', $wasActive ? 'Section hidden from the homepage.' : 'Section is back on the homepage.');
     }
 
+    public function move(HomeSection $section, string $direction, MoveHomeSectionAction $move): RedirectResponse
+    {
+        $move->handle($section, $direction === 'up' ? -1 : 1);
+
+        return back()->with('status', 'Section moved '.$direction.'.');
+    }
+
+    public function destroy(HomeSection $section, DeleteHomeSectionAction $delete): RedirectResponse
+    {
+        $name = $section->title ?: $section->type->label();
+
+        $delete->handle($section);
+
+        return redirect()->route('admin.content.home.index')->with('status', "Section {$name} deleted.");
+    }
+
     private function form(?HomeSection $section, HomeSectionType $type): View
     {
         $config = $section?->config ?? [];
@@ -76,24 +96,9 @@ final class HomeSectionController extends Controller
             'fields' => HomeSectionFields::for($type),
             'values' => HomeSectionFields::toForm($type, $config, app(ProductAdminRepository::class)
                 ->skusFor(array_map('intval', (array) ($config['product_ids'] ?? [])))),
-            'banners' => app(BannerAdminRepository::class)->options(),
-            'categories' => app(CategoryRepository::class)->names(),
+            'banners' => $section === null ? collect() : app(BannerAdminRepository::class)->forSection($section),
+            'categoryChoices' => app(CategoryChoices::class)->forForm($type, $config,
+                session()->hasOldInput() ? (array) old('config.category_ids', []) : null),
         ]);
-    }
-
-    /**
-     * @return array<string, UploadedFile>
-     */
-    private function uploads(HomeSectionRequest $request): array
-    {
-        return array_filter((array) $request->file('image_files', []), fn (mixed $file): bool => $file instanceof UploadedFile);
-    }
-
-    /**
-     * @return array<string, bool>
-     */
-    private function removals(HomeSectionRequest $request): array
-    {
-        return array_map(fn (mixed $flag): bool => (bool) $flag, (array) $request->input('remove_images', []));
     }
 }

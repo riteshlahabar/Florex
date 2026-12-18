@@ -206,10 +206,14 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('pincodes', [PincodeController::class, 'store'])->name('pincodes.store');
             Route::post('pincodes/import', ImportController::class)
                 ->defaults('importer', PincodeImporter::class)->name('pincodes.import');
+            Route::get('pincodes/{pincode}/edit', [PincodeController::class, 'edit'])
+                ->whereNumber('pincode')->name('pincodes.edit');
             Route::patch('pincodes/{pincode}', [PincodeController::class, 'update'])
                 ->whereNumber('pincode')->name('pincodes.update');
             Route::post('pincodes/{pincode}/toggle', [PincodeController::class, 'toggle'])
                 ->whereNumber('pincode')->name('pincodes.toggle');
+            Route::delete('pincodes/{pincode}', [PincodeController::class, 'destroy'])
+                ->whereNumber('pincode')->name('pincodes.destroy');
 
             // SERVICE AREAS PAUSED (10-12-2026) - only the Nashik PIN list is served.
             // Route::get('areas', [\Florex\Delivery\Http\Controllers\Admin\ServiceAreaController::class, 'index'])->name('areas');
@@ -233,10 +237,14 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('slots', [SlotController::class, 'store'])->name('slots.store');
             Route::post('slots/import', ImportController::class)
                 ->defaults('importer', SlotImporter::class)->name('slots.import');
+            Route::get('slots/{slot}/edit', [SlotController::class, 'edit'])
+                ->whereNumber('slot')->name('slots.edit');
             Route::patch('slots/{slot}', [SlotController::class, 'update'])
                 ->whereNumber('slot')->name('slots.update');
             Route::post('slots/{slot}/toggle', [SlotController::class, 'toggle'])
                 ->whereNumber('slot')->name('slots.toggle');
+            Route::delete('slots/{slot}', [SlotController::class, 'destroy'])
+                ->whereNumber('slot')->name('slots.destroy');
         });
 
         Route::prefix('reviews')->name('reviews.')->middleware('admin.can:catalog.reviews')->group(function (): void {

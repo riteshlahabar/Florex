@@ -5,15 +5,21 @@ declare(strict_types=1);
 namespace Florex\Content\Actions;
 
 use App\Support\Images\ImageStore;
+use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Models\HomeSection;
 use Florex\Content\Repositories\Admin\HomeSectionAdminRepository;
 use Florex\Content\Repositories\HomeSectionRepository;
 use Florex\Content\Support\HomeSectionFields;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Adds, edits or reorders a homepage section, and clears the cached list the
+ * Adds, edits or switches a homepage section, and clears the cached list the
  * homepage and the app's home screen are both built from.
+ *
+ * A new section goes last unless an order is given (a sheet import). A banner
+ * slider's slides are saved in the same transaction (SyncSectionBannersAction),
+ * so a refused slide list leaves the section as it was.
  */
 class SaveHomeSectionAction
 {
@@ -21,6 +27,7 @@ class SaveHomeSectionAction
         private readonly HomeSectionAdminRepository $sections,
         private readonly HomeSectionRepository $published,
         private readonly ImageStore $images,
+        private readonly SyncSectionBannersAction $banners,
     ) {}
 
     /**
@@ -31,32 +38,37 @@ class SaveHomeSectionAction
      * @param  array<string, mixed>  $attributes
      * @param  array<string, UploadedFile>  $imageUploads  keyed by config field
      * @param  array<string, bool>  $removeImages  keyed by config field
+     * @param  array<int, int>|null  $keepBannerIds  null leaves the slides as they are
+     * @param  array<int, UploadedFile>  $bannerUploads
      */
-    public function handle(?HomeSection $section, array $attributes, array $imageUploads = [], array $removeImages = []): HomeSection
-    {
-        $current = (array) ($section?->config ?? []);
+    public function handle(
+        ?HomeSection $section,
+        array $attributes,
+        array $imageUploads = [],
+        array $removeImages = [],
+        ?array $keepBannerIds = null,
+        array $bannerUploads = [],
+    ): HomeSection {
         $replaced = [];
 
-        if (isset($attributes['config']) && isset($attributes['type'])) {
-            foreach (HomeSectionFields::for($attributes['type']) as $field => [, $kind]) {
-                if ($kind !== 'image') {
-                    continue;
-                }
-
-                $old = $current[$field] ?? null;
-                // A path given in the config itself (a sheet import) wins over
-                // the saved one; the form posts none, so the saved one stays.
-                $given = $attributes['config'][$field] ?? null;
-                $new = $this->images->resolve($imageUploads[$field] ?? null, (bool) ($removeImages[$field] ?? false), $given ?: $old, 'home');
-                $attributes['config'][$field] = $new;
-
-                if ($old !== null && $new !== $old) {
-                    $replaced[] = $old;
-                }
+        $saved = DB::transaction(function () use ($section, $attributes, $imageUploads, $removeImages, $keepBannerIds, $bannerUploads, &$replaced): HomeSection {
+            if (isset($attributes['config'], $attributes['type'])) {
+                [$attributes['config'], $replaced] = $this->withImages($section, $attributes, $imageUploads, $removeImages);
             }
-        }
 
-        $saved = $this->sections->save($section, $attributes);
+            if ($section === null && ! isset($attributes['sort_order'])) {
+                $attributes['sort_order'] = $this->sections->nextOrder();
+            }
+
+            $saved = $this->sections->save($section, $attributes);
+
+            if ($saved->type === HomeSectionType::HeroSlider) {
+                $this->banners->handle($saved, $keepBannerIds, $bannerUploads);
+            }
+
+            return $saved;
+        });
+
         $this->published->forget();
 
         foreach ($replaced as $path) {
@@ -64,5 +76,37 @@ class SaveHomeSectionAction
         }
 
         return $saved;
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @param  array<string, UploadedFile>  $uploads
+     * @param  array<string, bool>  $removals
+     * @return array{0: array<string, mixed>, 1: array<int, string>} the config, and the paths it dropped
+     */
+    private function withImages(?HomeSection $section, array $attributes, array $uploads, array $removals): array
+    {
+        $current = (array) ($section?->config ?? []);
+        $config = $attributes['config'];
+        $replaced = [];
+
+        foreach (HomeSectionFields::for($attributes['type']) as $field => [, $kind]) {
+            if ($kind !== 'image') {
+                continue;
+            }
+
+            $old = $current[$field] ?? null;
+            // A path given in the config itself (a sheet import) wins over
+            // the saved one; the form posts none, so the saved one stays.
+            $given = $config[$field] ?? null;
+            $new = $this->images->resolve($uploads[$field] ?? null, (bool) ($removals[$field] ?? false), $given ?: $old, 'home');
+            $config[$field] = $new;
+
+            if ($old !== null && $new !== $old) {
+                $replaced[] = $old;
+            }
+        }
+
+        return [$config, $replaced];
     }
 }

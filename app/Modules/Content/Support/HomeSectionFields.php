@@ -21,8 +21,12 @@ use Florex\Content\Enums\HomeSectionType;
  */
 final class HomeSectionFields
 {
-    /** @var array<int, string> */
-    public const BADGE_ICONS = ['flower', 'clock', 'pin', 'lock'];
+    /** Banner slider autoplay: seconds per slide. */
+    public const MIN_SECONDS = 2;
+
+    public const MAX_SECONDS = 30;
+
+    public const DEFAULT_SECONDS = 5;
 
     /**
      * field => [label, kind, help]
@@ -33,12 +37,11 @@ final class HomeSectionFields
     {
         return match ($type) {
             HomeSectionType::HeroSlider => [
-                'banner_ids' => ['Banners', 'banners', 'None chosen shows every live banner, in banner order.'],
-                'autoplay_seconds' => ['Seconds per slide', 'int', '0 turns autoplay off.'],
+                'seconds_per_slide' => ['Seconds per slide', 'seconds', 'From 2 to 30. Each banner shows this long before the next.'],
             ],
             HomeSectionType::CategoryGrid => [
                 'columns' => ['Tiles per row', 'int'],
-                'category_ids' => ['Categories', 'categories', 'None chosen shows every menu category.'],
+                'category_ids' => ['Categories', 'categories', 'Tick the categories to show; ticked ones show in the order listed. None ticked shows every menu category.'],
             ],
             HomeSectionType::ProductCarousel => [
                 'selection' => ['Products', 'carousel'],
@@ -56,9 +59,6 @@ final class HomeSectionFields
                 'selection' => ['Reviews', 'testimonials'],
                 'limit' => ['How many', 'int'],
                 'review_ids' => ['Review ids', 'text', 'Hand-picked only, comma separated. Only approved reviews show.'],
-            ],
-            HomeSectionType::UspBadges => [
-                'badges' => ['Badges', 'badges', 'One per line: icon | label | text. Icons: '.implode(', ', self::BADGE_ICONS).'.'],
             ],
             HomeSectionType::RichText => [
                 'body' => ['Body', 'html', 'Simple HTML. Scripts and styles are removed on save.'],
@@ -83,18 +83,19 @@ final class HomeSectionFields
         foreach (self::for($type) as $field => [, $kind]) {
             $rules["config.{$field}"] = match ($kind) {
                 'int' => ['nullable', 'integer', 'min:0', 'max:60'],
-                'banners', 'categories' => ['nullable', 'array'],
+                'seconds' => ['required', 'integer', 'min:'.self::MIN_SECONDS, 'max:'.self::MAX_SECONDS],
+                'categories' => ['nullable', 'array'],
                 'carousel' => ['required', 'in:featured,newest,offer,manual,category'],
                 'testimonials' => ['required', 'in:auto_by_rating,manual'],
                 'link' => ['nullable', 'string', 'max:255', new SafeLink],
                 'image' => ['nullable', new PublicImagePath],
-                'textarea', 'badges' => ['nullable', 'string', 'max:2000'],
+                'textarea' => ['nullable', 'string', 'max:2000'],
                 'html' => ['nullable', 'string', 'max:50000'],
                 default => ['nullable', 'string', 'max:1000'],
             };
 
-            if (in_array($kind, ['banners', 'categories'], true)) {
-                $rules["config.{$field}.*"] = ['integer', $kind === 'banners' ? 'exists:banners,id' : 'exists:categories,id'];
+            if ($kind === 'categories') {
+                $rules["config.{$field}.*"] = ['integer', 'exists:categories,id'];
             }
         }
 
@@ -116,7 +117,7 @@ final class HomeSectionFields
         $text = fn (string $key): ?string => isset($input[$key]) && trim((string) $input[$key]) !== '' ? trim((string) $input[$key]) : null;
 
         return match ($type) {
-            HomeSectionType::HeroSlider => ['banner_ids' => $ints('banner_ids'), 'autoplay_seconds' => $int('autoplay_seconds', 6)],
+            HomeSectionType::HeroSlider => ['seconds_per_slide' => max(self::MIN_SECONDS, min(self::MAX_SECONDS, $int('seconds_per_slide', self::DEFAULT_SECONDS)))],
             HomeSectionType::CategoryGrid => ['columns' => max(2, min(8, $int('columns', 6))), CategorySelection::KEY => $ints('category_ids')],
             HomeSectionType::ProductCarousel => [
                 'selection' => (string) $input['selection'],
@@ -133,7 +134,6 @@ final class HomeSectionFields
                 'limit' => max(1, min(12, $int('limit', 3))),
                 'review_ids' => self::idList((string) ($input['review_ids'] ?? '')),
             ],
-            HomeSectionType::UspBadges => ['badges' => self::parseBadges((string) ($input['badges'] ?? ''))],
             HomeSectionType::RichText => ['body' => SafeHtml::clean($text('body'))],
             HomeSectionType::FaqList => [
                 'intro_title' => $text('intro_title'), 'intro_text' => $text('intro_text'),
@@ -162,41 +162,8 @@ final class HomeSectionFields
         if ($type === HomeSectionType::Testimonials) {
             $form['review_ids'] = implode(', ', (array) ($config['review_ids'] ?? []));
         }
-        if ($type === HomeSectionType::UspBadges) {
-            $form['badges'] = implode("\n", array_map(
-                fn (array $badge): string => implode(' | ', [$badge['icon'] ?? 'flower', $badge['label'] ?? '', $badge['text'] ?? '']),
-                (array) ($config['badges'] ?? []),
-            ));
-        }
 
         return $form;
-    }
-
-    /**
-     * "pin | Nashik delivery | Selected PIN codes" per line. An unknown icon
-     * becomes the flower, which is also what the partial falls back to.
-     *
-     * @return array<int, array{icon: string, label: string, text: string}>
-     */
-    public static function parseBadges(string $lines): array
-    {
-        $badges = [];
-
-        foreach (preg_split('/\R/', $lines) ?: [] as $line) {
-            $parts = array_map('trim', explode('|', $line));
-
-            if (($parts[1] ?? '') === '' && ($parts[0] ?? '') === '') {
-                continue;
-            }
-
-            $badges[] = [
-                'icon' => in_array($parts[0], self::BADGE_ICONS, true) ? $parts[0] : 'flower',
-                'label' => $parts[1] ?? $parts[0],
-                'text' => $parts[2] ?? '',
-            ];
-        }
-
-        return $badges;
     }
 
     /**

@@ -19,8 +19,7 @@ use Illuminate\Support\Collection;
 final readonly class ResolvedHomeSection
 {
     /**
-     * @param  array<string, mixed>  $config  the stored JSON, its payment wording kept
-     *                                        current (PaymentWording) - layout keys
+     * @param  array<string, mixed>  $config  the stored JSON - layout keys
      *                                        like columns or button_label stay the
      *                                        consumer's business
      * @param  Collection<int, mixed>  $items  Products, Categories, Banners or

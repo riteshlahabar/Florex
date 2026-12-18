@@ -16,10 +16,12 @@ deliverable - that is correct behaviour, not a bug.
 
 | Column | Notes |
 |---|---|
-| `label` | 9:00 AM to 12:00 PM |
+| `label` | "9 AM - 12 PM" - written from the times by `SaveSlotAction` (`Support\SlotTimes`); seeded slots keep the prototype copy until edited |
 | `start_time`, `end_time` | time |
+| `available_from`, `available_until` | nullable date (IST calendar day), both ends inclusive. Null = open end; both null = every day. Added by `2026_12_18_160000_add_available_dates_to_delivery_slots_table` |
 | `capacity` | integer - maximum orders per date for this slot |
-| `sort_order`, `is_active` | |
+| `sort_order` | start time in minutes after midnight, set on save (not typed) |
+| `is_active` | |
 
 Seeded from the prototype with three slots. Slots are **admin-defined**, so a fourth slot
 needs no code change.

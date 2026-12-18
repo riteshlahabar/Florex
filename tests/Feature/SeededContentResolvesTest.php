@@ -112,6 +112,5 @@ class SeededContentResolvesTest extends TestCase
 
         // These carry their own copy, so they must survive the skip-empty pass.
         $this->assertContains(HomeSectionType::CtaStrip->value, $types);
-        $this->assertContains(HomeSectionType::UspBadges->value, $types);
     }
 }

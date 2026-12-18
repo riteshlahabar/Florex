@@ -128,35 +128,24 @@ class ResolveHomeSectionsTest extends DomainTestCase
         $this->assertCount(2, app(ResolveHomeSectionsAction::class)->handle()->first()->items);
     }
 
-    public function test_a_hero_slider_resolves_named_banners_in_order(): void
+    public function test_a_hero_slider_resolves_its_own_banners_in_order(): void
     {
-        $one = $this->banner('One');
-        $two = $this->banner('Two');
-        $this->section(HomeSectionType::HeroSlider, ['banner_ids' => [$two->id, $one->id]]);
+        $slider = $this->section(HomeSectionType::HeroSlider, ['seconds_per_slide' => 5]);
+        $other = $this->section(HomeSectionType::HeroSlider, ['seconds_per_slide' => 5], sortOrder: 1);
+        $this->banner($slider, 'Two', 1);
+        $this->banner($slider, 'One', 0);
+        $this->banner($other, 'Elsewhere', 0);
 
         $items = app(ResolveHomeSectionsAction::class)->handle()->first()->items;
 
-        $this->assertSame(['Two', 'One'], $items->pluck('title')->all());
+        $this->assertSame(['One', 'Two'], $items->pluck('title')->all());
     }
 
-    public function test_an_empty_banner_list_resolves_every_live_banner(): void
+    public function test_a_hero_slider_with_no_banners_is_skipped(): void
     {
-        $this->banner('One');
-        $this->banner('Two');
-        $this->section(HomeSectionType::HeroSlider, ['banner_ids' => []]);
+        $this->section(HomeSectionType::HeroSlider, ['seconds_per_slide' => 5]);
 
-        $this->assertCount(2, app(ResolveHomeSectionsAction::class)->handle()->first()->items);
-    }
-
-    public function test_a_named_but_expired_banner_stays_out_of_the_slider(): void
-    {
-        $live = $this->banner('Live');
-        $expired = $this->banner('Expired', endsAt: now()->subDay());
-        $this->section(HomeSectionType::HeroSlider, ['banner_ids' => [$live->id, $expired->id]]);
-
-        $items = app(ResolveHomeSectionsAction::class)->handle()->first()->items;
-
-        $this->assertSame(['Live'], $items->pluck('title')->all());
+        $this->assertCount(0, app(ResolveHomeSectionsAction::class)->handle());
     }
 
     public function test_a_section_that_resolves_to_nothing_is_skipped(): void
@@ -182,15 +171,15 @@ class ResolveHomeSectionsTest extends DomainTestCase
 
     public function test_sections_keep_the_admins_order(): void
     {
-        $this->section(HomeSectionType::CtaStrip, [], sortOrder: 2);
-        $this->section(HomeSectionType::UspBadges, [], sortOrder: 0);
-        $this->section(HomeSectionType::RichText, [], sortOrder: 1);
+        $last = $this->section(HomeSectionType::CtaStrip, [], sortOrder: 2);
+        $first = $this->section(HomeSectionType::RichText, [], sortOrder: 0);
+        $middle = $this->section(HomeSectionType::CtaStrip, [], sortOrder: 1);
 
-        $types = app(ResolveHomeSectionsAction::class)->handle()->pluck('type')->all();
+        $ids = app(ResolveHomeSectionsAction::class)->handle()->pluck('id')->all();
 
         $this->assertSame(
-            [HomeSectionType::UspBadges, HomeSectionType::RichText, HomeSectionType::CtaStrip],
-            $types
+            [$first->id, $middle->id, $last->id],
+            $ids
         );
     }
 
@@ -213,14 +202,13 @@ class ResolveHomeSectionsTest extends DomainTestCase
         return $product;
     }
 
-    private function banner(string $title, mixed $endsAt = null): Banner
+    private function banner(HomeSection $section, string $title, int $order): Banner
     {
         return Banner::query()->create([
+            'home_section_id' => $section->id,
             'title' => $title,
-            'image' => 'banners/'.$title.'.jpg',
-            'sort_order' => 0,
-            'ends_at' => $endsAt,
-            'is_active' => true,
+            'image' => 'uploads/banners/'.$title.'.jpg',
+            'sort_order' => $order,
         ]);
     }
 }

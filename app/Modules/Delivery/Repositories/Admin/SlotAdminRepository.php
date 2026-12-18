@@ -7,6 +7,7 @@ namespace Florex\Delivery\Repositories\Admin;
 use App\Support\Admin\SimpleTableSource;
 use Florex\Delivery\Models\DeliverySlot;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Every delivery slot, closed ones included so they can be reopened.
@@ -30,8 +31,27 @@ class SlotAdminRepository extends SimpleTableSource
         $builder->orderByDesc('is_active')->orderBy('sort_order')->orderBy('start_time');
     }
 
-    public function findByLabel(string $label): ?DeliverySlot
+    /**
+     * The import's natural key: the same times on the same date range. Two
+     * slots may share times on different ranges (e.g. a festival week).
+     */
+    public function findMatching(string $startTime, string $endTime, ?string $availableFrom, ?string $availableUntil): ?DeliverySlot
     {
-        return DeliverySlot::query()->where('label', $label)->first();
+        return DeliverySlot::query()
+            ->whereTime('start_time', $startTime)
+            ->whereTime('end_time', $endTime)
+            ->when($availableFrom === null, fn (Builder $q) => $q->whereNull('available_from'), fn (Builder $q) => $q->whereDate('available_from', $availableFrom))
+            ->when($availableUntil === null, fn (Builder $q) => $q->whereNull('available_until'), fn (Builder $q) => $q->whereDate('available_until', $availableUntil))
+            ->first();
+    }
+
+    public function isInUse(DeliverySlot $slot): bool
+    {
+        return DB::table('orders')->where('delivery_slot_id', $slot->id)->exists();
+    }
+
+    public function delete(DeliverySlot $slot): void
+    {
+        $slot->delete();
     }
 }

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Florex\Offers\Http\Livewire\Admin;
 
 use Florex\Admin\Enums\AdminAbility;
+use Florex\Catalog\Actions\FindPickerCategoriesAction;
+use Florex\Catalog\Actions\FindPickerProductsAction;
+use Florex\Catalog\Actions\SearchPickerCategoriesAction;
+use Florex\Catalog\Actions\SearchPickerProductsAction;
 use Florex\Catalog\Data\CategorySelection;
-use Florex\Catalog\Repositories\Admin\CategoryPickerRepository;
-use Florex\Catalog\Repositories\Admin\ProductPickerRepository;
 use Florex\Offers\Enums\OfferSelectionType;
 use Florex\Offers\Models\Offer;
 use Illuminate\Contracts\View\View;
@@ -97,11 +99,15 @@ class OfferProductPicker extends Component
         unset($this->fieldErrors['product_ids']);
     }
 
-    public function render(CategoryPickerRepository $categories, ProductPickerRepository $products): View
-    {
-        $categoryOptions = $categories->search($this->term($this->categorySearch), self::LIMIT + 1);
+    public function render(
+        SearchPickerCategoriesAction $searchCategories,
+        SearchPickerProductsAction $searchProducts,
+        FindPickerCategoriesAction $findCategories,
+        FindPickerProductsAction $findProducts,
+    ): View {
+        $categoryOptions = $searchCategories->handle($this->term($this->categorySearch), self::LIMIT + 1);
         $productOptions = $this->selectionType === OfferSelectionType::Manual->value
-            ? $products->search($this->categoryIds, $this->term($this->productSearch), self::LIMIT + 1)
+            ? $searchProducts->handle($this->categoryIds, $this->term($this->productSearch), self::LIMIT + 1)
             : collect();
 
         return view('admin.offers.collections.picker.index', [
@@ -109,8 +115,8 @@ class OfferProductPicker extends Component
             'moreCategories' => $categoryOptions->count() > self::LIMIT,
             'productOptions' => $productOptions->take(self::LIMIT),
             'moreProducts' => $productOptions->count() > self::LIMIT,
-            'chosenCategories' => $categories->findInOrder($this->categoryIds),
-            'chosenProducts' => $products->findInOrder($this->productIds),
+            'chosenCategories' => $findCategories->handle($this->categoryIds),
+            'chosenProducts' => $findProducts->handle($this->productIds),
             'types' => [
                 'manual' => 'Hand-picked products',
                 'category' => 'Products from categories',
@@ -136,7 +142,7 @@ class OfferProductPicker extends Component
      */
     private function knownCategories(array $ids): array
     {
-        $found = app(CategoryPickerRepository::class)->findInOrder($this->intList($ids));
+        $found = app(FindPickerCategoriesAction::class)->handle($this->intList($ids));
 
         return array_map(fn ($category): int => (int) $category->id, $found);
     }
@@ -147,7 +153,7 @@ class OfferProductPicker extends Component
      */
     private function knownProducts(array $ids): array
     {
-        $found = app(ProductPickerRepository::class)->findInOrder($this->intList($ids));
+        $found = app(FindPickerProductsAction::class)->handle($this->intList($ids));
 
         return array_map(fn ($product): int => (int) $product->id, $found);
     }

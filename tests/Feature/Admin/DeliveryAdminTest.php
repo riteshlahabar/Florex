@@ -164,8 +164,13 @@ class DeliveryAdminTest extends AdminTestCase
         // pointed at them, with a test that patched the route directly - so an
         // admin could add a PIN and toggle it but never fix a typo in an area
         // name. A test that only posts to the route cannot tell.
-        $page = $this->actingAs($admin, 'admin')
+        $this->actingAs($admin, 'admin')
             ->get('/admin/delivery/pincodes')
+            ->assertOk()
+            ->assertSee(route('admin.delivery.pincodes.edit', $pincode), false);
+
+        $page = $this->actingAs($admin, 'admin')
+            ->get(route('admin.delivery.pincodes.edit', $pincode))
             ->assertOk();
 
         $page->assertSee(route('admin.delivery.pincodes.update', $pincode), false)
@@ -200,16 +205,15 @@ class DeliveryAdminTest extends AdminTestCase
 
         $this->actingAs($this->admin(), 'admin')
             ->post('/admin/delivery/slots', [
-                'label' => '9 AM - 12 noon',
                 'start_time' => '09:00',
                 'end_time' => '12:00',
                 'capacity' => 8,
-                'is_active' => '1',
             ])
             ->assertRedirect();
 
+        // New slots start active; the label is made from the times.
         $this->assertCount(1, $slots->active());
-        $this->assertSame('9 AM - 12 noon', $slots->active()->first()?->label);
+        $this->assertSame('9 AM - 12 PM', $slots->active()->first()?->label);
     }
 
     public function test_capacity_can_be_raised_for_a_busy_weekend(): void

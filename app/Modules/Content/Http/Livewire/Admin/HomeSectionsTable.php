@@ -25,7 +25,7 @@ class HomeSectionsTable extends DataTable
             Column::make('sort_order', 'Order')->sortable()->numeric(),
             Column::make('type', 'Section')->sortable(),
             Column::make('title', 'Title')->sortable(),
-            Column::make('status', 'Status'),
+            Column::make('status', 'Active'),
             Column::actions(),
         ];
     }
@@ -49,7 +49,7 @@ class HomeSectionsTable extends DataTable
 
         return [
             'type' => ['label' => 'Section', 'options' => $types],
-            'status' => ['label' => 'Status', 'options' => ['active' => 'Shown', 'inactive' => 'Hidden']],
+            'status' => ['label' => 'Status', 'options' => ['active' => 'Active', 'inactive' => 'Inactive']],
         ];
     }
 

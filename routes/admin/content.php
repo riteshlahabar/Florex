@@ -3,13 +3,11 @@
 declare(strict_types=1);
 
 use Florex\Admin\Http\Controllers\ImportController;
-use Florex\Content\Http\Controllers\Admin\BannerController;
 use Florex\Content\Http\Controllers\Admin\FaqController;
 use Florex\Content\Http\Controllers\Admin\HomeSectionController;
 use Florex\Content\Http\Controllers\Admin\MenuController;
 use Florex\Content\Http\Controllers\Admin\PageController;
 use Florex\Content\Http\Controllers\Admin\SettingsController;
-use Florex\Content\Imports\BannerImporter;
 use Florex\Content\Imports\FaqImporter;
 use Florex\Content\Imports\HomeSectionImporter;
 use Florex\Content\Imports\MenuItemImporter;
@@ -31,13 +29,12 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('content')->name('content.')->middleware('admin.can:content.manage')->group(function (): void {
 
     /*
-     * Pages, FAQs, banners and home sections share one shape: list, form,
-     * toggle, import. Banners also have a guarded delete, below.
+     * Pages, FAQs and home sections share one shape: list, form,
+     * toggle, import. Home sections also move and delete, below.
      */
     $crud = [
         'pages' => [PageController::class, 'page', PageImporter::class],
         'faqs' => [FaqController::class, 'faq', FaqImporter::class],
-        'banners' => [BannerController::class, 'banner', BannerImporter::class],
         'home' => [HomeSectionController::class, 'section', HomeSectionImporter::class],
     ];
 
@@ -52,9 +49,11 @@ Route::prefix('content')->name('content.')->middleware('admin.can:content.manage
         Route::post("{$path}/{{$param}}/toggle", [$controller, 'toggle'])->whereNumber($param)->name("{$path}.toggle");
     }
 
-    // Banners can be deleted permanently - refused while a homepage section
-    // lists the banner (DeleteBannerAction).
-    Route::delete('banners/{banner}', [BannerController::class, 'destroy'])->whereNumber('banner')->name('banners.destroy');
+    // Home sections: the list's up / down arrows, and a permanent delete that
+    // takes the section's own banner images with it (DeleteHomeSectionAction).
+    Route::post('home/{section}/move/{direction}', [HomeSectionController::class, 'move'])
+        ->whereNumber('section')->whereIn('direction', ['up', 'down'])->name('home.move');
+    Route::delete('home/{section}', [HomeSectionController::class, 'destroy'])->whereNumber('section')->name('home.destroy');
 
     // Menus: fixed locations, admin-owned links. A link can be deleted -
     // nothing references a menu item.
