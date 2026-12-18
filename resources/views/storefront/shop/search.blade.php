@@ -22,8 +22,9 @@
                 </form>
 
                 <div class="search-chips">
-                    @foreach ($filterCategories as $category)
-                        <a class="category-chip" href="{{ route('category', $category->slug) }}">{{ $category->name }}</a>
+                    @php $categoryLabels = \Florex\Catalog\Data\CategoryLabels::for($filterCategories); @endphp
+                @foreach ($filterCategories as $category)
+                        <a class="category-chip" href="{{ route('category', $category->slug) }}">{{ $categoryLabels[$category->id] }}</a>
                     @endforeach
                 </div>
 

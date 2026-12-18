@@ -12,7 +12,7 @@ All tables grouped by module. MySQL, database `florex`.
 |---|---|
 | `users` | `email` (unique, required), `name`, `phone` (nullable, unique where given), `is_active`, `last_login_at` |
 | `email_otps` | `email` (indexed), `code_hash`, `expires_at`, `attempts`, `consumed_at`, `ip` |
-| `addresses` | `user_id`, `label`, `recipient_name`, `recipient_phone`, `pincode`, `area`, `landmark` (nullable), `full_address`, `is_default` |
+| `addresses` | `user_id`, `label`, `recipient_name`, `recipient_phone`, `full_address`, `area`, `city`, `landmark` (nullable), `district` (nullable), `state`, `pincode`, `is_default`; legacy `house_number`, `street` |
 | `device_tokens` | `user_id`, `token`, `platform`, `app_version`, `last_seen_at` |
 
 **No password column.** The email address is the identity and a code emailed to it is the

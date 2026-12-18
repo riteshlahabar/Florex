@@ -14,7 +14,7 @@
 <div class="card">
     <div class="card-body">
         <div class="row g-3 align-items-end mb-4">
-            <div class="col-lg col-md-12">
+            <div class="col-lg-4 col-md-6">
                 <label class="form-label" for="table-search">{{ $searchPlaceholder }}</label>
                 {{-- Debounced: a keystroke per request would issue one query per letter typed. --}}
                 <input
@@ -27,8 +27,14 @@
                 >
             </div>
 
+            {{-- Up to two filters fit beside the search; more start a second row. --}}
+            @if (count($filterOptions) > 2)
+                <div class="w-100 m-0 p-0"></div>
+            @endif
+
             @foreach ($filterOptions as $key => $filter)
-                <div class="col-lg-2 col-md-4 col-sm-6">
+                {{-- Five or more share the row equally, so export stays beside them. --}}
+                <div @class(['col-md-4 col-sm-6', 'col-lg-2' => count($filterOptions) <= 4, 'col-lg' => count($filterOptions) > 4])>
                     <label class="form-label" for="filter-{{ $key }}">{{ $filter['label'] }}</label>
                     <select id="filter-{{ $key }}" class="form-select" wire:model.live="filters.{{ $key }}">
                         {{-- "Any" is the empty string, which TableQuery reads as no choice made. --}}
@@ -39,15 +45,6 @@
                     </select>
                 </div>
             @endforeach
-
-            <div class="col-lg-1 col-md-3 col-sm-4">
-                <label class="form-label" for="table-per">Per page</label>
-                <select id="table-per" class="form-select" wire:model.live="perPage">
-                    @foreach (\App\Support\Admin\DataTable::PER_PAGE_CHOICES as $choice)
-                        <option value="{{ $choice }}">{{ $choice }}</option>
-                    @endforeach
-                </select>
-            </div>
 
             {{-- Export: the same filters, not the same page. Off on import-only screens. --}}
             @if ($formats !== [])
@@ -114,8 +111,17 @@
             </div>
 
             {{-- Server-side always. $rows is a paginator, never a sliced collection. --}}
-            <div class="pagination-primary mt-4">
-                {{ $rows->links('livewire::bootstrap') }}
+            <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+                <div class="d-flex align-items-center gap-2">
+                    <label class="form-label text-nowrap mb-0" for="table-per">Per page</label>
+                    <select id="table-per" class="form-select w-auto" wire:model.live="perPage">
+                        @foreach (\App\Support\Admin\DataTable::PER_PAGE_CHOICES as $choice)
+                            <option value="{{ $choice }}">{{ $choice }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <p class="f-light mb-0">Showing {{ $rows->firstItem() }} to {{ $rows->lastItem() }} of {{ $rows->total() }}</p>
+                {{ $rows->onEachSide(1)->links('admin.tables.pagination') }}
             </div>
         @endif
     </div>

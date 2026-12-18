@@ -180,7 +180,7 @@ class AppOrderFlowTest extends OrderTestCase
             ->assertJsonPath('error.code', 'MINIMUM_ORDER_NOT_MET');
     }
 
-    public function test_an_older_app_that_sends_no_payment_method_or_address_parts_still_orders_online(): void
+    public function test_an_older_app_that_sends_no_payment_method_or_address_parts_still_orders_online_once_keys_exist(): void
     {
         [, $token] = $this->customerWithCart(79500);
 

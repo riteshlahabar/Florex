@@ -284,3 +284,22 @@ round-trip would otherwise overwrite the real password with the mask.
 **Security:** the password is encrypted at rest, masked everywhere it is displayed, and
 excluded from import and export. Only `settings.manage` reaches the screen, which is
 `SuperAdmin` alone.
+
+## D19 - One standard address, stored in `full_address`
+
+**Decided (17-12-2026):** every address is Address, Area / Locality, City / Village, Landmark,
+District, State, PIN code, in that order, on every screen, email and export. All are required
+except Landmark. `App\Support\Address\AddressFormat` is the only code that lays one out.
+
+**Storage:** "Address" is the existing `full_address` column, which every row already fills.
+`house_number` and `street` stay as they are, unwritten. `district` is a new nullable column
+on `addresses` and `orders`.
+
+**Why:** `full_address` already held the house and street text, so no row had to be rewritten
+or parsed and nothing saved could be lost.
+
+**Rejected:** a new `address_line` column (a second copy of `full_address` to keep in step);
+dropping the two legacy columns (an installed app may still send them).
+
+**Compatibility:** the API does not require `district`, `city` or `state`; it fills them in
+from the PIN. The website and the new app form require them.

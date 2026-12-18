@@ -26,16 +26,11 @@ final class OrderAwaitsPayment
     }
 
     /**
-     * The customer-facing wording key: `orders.status_label.pending_payment`
-     * for an unpaid online order, otherwise the status's own label.
+     * The customer-facing wording: "awaiting payment" for an unpaid online
+     * order, otherwise the status's own label.
      */
-    public static function labelKey(Order $order): string
-    {
-        return 'orders.status_label.'.(self::check($order) ? 'pending_payment' : $order->status->value);
-    }
-
     public static function label(Order $order): string
     {
-        return (string) setting(self::labelKey($order), $order->status->value);
+        return OrderStatusLabel::for(self::check($order) ? 'pending_payment' : $order->status);
     }
 }

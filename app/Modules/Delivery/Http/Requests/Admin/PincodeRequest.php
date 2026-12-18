@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Delivery\Http\Requests\Admin;
 
+use App\Support\RupeeAmount;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -37,7 +38,7 @@ class PincodeRequest extends FormRequest
             'area_name' => ['required', 'string', 'min:2', 'max:120'],
             // Null is meaningful: it falls back to the delivery.default_charge_paise
             // setting rather than meaning free delivery.
-            'delivery_charge_paise' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+            'delivery_charge' => ['nullable', RupeeAmount::RULE],
             'is_active' => ['nullable', 'boolean'],
         ];
     }
@@ -53,7 +54,7 @@ class PincodeRequest extends FormRequest
             'pincode.regex' => 'Please enter a valid Indian PIN code.',
             'pincode.unique' => 'That PIN code is already on the list.',
             'area_name.required' => 'Please name the area, so staff can recognise it.',
-            'delivery_charge_paise.min' => 'A delivery charge cannot be negative.',
+            'delivery_charge.regex' => 'Enter the charge in rupees, such as 49 or 49.50.',
         ];
     }
 
@@ -75,7 +76,7 @@ class PincodeRequest extends FormRequest
             'area_name' => $this->areaName(),
         ];
 
-        if (array_key_exists('delivery_charge_paise', $validated)) {
+        if (array_key_exists('delivery_charge', $validated)) {
             $attributes['delivery_charge_paise'] = $this->chargePaise();
         }
 
@@ -93,9 +94,8 @@ class PincodeRequest extends FormRequest
      *
      * The type is declared at the **boundary**, not only at the persistence
      * cast, and that distinction is worth the extra methods. A browser submits
-     * everything as a string, and the `integer` validation rule accepts "7500"
-     * without converting it - so a raw validated value reaches the model as a
-     * string and `MoneyCast` throws from inside Eloquent. That presents as a
+     * everything as a string, and validation checks "75.00" without converting
+     * it - so a raw validated value reaches the model as a string and `MoneyCast` throws from inside Eloquent. That presents as a
      * 500 several layers from the cause.
      *
      * With the cast here it cannot happen; and if one is ever removed, the
@@ -124,8 +124,6 @@ class PincodeRequest extends FormRequest
      */
     public function chargePaise(): ?int
     {
-        $charge = $this->validated('delivery_charge_paise');
-
-        return ($charge === null || $charge === '') ? null : (int) $charge;
+        return RupeeAmount::paise($this->validated('delivery_charge'));
     }
 }

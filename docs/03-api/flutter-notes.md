@@ -26,6 +26,7 @@ DATE_NOT_ELIGIBLE    -> clear the date, refetch /delivery/dates
 SLOT_UNAVAILABLE     -> refetch /delivery/slots, prompt a new choice
 COUPON_*             -> show on the coupon field with the server message
 PRICE_CHANGED        -> show the new total, require fresh confirmation
+COD_UNAVAILABLE, ONLINE_PAYMENT_UNAVAILABLE -> re-quote, show the methods left
 ```
 
 `errors` is keyed by field name, so inline field highlighting works the same way as the
@@ -88,6 +89,14 @@ payloads carry an `action` object for deep-linking from a cold start.
 Use the `status_label` the API returns, not a locally mapped string. The label for
 `awaiting_confirmation` must never read as confirmed - business rule 5.
 
+The payment is worded the same way: show `payment_status_label` and
+`payment_method_label`, never `payment_status` or `payment_method`.
+
+## Payment methods
+
+Offer only the `payment_methods` in the quote and send the chosen `value` as
+`payment_method`. An empty list means no order can be placed.
+
 ## Version gate
 
 `GET /app/version` returns the minimum supported version per platform. Prompt or force an
@@ -97,3 +106,10 @@ update when below it.
 
 Browsing, PIN checking and cart building work without auth. Sign in at checkout, then call
 `POST /cart/merge` to carry the guest cart over.
+
+## Addresses
+
+Form and display order: Address, Area / Locality, City / Village, Landmark (optional),
+District, State, PIN code. `addressLines()` in `lib/core/types/address_format.dart` mirrors
+the server's `AddressFormat`; never join address parts anywhere else. Send `landmark` even
+when blank, so clearing it on an edit is saved.

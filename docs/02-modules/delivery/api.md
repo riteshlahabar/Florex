@@ -15,7 +15,11 @@ signing in.
 serviceable      -> true
 area_name        -> "Nashik Road"
 delivery_charge  -> { paise: 5000, display: "INR 50" }
+district         -> "Nashik"        (null when the PIN is not in the directory)
+state            -> "Maharashtra"   (null likewise)
 ```
+
+`district` and `state` pre-fill an address form; the customer can change them.
 
 On failure, `serviceable` is `false` with an admin-managed message. The response is
 **advisory** - the authoritative check happens in the order transaction.

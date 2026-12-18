@@ -1,5 +1,5 @@
 @php
-    $statusLabel = setting('orders.status_label.'.$order->status->value, $order->status->value);
+    $statusLabel = \Florex\Orders\Support\OrderStatusLabel::for($order->status);
     // Colour only: green once FLOREX has said yes, red when the sale is off, amber while someone must act.
     $statusBadge = match ($order->status->value) {
         'confirmed', 'processing', 'packed', 'dispatched', 'delivered' => 'badge-light-success',
@@ -57,7 +57,7 @@
                                 @csrf
                                 <input type="hidden" name="to" value="{{ $next->value }}">
                                 <button type="submit" class="btn btn-success">
-                                    Mark {{ setting('orders.status_label.'.$next->value, $next->value) }}
+                                    Mark {{ \Florex\Orders\Support\OrderStatusLabel::for($next) }}
                                 </button>
                             </form>
                         @endforeach
@@ -81,7 +81,7 @@
                         @foreach ($order->statusHistory->sortBy('id') as $entry)
                             <tr>
                                 <td class="text-nowrap">{{ \App\Support\Dates::dateTime($entry->created_at) }}</td>
-                                <td>{{ setting('orders.status_label.'.$entry->to_status, $entry->to_status) }}</td>
+                                <td>{{ \Florex\Orders\Support\OrderStatusLabel::for($entry->to_status) }}</td>
                                 <td>{{ $entry->note }}</td>
                             </tr>
                         @endforeach
@@ -111,9 +111,7 @@
                 {{ $order->recipient_name }}<br>
                 <span class="f-light">
                     {{ $order->recipient_phone }}<br>
-                    {{ $order->full_address }}<br>
-                    {{ $order->area }}, {{ $order->city ? $order->city.', ' : '' }}{{ $order->state ? $order->state.' ' : '' }}{{ $order->pincode }}
-                    @if ($order->landmark)<br>Near {{ $order->landmark }}@endif
+                    <x-address-lines :of="$order" />
                 </span>
                 @if ($order->special_instructions)
                     <br><strong>{{ $order->special_instructions }}</strong>

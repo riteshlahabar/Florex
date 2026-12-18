@@ -5,8 +5,8 @@
         </x-slot:sub>
 
         <div class="d-flex flex-wrap gap-2">
-            @foreach ($groups as $group)
-                <a href="{{ route('admin.content.settings.edit', $group) }}" class="btn btn-outline-primary">{{ ucfirst($group) }}</a>
+            @foreach ($groups as $group => $groupLabel)
+                <a href="{{ route('admin.content.settings.edit', $group) }}" class="btn btn-outline-primary">{{ $groupLabel }}</a>
             @endforeach
         </div>
     </x-admin.card>

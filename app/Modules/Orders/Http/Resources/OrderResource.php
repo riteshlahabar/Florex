@@ -7,7 +7,9 @@ namespace Florex\Orders\Http\Resources;
 use App\Support\Dates;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
+use Florex\Orders\Support\CustomerCancellationRule;
 use Florex\Orders\Support\OrderAwaitsPayment;
+use Florex\Orders\Support\OrderPaymentLabel;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -38,14 +40,18 @@ final class OrderResource extends JsonResource
             // Unpaid online orders read "awaiting payment" (OrderAwaitsPayment).
             'status_label' => OrderAwaitsPayment::label($this->resource),
             'payment_status' => $this->payment_status->value,
+            // Added: the payment in words, for the customer.
+            'payment_status_label' => OrderPaymentLabel::for($this->resource),
             // Waiting for FLOREX. An unpaid online order is waiting for its
             // payment instead, which `is_awaiting_payment` (added) says.
             'is_awaiting_confirmation' => $this->status === OrderStatus::AwaitingConfirmation
                 && ! OrderAwaitsPayment::check($this->resource),
             'is_awaiting_payment' => OrderAwaitsPayment::check($this->resource),
-            'is_cancellable' => in_array($this->status, OrderStatus::cancellableStatuses(), true),
+            // The same rule CancelOrderAction enforces: status, unpaid online, cutoff.
+            'is_cancellable' => app(CustomerCancellationRule::class)->allows($this->resource),
             // Added: payment method, and the ask-to-cancel flow once work has started.
             'payment_method' => $this->payment_method->value,
+            'payment_method_label' => $this->payment_method->label(),
             'can_request_cancellation' => $this->cancellation_requested_at === null
                 && in_array($this->status, OrderStatus::cancellationRequestStatuses(), true),
             'cancellation_requested_on' => Dates::dateTime($this->cancellation_requested_at),
@@ -77,11 +83,13 @@ final class OrderResource extends JsonResource
                 'area' => $this->area,
                 'landmark' => $this->landmark,
                 'full_address' => $this->full_address,
-                // Added: the structured parts (empty on orders placed before them).
+                'city' => $this->city,
+                // Null on orders placed before the standard address format.
+                'district' => $this->district,
+                'state' => $this->state,
+                // Legacy: `full_address` is the Address field now.
                 'house_number' => $this->house_number,
                 'street' => $this->street,
-                'city' => $this->city,
-                'state' => $this->state,
             ],
 
             'special_instructions' => $this->special_instructions,

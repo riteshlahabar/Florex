@@ -8,7 +8,9 @@ use Florex\Admin\Enums\AdminRole;
 use Florex\Admin\Models\AdminUser;
 use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Http\Livewire\Admin\ConfirmationQueueTable;
 use Florex\Orders\Models\Order;
+use Livewire\Livewire;
 
 /**
  * Business rule 5: a paid order is not a sale until a human at FLOREX accepts
@@ -198,5 +200,20 @@ class ConfirmationQueueTest extends AdminTestCase
             ->assertOk()
             ->assertSee('Orders awaiting confirmation')
             ->assertSee('2');
+    }
+
+    public function test_the_queue_uses_the_shared_table_oldest_first_with_search(): void
+    {
+        $newer = $this->queuedOrder();
+        $older = $this->queuedOrder();
+        $newer->forceFill(['placed_at' => now()])->save();
+        $older->forceFill(['placed_at' => now()->subDay()])->save();
+
+        Livewire::actingAs($this->admin(), 'admin')
+            ->test(ConfirmationQueueTable::class)
+            ->assertSeeInOrder([$older->order_number, $newer->order_number, 'Per page', 'Showing 1 to 2 of 2'])
+            ->set('search', $newer->order_number)
+            ->assertSee(route('admin.orders.confirm', $newer))
+            ->assertDontSee(route('admin.orders.confirm', $older));
     }
 }

@@ -6,6 +6,7 @@ namespace Florex\Notifications\Database\Seeders;
 
 use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
+use Florex\Content\Repositories\SettingsRepository;
 use Florex\Notifications\Actions\ScheduleDeliveryReminderAction;
 use Florex\Notifications\Actions\SendAdminAlertAction;
 use Illuminate\Database\Seeder;
@@ -26,12 +27,16 @@ class NotificationSettingsSeeder extends Seeder
 {
     public function run(): void
     {
+        // Only missing rows are added: a re-run never undoes the owner's edits.
         foreach ($this->settings() as [$key, $value, $type]) {
-            Setting::query()->updateOrCreate(
+            Setting::query()->firstOrCreate(
                 ['key' => $key],
                 ['value' => $value, 'group' => 'notifications', 'type' => $type],
             );
         }
+
+        // The settings map is cached whole, so a re-run must clear it.
+        app(SettingsRepository::class)->forget();
     }
 
     /**

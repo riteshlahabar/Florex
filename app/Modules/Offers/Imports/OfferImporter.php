@@ -5,25 +5,26 @@ declare(strict_types=1);
 namespace Florex\Offers\Imports;
 
 use App\Support\Admin\Import\Flag;
+use App\Support\Admin\Import\NamedRows;
 use App\Support\Admin\Import\RowImporter;
+use App\Support\Admin\UniqueName;
 use App\Support\Dates;
 use App\Support\Rules\IstDateTime;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Florex\Offers\Actions\SaveOfferAction;
 use Florex\Offers\Http\Livewire\Admin\OffersTable;
-use Florex\Offers\Repositories\Admin\OfferAdminRepository;
-use Illuminate\Support\Str;
+use Florex\Offers\Models\Offer;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Offers from a sheet, matched on slug. Banner and description are not in
+ * Offers from a sheet, matched on the slug when the sheet has one and on the
+ * title otherwise. Banner and description are not in
  * the sheet and are kept as they are; set them on the offer's form.
  */
 final class OfferImporter implements RowImporter
 {
     public function __construct(
         private readonly SaveOfferAction $save,
-        private readonly OfferAdminRepository $offers,
         private readonly ProductAdminRepository $products,
     ) {}
 
@@ -60,7 +61,9 @@ final class OfferImporter implements RowImporter
 
     public function save(array $row): void
     {
-        $slug = $row['slug'] ?? Str::slug((string) $row['title']);
+        $rows = new NamedRows(new UniqueName(Offer::class, 'title'), 'offer');
+        $existing = $rows->match($row['slug'] ?? null, (string) $row['title']);
+        $slug = $row['slug'] ?? $rows->slug($existing, (string) $row['title']);
         $skus = array_values(array_filter(array_map('trim', explode(',', strtoupper((string) ($row['products_skus'] ?? ''))))));
         $bySku = $this->products->idsBySku($skus);
 
@@ -69,7 +72,7 @@ final class OfferImporter implements RowImporter
         }
 
         $this->save->handle(
-            $this->offers->findBySlug($slug),
+            $existing,
             [
                 'title' => $row['title'],
                 'slug' => $slug,

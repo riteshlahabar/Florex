@@ -131,6 +131,8 @@ under `Http/Requests/Web/` with per-field messages.
 | `DELETE /account/wishlist/{product}` | `account.wishlist.destroy` | — |
 | `POST /account/orders/{orderNumber}/cancel` | `account.orders.cancel` | — |
 | `POST /contact` | `contact.store` | `ContactRequest` (throttled `6,1`) |
+| `POST /checkout/coupon` | `checkout.coupon.store` | `CheckoutCouponRequest` (throttled `coupon`) |
+| `POST /checkout/coupon/remove` | `checkout.coupon.destroy` | — |
 
 `POST /checkout` is deliberately absent: an order must never exist without a
 server-verified payment, so placing one waits on the Razorpay keys (business rule 3).

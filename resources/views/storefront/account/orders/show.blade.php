@@ -29,7 +29,7 @@
                 <div class="timeline-step">
                     <span class="timeline-dot">✓</span>
                     <div>
-                        <strong>{{ setting('orders.status_label.'.$entry->to_status, $entry->to_status) }}</strong>
+                        <strong>{{ \Florex\Orders\Support\OrderStatusLabel::for($entry->to_status) }}</strong>
                         <small>{{ \App\Support\Dates::dateTime($entry->created_at) }}@if ($entry->note) &middot; {{ $entry->note }}@endif</small>
                     </div>
                 </div>
@@ -71,8 +71,7 @@
         <h3>Delivery address</h3>
         <p class="account-panel-text">
             {{ $order->recipient_name }}<br>
-            {{ $order->full_address }}<br>
-            {{ $order->area }}@if ($order->landmark) &middot; {{ $order->landmark }}@endif &ndash; {{ $order->pincode }}<br>
+            <x-address-lines :of="$order" /><br>
             {{ $order->recipient_phone }}
         </p>
         @if ($order->special_instructions)
@@ -80,7 +79,8 @@
         @endif
     </section>
 
-    @if (in_array($order->status, \Florex\Orders\Enums\OrderStatus::cancellableStatuses(), true))
+    {{-- $canCancel: CustomerCancellationRule, the rule CancelOrderAction enforces. --}}
+    @if ($canCancel)
         <section class="account-panel">
             <h3>Change of plans?</h3>
             <form method="post" action="{{ route('account.orders.cancel', $order->order_number) }}" class="inline-form">
@@ -97,10 +97,10 @@
         <section class="account-panel">
             <h3>Change of plans?</h3>
             <p>FLOREX has started preparing this order, so cancelling needs their approval.</p>
-            <form method="post" action="{{ route('account.orders.cancel', $order->order_number) }}" class="inline-form">
+            <form method="post" action="{{ route('account.orders.cancel', $order->order_number) }}" class="cancel-form">
                 @csrf
-                <label for="cancel-reason" class="visually-hidden">Reason</label>
-                <input id="cancel-reason" name="reason" maxlength="500" placeholder="Why do you want to cancel? (optional)">
+                <label for="cancel-reason" class="sr-only">Reason</label>
+                <input id="cancel-reason" class="form-control" name="reason" maxlength="500" placeholder="Why do you want to cancel? (optional)">
                 <button type="submit" class="account-btn light">Request cancellation</button>
             </form>
         </section>

@@ -37,7 +37,7 @@ class DeleteProductAction
         if ($blockers !== []) {
             throw ValidationException::withMessages([
                 'product' => "{$product->name} cannot be deleted: it has ".implode(', ', $blockers)
-                    .'. Switch it off instead - it disappears from the shop and its history stays intact.',
+                    .'. Make it inactive instead - it disappears from the shop and its history stays intact.',
             ]);
         }
 

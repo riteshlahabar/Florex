@@ -56,6 +56,13 @@ abstract class SimpleTableSource implements TableSource
      */
     protected function applyFilters(Builder $builder, TableQuery $query): void {}
 
+    /**
+     * Extra ways a row can match the search, added with `orWhere*`.
+     *
+     * @param  Builder<TModel>  $match
+     */
+    protected function extendSearch(Builder $match, string $term): void {}
+
     public function paginateForTable(TableQuery $query): LengthAwarePaginator
     {
         return $this->forTable($query)->paginate($query->perPage);
@@ -79,6 +86,8 @@ abstract class SimpleTableSource implements TableSource
                 foreach ($this->searchColumns() as $column) {
                     $match->orWhere($column, 'like', "%{$term}%");
                 }
+
+                $this->extendSearch($match, $term);
             });
         }
 
@@ -95,6 +104,8 @@ abstract class SimpleTableSource implements TableSource
             $this->defaultOrder($builder);
         }
 
-        return $builder;
+        // Rows that tie on the sort need a fixed order, or MySQL may repeat
+        // one on the next page and skip another.
+        return $builder->orderBy($builder->qualifyColumn('id'));
     }
 }

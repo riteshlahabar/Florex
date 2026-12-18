@@ -4,19 +4,22 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Requests\Admin;
 
-use App\Support\Images\ImageStore;
+use App\Support\Admin\Concerns\DerivesSlug;
+use App\Support\Admin\UniqueName;
 use Closure;
+use Florex\Catalog\Http\Requests\Admin\Concerns\ValidatesProductPhotos;
+use Florex\Catalog\Http\Requests\Admin\Concerns\ValidatesVariantRows;
 use Florex\Catalog\Models\Category;
+use Florex\Catalog\Models\Product;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
- * A product.
+ * A product, with its variants and photos (see the two Concerns).
  *
- * No price here, deliberately: the price lives on the **variant**, and a
- * product-level price field would be a second answer to "what does this cost".
+ * No price on the product itself, deliberately: the price lives on the
+ * **variant**, and a product-level price field would be a second answer to
+ * "what does this cost".
  *
  * `contains` is the prototype's "what's in the bouquet" list, stored as a JSON
  * array. The form offers a textarea, one line per item, because an admin
@@ -25,6 +28,10 @@ use Illuminate\Validation\Rule;
  */
 class ProductRequest extends FormRequest
 {
+    use DerivesSlug;
+    use ValidatesProductPhotos;
+    use ValidatesVariantRows;
+
     public function authorize(): bool
     {
         return $this->user('admin') !== null;
@@ -32,14 +39,9 @@ class ProductRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $slug = trim((string) $this->input('slug', ''));
-        $name = trim((string) $this->input('name', ''));
-
-        $this->merge([
-            // Derived before validation, so a second "Red Roses" is a field
-            // message on the slug rather than a 500 from the unique index.
-            'slug' => $slug !== '' ? $slug : Str::slug($name),
-        ]);
+        $this->deriveSlug($this->names(), 'name', 'product');
+        $this->dropBlankVariantRows();
+        $this->rememberChosenPhotos();
 
         /*
          * The colour form posts one empty `colours[]` so that "no colours" is
@@ -64,9 +66,20 @@ class ProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // A category that has sub-categories needs one of those instead.
-            'category_id' => ['required', 'integer', 'exists:categories,id', $this->leafCategory()],
-            'name' => ['required', 'string', 'min:2', 'max:180'],
+            // The form sends the main category here and its sub-category below.
+            // Without a subcategory_id field, category_id is the product's own
+            // category, which may itself be a sub-category.
+            'category_id' => [
+                'required', 'integer', 'exists:categories,id',
+                ...($this->has('subcategory_id') ? [] : [$this->leafCategory()]),
+            ],
+            'subcategory_id' => [
+                Rule::requiredIf(fn (): bool => $this->has('subcategory_id')
+                    && Category::query()->where('parent_id', (int) $this->input('category_id'))->exists()),
+                'nullable', 'integer', $this->withinCategory(), $this->leafCategory(),
+            ],
+            'name' => ['required', 'string', 'min:2', 'max:180',
+                $this->uniqueName($this->names(), 'product', 'Another product already has that name.')],
             'slug' => [
                 'required', 'string', 'max:200', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
                 Rule::unique('products', 'slug')->ignore($this->route('product')),
@@ -81,9 +94,6 @@ class ProductRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:10000'],
             // Percent as typed, up to two decimals. Default 0 - no rate is assumed.
             'tax_rate' => ['nullable', 'regex:/^\d{1,3}(\.\d{1,2})?$/', 'numeric', 'min:0', 'max:100'],
-            // The main desktop image is required when the product is created.
-            'main_desktop_file' => ImageStore::rules($this->route('product') === null),
-            'main_mobile_file' => ImageStore::rules(),
             'care_instructions' => ['nullable', 'string', 'max:5000'],
             'contains' => ['nullable', 'string', 'max:2000'],
             'colours' => ['nullable', 'array'],
@@ -91,7 +101,17 @@ class ProductRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
+            ...$this->photoRules(),
+            ...$this->variantRules(),
         ];
+    }
+
+    /**
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [$this->showSlugErrorsOn('name'), $this->refuseTooManyPhotos(...)];
     }
 
     /**
@@ -102,9 +122,12 @@ class ProductRequest extends FormRequest
         return [
             'category_id.required' => 'Please choose a category - every product belongs to one.',
             'category_id.exists' => 'That category no longer exists.',
+            'subcategory_id.required' => 'This category has sub-categories - please choose one.',
+            'subcategory_id.integer' => 'Please choose a sub-category from the list.',
+            'slug.required' => 'Please use a name with English letters or numbers.',
+            'slug.regex' => 'Please use a name with English letters or numbers.',
+            'slug.unique' => 'Another product already has that name.',
             'name.required' => 'Please name the product.',
-            'slug.unique' => 'Another product already uses that slug.',
-            'slug.regex' => 'A slug is lowercase letters, numbers and hyphens, e.g. red-roses-bunch.',
             'sku.required' => 'Please enter a SKU, e.g. FLO-ROSE-010.',
             'sku.regex' => 'A SKU is uppercase letters, numbers and hyphens, e.g. FLO-ROSE-010.',
             'sku.unique' => 'Another product already uses that SKU.',
@@ -112,8 +135,8 @@ class ProductRequest extends FormRequest
             'short_description.required' => 'Please add a short description - one line about the product.',
             'tax_rate.regex' => 'Tax rate is a percentage, e.g. 0, 5 or 12.5.',
             'tax_rate.max' => 'Tax rate cannot be over 100%.',
-            ...ImageStore::messages('main_desktop_file', 'Main desktop image'),
-            ...ImageStore::messages('main_mobile_file', 'Main mobile image'),
+            ...$this->photoMessages(),
+            ...$this->variantMessages(),
         ];
     }
 
@@ -126,7 +149,7 @@ class ProductRequest extends FormRequest
         $validated = $this->validated();
 
         $attributes = [
-            'category_id' => (int) $validated['category_id'],
+            'category_id' => (int) ($validated['subcategory_id'] ?? $validated['category_id']),
             'name' => trim((string) $validated['name']),
             'slug' => (string) $validated['slug'],
             'sku' => strtoupper((string) $validated['sku']),
@@ -196,18 +219,24 @@ class ProductRequest extends FormRequest
         return array_values(array_filter(array_map('trim', $lines), fn (string $line): bool => $line !== ''));
     }
 
-    public function mainDesktopImage(): ?UploadedFile
+    /**
+     * The sub-category must belong to the chosen category.
+     */
+    private function withinCategory(): Closure
     {
-        $file = $this->file('main_desktop_file');
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $subCategory = Category::query()->find((int) $value);
+            $chosen = (int) $this->input('category_id');
 
-        return $file instanceof UploadedFile ? $file : null;
+            if ($subCategory === null || $subCategory->id === $chosen || ! $subCategory->isWithin($chosen)) {
+                $fail('That sub-category does not belong to the chosen category.');
+            }
+        };
     }
 
-    public function mainMobileImage(): ?UploadedFile
+    private function names(): UniqueName
     {
-        $file = $this->file('main_mobile_file');
-
-        return $file instanceof UploadedFile ? $file : null;
+        return new UniqueName(Product::class);
     }
 
     /**

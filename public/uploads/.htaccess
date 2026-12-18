@@ -1,0 +1,17 @@
+# Uploaded images only. Nothing in this folder may ever run as a script.
+# No php_flag here: it is a server error under PHP-FPM.
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .pht .cgi .pl .py .sh
+    RemoveType .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .pht .cgi .pl .py .sh
+</IfModule>
+
+# Refuse everything except a plain image name: no scripts, no second extension
+# (photo.php.jpg), no SVG, no HTML.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule !^(?:[^/]+/)*[^/.]+\.(?:jpe?g|png|webp|gif)$ - [F,NC]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

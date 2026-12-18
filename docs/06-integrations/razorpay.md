@@ -1,6 +1,8 @@
 # Razorpay Integration
 
-Business rule 3: **prepaid only, verified server-side.** UPI, card and net banking. No COD.
+Business rule 3: online payment is **verified server-side** - UPI, card and net banking. Until
+the keys are set it is not offered, and placement refuses it. Cash on delivery does not
+touch Razorpay.
 
 ## Package
 

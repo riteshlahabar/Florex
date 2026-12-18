@@ -88,12 +88,12 @@
                 @if (! $totals->tax->isZero())
                     <div class="cart-summary-row"><span>Tax</span><b>{{ $totals->tax->format() }}</b></div>
                 @endif
-                <div class="cart-summary-row"><span>Coupon</span><a href="{{ route('checkout') }}">Apply at checkout</a></div>
+                <div class="cart-summary-row"><span>Coupon</span><a href="{{ route('checkout') }}#coupon">{{ $cart->coupon?->code ?? 'Apply at checkout' }}</a></div>
                 <div class="cart-summary-row total"><span>Estimated total</span><b>{{ $totals->total->format() }}</b></div>
 
                 <a class="flow-btn block" href="{{ route('checkout') }}">PROCEED TO CHECKOUT &rarr;</a>
                 <p class="flow-fineprint">{{ setting('checkout.notice_text') }}</p>
-                <p class="flow-fineprint">{{ setting('checkout.prepaid_notice') }}</p>
+                <p class="flow-fineprint">{{ app(\Florex\Payments\Support\PaymentWording::class)->notice() }}</p>
             </aside>
         </div>
     @endif

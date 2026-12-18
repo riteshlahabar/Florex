@@ -10,6 +10,7 @@ use Florex\Orders\Actions\AdvanceOrderStatusAction;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Http\Requests\Admin\AdvanceOrderRequest;
 use Florex\Orders\Repositories\OrderRepository;
+use Florex\Orders\Support\OrderStatusLabel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -83,7 +84,7 @@ final class OrderController extends Controller
         return back()->with('status', sprintf(
             'Order %s marked %s.',
             $order->order_number,
-            setting('orders.status_label.'.$to->value, $to->value),
+            OrderStatusLabel::for($to),
         ));
     }
 

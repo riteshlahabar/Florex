@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use Florex\Admin\Models\AdminUser;
 use Florex\Orders\Actions\ConfirmOrderAction;
 use Florex\Orders\Actions\RejectOrderAction;
+use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Http\Requests\Admin\ConfirmOrderRequest;
 use Florex\Orders\Http\Requests\Admin\RejectOrderRequest;
 use Florex\Orders\Models\Order;
@@ -18,13 +19,13 @@ use Illuminate\View\View;
 /**
  * Business rule 5, the screen.
  *
- * Placing and paying for an order does not make it a sale: it lands in
+ * Placing an order does not make it a sale: it lands in
  * `awaiting_confirmation` and waits for a human at FLOREX to accept it or turn
- * it down. These customers have **already been charged**, which is why this is
- * the queue that matters and why the sidebar carries a live count of it.
+ * it down. Some of these customers have already paid online, the others pay cash
+ * on delivery; all of them are waiting, so the sidebar carries a live count.
  *
  * Confirming and rejecting are not this controller's decisions - rejection
- * refunds the payment, releases the delivery slot and frees the coupon
+ * starts a refund if there was a payment, releases the delivery slot and frees the coupon
  * redemption, and all of that lives in `RejectOrderAction`. The controller
  * validates, names the admin, and delegates.
  */
@@ -33,7 +34,7 @@ final class ConfirmationQueueController extends Controller
     public function index(OrderRepository $orders): View
     {
         return view('admin.orders.confirmation-queue', [
-            'orders' => $orders->paginateAwaitingConfirmation(),
+            'waiting' => $orders->awaitingConfirmationCount(),
         ]);
     }
 
@@ -61,9 +62,14 @@ final class ConfirmationQueueController extends Controller
         Order $order,
         RejectOrderAction $rejectOrder,
     ): RedirectResponse {
-        $rejectOrder->handle($order, $this->adminId($request->user('admin')), $request->reason());
+        $rejected = $rejectOrder->handle($order, $this->adminId($request->user('admin')), $request->reason());
 
-        return back()->with('status', "Order {$order->order_number} rejected and refunded.");
+        // Nothing is owed back on an unpaid cash order.
+        return back()->with('status', match ($rejected->payment_status) {
+            PaymentStatus::RefundPending => "Order {$order->order_number} rejected. The refund is pending.",
+            PaymentStatus::Paid => "Order {$order->order_number} rejected. It is marked paid but no refund was started - check the payment.",
+            default => "Order {$order->order_number} rejected. Nothing was paid, so there is nothing to refund.",
+        });
     }
 
     private function adminId(?AdminUser $admin): int

@@ -202,6 +202,9 @@ class BrowserShapedPayloadsTest extends StorefrontTestCase
             'pincode' => '422001',
             'area' => 'College Road',
             'full_address' => '12 Rose Villa, College Road, Nashik',
+            'city' => 'Nashik',
+            'district' => 'Nashik',
+            'state' => 'Maharashtra',
             ...$overrides,
         ];
     }

@@ -50,18 +50,8 @@
         focusFirstInvalid();
     })();
 </script>
-<script>
-    // Image upload controls: preview a chosen file before the form is saved.
-    document.addEventListener('change', function (event) {
-        const input = event.target;
-        const box = input.closest && input.closest('[data-image-upload]');
-        if (!box || input.type !== 'file' || !input.files || !input.files[0]) {
-            return;
-        }
-        const preview = box.querySelector('[data-preview]');
-        if (preview) {
-            preview.src = URL.createObjectURL(input.files[0]);
-            preview.classList.remove('d-none');
-        }
-    });
-</script>
+{{-- Image inputs: preview, and reduce a large photo to under 2 MB before it is sent. --}}
+<script src="{{ asset('admin/js/image-upload.js') }}?v={{ filemtime(public_path('admin/js/image-upload.js')) }}" data-image-upload-script
+        data-max-bytes="{{ \App\Support\Images\UploadLimits::imageBytes() }}"
+        data-form-bytes="{{ \App\Support\Images\UploadLimits::formBytes() }}"
+        data-max-files="{{ \App\Support\Images\UploadLimits::files() }}"></script>

@@ -44,6 +44,8 @@ abstract class OrderTestCase extends ApiTestCase
             'orders.cancellation_cutoff_hours' => '24',
         ]);
 
+        $this->setRazorpayKeys('rzp_test_fake', 'fake-secret');
+
         $this->pincode = ServicePincode::factory()->create([
             'pincode' => self::PINCODE,
             'delivery_charge_paise' => 5000,
@@ -144,6 +146,14 @@ abstract class OrderTestCase extends ApiTestCase
         $order = Order::query()->where('order_number', $orderNumber)->firstOrFail();
 
         return app(MarkOrderPaidAction::class)->handle($order);
+    }
+
+    /**
+     * Fake keys, so online payment counts as available; null switches it off.
+     */
+    protected function setRazorpayKeys(?string $id, ?string $secret): void
+    {
+        config(['services.razorpay.key_id' => $id, 'services.razorpay.key_secret' => $secret]);
     }
 
     /**

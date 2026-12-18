@@ -9,7 +9,10 @@ use Florex\Catalog\Http\Livewire\Admin\CategoriesTable;
 use Florex\Catalog\Http\Livewire\Admin\ColoursTable;
 use Florex\Catalog\Http\Livewire\Admin\ProductsTable;
 use Florex\Catalog\Http\Livewire\Admin\ReviewsTable;
+use Florex\Catalog\Http\Livewire\Admin\SubCategoriesTable;
 use Florex\Catalog\Http\Livewire\Storefront\ShopFilters;
+use Florex\Catalog\Models\Category;
+use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 
 class CatalogServiceProvider extends ModuleServiceProvider
@@ -31,6 +34,14 @@ class CatalogServiceProvider extends ModuleServiceProvider
         Livewire::component('admin.catalog.colours-table', ColoursTable::class);
         Livewire::component('admin.catalog.products-table', ProductsTable::class);
         Livewire::component('admin.catalog.reviews-table', ReviewsTable::class);
+        Livewire::component('admin.catalog.sub-categories-table', SubCategoriesTable::class);
         Livewire::component('storefront.shop-filters', ShopFilters::class);
+
+        // Both admin screens edit the same table. Each URL finds only its own
+        // level, so an id from the other screen is a 404.
+        Route::bind('category', fn (string $id): Category => Category::query()
+            ->whereNull('parent_id')->findOrFail((int) $id));
+        Route::bind('subCategory', fn (string $id): Category => Category::query()
+            ->whereNotNull('parent_id')->findOrFail((int) $id));
     }
 }

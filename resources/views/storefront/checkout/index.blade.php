@@ -29,11 +29,14 @@
     <section class="inner-wrap">
         <form id="place-order" method="post" action="{{ route('checkout.store') }}">
             @csrf
+            {{-- First in the form, so Enter in a text field never places an order or removes a coupon. --}}
+            <button type="submit" disabled hidden></button>
             <input type="hidden" name="expected_total_paise" value="{{ $totals->total->paise }}">
         </form>
-        @if ($errors->any())
-            <div class="container"><div class="notice" role="alert">{{ $errors->first() }}</div></div>
-        @endif
+        {{-- Only what is about the whole cart (stock, coupon, minimum); the rest sits by its own field. --}}
+        @error('checkout')
+            <div class="container" data-invalid="true"><div class="notice" role="alert">{{ $message }}</div></div>
+        @enderror
         <div class="container checkout-layout">
             <div>
                 <section class="checkout-section">
@@ -46,26 +49,33 @@
                             to continue.
                         </p>
                     @else
+                        <div data-invalid="{{ $errors->has('address_id') ? 'true' : 'false' }}">
                         @foreach ($addresses as $address)
                             <label class="payment-choice">
-                                <input type="radio" name="address_id" form="place-order" value="{{ $address->id }}" @checked(old('address_id') ? (int) old('address_id') === $address->id : $address->is_default)>
+                                {{-- The amounts for this address's PIN; checkout-total.js shows them when it is chosen. --}}
+                                <input type="radio" name="address_id" form="place-order" value="{{ $address->id }}" @checked($address->id === $chosenAddressId)
+                                       data-delivery="{{ $totalsByAddress[$address->id]->deliveryCharge->format() }}"
+                                       data-total="{{ $totalsByAddress[$address->id]->total->format() }}"
+                                       data-total-paise="{{ $totalsByAddress[$address->id]->total->paise }}">
                                 <span>
                                     <b>{{ $address->label }}</b>
                                     @if ($address->is_default)<small class="address-default">Default</small>@endif
                                     <br>
                                     <small class="muted">
                                         {{ $address->recipient_name }} &middot; {{ $address->recipient_phone }}<br>
-                                        {{ $address->full_address }}, {{ $address->area }}, {{ $address->city ?? 'Nashik' }} &ndash; {{ $address->pincode }}
+                                        <x-address-lines :of="$address" />
                                     </small>
                                 </span>
                             </label>
                         @endforeach
+                        <x-form.error name="address_id" />
+                        </div>
                         <a class="account-link" href="{{ route('account.addresses') }}">Manage addresses &rarr;</a>
                     @endif
                 </section>
 
                 {{-- Date, then that date's live slots (CheckoutForm; a GET round trip without JS). --}}
-                <livewire:storefront.checkout-form :dates="$deliveryDates" :selected="request()->query('delivery_date')" />
+                <livewire:storefront.checkout-form :dates="$deliveryDates" :selected="old('delivery_date', request()->query('delivery_date'))" :selected-slot="old('slot_id')" />
 
                 <section class="checkout-section">
                     <h2>03 &nbsp; Payment method</h2>
@@ -73,6 +83,7 @@
                     @php
                         $firstAvailable = collect($paymentMethods)->filter(fn (array $m): bool => $m['available'])->keys()->first();
                     @endphp
+                    <div data-invalid="{{ $errors->has('payment_method') ? 'true' : 'false' }}">
                     @foreach ($paymentMethods as $method => $option)
                         <label class="payment-choice">
                             <input type="radio" name="payment_method" form="place-order" value="{{ $method }}"
@@ -83,13 +94,16 @@
                             </span>
                         </label>
                     @endforeach
-
-                    <div class="field">
-                        <label for="special_instructions">Note for the florist (optional)</label>
-                        <input id="special_instructions" name="special_instructions" form="place-order" maxlength="500" value="{{ old('special_instructions') }}">
+                    <x-form.error name="payment_method" />
                     </div>
 
-                    <p class="muted checkout-hint">{{ setting('checkout.prepaid_notice') }}</p>
+                    <div class="field" data-invalid="{{ $errors->has('special_instructions') ? 'true' : 'false' }}">
+                        <label for="special_instructions">Note for the florist (optional)</label>
+                        <input id="special_instructions" name="special_instructions" form="place-order" maxlength="500" value="{{ old('special_instructions') }}">
+                        <x-form.error name="special_instructions" />
+                    </div>
+
+                    <p class="muted checkout-hint">{{ app(\Florex\Payments\Support\PaymentWording::class)->notice() }}</p>
                 </section>
             </div>
 
@@ -116,15 +130,20 @@
                         </div>
                     @endforeach
 
+                    @include('storefront.checkout.coupon')
+
                     <div class="checkout-total-row"><span>Subtotal</span><b>{{ $totals->subtotal->format() }}</b></div>
                     @if (! $totals->discount->isZero())
                         <div class="checkout-total-row"><span>Coupon discount</span><b>&minus; {{ $totals->discount->format() }}</b></div>
                     @endif
-                    <div class="checkout-total-row"><span>Delivery charges</span><b>{{ $totals->deliveryCharge->format() }}</b></div>
+                    <div class="checkout-total-row"><span>Delivery charges</span><b data-checkout-delivery>{{ $totals->deliveryCharge->format() }}</b></div>
                     @if (! $totals->tax->isZero())
                         <div class="checkout-total-row"><span>Tax</span><b>{{ $totals->tax->format() }}</b></div>
                     @endif
-                    <div class="checkout-total-row grand"><span>Total payable</span><b>{{ $totals->total->format() }}</b></div>
+                    <div data-invalid="{{ $errors->has('expected_total_paise') ? 'true' : 'false' }}">
+                        <div class="checkout-total-row grand"><span>Total payable</span><b data-checkout-total>{{ $totals->total->format() }}</b></div>
+                        <x-form.error name="expected_total_paise" />
+                    </div>
 
                     @if ($totals->freeDeliveryThreshold !== null && $totals->deliveryCharge->paise > 0)
                         <p class="muted checkout-hint">Free delivery on orders of {{ $totals->freeDeliveryThreshold->format() }} or more.</p>
@@ -133,7 +152,7 @@
                         <p class="notice" role="alert">The minimum order is {{ $totals->minimumOrder->format() }}. Please add a little more to your cart.</p>
                     @endunless
                     <button class="btn-primary checkout-submit" type="submit" form="place-order" @disabled($addresses->isEmpty() || $firstAvailable === null || ! $totals->meetsMinimum())>
-                        PLACE ORDER &middot; {{ $totals->total->format() }}
+                        PLACE ORDER &middot; <span data-checkout-total>{{ $totals->total->format() }}</span>
                     </button>
                     <p class="secure-note">♧ &nbsp; Delivery date, slot, stock and prices are checked again when you place the order.</p>
                 </section>

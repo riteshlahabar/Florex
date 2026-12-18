@@ -4,30 +4,27 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Requests\Admin;
 
+use App\Support\Admin\Concerns\DerivesSlug;
+use App\Support\Admin\UniqueName;
 use App\Support\Images\ImageStore;
+use Florex\Catalog\Data\CategoryNames;
 use Florex\Catalog\Models\Category;
-use Florex\Catalog\Repositories\CategoryRepository;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 /**
- * A category.
+ * A top-level category; SubCategoryRequest adds the parent.
  *
- * Two rules here are not cosmetic:
+ * **The slug is derived before validation**, and a name already used by another
+ * category or sub-category is a message on the name field.
  *
- * **The slug is derived before validation**, so a second category named "Roses"
- * is a field message rather than a 500 from the unique index.
- *
- * **A category cannot be parented to itself or to one of its own descendants.**
- * That is a cycle, and `CategoryRepository::descendantIds()` - which is what
- * /category/{slug} uses to include children - would then walk a set that never
- * reaches the root. The picker already leaves these out; this is the check for a
- * submission that did not come from the picker.
+ * **A parent is refused here**, so a category on this screen can never be
+ * placed under itself, under its own sub-categories or under another category.
  */
 class CategoryRequest extends FormRequest
 {
+    use DerivesSlug;
+
     public function authorize(): bool
     {
         return $this->user('admin') !== null;
@@ -35,22 +32,7 @@ class CategoryRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $slug = trim((string) $this->input('slug', ''));
-        $name = trim((string) $this->input('name', ''));
-        $category = $this->route('category');
-
-        // The form has no slug field: an edited category keeps its own, so a
-        // rename never breaks a shop link; a new one gets one from its name.
-        if ($slug === '') {
-            $slug = $category instanceof Category ? $category->slug : Str::slug($name);
-        }
-
-        $this->merge([
-            'slug' => $slug,
-            // An empty <select> option is '', which would fail `exists` rather
-            // than meaning "top level".
-            'parent_id' => $this->input('parent_id') === '' ? null : $this->input('parent_id'),
-        ]);
+        $this->deriveSlug($this->names(), 'name', $this->routeParameter());
     }
 
     /**
@@ -59,19 +41,17 @@ class CategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'min:2', 'max:120'],
+            'name' => ['required', 'string', 'min:2', 'max:120',
+                $this->uniqueName($this->names(), $this->routeParameter(), $this->nameTaken())],
             'slug' => [
                 'required', 'string', 'max:140', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
-                Rule::unique('categories', 'slug')->ignore($this->route('category')),
+                Rule::unique('categories', 'slug')->ignore($this->category()),
             ],
-            'parent_id' => [
-                'nullable', 'integer', 'exists:categories,id',
-                Rule::notIn($this->forbiddenParentIds()),
-            ],
+            'parent_id' => ['prohibited'],
             'description' => ['nullable', 'string', 'max:5000'],
-            'image_file' => ImageStore::rules(),
+            'image_file' => ImageStore::rules(required: $this->category() === null),
             'remove_image' => ['nullable', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'sort_order' => ['sometimes', 'required', 'integer', 'min:0', 'max:65535'],
             'show_in_menu' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'meta_title' => ['nullable', 'string', 'max:255'],
@@ -85,36 +65,23 @@ class CategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Please name the category.',
             'slug.required' => 'Please use a name with English letters or numbers.',
             'slug.regex' => 'Please use a name with English letters or numbers.',
             'slug.unique' => 'Another category already has that name.',
-            'parent_id.exists' => 'That parent category no longer exists.',
-            'parent_id.not_in' => 'A category cannot sit under itself or under one of its own sub-categories.',
+            'name.required' => 'Please name the category.',
+            'parent_id.prohibited' => 'A main category has no parent. Use the Sub-categories screen instead.',
+            'sort_order.required' => 'Please enter a sort order.',
             'sort_order.integer' => 'Sort order is a whole number.',
             ...ImageStore::messages('image_file', 'Category image'),
         ];
     }
 
     /**
-     * The slug has no field on the form, so its message is shown on the name
-     * it was made from.
-     *
      * @return array<int, callable>
      */
     public function after(): array
     {
-        return [
-            function (Validator $validator): void {
-                $errors = $validator->errors();
-
-                foreach ($errors->get('slug') as $message) {
-                    $errors->add('name', $message);
-                }
-
-                $errors->forget('slug');
-            },
-        ];
+        return [$this->showSlugErrorsOn('name')];
     }
 
     /**
@@ -128,7 +95,6 @@ class CategoryRequest extends FormRequest
         $attributes = [
             'name' => trim((string) $validated['name']),
             'slug' => (string) $validated['slug'],
-            'parent_id' => $validated['parent_id'] ?? null,
         ];
 
         foreach (['description', 'meta_title', 'meta_description'] as $optional) {
@@ -154,16 +120,33 @@ class CategoryRequest extends FormRequest
     }
 
     /**
-     * The category being edited plus every descendant of it.
-     *
-     * @return array<int, int>
+     * A main category shares its name with no other category, main or sub.
      */
-    private function forbiddenParentIds(): array
+    protected function names(): UniqueName
     {
-        $category = $this->route('category');
+        return CategoryNames::under(null);
+    }
 
-        return $category instanceof Category
-            ? app(CategoryRepository::class)->descendantIdsIncludingInactive($category)
-            : [];
+    protected function nameTaken(): string
+    {
+        return 'Another category or sub-category already has that name.';
+    }
+
+    /**
+     * The route parameter holding the category being edited.
+     */
+    protected function routeParameter(): string
+    {
+        return 'category';
+    }
+
+    /**
+     * The category being edited, null when adding one.
+     */
+    protected function category(): ?Category
+    {
+        $category = $this->route($this->routeParameter());
+
+        return $category instanceof Category ? $category : null;
     }
 }

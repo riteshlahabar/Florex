@@ -10,6 +10,9 @@ use Florex\Catalog\Models\Review;
 use Florex\Customers\Models\User;
 use Florex\Delivery\Models\DeliverySlot;
 use Florex\Delivery\Models\ServicePincode;
+use Florex\Orders\Enums\PaymentMethod;
+use Florex\Orders\Enums\PaymentStatus;
+use Florex\Payments\Models\Payment;
 
 /**
  * Write confirmations as staff actually see them.
@@ -44,19 +47,41 @@ class AdminFlashMessagesTest extends AdminTestCase
             ->assertSee("Order {$order->order_number} confirmed.");
     }
 
-    public function test_rejecting_an_order_says_it_was_refunded(): void
+    public function test_rejecting_a_paid_order_says_the_refund_is_pending(): void
     {
         $order = $this->queuedOrder();
+        Payment::factory()->verified()->create(['order_id' => $order->id]);
 
         $this->actingAs($this->admin(), 'admin')
             ->post("/admin/orders/{$order->id}/reject", ['reason' => 'Roses sold out at market.'])
             ->assertRedirect();
 
-        // Staff need to know the refund happened, not just that the order went.
+        // Requested is not refunded: that waits for the recorded refund.
         $this->actingAs($this->admin(), 'admin')
             ->get('/admin/orders/confirmation-queue')
             ->assertOk()
-            ->assertSee("Order {$order->order_number} rejected and refunded.");
+            ->assertSee("Order {$order->order_number} rejected. The refund is pending.")
+            ->assertDontSee('rejected and refunded');
+    }
+
+    public function test_rejecting_an_unpaid_cash_order_does_not_speak_of_a_refund(): void
+    {
+        $order = $this->queuedOrder();
+        $order->forceFill(['payment_method' => PaymentMethod::Cod, 'payment_status' => PaymentStatus::Pending])->save();
+
+        $this->actingAs($this->admin(), 'admin')
+            ->get('/admin/orders/confirmation-queue')
+            ->assertOk()
+            ->assertSee('cash on delivery orders are not paid yet')
+            ->assertSee('Reject order')
+            ->assertDontSee('Reject and refund');
+
+        $this->post("/admin/orders/{$order->id}/reject", ['reason' => 'Roses sold out at market.'])->assertRedirect();
+
+        $this->get('/admin/orders/confirmation-queue')
+            ->assertOk()
+            ->assertSee("Order {$order->order_number} rejected. Nothing was paid, so there is nothing to refund.")
+            ->assertDontSee('rejected and refunded');
     }
 
     public function test_the_pincode_toggle_says_what_it_actually_did(): void
@@ -159,7 +184,7 @@ class AdminFlashMessagesTest extends AdminTestCase
             ->followingRedirects()
             ->post("/admin/orders/{$order->id}/confirm")
             ->assertOk()
-            ->assertSee('An order cannot move from confirmed to confirmed.')
+            ->assertSee('This order is "Confirmed by FLOREX" and cannot be changed to "Confirmed by FLOREX".')
             ->assertDontSee("Order {$order->order_number} confirmed.");
     }
 }

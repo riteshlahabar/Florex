@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Content\Actions;
 
 use Florex\Content\Repositories\SettingsRepository;
+use Florex\Payments\Support\PaymentWording;
 
 /**
  * The customer-safe settings map served by the public API (`/content/settings`
@@ -27,18 +28,36 @@ class GetSettingsAction
         'delivery.near_full_percent',
     ];
 
-    public function __construct(private readonly SettingsRepository $settings) {}
+    /** @var array<int, string> Image paths, served as absolute URLs: the app cannot resolve a relative one. */
+    private const IMAGE_KEYS = ['brand.logo', 'brand.favicon'];
+
+    public function __construct(
+        private readonly SettingsRepository $settings,
+        private readonly PaymentWording $paymentWording,
+    ) {}
 
     /**
      * @return array<string, string|null>
      */
     public function handle(): array
     {
-        return array_filter(
+        $settings = array_filter(
             $this->settings->all(),
             fn (string $key): bool => $this->isPublic($key),
             ARRAY_FILTER_USE_KEY,
         );
+
+        if (isset($settings[PaymentWording::NOTICE_SETTING])) {
+            $settings[PaymentWording::NOTICE_SETTING] = $this->paymentWording->notice();
+        }
+
+        foreach (self::IMAGE_KEYS as $key) {
+            if (filled($settings[$key] ?? null)) {
+                $settings[$key] = asset($settings[$key]);
+            }
+        }
+
+        return $settings;
     }
 
     private function isPublic(string $key): bool

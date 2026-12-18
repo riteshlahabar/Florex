@@ -18,6 +18,7 @@ use Florex\Customers\Http\Controllers\Web\ProfileController;
 use Florex\Customers\Http\Controllers\Web\RegisterController;
 use Florex\Offers\Http\Controllers\Web\OfferController;
 use Florex\Orders\Http\Controllers\Web\CheckoutController;
+use Florex\Orders\Http\Controllers\Web\CheckoutCouponController;
 use Florex\Orders\Http\Controllers\Web\OrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +61,9 @@ Route::controller(CartController::class)->group(function (): void {
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('auth')->name('checkout.store');
+// Throttled like the API's: an unlimited coupon field is a way to enumerate live codes.
+Route::post('/checkout/coupon', [CheckoutCouponController::class, 'store'])->middleware('throttle:coupon')->name('checkout.coupon.store');
+Route::post('/checkout/coupon/remove', [CheckoutCouponController::class, 'destroy'])->name('checkout.coupon.destroy');
 
 Route::get('/order/{orderNumber}/success', [OrderController::class, 'success'])
     ->middleware('auth')

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Livewire\Storefront;
 
+use Florex\Catalog\Data\CategoryLabels;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
@@ -53,8 +54,9 @@ class ShopFilters extends Component
      */
     public function mount(Collection $categories, Collection $colours): void
     {
+        $labels = CategoryLabels::for($categories);
         $this->categoryOptions = $categories->map(fn ($category): array => [
-            'id' => (int) $category->id, 'name' => (string) $category->name, 'count' => (int) $category->products_count,
+            'id' => (int) $category->id, 'name' => $labels[$category->id], 'count' => (int) $category->products_count,
         ])->values()->all();
         $this->colourOptions = $colours->map(fn ($colour): array => [
             'id' => (int) $colour->id, 'name' => (string) $colour->name, 'hex' => $colour->hex,

@@ -13,7 +13,7 @@
     <x-admin.import-form
         :action="route('admin.catalog.categories.import')"
         :headings="app(\Florex\Catalog\Imports\CategoryImporter::class)->headings()"
-        matched-on="slug"
+        matched-on="Category"
     />
 
     <livewire:admin.catalog.categories-table />

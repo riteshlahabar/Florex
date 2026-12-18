@@ -16,6 +16,7 @@ use Florex\Orders\Enums\PaymentStatus;
 use Florex\Payments\Models\Payment;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'subtotal_paise', 'discount_paise', 'delivery_charge_paise', 'tax_paise', 'total_paise',
     'coupon_id', 'delivery_date', 'delivery_slot_id',
     'recipient_name', 'recipient_phone', 'house_number', 'street', 'pincode', 'area', 'landmark',
-    'city', 'state', 'full_address',
+    'city', 'district', 'state', 'full_address',
     'special_instructions', 'placed_at',
 ])]
 #[UseFactory(OrderFactory::class)]
@@ -62,6 +63,20 @@ class Order extends Model
             'expired_at' => 'datetime',
             'cancellation_requested_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Only orders an admin can act on: COD, or already paid online. An unpaid
+     * online order is waiting for its customer, not for FLOREX.
+     *
+     * @param  Builder<Order>  $query
+     */
+    public function scopeAwaitingAdminDecision(Builder $query): void
+    {
+        $query->where('status', OrderStatus::AwaitingConfirmation)
+            ->where(fn (Builder $actionable) => $actionable
+                ->where('payment_method', PaymentMethod::Cod)
+                ->orWhere('payment_status', PaymentStatus::Paid));
     }
 
     /** @return HasMany<OrderItem, $this> */

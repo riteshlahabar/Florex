@@ -64,7 +64,8 @@ check helper copy, the offers line, the earliest-delivery message, related produ
 | Delivery charges | per PIN, or `delivery.default_charge_paise` |
 | Coupons | `coupons` |
 | Payment method toggles | `settings` - `checkout.payment_methods` |
-| Advance-booking and prepaid-only notices | `settings` - `checkout.notice_text` |
+| Advance-booking notice | `settings` - `checkout.notice_text` |
+| Payment notice, payment badge and payment FAQs | stored text; the shipped wording follows the methods on offer (`PaymentWording`), edited wording is shown as is |
 | Tax rules | `settings` |
 
 ## Information pages

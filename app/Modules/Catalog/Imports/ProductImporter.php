@@ -7,10 +7,8 @@ namespace Florex\Catalog\Imports;
 use App\Support\Admin\Import\Flag;
 use App\Support\Admin\Import\RowImporter;
 use Florex\Catalog\Actions\SaveProductAction;
-use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Product;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 /**
  * Products from a sheet, matched on SKU - the key the client's stock sheets
@@ -19,10 +17,16 @@ use Illuminate\Validation\Rule;
  * The export's price and stock columns are **read-only here** and ignored on
  * import: both belong to a variant, and a product row has no way to say which
  * variant a number is for. Both are edited on the product's variants.
+ *
+ * The category cell holds "Roses / Red Roses", as the export writes it, or a
+ * plain name as older files do; ProductCategoryResolver reads both.
  */
 final class ProductImporter implements RowImporter
 {
-    public function __construct(private readonly SaveProductAction $save) {}
+    public function __construct(
+        private readonly SaveProductAction $save,
+        private readonly ProductCategoryResolver $categories,
+    ) {}
 
     public function headings(): array
     {
@@ -34,7 +38,7 @@ final class ProductImporter implements RowImporter
         return [
             'product' => ['required', 'string', 'min:2', 'max:180'],
             'sku' => ['required', 'string', 'max:40', 'regex:/^[A-Z0-9]+(-[A-Z0-9]+)*$/'],
-            'category' => ['required', 'string', Rule::exists('categories', 'name')],
+            'category' => ['required', 'string', $this->categories->rule()],
             'featured' => Flag::rule(),
             'status' => Flag::rule(),
         ];
@@ -47,7 +51,6 @@ final class ProductImporter implements RowImporter
             'sku.required' => 'Every row needs a SKU, e.g. FLO-ROSE-010.',
             'sku.regex' => 'A SKU is capitals, numbers and hyphens, e.g. FLO-ROSE-010.',
             'category.required' => 'Every row needs a category.',
-            'category.exists' => 'That category does not exist. Add it under Categories first.',
         ];
     }
 
@@ -58,7 +61,7 @@ final class ProductImporter implements RowImporter
         $attributes = [
             'name' => $row['product'],
             'sku' => $row['sku'],
-            'category_id' => Category::query()->where('name', $row['category'])->value('id'),
+            'category_id' => $this->categories->resolve((string) $row['category'], $existing),
         ];
 
         if ($existing === null) {

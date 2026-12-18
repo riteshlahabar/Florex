@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Content\Http\Requests\Admin;
 
 use App\Support\Images\ImageStore;
+use App\Support\Money;
 use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\Admin\SettingsAdminRepository;
@@ -24,6 +25,9 @@ use Illuminate\Support\Collection;
  */
 class SettingsRequest extends FormRequest
 {
+    /** Rupees as typed. Seven digits stay inside the stored paise limit. */
+    private const array RUPEES = ['nullable', 'regex:/^\d{1,7}(\.\d{1,2})?$/'];
+
     /** @var Collection<int, Setting>|null */
     private ?Collection $groupSettings = null;
 
@@ -45,7 +49,9 @@ class SettingsRequest extends FormRequest
         $rules = [];
 
         foreach ($this->groupSettings() as $setting) {
-            $rules['settings.'.self::field($setting->key)] = SettingRules::for($setting->type, $setting->key);
+            $rules['settings.'.self::field($setting->key)] = SettingRules::isMoney($setting->type, $setting->key)
+                ? self::RUPEES
+                : SettingRules::for($setting->type, $setting->key);
         }
 
         // Image settings are uploaded on the form; the path itself is not typed.
@@ -63,6 +69,7 @@ class SettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'settings.*.regex' => 'Enter an amount in rupees, such as 500 or 499.50.',
             'settings.*.integer' => 'This must be a whole number.',
             'settings.*.min' => 'This value is too small.',
             'settings.*.max' => 'This value is too long or too large.',
@@ -70,7 +77,9 @@ class SettingsRequest extends FormRequest
             'settings.*.json' => 'This must be valid JSON - check the brackets and quotes.',
             'settings.*.string' => 'This must be text.',
             'settings.*.email' => 'Enter a valid email address.',
+            'settings.*.digits' => 'A PIN code is exactly 6 digits.',
             'settings.*.in' => 'Choose one of the listed options.',
+            ...ImageStore::messages('setting_files.*', 'The image'),
         ];
     }
 
@@ -91,7 +100,10 @@ class SettingsRequest extends FormRequest
             }
 
             // An unticked boolean submits nothing, which means "off".
-            $values[$setting->key] = $submitted[self::field($setting->key)] ?? null;
+            $value = $submitted[self::field($setting->key)] ?? null;
+            $values[$setting->key] = filled($value) && SettingRules::isMoney($setting->type, $setting->key)
+                ? (string) Money::fromRupees((string) $value)->paise
+                : $value;
         }
 
         return $values;

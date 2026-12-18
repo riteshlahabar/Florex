@@ -7,9 +7,12 @@ use Florex\Admin\Http\Middleware\EnsureAdminCan;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
+use Illuminate\Http\Middleware\ValidatePostSize;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -37,7 +40,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->api(prepend: [
             ThrottleRequests::class.':api',
+            ValidatePostSize::class,
         ]);
+
+        /*
+         * The form-size check runs inside the web group, not globally: PHP has
+         * already thrown an oversized form away, and only a request with a
+         * session can be sent back with a message (see withExceptions below).
+         * It goes before the CSRF check, which would otherwise answer 419 - the
+         * token was thrown away with the rest of the form.
+         */
+        $middleware->remove(ValidatePostSize::class);
+        $middleware->insertAfterInGroup('web', ShareErrorsFromSession::class, ValidatePostSize::class);
 
         // Admin routes gate on an ability, never on a role - see
         // Florex\Admin\Enums\AdminAbility and routes/admin.php.
@@ -66,6 +80,17 @@ return Application::configure(basePath: dirname(__DIR__))
         // Every API failure leaves as the documented error envelope with a
         // stable code - see App\Support\Api\ApiExceptionRenderer.
         $exceptions->render(new ApiExceptionRenderer);
+
+        // A form over PHP's post_max_size. Nothing of it reached Laravel, so
+        // there is no old input to put back - say so rather than show a 413.
+        $exceptions->render(function (PostTooLargeException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return null;
+            }
+
+            return back(fallback: $request->is('admin*') ? route('admin.dashboard') : '/')
+                ->withErrors(['upload' => 'Nothing was saved: the photos were too large to send together. Please choose smaller photos, or save with one photo and add the others after.']);
+        });
 
         /*
          * The same refused business rule, for a Blade request.

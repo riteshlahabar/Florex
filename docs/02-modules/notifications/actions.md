@@ -100,6 +100,8 @@ throwing**: a typo an admin leaves in a template must never abort an order confi
 Variables for order events come from `Support\OrderNotificationContext::variables()` -
 `order_number`, `customer_name`, `recipient_name`, `delivery_date`, `delivery_slot`,
 `total`, `pincode`, `full_address`, `status`, plus `reason` on rejection and cancellation.
+`full_address` is the whole address in the standard order, PIN included, so a template must
+not add `pincode` after it.
 Dates arrive `dd-mm-yyyy` in IST and money already formatted, so a template never does
 either itself.
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Orders\Http\Resources;
 
 use Florex\Orders\Data\OrderQuote;
+use Florex\Orders\Enums\PaymentMethod;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,10 +17,21 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * refuse a total that moved in between with PRICE_CHANGED (409) rather than
  * charging a figure the customer never agreed to.
  *
+ * `payment_methods` (added) lists only what can be chosen right now. An empty
+ * list means no order can be placed.
+ *
  * @property-read OrderQuote $resource
  */
 final class OrderQuoteResource extends JsonResource
 {
+    /**
+     * @param  array<int, PaymentMethod>  $paymentMethods
+     */
+    public function __construct(OrderQuote $quote, private readonly array $paymentMethods)
+    {
+        parent::__construct($quote);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -30,6 +42,10 @@ final class OrderQuoteResource extends JsonResource
             // Echo it back explicitly rather than making the client dig the
             // figure out of `total.paise` and hope it picked the right one.
             'expected_total_paise' => $this->resource->total->paise,
+            'payment_methods' => array_map(fn (PaymentMethod $method): array => [
+                'value' => $method->value,
+                'label' => $method->label(),
+            ], $this->paymentMethods),
         ];
     }
 }

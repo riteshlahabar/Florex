@@ -26,11 +26,13 @@
             <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $row->is_active ? 'Usable' : 'Switched off' }}</span>
         @endif
     </td>
-    <td class="text-nowrap">
-        <a href="{{ route('admin.offers.coupons.edit', $row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-        <form method="POST" action="{{ route('admin.offers.coupons.toggle', $row) }}" class="d-inline">
-            @csrf
-            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_active ? 'Switch off' : 'Switch on' }}</button>
-        </form>
+    <td>
+        <div class="row-actions">
+            <x-admin.row-edit :href="route('admin.offers.coupons.edit', $row)" :name="$row->code" />
+            <form method="POST" action="{{ route('admin.offers.coupons.toggle', $row) }}" class="d-inline">
+                @csrf
+                <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_active ? 'Switch off' : 'Switch on' }}</button>
+            </form>
+        </div>
     </td>
 </tr>

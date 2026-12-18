@@ -103,7 +103,7 @@ class ServiceAreaAdminTest extends AdminTestCase
         $this->paused();
         $admin = $this->admin();
 
-        $this->actingAs($admin, 'admin')->post('/admin/delivery/areas', ['type' => 'city', 'city' => 'Maharashtra|Nashik', 'delivery_charge_paise' => '6000'])
+        $this->actingAs($admin, 'admin')->post('/admin/delivery/areas', ['type' => 'city', 'city' => 'Maharashtra|Nashik', 'delivery_charge' => '60'])
             ->assertSessionHasNoErrors();
         $this->actingAs($admin, 'admin')->post('/admin/delivery/areas', ['type' => 'state', 'state' => 'Karnataka'])
             ->assertSessionHasNoErrors();
@@ -137,7 +137,7 @@ class ServiceAreaAdminTest extends AdminTestCase
         $admin = $this->admin();
         $area = $this->area(ServiceAreaType::City, 'Maharashtra', 'Nashik', 7000);
 
-        $this->actingAs($admin, 'admin')->patch("/admin/delivery/areas/{$area->id}", ['delivery_charge_paise' => '8000'])
+        $this->actingAs($admin, 'admin')->patch("/admin/delivery/areas/{$area->id}", ['delivery_charge' => '80'])
             ->assertSessionHasNoErrors();
         $this->assertSame(8000, $area->refresh()->delivery_charge_paise?->paise);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Florex\Catalog\Actions\DeleteColourAction;
 use Florex\Catalog\Actions\SaveColourAction;
 use Florex\Catalog\Http\Requests\Admin\ColourRequest;
 use Florex\Catalog\Models\Colour;
@@ -19,9 +20,8 @@ use Illuminate\View\View;
  * messages belongs in a Form Request, and a plain form post is what makes the
  * write reachable and testable the same way every other admin write is.
  *
- * No delete. `product_colour` rows reference a colour, and switching one off
- * removes it from the filter while keeping the products' colour tags intact -
- * which is the reversible version of the same decision.
+ * Permanent delete only for a colour no product uses (DeleteColourAction);
+ * otherwise making it inactive takes it off the filter and keeps the tags.
  */
 final class ColourController extends Controller
 {
@@ -37,11 +37,25 @@ final class ColourController extends Controller
         return back()->with('status', "Colour {$colour->name} added.");
     }
 
+    public function edit(Colour $colour): View
+    {
+        return view('admin.catalog.colour-edit', ['colour' => $colour]);
+    }
+
     public function update(ColourRequest $request, Colour $colour, SaveColourAction $save): RedirectResponse
     {
         $save->handle($colour, $request->colourAttributes());
 
-        return back()->with('status', "Colour {$colour->name} updated.");
+        return redirect()->route('admin.catalog.colours.index')->with('status', "Colour {$colour->name} updated.");
+    }
+
+    public function destroy(Colour $colour, DeleteColourAction $delete): RedirectResponse
+    {
+        $name = $colour->name;
+
+        $delete->handle($colour);
+
+        return redirect()->route('admin.catalog.colours.index')->with('status', "Colour {$name} deleted.");
     }
 
     /**

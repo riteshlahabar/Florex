@@ -22,6 +22,8 @@ class Category extends Model
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
 
+    public const PATH_SEPARATOR = ' / ';
+
     /**
      * @return array<string, string>
      */
@@ -50,5 +52,31 @@ class Category extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    /**
+     * "Roses / Red Roses", or just the name for a top-level category.
+     */
+    public function fullName(): string
+    {
+        return $this->parent === null
+            ? $this->name
+            : $this->parent->fullName().self::PATH_SEPARATOR.$this->name;
+    }
+
+    /**
+     * The top-level category this one sits under - itself when it is one.
+     */
+    public function root(): self
+    {
+        return $this->parent?->root() ?? $this;
+    }
+
+    /**
+     * Whether this is the category with that id, or sits anywhere under it.
+     */
+    public function isWithin(int $id): bool
+    {
+        return $this->id === $id || ($this->parent?->isWithin($id) ?? false);
     }
 }

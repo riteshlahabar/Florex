@@ -9,6 +9,7 @@
 @props(['action', 'headings' => [], 'matchedOn' => null])
 
 @php($open = $errors->has('file'))
+{{-- The Slug column is optional and backend-only: without it a row matches on its name. --}}
 @php($panelId = 'import-'.substr(md5($action), 0, 8))
 
 <div class="card">
@@ -36,7 +37,7 @@
                 @if ($headings !== [])
                     <div class="col-12">
                         <p class="f-light mb-0">
-                            First row is the headings: <code>{{ implode(', ', $headings) }}</code>.
+                            First row is the headings: <code>{{ implode(', ', array_diff($headings, ['Slug'])) }}</code>.
                             @if ($matchedOn)
                                 A row whose <strong>{{ $matchedOn }}</strong> already exists updates it; any other row is added.
                             @endif

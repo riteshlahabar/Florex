@@ -57,8 +57,8 @@ class ContentAdminTest extends AdminTestCase
     public function test_a_page_cannot_take_a_shop_address(): void
     {
         $this->actingAs($this->admin(AdminRole::ContentEditor), 'admin')
-            ->post(route('admin.content.pages.store'), ['title' => 'Cart', 'slug' => 'cart'])
-            ->assertSessionHasErrors('slug');
+            ->post(route('admin.content.pages.store'), ['title' => 'Cart'])
+            ->assertSessionHasErrors('title');
     }
 
     public function test_the_seeded_contact_page_stays_editable(): void

@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Actions;
 
-use App\Support\Dates;
-use Florex\Content\Repositories\SettingsRepository;
 use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Events\OrderCancelled;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
 use Florex\Orders\Models\Order;
-use Florex\Orders\Support\OrderAwaitsPayment;
+use Florex\Orders\Support\CustomerCancellationRule;
 use Florex\Payments\Actions\IssueRefundAction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +27,7 @@ class CancelOrderAction
         private readonly TransitionOrderStatusAction $transition,
         private readonly IssueRefundAction $issueRefund,
         private readonly ReleaseOrderHoldsAction $releaseHolds,
-        private readonly SettingsRepository $settings,
+        private readonly CustomerCancellationRule $customerRule,
     ) {}
 
     /**
@@ -37,16 +35,14 @@ class CancelOrderAction
      */
     public function handle(Order $order, ?int $cancelledBy = null, ?string $reason = null, bool $byAdmin = false): Order
     {
-        $allowed = $byAdmin ? OrderStatus::adminCancellableStatuses() : OrderStatus::cancellableStatuses();
-
-        // An unpaid online order is not the customer's to cancel: a payment may
-        // still land, and leaving it simply lets it expire.
-        if (! in_array($order->status, $allowed, true) || (! $byAdmin && OrderAwaitsPayment::check($order))) {
-            throw OrderNotCancellableException::becauseOfStatus();
-        }
-
-        if (! $byAdmin) {
-            $this->assertWithinCutoff($order);
+        // A customer's cancellation follows the shared rule (status, unpaid
+        // online order, cutoff) that `is_cancellable` and the web button use.
+        if ($byAdmin) {
+            if (! in_array($order->status, OrderStatus::adminCancellableStatuses(), true)) {
+                throw OrderNotCancellableException::becauseOfStatus();
+            }
+        } else {
+            $this->customerRule->assert($order);
         }
 
         return DB::transaction(function () use ($order, $cancelledBy, $reason, $byAdmin): Order {
@@ -74,19 +70,5 @@ class CancelOrderAction
 
             return $order;
         });
-    }
-
-    /**
-     * @throws OrderNotCancellableException
-     */
-    private function assertWithinCutoff(Order $order): void
-    {
-        $cutoffHours = $this->settings->integer('orders.cancellation_cutoff_hours', 24);
-        $deadline = Dates::ist($order->delivery_date)?->startOfDay()->subHours($cutoffHours);
-        $now = Dates::ist(Carbon::now());
-
-        if ($deadline !== null && $now !== null && $now->greaterThan($deadline)) {
-            throw OrderNotCancellableException::pastCutoff($cutoffHours);
-        }
     }
 }

@@ -24,6 +24,8 @@ use Illuminate\Support\LazyCollection;
  */
 class ProductAdminRepository implements TableSource
 {
+    public function __construct(private readonly CategoryPathRepository $categories) {}
+
     /**
      * @return LengthAwarePaginator<int, Product>
      */
@@ -95,7 +97,7 @@ class ProductAdminRepository implements TableSource
     private function forTable(TableQuery $query): Builder
     {
         return Product::query()
-            ->with(['category:id,name', 'variants'])
+            ->with(['category:id,name,parent_id', 'category.parent:id,name,parent_id', 'variants'])
             ->when($query->hasSearch(), function (Builder $builder) use ($query): void {
                 $term = $query->searchTerm();
 
@@ -110,7 +112,9 @@ class ProductAdminRepository implements TableSource
                 });
             })
             ->when($query->filter('category') !== null, fn (Builder $builder) => $builder
-                ->where('category_id', (int) $query->filter('category')))
+                ->whereIn('category_id', $this->categories->idsWithin((int) $query->filter('category'))))
+            ->when($query->filter('placement') === 'missing', fn (Builder $builder) => $builder
+                ->whereHas('category.children'))
             ->when($query->filter('status') !== null, fn (Builder $builder) => $builder
                 ->where('is_active', $query->filter('status') === 'active'))
             ->when($query->filter('featured') !== null, fn (Builder $builder) => $builder
@@ -125,7 +129,8 @@ class ProductAdminRepository implements TableSource
                 ->whereHas('variants', fn (Builder $variants) => $variants->where('is_active', true)))
             ->when(
                 $query->sortColumn !== null,
-                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection),
+                // The id settles ties, so no row repeats or goes missing between pages.
+                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection)->orderBy('products.id'),
                 fn (Builder $builder) => $builder->orderBy('products.sort_order')->orderByDesc('products.id'),
             );
     }

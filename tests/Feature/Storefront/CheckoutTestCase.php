@@ -8,9 +8,12 @@ use Florex\Cart\Models\Cart;
 use Florex\Cart\Models\CartItem;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
+use Florex\Customers\Models\Address;
 use Florex\Customers\Models\User;
 use Florex\Delivery\Models\DeliverySlot;
 use Florex\Delivery\Models\ServicePincode;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 
 /**
  * Shared scaffolding for the checkout suites, following the same pattern as
@@ -43,6 +46,11 @@ abstract class CheckoutTestCase extends StorefrontTestCase
         // Without an active slot there are no selectable dates at all, which
         // is a different page - see CheckoutDeliveryDatesTest.
         DeliverySlot::factory()->withCapacity(10)->create();
+
+        if (DB::table('order_number_sequence')->count() === 0) {
+            DB::table('order_number_sequence')->insert(['next_value' => 10001]);
+        }
+
         ServicePincode::factory()->create(['pincode' => '422001']);
     }
 
@@ -97,5 +105,33 @@ abstract class CheckoutTestCase extends StorefrontTestCase
             'quantity' => $quantity,
             'unit_price_paise' => $pricePaise,
         ]);
+    }
+
+    /** The whole form, as the browser posts it. */
+    protected function placeCod(Address $address, int $total = 84500): TestResponse
+    {
+        return $this->post(route('checkout.store'), $this->checkoutPayload($address, $total));
+    }
+
+    /** @return array<string, mixed> */
+    protected function checkoutPayload(Address $address, int $total): array
+    {
+        return [
+            'address_id' => $address->id,
+            'delivery_date' => $this->deliveryDate(),
+            'slot_id' => $this->slotId(),
+            'payment_method' => 'cod',
+            'expected_total_paise' => $total,
+        ];
+    }
+
+    protected function deliveryDate(): string
+    {
+        return now('Asia/Kolkata')->addDays(3)->format('Y-m-d');
+    }
+
+    protected function slotId(): int
+    {
+        return DeliverySlot::query()->firstOrFail()->id;
     }
 }

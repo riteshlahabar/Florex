@@ -25,30 +25,7 @@
     <section class="inner-wrap">
         <div class="container">
             <div class="product-detail">
-                <div class="product-gallery" data-florex-gallery>
-                    <div class="gallery-main">
-                        @if ($images->isNotEmpty())
-                            {{-- Phones see the main mobile image until a thumbnail is chosen (gallery.js drops the <source>). --}}
-                            <picture>
-                                @if ($product->relationLoaded('mobileImages') && $product->mobileImages->isNotEmpty())
-                                    <source data-gallery-mobile media="(max-width: 767px)" srcset="{{ asset($product->mobileImages->first()->path) }}">
-                                @endif
-                                <img data-gallery-main src="{{ asset($images->first()->path) }}" alt="{{ $images->first()->alt ?? $product->name }}">
-                            </picture>
-                        @endif
-                    </div>
-                    @if ($images->count() > 1)
-                        <div class="gallery-thumbs">
-                            @foreach ($images as $image)
-                                <button type="button" @class(['gallery-thumb', 'active' => $loop->first])
-                                    data-src="{{ asset($image->path) }}" data-alt="{{ $image->alt ?? $product->name }}"
-                                    aria-pressed="{{ $loop->first ? 'true' : 'false' }}" aria-label="Show image {{ $loop->iteration }}">
-                                    <img src="{{ asset($image->path) }}" alt="" loading="lazy">
-                                </button>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
+                <x-product.gallery :product="$product" />
 
                 <div class="detail-info">
                     <span class="tag">{{ mb_strtoupper($product->category->name) }}</span>
@@ -62,8 +39,25 @@
                         </div>
                     @endif
 
+                    @if (filled($product->short_description))
+                        <p class="product-summary">{{ $product->short_description }}</p>
+                    @endif
+
                     {{-- Same variant the shop grid quoted, so the price does not change on arrival. --}}
-                    <x-product.display-price :product="$product" class="price-display" />
+                    <div data-variant-price>
+                        <x-product.display-price :product="$product" class="price-display" />
+                    </div>
+
+                    {{-- Each option's headline, rendered here so the script only swaps markup and does no price maths. --}}
+                    @foreach ($activeVariants as $variant)
+                        @php
+                            $variantPrice = \Florex\Catalog\Data\DisplayPrice::forVariant($variant);
+                        @endphp
+                        <template data-price-for="{{ $variant->id }}">
+                            <x-product.price :paise="$variantPrice->price" :mrp-paise="$variantPrice->mrp"
+                                :discount-percent="$variantPrice->discountPercent" class="price-display" />
+                        </template>
+                    @endforeach
 
                     {{--
                      | Add to cart. The variant choice lives inside this form
@@ -99,8 +93,8 @@
                                             <label class="variant-card">
                                                 <input type="radio" name="variant_id" value="{{ $variant->id }}" @disabled(! $inStock($variant))
                                                     @checked((int) old('variant_id', $displayVariant->id) === $variant->id)>
-                                                @if ($images->isNotEmpty())
-                                                    <img src="{{ asset($images->first()->path) }}" alt="">
+                                                @if ($photo = $variant->image ?: $images->first()?->path)
+                                                    <img src="{{ asset($photo) }}" alt="">
                                                 @endif
                                                 <span>{{ $variant->name }}</span>
                                                 <b>{{ $variant->price_paise->format() }}</b>

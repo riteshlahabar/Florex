@@ -4,32 +4,71 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
+use App\Support\Images\ImageStore;
 use Florex\Admin\Enums\AdminRole;
 use Florex\Catalog\Http\Livewire\Admin\CategoriesTable;
 use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Repositories\CategoryRepository;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 /**
- * Categories - the shop navigation.
+ * Top-level categories - the shop navigation. SubCategoryAdminTest covers the
+ * level below.
  *
- * The cycle tests are the ones worth having. A category parented under its own
- * descendant is not a cosmetic mistake: `CategoryRepository::descendantIds()`
- * is what /category/{slug} uses to include a parent's children, and against a
- * cycle it walks a set that never reaches the root. It is guarded in two places
- * on purpose - the picker does not offer the option, and the Form Request
- * refuses it anyway, because the picker is only a suggestion to whatever posts
- * the form.
+ * The cycle tests matter: CategoryRepository::descendantIds() is what
+ * /category/{slug} uses to include a parent's children, and against a cycle it
+ * walks a set that never reaches the root.
  */
 class CategoryAdminTest extends AdminTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake(ImageStore::DISK);
+    }
+
+    public function test_the_form_asks_only_for_name_sort_order_image_and_live(): void
+    {
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin');
+
+        $page = $this->get(route('admin.catalog.categories.create'))->assertOk();
+
+        foreach (['name', 'sort_order', 'image_file', 'is_active'] as $field) {
+            $page->assertSee('name="'.$field.'"', false);
+        }
+        foreach (['parent_id', 'description', 'meta_title', 'meta_description', 'show_in_menu'] as $field) {
+            $page->assertDontSee('name="'.$field.'"', false);
+        }
+
+        $this->post(route('admin.catalog.categories.store'), ['name' => '', 'sort_order' => ''])
+            ->assertSessionHasErrors(['name', 'sort_order', 'image_file']);
+    }
+
+    public function test_an_edit_can_switch_a_category_off_and_keeps_what_the_form_leaves_out(): void
+    {
+        $category = Category::factory()->create(['name' => 'Roses', 'description' => 'Kept']);
+
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin')
+            ->patch(route('admin.catalog.categories.update', $category), ['name' => 'Roses', 'sort_order' => '4', 'is_active' => '0'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.catalog.categories.index'));
+
+        $category->refresh();
+        $this->assertSame('Kept', $category->description);
+        $this->assertFalse((bool) $category->is_active);
+    }
+
     public function test_a_manager_can_add_a_category(): void
     {
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
             ->post(route('admin.catalog.categories.store'), [
                 'name' => 'Fresh Roses',
-                'show_in_menu' => '1',
+                'sort_order' => '3',
+                'image_file' => UploadedFile::fake()->image('roses.jpg'),
                 'is_active' => '1',
             ])
             ->assertRedirect(route('admin.catalog.categories.index'));
@@ -51,7 +90,8 @@ class CategoryAdminTest extends AdminTestCase
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
             ->post(route('admin.catalog.categories.store'), [
                 'name' => 'Lilies',
-                'show_in_menu' => '1',
+                'sort_order' => '0',
+                'image_file' => UploadedFile::fake()->image('lilies.jpg'),
                 'is_active' => '1',
             ]);
 
@@ -109,24 +149,21 @@ class CategoryAdminTest extends AdminTestCase
         $this->assertNull($parent->refresh()->parent_id);
     }
 
-    /**
-     * The picker is the first guard, and it has to exclude switched-off
-     * descendants too - `descendantIds()` filters on `is_active`, which is
-     * right for a shop page and wrong here.
-     */
-    public function test_the_parent_picker_leaves_out_the_category_and_its_descendants(): void
+    public function test_a_sub_category_cannot_be_reached_by_its_id(): void
     {
-        $parent = Category::factory()->create(['name' => 'Flowers']);
-        $child = Category::factory()->create(['name' => 'Roses', 'parent_id' => $parent->id]);
-        $hiddenChild = Category::factory()->inactive()->create(['name' => 'Old Roses', 'parent_id' => $child->id]);
-        $unrelated = Category::factory()->create(['name' => 'Plants']);
+        $child = Category::factory()->create([
+            'name' => 'Red Roses', 'parent_id' => Category::factory()->create()->id,
+        ]);
 
-        $options = app(CategoryRepository::class)->selectableParents($parent);
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin');
 
-        $this->assertArrayNotHasKey($parent->id, $options);
-        $this->assertArrayNotHasKey($child->id, $options);
-        $this->assertArrayNotHasKey($hiddenChild->id, $options);
-        $this->assertArrayHasKey($unrelated->id, $options);
+        $this->get(route('admin.catalog.categories.edit', $child))->assertNotFound();
+        $this->patch(route('admin.catalog.categories.update', $child), ['name' => 'Changed'])->assertNotFound();
+        $this->post(route('admin.catalog.categories.toggle', $child))->assertNotFound();
+        $this->delete(route('admin.catalog.categories.destroy', $child))->assertNotFound();
+
+        $this->assertSame('Red Roses', $child->refresh()->name);
+        $this->assertTrue($child->is_active);
     }
 
     public function test_a_second_category_with_the_same_name_is_a_field_message(): void
@@ -135,29 +172,20 @@ class CategoryAdminTest extends AdminTestCase
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
             ->post(route('admin.catalog.categories.store'), ['name' => 'Roses'])
-            ->assertSessionHasErrors(['name' => 'Another category already has that name.']);
+            ->assertSessionHasErrors(['name' => 'Another category or sub-category already has that name.']);
 
         $this->assertSame(1, Category::query()->count());
     }
 
-    /**
-     * The list reads as the taxonomy, not as a flat alphabetical set: a parent
-     * is immediately followed by its own children.
-     */
-    public function test_the_list_is_in_tree_order_by_default(): void
+    public function test_the_list_shows_only_top_level_categories_in_shop_order(): void
     {
-        $zed = Category::factory()->create(['name' => 'Zinnias', 'sort_order' => 1]);
-        $alpha = Category::factory()->create(['name' => 'Anthuriums', 'sort_order' => 2]);
-        $zedChild = Category::factory()->create(['name' => 'Dwarf Zinnias', 'parent_id' => $zed->id]);
+        Category::factory()->create(['name' => 'Anthuriums', 'sort_order' => 2]);
+        $zinnias = Category::factory()->create(['name' => 'Zinnias', 'sort_order' => 1]);
+        Category::factory()->create(['name' => 'Dwarf Zinnias', 'parent_id' => $zinnias->id]);
 
         Livewire::actingAs($this->admin(AdminRole::Manager))
             ->test(CategoriesTable::class)
-            ->assertViewHas('rows', fn ($rows): bool => $rows->pluck('name')->all() === [
-                'Zinnias', 'Dwarf Zinnias', 'Anthuriums',
-            ]);
-
-        $this->assertSame($zed->id, $zedChild->refresh()->parent_id);
-        $this->assertNull($alpha->parent_id);
+            ->assertViewHas('rows', fn ($rows): bool => $rows->pluck('name')->all() === ['Zinnias', 'Anthuriums']);
     }
 
     public function test_renaming_a_category_cannot_hide_it_from_the_menu(): void

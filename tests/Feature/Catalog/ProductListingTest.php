@@ -210,6 +210,28 @@ class ProductListingTest extends DomainTestCase
         $this->assertSame(['Buyable'], $names);
     }
 
+    public function test_available_only_hides_sold_out_and_fully_held_products(): void
+    {
+        $this->productPricedAt(10000, 'Buyable');
+
+        $soldOut = Product::factory()->create(['name' => 'Sold Out']);
+        ProductVariant::factory()->withStock(0)->create(['product_id' => $soldOut->id]);
+        // Stock only on a variant that is switched off does not count.
+        ProductVariant::factory()->inactive()->withStock(5)->create(['product_id' => $soldOut->id]);
+
+        $held = Product::factory()->create(['name' => 'All Held']);
+        ProductVariant::factory()->withStock(3)->create(['product_id' => $held->id])
+            ->forceFill(['reserved_stock' => 3])->save();
+
+        $names = $this->action
+            ->handle(new ProductFilters(availableOnly: true))
+            ->pluck('name')
+            ->all();
+
+        $this->assertSame(['Buyable'], $names);
+        $this->assertCount(3, $this->action->handle(new ProductFilters));
+    }
+
     public function test_filters_from_request_normalise_untrusted_input(): void
     {
         $filters = ProductFilters::fromRequest([

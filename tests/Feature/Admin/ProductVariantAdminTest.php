@@ -7,15 +7,16 @@ namespace Tests\Feature\Admin;
 use Florex\Admin\Enums\AdminRole;
 use Florex\Catalog\Actions\GetDisplayPriceAction;
 use Florex\Catalog\Http\Livewire\Admin\ProductsTable;
+use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Catalog\Repositories\ProductVariantRepository;
 use Livewire\Livewire;
 
 /**
- * Variants, managed on their product's edit screen - the thing that carries a
+ * Variants, saved with their product on its edit screen - the thing that carries a
  * FLOREX price and the count of what is on hand.
  *
- * Four things here are worth more than the CRUD:
+ * Some things here are worth more than the CRUD:
  *
  * - **A variant price entered through a form arrives as a string.** The
  *   delivery screens shipped a live 500 on exactly this: the `integer` rule
@@ -25,11 +26,8 @@ use Livewire\Livewire;
  * - **At most one default variant.** With two, GetDisplayPriceAction's
  *   `firstWhere('is_default', true)` makes the quoted price depend on load
  *   order, and nothing errors.
- * - **A variant is scoped to its product in the URL.** Without that,
- *   /products/7/variants/12 repoints another product's variant.
- * - **Stock is not a gate.** Rule 5 means the confirmation queue decides real
- *   availability, so a variant with no stock is still quoted and still
- *   buyable. What stock does is in `tests/Feature/Catalog/VariantStockTest.php`.
+ * - **A variant is only reachable from its own product's form.**
+ * - **Stock on the form can be stale.** Only a number the admin changed is saved.
  */
 class ProductVariantAdminTest extends AdminTestCase
 {
@@ -38,7 +36,7 @@ class ProductVariantAdminTest extends AdminTestCase
         $product = $this->product();
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
-            ->post(route('admin.catalog.products.variants.store', $product), [
+            ->patch(route('admin.catalog.products.update', $product), $this->form($product, [[
                 'name' => 'Bunch of 12',
                 'sku' => 'FLO-ROSE-010-M',
                 // Exactly what a browser submits. An `integer` rule would
@@ -46,7 +44,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'price' => '795.50',
                 'mrp' => '995',
                 'is_active' => '1',
-            ])
+            ]]))
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
@@ -61,14 +59,14 @@ class ProductVariantAdminTest extends AdminTestCase
         $product = $this->product();
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
-            ->post(route('admin.catalog.products.variants.store', $product), [
+            ->patch(route('admin.catalog.products.update', $product), $this->form($product, [[
                 'name' => 'Bunch of 12',
                 'sku' => 'FLO-ROSE-010-M',
                 'price' => '795',
                 'mrp' => '795',
                 'stock' => '40',
                 'is_active' => '1',
-            ])
+            ]]))
             ->assertSessionHasNoErrors();
 
         $this->assertSame(40, ProductVariant::query()->firstOrFail()->stock);
@@ -79,15 +77,15 @@ class ProductVariantAdminTest extends AdminTestCase
         $product = $this->product();
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
-            ->post(route('admin.catalog.products.variants.store', $product), [
+            ->patch(route('admin.catalog.products.update', $product), $this->form($product, [[
                 'name' => 'Bunch of 12',
                 'sku' => 'FLO-ROSE-010-M',
                 'price' => '795',
                 'mrp' => '795',
                 'stock' => '-5',
                 'is_active' => '1',
-            ])
-            ->assertSessionHasErrors(['stock' => 'Stock cannot be negative. Enter 0 if there is none.']);
+            ]]))
+            ->assertSessionHasErrors(['variants.0.stock' => 'Stock cannot be negative. Enter 0 if there is none.']);
 
         $this->assertSame(0, ProductVariant::query()->count());
     }
@@ -119,13 +117,13 @@ class ProductVariantAdminTest extends AdminTestCase
         $product = $this->product();
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
-            ->post(route('admin.catalog.products.variants.store', $product), [
+            ->patch(route('admin.catalog.products.update', $product), $this->form($product, [[
                 'name' => 'Single stem',
                 'sku' => 'FLO-ROSE-010-S',
                 'price' => '9.99',
                 'mrp' => '10',
                 'is_active' => '1',
-            ])
+            ]]))
             ->assertSessionHasNoErrors();
 
         $this->assertSame(1000, ProductVariant::query()->firstOrFail()->mrp_paise->paise);
@@ -136,15 +134,15 @@ class ProductVariantAdminTest extends AdminTestCase
         $product = $this->product();
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
-            ->post(route('admin.catalog.products.variants.store', $product), [
+            ->patch(route('admin.catalog.products.update', $product), $this->form($product, [[
                 'name' => 'Bunch of 12',
                 'sku' => 'FLO-ROSE-010-M',
                 'price' => '995',
                 // Would advertise a negative saving.
                 'mrp' => '795',
                 'is_active' => '1',
-            ])
-            ->assertSessionHasErrors('mrp');
+            ]]))
+            ->assertSessionHasErrors('variants.0.mrp');
 
         $this->assertSame(0, ProductVariant::query()->count());
     }
@@ -157,14 +155,13 @@ class ProductVariantAdminTest extends AdminTestCase
         ]);
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
-            ->post(route('admin.catalog.products.variants.store', $product), [
+            ->patch(route('admin.catalog.products.update', $product), $this->form($product, [[
                 'name' => 'Bunch of 24',
                 'sku' => 'FLO-ROSE-010-L',
                 'price' => '1495',
                 'mrp' => '1495',
-                'is_default' => '1',
                 'is_active' => '1',
-            ])
+            ]], ['default_variant' => '0']))
             ->assertSessionHasNoErrors();
 
         $this->assertSame(false, $first->refresh()->is_default);
@@ -194,49 +191,62 @@ class ProductVariantAdminTest extends AdminTestCase
     }
 
     /**
-     * The IDOR. A top-level {variant} binding would let this URL repoint
-     * another product's variant, and the write would look legitimate.
+     * The IDOR: without the check, this form would repoint another product's
+     * variant, and the write would look legitimate.
      */
-    public function test_a_variant_cannot_be_edited_through_another_product_s_url(): void
+    public function test_a_variant_of_another_product_cannot_be_edited(): void
     {
         $mine = $this->product();
         $other = $this->product('FLO-LILY-001', 'Lilies Bunch');
         $variant = ProductVariant::factory()->create(['product_id' => $other->id, 'name' => 'Untouched']);
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
-            ->patch(route('admin.catalog.products.variants.update', [$mine, $variant]), [
-                'name' => 'Stolen',
-                'sku' => $variant->sku,
-                'price' => '100',
-                'mrp' => '100',
-            ])
-            ->assertNotFound();
+            ->patch(route('admin.catalog.products.update', $mine), $this->form($mine, [[
+                'id' => (string) $variant->id, 'name' => 'Stolen', 'sku' => $variant->sku, 'price' => '100', 'mrp' => '100',
+            ]]))
+            ->assertSessionHasErrors('variants.0.id');
 
         $this->assertSame('Untouched', $variant->refresh()->name);
         $this->assertSame($other->id, $variant->product_id);
     }
 
-    public function test_editing_a_variant_price_cannot_take_it_off_sale(): void
+    public function test_saved_variants_are_edited_and_new_ones_added_in_one_save(): void
     {
         $product = $this->product();
-        $variant = ProductVariant::factory()->create([
-            'product_id' => $product->id, 'is_active' => true, 'price_paise' => 79500,
-        ]);
+        $saved = ProductVariant::factory()->create(['product_id' => $product->id, 'stock' => 10, 'is_default' => true]);
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
-            ->patch(route('admin.catalog.products.variants.update', [$product, $variant]), [
-                // The inline form carries no is_active field; the toggle owns it.
-                'name' => $variant->name,
-                'sku' => $variant->sku,
-                'price' => '850',
-                'mrp' => '850',
-            ])
-            ->assertRedirect();
+            ->patch(route('admin.catalog.products.update', $product), $this->form($product, [
+                ['id' => (string) $saved->id, 'name' => 'Small', 'sku' => $saved->sku, 'price' => '850', 'mrp' => '900', 'stock' => '12', 'stock_was' => '10', 'is_active' => '0'],
+                ['name' => 'Medium', 'sku' => 'FLO-ROSE-010-M', 'price' => '950', 'mrp' => '950', 'is_active' => '1'],
+                ['name' => 'Large', 'sku' => 'FLO-ROSE-010-L', 'price' => '1950', 'mrp' => '1950', 'is_active' => '1'],
+                // An empty row is not a variant.
+                ['name' => '', 'sku' => '', 'price' => '', 'mrp' => '', 'stock' => '0', 'is_active' => '1'],
+            ], ['default_variant' => '2']))
+            ->assertSessionHasNoErrors();
+
+        $saved->refresh();
+        $this->assertSame([85000, 12, false], [$saved->price_paise->paise, $saved->stock, $saved->is_active]);
+        $this->assertSame(3, $product->variants()->count());
+        $this->assertSame('Large', $product->variants()->where('is_default', true)->sole()->name);
+    }
+
+    /** An order took two units while the page was open. */
+    public function test_an_untouched_stock_field_does_not_undo_a_sale(): void
+    {
+        $product = $this->product();
+        $variant = ProductVariant::factory()->create(['product_id' => $product->id, 'stock' => 8]);
+
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin')
+            ->patch(route('admin.catalog.products.update', $product), $this->form($product, [[
+                'id' => (string) $variant->id, 'name' => 'Renamed', 'sku' => $variant->sku, 'price' => '850', 'mrp' => '850', 'stock' => '10', 'stock_was' => '10',
+            ]]))
+            ->assertSessionHasNoErrors();
 
         $variant->refresh();
-
-        $this->assertSame(85000, $variant->price_paise->paise);
-        $this->assertSame(true, $variant->is_active);
+        $this->assertSame(['Renamed', 8], [$variant->name, $variant->stock]);
+        // Nothing sent about the sale switch, so it is left alone.
+        $this->assertTrue($variant->is_active);
     }
 
     public function test_a_product_with_no_active_variant_shows_as_having_no_price(): void
@@ -251,5 +261,24 @@ class ProductVariantAdminTest extends AdminTestCase
             ->set('filters.sellable', 'no')
             ->assertViewHas('rows', fn ($rows): bool => $rows->total() === 1
                 && $rows->first()->name === 'Lilies Bunch');
+    }
+
+    /**
+     * The product form as the edit page sends it, with these variant rows.
+     *
+     * @param  array<int, array<string, string>>  $variants
+     * @param  array<string, mixed>  $more
+     * @return array<string, mixed>
+     */
+    private function form(Product $product, array $variants, array $more = []): array
+    {
+        return [
+            'category_id' => (string) $product->category_id,
+            'name' => $product->name,
+            'sku' => $product->sku,
+            'short_description' => 'Roses.',
+            'variants' => $variants,
+            ...$more,
+        ];
     }
 }

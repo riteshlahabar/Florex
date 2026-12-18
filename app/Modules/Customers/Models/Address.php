@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'user_id', 'label', 'recipient_name', 'recipient_phone', 'house_number', 'street',
-    'pincode', 'area', 'landmark', 'city', 'state', 'full_address', 'is_default',
+    'pincode', 'area', 'landmark', 'city', 'district', 'state', 'full_address', 'is_default',
 ])]
 class Address extends Model
 {

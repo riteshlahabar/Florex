@@ -36,7 +36,7 @@
                      --}}
                     @if ($menu->location === MenuLocation::FooterService)
                         <p>
-                            {{ setting('contact.address') }}
+                            <x-address-lines :of="\Florex\Content\Support\BusinessAddress::parts()" />
                             @if (setting('contact.email'))
                                 <br>{{ setting('contact.email') }}
                             @endif

@@ -9,9 +9,20 @@ writing anything.
 The checkout page calls this on every change, so the customer never reaches payment with
 an order that will be refused.
 
+## `CheckoutTotalsAction`
+
+The website checkout's totals for a cart and a PIN: subtotal, coupon discount, delivery
+charge, tax and total, from the same pricing the order uses. The page asks for it once per
+saved address, so choosing another address shows that address's charge.
+
+The website coupon box (`CheckoutCouponController`) applies and removes through the cart's
+own coupon Actions; there is no second set of coupon rules. `PlaceOrderAction` re-checks it.
+
 ## `PlaceOrderAction`
 
-The most important Action in the codebase. Everything inside one `DB::transaction()`:
+The most important Action in the codebase. It first refuses a payment method that is not
+available (`Support\PaymentMethods`), so nothing is held for an order nobody can pay. Then,
+inside one `DB::transaction()`:
 
 1. **Re-check PIN serviceability** (rule 2) via `Delivery`
 2. **Re-check the delivery date** against lead time, advance window and blackout dates (rule 1)
@@ -55,8 +66,11 @@ the same transaction boundary, not a follow-up task.
 
 ## `CancelOrderAction`
 
-Customer or admin. Allowed only while `awaiting_confirmation` or `confirmed`, and before a
-cutoff setting. Refunds, releases the slot, writes history.
+Customer or admin. A customer's cancellation is checked by `Support\CustomerCancellationRule`
+(`awaiting_confirmation` or `confirmed`, not an unpaid online order, before the cutoff
+setting) - the same rule behind the API's `is_cancellable` and the website's cancel button.
+An admin may cancel up to `packed`, without the cutoff. Refunds, releases the slot, writes
+history.
 
 ## `AdvanceOrderStatusAction`
 

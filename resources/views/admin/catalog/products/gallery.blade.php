@@ -10,15 +10,19 @@
 @endphp
 
 <x-admin.card title="Photos">
-    @error('photo')
-        <div class="alert alert-light-danger" role="alert">{{ $message }}</div>
-    @enderror
+    {{-- A refused upload shows under its own file input below; anything else shows here. --}}
+    @if ($errors->has('photo') && old('photo_kind') === null)
+        <div class="alert alert-light-danger" role="alert">{{ $errors->first('photo') }}</div>
+    @endif
 
+    {{-- Two columns, as on Add a product: main desktop | main mobile, desktop | mobile gallery. One on phones. --}}
+    <div class="row g-3 mb-3">
     @foreach (ProductImageKind::cases() as $kind)
         @php
             $photos = $byKind->get($kind->value, collect());
+            $refused = $errors->has('photo') && old('photo_kind') === $kind->value;
         @endphp
-        <div class="mb-4 pb-3 border-bottom">
+        <div class="col-md-6 pb-3 border-bottom" data-photo-kind="{{ $kind->value }}">
             <h5 class="mb-2">
                 {{ $kind->label() }}
                 @if ($kind === ProductImageKind::MainDesktop)<span class="txt-danger">*</span>@endif
@@ -65,12 +69,16 @@
                     @csrf
                     <input type="hidden" name="photo_kind" value="{{ $kind->value }}">
                     <img src="" alt="" width="60" height="60" data-preview class="b-r-10 border object-fit-cover d-none">
-                    <div>
+                    <div data-invalid="{{ $refused ? 'true' : 'false' }}">
                         <label class="form-label" for="photo-{{ $kind->value }}">
                             {{ $kind->isMain() ? ($photos->isEmpty() ? 'Upload' : 'Replace with') : 'Add a photo' }}
                         </label>
                         <input id="photo-{{ $kind->value }}" class="form-control form-control-sm" type="file" name="photo"
-                               accept="image/jpeg,image/png,image/webp" required>
+                               accept="image/jpeg,image/png,image/webp" required
+                               aria-invalid="{{ $refused ? 'true' : 'false' }}" aria-describedby="photo-{{ $kind->value }}-error">
+                        @if ($refused)
+                            <div class="invalid-feedback d-block" id="photo-{{ $kind->value }}-error" role="alert">{{ $errors->first('photo') }}</div>
+                        @endif
                     </div>
                     <div>
                         <label class="form-label" for="photo-alt-{{ $kind->value }}">Description</label>
@@ -80,9 +88,10 @@
                 </form>
         </div>
     @endforeach
+    </div>
 
     @error('photo_kind')
         <div class="invalid-feedback d-block" role="alert">{{ $message }}</div>
     @enderror
-    <p class="f-light mb-0">JPG, PNG or WebP, up to 4 MB each. Gallery photos show in order, lowest first.</p>
+    <p class="f-light mb-0">{{ \App\Support\Images\ImageStore::HELP }} Gallery photos show in order, lowest first.</p>
 </x-admin.card>

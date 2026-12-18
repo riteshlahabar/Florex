@@ -15,7 +15,10 @@ use Illuminate\Support\Facades\DB;
  */
 class UpdateAddressAction
 {
-    public function __construct(private readonly AddressRepository $addresses) {}
+    public function __construct(
+        private readonly AddressRepository $addresses,
+        private readonly CompleteAddressPlaceAction $completePlace,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $attributes
@@ -27,6 +30,8 @@ class UpdateAddressAction
         if ($address === null) {
             throw (new ModelNotFoundException)->setModel(Address::class, [$addressId]);
         }
+
+        $attributes = $this->completePlace->handle($attributes, $address);
 
         return DB::transaction(function () use ($address, $userId, $attributes): Address {
             if ((bool) ($attributes['is_default'] ?? false)) {

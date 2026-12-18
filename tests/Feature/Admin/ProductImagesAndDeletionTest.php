@@ -94,6 +94,19 @@ class ProductImagesAndDeletionTest extends AdminTestCase
         Storage::disk(ImageStore::DISK)->assertMissing(substr($path, strlen(ImageStore::PUBLIC_PREFIX)));
     }
 
+    public function test_the_list_offers_a_toggle_and_a_delete_for_each_product(): void
+    {
+        $product = $this->product();
+
+        $this->asManager()->get(route('admin.catalog.products.index'))
+            ->assertOk()
+            ->assertSee('id="product-active-'.$product->id.'"', false)
+            ->assertSee('aria-label="Edit '.e($product->name).'"', false)
+            ->assertSee('aria-label="Delete '.e($product->name).'"', false)
+            ->assertSee('action="'.route('admin.catalog.products.destroy', $product).'"', false)
+            ->assertDontSee('Switch off');
+    }
+
     public function test_an_ordered_product_cannot_be_deleted_and_its_history_stays(): void
     {
         $product = $this->product();
@@ -106,7 +119,7 @@ class ProductImagesAndDeletionTest extends AdminTestCase
         ]);
 
         $this->asManager()->delete(route('admin.catalog.products.destroy', $product))
-            ->assertSessionHasErrors(['product' => "{$product->name} cannot be deleted: it has 1 order line. Switch it off instead - it disappears from the shop and its history stays intact."]);
+            ->assertSessionHasErrors(['product' => "{$product->name} cannot be deleted: it has 1 order line. Make it inactive instead - it disappears from the shop and its history stays intact."]);
 
         $this->assertNotNull(Product::query()->find($product->id));
         $this->assertSame(1, OrderItem::query()->count());
@@ -142,14 +155,15 @@ class ProductImagesAndDeletionTest extends AdminTestCase
     {
         $product = $this->product();
 
-        $this->asManager()->post(route('admin.catalog.products.variants.store', $product), [
-            'name' => 'Bunch of 12', 'sku' => 'FLO-ROSE-010-M', 'price' => '795',
-        ])->assertSessionHasErrors('mrp');
+        $form = ['category_id' => (string) $product->category_id, 'name' => $product->name, 'sku' => $product->sku, 'short_description' => 'Roses.'];
+        $variant = ['name' => 'Bunch of 12', 'sku' => 'FLO-ROSE-010-M', 'price' => '795'];
 
-        $this->asManager()->post(route('admin.catalog.products.variants.store', $product), [
-            'name' => 'Bunch of 12', 'sku' => 'FLO-ROSE-010-M', 'price' => '795', 'mrp' => '995',
-            'image_file' => UploadedFile::fake()->image('v.jpg', 400, 400),
-        ])->assertSessionHasNoErrors();
+        $this->asManager()->patch(route('admin.catalog.products.update', $product), [...$form, 'variants' => [$variant]])
+            ->assertSessionHasErrors('variants.0.mrp');
+
+        $this->asManager()->patch(route('admin.catalog.products.update', $product), [...$form, 'variants' => [[
+            ...$variant, 'mrp' => '995', 'image_file' => UploadedFile::fake()->image('v.jpg', 400, 400),
+        ]]])->assertSessionHasNoErrors();
 
         $this->assertStringStartsWith('uploads/variants/', (string) ProductVariant::query()->sole()->image);
     }

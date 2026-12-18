@@ -70,7 +70,8 @@ class CouponAdminRepository implements TableSource
                 ->whereNotNull('ends_at')->where('ends_at', '<', $now))
             ->when(
                 $query->sortColumn !== null,
-                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection),
+                // The id settles ties, so no row repeats or goes missing between pages.
+                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection)->orderBy('coupons.id'),
                 fn (Builder $builder) => $builder->latest('id'),
             );
     }

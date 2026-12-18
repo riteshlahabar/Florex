@@ -28,7 +28,7 @@
     "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DE86Vy8S.css",
+    "file": "assets/app-x6WHZXKr.css",
     "name": "app",
     "names": [
       "app.css"
@@ -37,7 +37,7 @@
     "isEntry": true
   },
   "resources/css/storefront.css": {
-    "file": "assets/storefront-Br_pjNWX.css",
+    "file": "assets/storefront-CmREO12j.css",
     "name": "storefront",
     "names": [
       "storefront.css"
@@ -52,7 +52,7 @@
     "isEntry": true
   },
   "resources/js/storefront.js": {
-    "file": "assets/storefront-DhZulzYb.js",
+    "file": "assets/storefront-DXXpALMo.js",
     "name": "storefront",
     "src": "resources/js/storefront.js",
     "isEntry": true
@@ -66,7 +66,7 @@
     "src": "resources/scss/admin/cuba/images/login/login_bg.jpg"
   },
   "resources/scss/admin/style.scss": {
-    "file": "assets/style-DHxMBxSs.css",
+    "file": "assets/style-CwApKa45.css",
     "name": "style",
     "names": [
       "style.css"

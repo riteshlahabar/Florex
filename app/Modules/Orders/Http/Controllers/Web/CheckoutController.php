@@ -9,17 +9,24 @@ use Florex\Cart\Actions\CalculateCartTotalsAction;
 use Florex\Cart\Actions\ClearCartAction;
 use Florex\Cart\Actions\GetCartAction;
 use Florex\Cart\Http\Controllers\Web\Concerns\ResolvesCurrentCart;
-use Florex\Content\Repositories\SettingsRepository;
 use Florex\Customers\Actions\ListAddressesAction;
 use Florex\Customers\Models\Address;
 use Florex\Customers\Repositories\AddressRepository;
-use Florex\Customers\Support\AddressDefaults;
+use Florex\Customers\Support\AddressFields;
 use Florex\Delivery\Actions\AvailableDatesAction;
+use Florex\Delivery\Exceptions\DateNotEligibleException;
+use Florex\Delivery\Exceptions\PinNotServiceableException;
+use Florex\Delivery\Exceptions\SlotUnavailableException;
+use Florex\Offers\Exceptions\CouponInvalidException;
+use Florex\Orders\Actions\CheckoutTotalsAction;
 use Florex\Orders\Actions\PlaceOrderAction;
 use Florex\Orders\Data\PlaceOrderData;
 use Florex\Orders\Enums\PaymentMethod;
+use Florex\Orders\Exceptions\CodUnavailableException;
+use Florex\Orders\Exceptions\OnlinePaymentUnavailableException;
+use Florex\Orders\Exceptions\PriceChangedException;
 use Florex\Orders\Http\Requests\Web\PlaceWebOrderRequest;
-use Florex\Payments\Support\RazorpayConfig;
+use Florex\Orders\Support\PaymentMethods;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,9 +41,7 @@ use Illuminate\Support\Collection;
  * loaded for the date the customer actually picks rather than baked into this
  * page - business rule 4.
  *
- * Placing the order is deliberately not implemented yet: it needs the
- * Razorpay keys the client has still to supply, and an order must never be
- * created without a server-verified payment (business rule 3).
+ * The coupon is applied by CheckoutCouponController, which keeps it on the cart.
  */
 class CheckoutController
 {
@@ -46,9 +51,10 @@ class CheckoutController
         Request $request,
         GetCartAction $getCart,
         CalculateCartTotalsAction $calculateTotals,
+        CheckoutTotalsAction $checkoutTotals,
         AvailableDatesAction $availableDates,
         ListAddressesAction $listAddresses,
-        SettingsRepository $settings,
+        PaymentMethods $paymentMethods,
     ): View|RedirectResponse {
         $cart = $this->currentCart($request, $getCart)->load('items.variant.product.images');
 
@@ -70,10 +76,13 @@ class CheckoutController
             ? collect()
             : $listAddresses->handle($request->user()->id);
 
+        $chosen = $this->chosenAddress($request, $addresses);
+        $totalsByAddress = $checkoutTotals->handle($cart, $addresses);
+
         return view('storefront.checkout.index', [
             'cart' => $cart,
             /*
-             | Quoted against the default address's PIN where there is one.
+             | Quoted against the chosen address's PIN where there is one.
              | CalculateCartTotalsAction charges nothing for delivery until it
              | is given a PIN, which is right for the cart - a browse-stage
              | summary with no destination. On checkout it is not: the
@@ -86,10 +95,12 @@ class CheckoutController
              | the pay button raises PriceChangedException rather than
              | charging silently.
              */
-            'totals' => $calculateTotals->handle($cart, $this->defaultPincode($addresses)),
+            'totals' => $chosen === null ? $calculateTotals->handle($cart) : $totalsByAddress[$chosen->id],
+            'totalsByAddress' => $totalsByAddress,
+            'chosenAddressId' => $chosen?->id,
             'deliveryDates' => $availableDates->handle(),
             'addresses' => $addresses,
-            'paymentMethods' => $this->paymentMethods($settings),
+            'paymentMethods' => $this->paymentMethods($paymentMethods),
         ]);
     }
 
@@ -115,11 +126,8 @@ class CheckoutController
             return back()->withErrors(['address_id' => 'Choose one of your saved addresses.'])->withInput();
         }
 
-        if ($request->paymentMethod() === PaymentMethod::Razorpay && ! RazorpayConfig::isConfigured()) {
-            return back()->withErrors(['payment_method' => 'Online payment is not available yet. Please choose cash on delivery.'])->withInput();
-        }
-
         $cart = $this->currentCart($request, $getCart);
+        $legacy = AddressFields::legacyParts($address);
 
         try {
             $order = $placeOrder->handle($cart, new PlaceOrderData(
@@ -136,13 +144,17 @@ class CheckoutController
                 specialInstructions: $request->validated('special_instructions'),
                 expectedTotalPaise: (int) $request->validated('expected_total_paise'),
                 paymentMethod: $request->paymentMethod(),
-                houseNumber: $address->house_number,
-                street: $address->street,
-                city: $address->city ?? AddressDefaults::CITY,
-                state: $address->state ?? AddressDefaults::STATE,
+                houseNumber: $legacy['house_number'],
+                street: $legacy['street'],
+                // Blank on an older address; PlaceOrderAction fills them in.
+                city: $address->city,
+                district: $address->district,
+                state: $address->state,
             ));
         } catch (DomainRuleException $refused) {
-            return back()->withErrors(['checkout' => $refused->getMessage()])->withInput();
+            // withInput() keeps the chosen address, so the page comes back
+            // quoting that address and the next attempt sends its total.
+            return back()->withErrors([$this->refusedField($refused) => $refused->getMessage()])->withInput();
         }
 
         $clearCart->handle($cart);
@@ -151,31 +163,47 @@ class CheckoutController
     }
 
     /**
-     * The PIN of the customer's default address, or null for a guest and for a
-     * customer with nothing saved.
+     * The address the last attempt used, else the customer's default; null for
+     * a guest and for a customer with nothing saved.
      *
      * Keyed off `is_default` rather than taking the first row. The repository
      * does order defaults first, but position is not identity - the moment
      * that ordering changes for any reason, "the first address" would quietly
-     * become a different address's PIN.
+     * become a different address's charge.
      *
      * @param  Collection<int, Address>  $addresses
      */
-    private function defaultPincode(Collection $addresses): ?string
+    private function chosenAddress(Request $request, Collection $addresses): ?Address
     {
-        $default = $addresses->firstWhere('is_default', true);
+        return $addresses->firstWhere('id', (int) $request->old('address_id'))
+            ?? $addresses->firstWhere('is_default', true);
+    }
 
-        return $default instanceof Address ? $default->pincode : null;
+    /**
+     * The checkout field a refusal belongs beside; anything about the cart as a
+     * whole is shown above the form.
+     */
+    private function refusedField(DomainRuleException $refused): string
+    {
+        return match (true) {
+            $refused instanceof PinNotServiceableException => 'address_id',
+            $refused instanceof DateNotEligibleException => 'delivery_date',
+            $refused instanceof SlotUnavailableException => 'slot_id',
+            $refused instanceof CodUnavailableException,
+            $refused instanceof OnlinePaymentUnavailableException => 'payment_method',
+            $refused instanceof CouponInvalidException => 'coupon_code',
+            $refused instanceof PriceChangedException => 'expected_total_paise',
+            default => 'checkout',
+        };
     }
 
     /**
      * @return array<string, array{label: string, available: bool}>
      */
-    private function paymentMethods(SettingsRepository $settings): array
+    private function paymentMethods(PaymentMethods $methods): array
     {
-        return [
-            PaymentMethod::Razorpay->value => ['label' => PaymentMethod::Razorpay->label(), 'available' => RazorpayConfig::isConfigured()],
-            PaymentMethod::Cod->value => ['label' => PaymentMethod::Cod->label(), 'available' => $settings->boolean(PlaceOrderAction::COD_SETTING, true)],
-        ];
+        return collect(PaymentMethod::cases())->mapWithKeys(fn (PaymentMethod $method): array => [
+            $method->value => ['label' => $method->label(), 'available' => $methods->isAvailable($method)],
+        ])->all();
     }
 }

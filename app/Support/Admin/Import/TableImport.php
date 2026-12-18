@@ -45,6 +45,7 @@ class TableImport
             return new ImportResult(0, ['The file has a heading row but no rows under it.'], 1);
         }
 
+        $rows = $this->withRuleKeys($importer, $rows);
         $errors = [];
         $errorCount = 0;
 
@@ -71,6 +72,24 @@ class TableImport
         });
 
         return new ImportResult(count($rows));
+    }
+
+    /**
+     * @param  array<int, array<string, string|null>>  $rows
+     * @return array<int, array<string, string|null>>
+     */
+    private function withRuleKeys(RowImporter $importer, array $rows): array
+    {
+        if (! $importer instanceof HasHeadingAliases) {
+            return $rows;
+        }
+
+        $aliases = $importer->headingAliases();
+
+        return array_map(fn (array $row): array => array_combine(
+            array_map(fn (string $key): string => $aliases[$key] ?? $key, array_keys($row)),
+            $row,
+        ), $rows);
     }
 
     private function readError(Throwable $unreadable): string

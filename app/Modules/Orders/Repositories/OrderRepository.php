@@ -110,42 +110,11 @@ class OrderRepository
     }
 
     /**
-     * The admin confirmation queue - the oldest order first, because an
-     * unattended queue means paying customers waiting.
-     *
-     * @return LengthAwarePaginator<int, Order>
-     */
-    public function paginateAwaitingConfirmation(int $perPage = 20): LengthAwarePaginator
-    {
-        return Order::query()
-            ->with(['items', 'slot', 'user'])
-            ->where('status', OrderStatus::AwaitingConfirmation)
-            // Only orders an admin can act on: COD, or already paid online.
-            // An unpaid online order is waiting for its customer, not for FLOREX.
-            ->where(fn ($query) => $query
-                ->where('payment_method', PaymentMethod::Cod)
-                ->orWhere('payment_status', PaymentStatus::Paid))
-            ->orderBy('placed_at')
-            ->paginate($perPage);
-    }
-
-    /**
-     * How many paid customers are waiting on a human (rule 5).
-     *
-     * A count, not `paginateAwaitingConfirmation(1)->total()`: that eager-loads
-     * items, slot and user for a row nobody reads, only to throw the row away
-     * and keep the number.
+     * How many customers are waiting on a human (rule 5).
      */
     public function awaitingConfirmationCount(): int
     {
-        return Order::query()
-            ->where('status', OrderStatus::AwaitingConfirmation)
-            // Only orders an admin can act on: COD, or already paid online.
-            // An unpaid online order is waiting for its customer, not for FLOREX.
-            ->where(fn ($query) => $query
-                ->where('payment_method', PaymentMethod::Cod)
-                ->orWhere('payment_status', PaymentStatus::Paid))
-            ->count();
+        return Order::query()->awaitingAdminDecision()->count();
     }
 
     public function lockForUpdate(int $orderId): ?Order

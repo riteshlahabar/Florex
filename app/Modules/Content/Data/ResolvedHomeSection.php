@@ -19,7 +19,8 @@ use Illuminate\Support\Collection;
 final readonly class ResolvedHomeSection
 {
     /**
-     * @param  array<string, mixed>  $config  the raw JSON, untouched - layout keys
+     * @param  array<string, mixed>  $config  the stored JSON, its payment wording kept
+     *                                        current (PaymentWording) - layout keys
      *                                        like columns or button_label stay the
      *                                        consumer's business
      * @param  Collection<int, mixed>  $items  Products, Categories, Banners or
@@ -37,15 +38,16 @@ final readonly class ResolvedHomeSection
 
     /**
      * @param  Collection<int, mixed>  $items
+     * @param  array<string, mixed>  $config
      */
-    public static function fromSection(HomeSection $section, Collection $items): self
+    public static function fromSection(HomeSection $section, Collection $items, array $config): self
     {
         return new self(
             id: $section->id,
             type: $section->type,
             title: $section->title,
             subtitle: $section->subtitle,
-            config: $section->config ?? [],
+            config: $config,
             items: $items,
         );
     }

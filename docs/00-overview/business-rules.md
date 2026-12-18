@@ -27,16 +27,19 @@ Delivery is limited to **admin-configured Nashik PIN codes**.
 
 Prototype wording: *"Delivery is limited to FLOREX configured Nashik PIN codes."*
 
-## 3. Prepaid only - no COD
+## 3. Razorpay or cash on delivery
 
-Payment methods: **UPI, Credit/Debit Card, Net Banking** - all via **Razorpay**.
+Changed 13-12-2026; it was prepaid only. Payment methods: **UPI, Credit/Debit Card, Net
+Banking** via **Razorpay**, and **cash on delivery**.
 
-- No cash on delivery, ever.
+- Online payment is offered only while the Razorpay keys are configured, cash on delivery
+  only while `checkout.cod_enabled` is on. `PlaceOrderAction` refuses anything else.
+- A COD order waits for an admin and is paid only when the cash is recorded as collected.
 - The server creates the Razorpay order and **verifies the payment signature**.
 - A **webhook** is mandatory: mobile clients frequently die mid-payment.
 - A client-reported "payment success" is never trusted.
 
-Prototype wording: *"Online prepaid orders only. Cash on Delivery is not available."*
+Customer copy must never call a cash order paid before the cash is collected.
 
 ## 4. Date and time slot, capacity-limited
 

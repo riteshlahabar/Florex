@@ -18,7 +18,7 @@
                 </x-admin.field>
 
                 <x-admin.image-upload name="image" label="Desktop image" :current="$banner?->image" :required="true"
-                                      help="Wide landscape image. JPG, PNG or WebP, up to 4 MB." />
+                                      help="Wide landscape image. JPG, PNG or WebP. Larger photos are reduced to under 2 MB." />
                 <x-admin.image-upload name="mobile_image" label="Mobile image" :current="$banner?->mobile_image"
                                       help="Optional portrait image for phones. Without one, the desktop image is cropped to fit." />
 
@@ -46,6 +46,7 @@
 
                 <div class="col-12">
                     <div class="form-check form-switch">
+                        <input type="hidden" name="is_active" value="0">
                         <input class="form-check-input" id="is_active" type="checkbox" role="switch" name="is_active" value="1" @checked(old('is_active', $banner?->is_active ?? true))>
                         <label class="form-check-label" for="is_active">On the slider</label>
                     </div>

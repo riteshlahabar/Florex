@@ -75,7 +75,7 @@ final class NotificationTemplateCopy
             // advance pre-booking business and the customer booked weeks ago.
             NotificationEvent::DeliveryReminder->value => [
                 'subject' => 'Your FLOREX flowers arrive tomorrow',
-                'body' => "A reminder, {{ customer_name }}: order {{ order_number }} is out for delivery tomorrow, {{ delivery_date }}, between {{ delivery_slot }}.\n\nDelivering to {{ recipient_name }} at {{ full_address }}, {{ pincode }}. Please make sure someone can receive it.",
+                'body' => "A reminder, {{ customer_name }}: order {{ order_number }} is out for delivery tomorrow, {{ delivery_date }}, between {{ delivery_slot }}.\n\nDelivering to {{ recipient_name }} at {{ full_address }}. Please make sure someone can receive it.",
             ],
             NotificationEvent::OrderOutForDelivery->value => [
                 'subject' => 'Order {{ order_number }} is out for delivery',

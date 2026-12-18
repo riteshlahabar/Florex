@@ -17,6 +17,9 @@ import { registerFilterDrawer } from './storefront/filter-drawer.js';
 import { registerFormErrors } from './storefront/form-errors.js';
 import { registerCartBadge } from './storefront/cart-badge.js';
 import { registerAccountMenu } from './storefront/account-menu.js';
+import { registerPincodePlace } from './storefront/pincode-place.js';
+import { registerCheckoutTotal } from './storefront/checkout-total.js';
+import { registerVariantPrice } from './storefront/variant-price.js';
 
 function boot() {
     registerToast();
@@ -27,6 +30,9 @@ function boot() {
     registerFormErrors();
     registerCartBadge();
     registerAccountMenu();
+    registerPincodePlace();
+    registerCheckoutTotal();
+    registerVariantPrice();
 }
 
 if (document.readyState === 'loading') {

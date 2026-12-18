@@ -1,9 +1,11 @@
 @php
     use Florex\Content\Enums\SettingType;
     use Florex\Content\Http\Requests\Admin\SettingsRequest;
+    use Florex\Content\Support\SettingLabels;
     use Florex\Content\Support\SettingOptions;
+    use Florex\Content\Support\SettingRules;
 
-    $heading = ucfirst($group).' settings';
+    $heading = SettingLabels::group($group).' settings';
 @endphp
 
 <x-admin.layout :title="$heading" :breadcrumbs="['Content' => null, 'Settings' => route('admin.content.settings.index'), $heading => null]">
@@ -33,11 +35,13 @@
                         $name = "settings[{$field}]";
                         $errorKey = "settings.{$field}";
                         // A secret is never rendered back, not even as old input.
-                        $value = $setting->type->isSecret() ? null : old($errorKey, $setting->value);
-                        $label = ucfirst(str_replace('_', ' ', \Illuminate\Support\Str::after($setting->key, '.')));
+                        $isMoney = SettingRules::isMoney($setting->type, $setting->key);
+                        $stored = $isMoney && is_numeric($setting->value) ? \App\Support\Money::fromPaise((int) $setting->value)->rupees() : $setting->value;
+                        $value = $setting->type->isSecret() ? null : old($errorKey, $stored);
+                        $label = SettingLabels::label($setting->key);
                         $help = $setting->type->isSecret()
-                            ? $setting->key.' - currently '.$setting->displayValue().'. Leave blank to keep it.'
-                            : $setting->key;
+                            ? 'Currently '.$setting->displayValue().'. Leave blank to keep it.'
+                            : SettingLabels::description($setting->key);
                     @endphp
                     <x-admin.field :name="$errorKey" :label="$label" :help="$help" col="col-12">
                         @if ($setting->type === SettingType::Boolean)
@@ -57,12 +61,15 @@
                             <div class="d-flex align-items-start gap-3" data-image-upload>
                                 <img src="{{ $setting->value ? asset($setting->value) : '' }}" alt="" width="120" height="90" data-preview
                                      class="b-r-10 border object-fit-contain @if (! $setting->value) d-none @endif">
-                                <input id="{{ $errorKey }}" class="form-control" type="file" name="setting_files[{{ $field }}]"
-                                       accept="image/jpeg,image/png,image/webp" aria-describedby="setting_files.{{ $field }}-error">
+                                <div class="flex-grow-1" data-invalid="{{ $errors->has('setting_files.'.$field) ? 'true' : 'false' }}">
+                                    <input id="{{ $errorKey }}" class="form-control" type="file" name="setting_files[{{ $field }}]"
+                                           accept="image/jpeg,image/png,image/webp" aria-describedby="setting_files.{{ $field }}-error">
+                                    @error('setting_files.'.$field)
+                                        <div class="invalid-feedback d-block" id="setting_files.{{ $field }}-error" role="alert">{{ $message }}</div>
+                                    @enderror
+                                    <div class="form-text">{{ \App\Support\Images\ImageStore::HELP }}</div>
+                                </div>
                             </div>
-                            @error('setting_files.'.$field)
-                                <div class="invalid-feedback d-block" role="alert">{{ $message }}</div>
-                            @enderror
                         @elseif (in_array($setting->type, [SettingType::Text, SettingType::Json], true))
                             <textarea id="{{ $errorKey }}" name="{{ $name }}" rows="{{ $setting->type === SettingType::Json ? 6 : 3 }}"
                                       @class(['form-control', 'font-monospace' => $setting->type === SettingType::Json])
@@ -70,7 +77,7 @@
                         @else
                             <input id="{{ $errorKey }}" class="form-control" name="{{ $name }}" value="{{ $value }}"
                                    @if ($setting->type === SettingType::Password) type="password" autocomplete="new-password" placeholder="Unchanged" @endif
-                                   @if ($setting->type === SettingType::Integer) inputmode="numeric" @endif
+                                   @if ($setting->type === SettingType::Integer) inputmode="{{ $isMoney ? 'decimal' : 'numeric' }}" @endif
                                    aria-invalid="{{ $errors->has($errorKey) ? 'true' : 'false' }}" aria-describedby="{{ $errorKey }}-error">
                         @endif
                     </x-admin.field>
@@ -78,7 +85,7 @@
             </div>
 
             <div class="mt-4">
-                <button type="submit" class="btn btn-primary">Save {{ $group }} settings</button>
+                <button type="submit" class="btn btn-primary">Save settings</button>
             </div>
         </x-admin.card>
     </form>

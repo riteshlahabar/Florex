@@ -8,7 +8,7 @@
     <x-admin.import-form
         :action="route('admin.offers.collections.import')"
         :headings="\Florex\Offers\Http\Livewire\Admin\OffersTable::HEADINGS"
-        matched-on="Slug"
+        matched-on="Title"
     />
 
     <livewire:admin.offers.offers-table />

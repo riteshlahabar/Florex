@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Notifications\Support;
 
+use App\Support\Address\AddressFormat;
 use App\Support\Dates;
 use Florex\Notifications\Data\NotificationContext;
 use Florex\Notifications\Data\NotificationRecipient;
@@ -53,7 +54,7 @@ final class OrderNotificationContext
             'delivery_slot' => (string) $order->slot?->label,
             'total' => $order->total_paise->format(),
             'pincode' => (string) $order->pincode,
-            'full_address' => (string) $order->full_address,
+            'full_address' => AddressFormat::line($order),
             'status' => $order->status->value,
         ];
     }

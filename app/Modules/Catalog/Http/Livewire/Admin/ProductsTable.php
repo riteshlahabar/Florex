@@ -9,8 +9,8 @@ use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\DataTable;
 use Florex\Catalog\Actions\GetDisplayPriceAction;
 use Florex\Catalog\Models\Product;
+use Florex\Catalog\Repositories\Admin\CategoryPathRepository;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
-use Florex\Catalog\Repositories\CategoryRepository;
 
 /**
  * The products list.
@@ -58,11 +58,17 @@ class ProductsTable extends DataTable
         return [
             'category' => [
                 'label' => 'Category',
-                'options' => array_map('strval', app(CategoryRepository::class)->selectableParents()),
+                'options' => app(CategoryPathRepository::class)->fullNames(),
+            ],
+            // In a category that has sub-categories, so it cannot be saved
+            // until one is chosen. The Sub-categories notice links here.
+            'placement' => [
+                'label' => 'Sub-category',
+                'options' => ['missing' => 'Needs choosing'],
             ],
             'status' => [
                 'label' => 'Status',
-                'options' => ['active' => 'Live', 'inactive' => 'Switched off'],
+                'options' => ['active' => 'Active', 'inactive' => 'Inactive'],
             ],
             'featured' => [
                 'label' => 'Featured',
@@ -85,7 +91,7 @@ class ProductsTable extends DataTable
 
     protected function searchPlaceholder(): string
     {
-        return 'Search by name, slug or SKU - a variant SKU works too';
+        return 'Search by name or SKU - a variant SKU works too';
     }
 
     /**
@@ -99,7 +105,7 @@ class ProductsTable extends DataTable
         return [
             $row->name,
             $row->sku,
-            $row->category?->name,
+            $row->category?->fullName(),
             // Rupees in the export, not paise: a spreadsheet column of 79500
             // is a number someone will read as rupees.
             $price?->price->rupees(),
@@ -110,7 +116,7 @@ class ProductsTable extends DataTable
             $price?->variant->stock,
             $row->rating_count > 0 ? (float) $row->rating_avg : null,
             $row->is_featured ? 'Yes' : 'No',
-            $row->is_active ? 'Live' : 'Switched off',
+            $row->is_active ? 'Active' : 'Inactive',
         ];
     }
 

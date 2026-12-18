@@ -19,6 +19,7 @@ class CreateAddressAction
     public function __construct(
         private readonly AddressRepository $addresses,
         private readonly CheckServiceabilityAction $checkServiceability,
+        private readonly CompleteAddressPlaceAction $completePlace,
     ) {}
 
     /**
@@ -28,6 +29,8 @@ class CreateAddressAction
     {
         $serviceability = $this->checkServiceability->handle((string) ($attributes['pincode'] ?? ''));
         $isDefault = (bool) ($attributes['is_default'] ?? false);
+
+        $attributes = $this->completePlace->handle($attributes);
 
         return DB::transaction(function () use ($userId, $attributes, $isDefault, $serviceability): Address {
             if ($isDefault) {

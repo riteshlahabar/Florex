@@ -37,6 +37,7 @@ final readonly class PlaceOrderData
         public ?string $houseNumber = null,
         public ?string $street = null,
         public ?string $city = null,
+        public ?string $district = null,
         public ?string $state = null,
     ) {}
 }

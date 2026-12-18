@@ -62,7 +62,8 @@ Read from `settings`, admin-editable:
 `pincode` (primary, 6 chars), `district`, `state`. Every Indian PIN code (19,300) with its
 district and state, from India Post's *All India Pincode Directory* (data.gov.in, Government
 Open Data License - India), reduced to one row per PIN (the district/state most of its post
-offices list). Reference data only - it never makes a PIN serviceable by itself. Loaded by
+offices list). Reference data only - it never makes a PIN serviceable by itself. Also fills in
+the district and state of an address (`FindPincodePlaceAction`). Loaded by
 `IndiaPincodesSeeder` from `Database/Data/india_pincodes.csv`; skipped under the test suite.
 
 ## `service_areas`

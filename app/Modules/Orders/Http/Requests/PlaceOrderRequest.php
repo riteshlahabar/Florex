@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Http\Requests;
 
-use Florex\Customers\Support\AddressDefaults;
+use Florex\Customers\Support\AddressFields;
 use Florex\Orders\Enums\PaymentMethod;
 use Illuminate\Validation\Rule;
 
@@ -34,15 +34,19 @@ class PlaceOrderRequest extends QuoteOrderRequest
 
             'recipient_name' => ['required', 'string', 'min:2', 'max:100'],
             'recipient_phone' => ['required', 'string', 'regex:/^(\+?91)?[6-9]\d{9}$/'],
-            // The structured address (house, street, area, landmark, city,
-            // state, PIN). An older app that sends only full_address still works.
-            'house_number' => ['nullable', 'required_without:full_address', 'string', 'max:60'],
-            'street' => ['nullable', 'required_without:full_address', 'string', 'max:160'],
+            // The standard address. `full_address` is the Address field; house
+            // and street are still accepted from a client that sends them.
+            // City, district and state stay optional: an older app sends none,
+            // and an address saved before the district must still be orderable.
+            'house_number' => ['nullable', 'string', 'max:60'],
+            'street' => ['nullable', 'string', 'max:160'],
             'area' => ['required', 'string', 'min:2', 'max:120'],
             'landmark' => ['nullable', 'string', 'max:120'],
             'city' => ['nullable', 'string', 'max:60'],
+            'district' => ['nullable', 'string', 'max:80'],
             'state' => ['nullable', 'string', 'max:60'],
-            'full_address' => ['nullable', 'required_without_all:house_number,street', 'string', 'min:10', 'max:500'],
+            // No stricter than saving an address, so a saved one is never refused.
+            'full_address' => ['nullable', 'required_without_all:house_number,street', 'string', 'max:500'],
             // Absent means online payment - what every app built before COD sends.
             'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
             'special_instructions' => ['nullable', 'string', 'max:500'],
@@ -62,11 +66,8 @@ class PlaceOrderRequest extends QuoteOrderRequest
             'recipient_phone.required' => 'Please enter a mobile number for delivery.',
             'recipient_phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
             'area.required' => 'Please enter the area or locality.',
-            'full_address.required_without_all' => 'Please enter the house/flat number and street.',
-            'house_number.required_without' => 'Please enter the house or flat number.',
-            'street.required_without' => 'Please enter the building or street.',
+            'full_address.required_without_all' => 'Please enter the address: house or flat, building and street.',
             'payment_method.enum' => 'Choose online payment or cash on delivery.',
-            'full_address.min' => 'Please give a complete address so we can find it.',
             'expected_total_paise.required' => 'Please review the order total and try again.',
         ];
     }
@@ -92,14 +93,13 @@ class PlaceOrderRequest extends QuoteOrderRequest
     }
 
     /**
-     * The one-line address every order still carries: the customer's own line
-     * from an older app, otherwise composed from the parts.
+     * The Address field, composed for a client that still sends house and street.
      */
     public function fullAddress(): string
     {
         $given = $this->trimmedOrNull('full_address');
 
-        return $given ?? implode(', ', array_filter([$this->houseNumber(), $this->street()]));
+        return $given ?? AddressFields::compose($this->houseNumber(), $this->street());
     }
 
     public function houseNumber(): ?string
@@ -112,14 +112,19 @@ class PlaceOrderRequest extends QuoteOrderRequest
         return $this->trimmedOrNull('street');
     }
 
-    public function city(): string
+    public function city(): ?string
     {
-        return $this->trimmedOrNull('city') ?? AddressDefaults::CITY;
+        return $this->trimmedOrNull('city');
     }
 
-    public function state(): string
+    public function district(): ?string
     {
-        return $this->trimmedOrNull('state') ?? AddressDefaults::STATE;
+        return $this->trimmedOrNull('district');
+    }
+
+    public function state(): ?string
+    {
+        return $this->trimmedOrNull('state');
     }
 
     public function paymentMethod(): PaymentMethod

@@ -86,6 +86,13 @@ return [
                 'active' => ['admin.catalog.categories.*'],
             ],
             [
+                'label' => 'Sub-categories',
+                'icon' => 'board',
+                'route' => 'admin.catalog.sub-categories.index',
+                'ability' => AdminAbility::ManageCatalog->value,
+                'active' => ['admin.catalog.sub-categories.*'],
+            ],
+            [
                 'label' => 'Colours',
                 'icon' => 'ui-kits',
                 'route' => 'admin.catalog.colours.index',

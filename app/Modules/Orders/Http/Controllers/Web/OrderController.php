@@ -7,7 +7,9 @@ namespace Florex\Orders\Http\Controllers\Web;
 use Florex\Orders\Actions\CustomerCancelOrderAction;
 use Florex\Orders\Actions\GetOrderTrackingAction;
 use Florex\Orders\Actions\ListCustomerOrdersAction;
+use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
+use Florex\Orders\Support\CustomerCancellationRule;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,9 +37,13 @@ class OrderController
         string $orderNumber,
         Request $request,
         GetOrderTrackingAction $getTracking,
+        CustomerCancellationRule $cancellation,
     ): View {
+        $tracking = $getTracking->handle($orderNumber, $request->user()->id);
+
         return view('storefront.account.orders.show', [
-            'tracking' => $getTracking->handle($orderNumber, $request->user()->id),
+            'tracking' => $tracking,
+            'canCancel' => $cancellation->allows($tracking['order']),
         ]);
     }
 
@@ -75,8 +81,10 @@ class OrderController
 
         return redirect()
             ->route('account.orders.show', $orderNumber)
-            ->with('status', $order->cancellation_requested_at !== null
-                ? 'Your cancellation request has been sent. FLOREX will let you know.'
-                : 'Your order has been cancelled.');
+            ->with('status', match (true) {
+                $order->cancellation_requested_at !== null => 'Your cancellation request has been sent. FLOREX will let you know.',
+                $order->payment_status === PaymentStatus::RefundPending => 'Your order has been cancelled. Your refund is pending.',
+                default => 'Your order has been cancelled.',
+            });
     }
 }

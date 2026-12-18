@@ -133,6 +133,25 @@ class OrderAccessTest extends OrderTestCase
         $this->asCustomer($token, 'POST', "orders/{$number}/cancel")
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'ORDER_NOT_CANCELLABLE');
+
+        // The flag must agree with the refusal, or the app offers a button
+        // the server then turns down.
+        $this->asCustomer($token, 'GET', "orders/{$number}")
+            ->assertOk()
+            ->assertJsonPath('data.is_awaiting_payment', true)
+            ->assertJsonPath('data.is_cancellable', false);
+    }
+
+    public function test_an_order_past_the_cutoff_is_not_flagged_cancellable(): void
+    {
+        [, $token] = $this->customerWithCart(79500);
+        $order = $this->placedAndPaidOrder($token, 84500);
+
+        $this->setSettings(['orders.cancellation_cutoff_hours' => '100000']);
+
+        $this->asCustomer($token, 'GET', "orders/{$order->order_number}")
+            ->assertOk()
+            ->assertJsonPath('data.is_cancellable', false);
     }
 
     public function test_a_client_cannot_claim_to_be_an_admin_to_dodge_the_cutoff(): void

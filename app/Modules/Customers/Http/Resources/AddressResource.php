@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Customers\Http\Resources;
 
 use Florex\Customers\Models\Address;
+use Florex\Customers\Support\AddressFields;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -35,11 +36,12 @@ final class AddressResource extends JsonResource
             'area' => $this->area,
             'landmark' => $this->landmark,
             'full_address' => $this->full_address,
-            // Added: the structured parts (null on addresses saved before them).
-            'house_number' => $this->house_number,
-            'street' => $this->street,
             'city' => $this->city,
+            // Null on an address saved before the standard format.
+            'district' => $this->district,
             'state' => $this->state,
+            // Legacy: `full_address` is the Address field now.
+            ...AddressFields::legacyParts($this->resource),
             'is_default' => (bool) $this->is_default,
         ];
     }

@@ -13,6 +13,16 @@
 .login-card .logo img { max-width: 240px; margin: 0 auto; }
 .logo-icon-wrapper img { width: 34px; height: 34px; object-fit: contain; }
 
+// Sidebar count: in the free space at the right edge, level with its label.
+// Cuba's offsets suit short labels; "Confirmation queue" ran under it. The
+// selector is as long as Cuba's, which it has to outrank.
+.page-wrapper.compact-wrapper .page-body-wrapper div.sidebar-wrapper .sidebar-main .sidebar-links .simplebar-wrapper .simplebar-mask .simplebar-content-wrapper .simplebar-content > li.sidebar-list label.badge {
+    top: 50%;
+    right: 14px;
+    margin: 0;
+    transform: translateY(-50%);
+}
+
 // Header avatar: initials in place of Cuba's profile photo.
 .florex-avatar {
     display: grid;
@@ -105,4 +115,53 @@
     flex-shrink: 0;
 
     svg { width: 18px; height: 18px; }
+}
+
+// List row actions ----------------------------------------------------------
+// One line of 32px controls. Cuba's `.table-hover tbody tr td svg` (30px wide,
+// padded, with a right margin) is what made these icons big and off-centre.
+.row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+
+    .btn-sm { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 14px; border-radius: 6px; }
+}
+
+@mixin row-icon($color) {
+    border: 1px solid rgba($color, .25);
+    background: rgba($color, .06);
+    color: $color;
+
+    &:hover { border-color: $color; background: $color; color: $white; }
+    &:focus-visible { border-color: $color; box-shadow: 0 0 0 3px rgba($color, .3); }
+}
+
+.row-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 6px;
+    transition: background-color .15s ease, color .15s ease;
+    @include row-icon($primary-color);
+
+    &.row-icon-danger { @include row-icon($danger-color); }
+    .table & svg { width: 15px; height: 15px; margin: 0; padding: 0; border-radius: 0; }
+}
+
+.row-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+
+    .form-check-input { float: none; flex-shrink: 0; margin: 0; }
+    .form-check-label { margin: 0; }
 }

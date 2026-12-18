@@ -8,16 +8,15 @@
 --}}
 @php($price = app(\Florex\Catalog\Actions\GetDisplayPriceAction::class)->handle($row))
 
-<tr>
+<tr wire:key="product-{{ $row->id }}">
     <td>
         <a class="f-w-500" href="{{ route('admin.catalog.products.edit', $row) }}">{{ $row->name }}</a>
         @if ($row->is_featured)
             <span class="badge badge-light-primary">Featured</span>
         @endif
-        <br><small class="f-light font-monospace">{{ $row->slug }}</small>
     </td>
     <td><code>{{ $row->sku }}</code></td>
-    <td>{{ $row->category?->name ?? '—' }}</td>
+    <td>{{ $row->category?->fullName() ?? '—' }}</td>
     <td class="text-end">
         @if ($price === null)
             {{-- Unbuyable, and the shop says nothing about it. --}}
@@ -38,21 +37,16 @@
         @endif
     </td>
     <td>
-        <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">
-            {{ $row->is_active ? 'Live' : 'Switched off' }}
-        </span>
+        <x-admin.row-toggle :action="route('admin.catalog.products.toggle', $row)" id="product-active-{{ $row->id }}" :active="$row->is_active" :name="$row->name" />
     </td>
-    <td class="text-nowrap">
-        <a href="{{ route('admin.catalog.products.edit', $row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-        <form method="POST" action="{{ route('admin.catalog.products.toggle', $row) }}" class="d-inline">
-            @csrf
-            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">
-                {{ $row->is_active ? 'Switch off' : 'Switch on' }}
-            </button>
-        </form>
-        <form method="POST" action="{{ route('admin.catalog.products.feature', $row) }}" class="d-inline">
-            @csrf
-            <button type="submit" class="btn btn-sm btn-light">{{ $row->is_featured ? 'Unfeature' : 'Feature' }}</button>
-        </form>
+    <td>
+        <div class="row-actions">
+            <x-admin.row-edit :href="route('admin.catalog.products.edit', $row)" :name="$row->name" />
+            <x-admin.row-delete :action="route('admin.catalog.products.destroy', $row)" :name="$row->name" />
+            <form method="POST" action="{{ route('admin.catalog.products.feature', $row) }}" class="d-inline">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-light">{{ $row->is_featured ? 'Unfeature' : 'Feature' }}</button>
+            </form>
+        </div>
     </td>
 </tr>

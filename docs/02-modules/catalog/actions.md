@@ -121,7 +121,7 @@ one-way.
 ## Admin-facing
 
 ### `CreateProductAction` / `UpdateProductAction`
-Validates slug and SKU uniqueness, requires **at least one variant**, enforces exactly
+Slug (derived, see `DerivesSlug`) and SKU are unique, requires **at least one variant**, enforces exactly
 one default variant, and syncs colours and related products in one transaction.
 
 ### `ReorderGalleryAction`

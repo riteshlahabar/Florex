@@ -9,6 +9,7 @@ use App\Support\Api\ApiResponse;
 use Florex\Delivery\Actions\AvailableDatesAction;
 use Florex\Delivery\Actions\AvailableSlotsAction;
 use Florex\Delivery\Actions\CheckServiceabilityAction;
+use Florex\Delivery\Actions\FindPincodePlaceAction;
 use Florex\Delivery\Data\SlotAvailability;
 use Florex\Delivery\Http\Requests\AvailableSlotsRequest;
 use Florex\Delivery\Http\Requests\CheckPincodeRequest;
@@ -31,12 +32,15 @@ final class DeliveryController extends Controller
      * An unserviceable PIN is a 200 with `is_serviceable: false`, not an error:
      * the customer asked a fair question and got a true answer. The refusal
      * only becomes an error (PIN_NOT_SERVICEABLE) at placement.
+     *
+     * `district` and `state` say where the PIN is, so an address form can fill
+     * them in; null when the PIN is not in the directory.
      */
-    public function check(CheckPincodeRequest $request, CheckServiceabilityAction $checkServiceability): JsonResponse
+    public function check(CheckPincodeRequest $request, CheckServiceabilityAction $checkServiceability, FindPincodePlaceAction $findPlace): JsonResponse
     {
         $result = $checkServiceability->handle($request->pincode());
 
-        return ApiResponse::data($result->toArray());
+        return ApiResponse::data([...$result->toArray(), ...$findPlace->handle($request->pincode())]);
     }
 
     /**

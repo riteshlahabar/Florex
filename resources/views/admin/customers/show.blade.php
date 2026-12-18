@@ -38,8 +38,7 @@
                         @if ($address->is_default) <span class="badge badge-light-success">Default</span> @endif<br>
                         {{ $address->recipient_name }}, <code>{{ $address->recipient_phone }}</code><br>
                         <span class="f-light">
-                            {{ $address->full_address }}, {{ $address->area }}, {{ $address->pincode }}
-                            @if ($address->landmark) &middot; near {{ $address->landmark }} @endif
+                            <x-address-lines :of="$address" />
                         </span>
                     </p>
                 @empty
@@ -70,7 +69,7 @@
                                     <td><a href="{{ route('admin.orders.show', $order->order_number) }}" class="font-monospace">{{ $order->order_number }}</a></td>
                                     <td>{{ \App\Support\Dates::dateTime($order->placed_at) }}</td>
                                     <td>{{ \App\Support\Dates::date($order->delivery_date) }}</td>
-                                    <td><span class="badge badge-light-primary">{{ setting('orders.status_label.'.$order->status->value, $order->status->value) }}</span></td>
+                                    <td><span class="badge badge-light-primary">{{ \Florex\Orders\Support\OrderStatusLabel::for($order->status) }}</span></td>
                                     <td class="text-end">{{ $order->total_paise->format() }}</td>
                                 </tr>
                             @endforeach

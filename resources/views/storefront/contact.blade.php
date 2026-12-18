@@ -20,7 +20,7 @@
                         <div class="rich-text">{!! $page->body !!}</div>
                     @endif
                     <p class="contact-details">
-                        <b>Location</b><br>{{ setting('contact.address') }}<br>
+                        <b>Location</b><br><x-address-lines :of="\Florex\Content\Support\BusinessAddress::parts()" /><br>
                         @if (setting('contact.email'))
                             <b>Email</b><br><a href="mailto:{{ setting('contact.email') }}">{{ setting('contact.email') }}</a><br>
                         @endif

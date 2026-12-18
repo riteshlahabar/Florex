@@ -13,12 +13,12 @@ use Florex\Content\Repositories\Admin\SettingsAdminRepository;
 class SettingsTable extends DataTable
 {
     /** @var array<int, string> */
-    public const HEADINGS = ['Key', 'Group', 'Type', 'Value'];
+    public const HEADINGS = ['Key', 'Group', 'Type', 'Value (money in paise)'];
 
     protected function columns(): array
     {
         return [
-            Column::make('key', 'Key')->sortable(),
+            Column::make('key', 'Setting')->sortable(),
             Column::make('group', 'Group')->sortable(),
             Column::make('value', 'Value'),
             Column::actions(),
@@ -47,7 +47,7 @@ class SettingsTable extends DataTable
 
     protected function searchPlaceholder(): string
     {
-        return 'Search keys and values';
+        return 'Search settings';
     }
 
     protected function exportRow(mixed $row): array

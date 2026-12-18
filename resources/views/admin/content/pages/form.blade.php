@@ -18,11 +18,6 @@
                     <input id="title" class="form-control" name="title" value="{{ old('title', $page?->title) }}" required
                            aria-invalid="{{ $errors->has('title') ? 'true' : 'false' }}" aria-describedby="title-error">
                 </x-admin.field>
-                <x-admin.field name="slug" label="Address" help="The page lives at /this-slug. Empty makes one from the title.">
-                    <input id="slug" class="form-control" name="slug" value="{{ old('slug', $page?->slug) }}"
-                           aria-invalid="{{ $errors->has('slug') ? 'true' : 'false' }}" aria-describedby="slug-error">
-                </x-admin.field>
-
                 <x-admin.field name="body" label="Body" col="col-12">
                     <textarea id="body" class="form-control font-monospace" name="body" rows="16"
                               aria-invalid="{{ $errors->has('body') ? 'true' : 'false' }}" aria-describedby="body-error">{{ old('body', $page?->body) }}</textarea>
@@ -41,6 +36,7 @@
 
                 <div class="col-12">
                     <div class="form-check form-switch">
+                        <input type="hidden" name="is_published" value="0">
                         <input class="form-check-input" id="is_published" type="checkbox" role="switch" name="is_published" value="1" @checked(old('is_published', $page?->is_published ?? true))>
                         <label class="form-check-label" for="is_published">Published</label>
                     </div>

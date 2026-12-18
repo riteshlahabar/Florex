@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Florex\Offers\Http\Requests\Admin;
 
+use App\Support\Admin\Concerns\DerivesSlug;
+use App\Support\Admin\UniqueName;
 use App\Support\Dates;
 use App\Support\Images\ImageStore;
 use App\Support\Rules\IstDateTime;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Florex\Offers\Enums\OfferSelectionType;
+use Florex\Offers\Models\Offer;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -23,6 +25,8 @@ use Illuminate\Validation\Validator;
  */
 class OfferRequest extends FormRequest
 {
+    use DerivesSlug;
+
     public function authorize(): bool
     {
         return $this->user('admin') !== null;
@@ -30,11 +34,7 @@ class OfferRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $slug = trim((string) $this->input('slug', ''));
-
-        $this->merge([
-            'slug' => $slug !== '' ? $slug : Str::slug((string) $this->input('title', '')),
-        ]);
+        $this->deriveSlug($this->names(), 'title', 'offer');
     }
 
     /**
@@ -43,7 +43,8 @@ class OfferRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'min:2', 'max:255'],
+            'title' => ['required', 'string', 'min:2', 'max:255',
+                $this->uniqueName($this->names(), 'offer', 'Another offer already has that title.')],
             'slug' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
                 Rule::unique('offers', 'slug')->ignore($this->route('offer'))],
             'banner_file' => ImageStore::rules(),
@@ -61,15 +62,24 @@ class OfferRequest extends FormRequest
     }
 
     /**
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [$this->showSlugErrorsOn('title')];
+    }
+
+    /**
      * @return array<string, string>
      */
     public function messages(): array
     {
         return [
+            'slug.required' => 'Please use a title with English letters or numbers.',
+            'slug.regex' => 'Please use a title with English letters or numbers.',
+            'slug.unique' => 'Another offer already has that title.',
             'title.required' => 'Please give the offer a title.',
             ...ImageStore::messages('banner_file', 'Banner image'),
-            'slug.regex' => 'A slug is lowercase letters, numbers and hyphens, e.g. valentines-week.',
-            'slug.unique' => 'Another offer already uses that slug.',
             'selection_type.required' => 'Choose which products the offer shows.',
             'skus.required_if' => 'List the SKUs of the products in this offer.',
             'category_ids.required_if' => 'Choose at least one category.',
@@ -113,6 +123,11 @@ class OfferRequest extends FormRequest
             'sort_order' => (int) ($this->validated('sort_order') ?? 0),
             'is_active' => $this->boolean('is_active'),
         ];
+    }
+
+    private function names(): UniqueName
+    {
+        return new UniqueName(Offer::class, 'title');
     }
 
     /**

@@ -19,14 +19,13 @@ class DeliverySeeder extends Seeder
 {
     public function run(): void
     {
-        // Where every Indian PIN is, for city / state / all-India service areas.
+        // Where every Indian PIN is: fills District and State on an address.
         // Skipped under the test suite: 19,300 rows on every seeded test would
         // triple its run time, and the tests that need it seed their own rows
         // (ServiceAreaAdminTest loads the full file once).
-        // SERVICE AREAS PAUSED: not loaded while only the Nashik PIN list is served.
-        // if (! app()->runningUnitTests()) {
-        //     $this->call(IndiaPincodesSeeder::class);
-        // }
+        if (! app()->runningUnitTests()) {
+            $this->call(IndiaPincodesSeeder::class);
+        }
 
         foreach ($this->pincodes() as [$pincode, $areaName, $chargePaise]) {
             ServicePincode::query()->updateOrCreate(

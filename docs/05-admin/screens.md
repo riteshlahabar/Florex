@@ -4,7 +4,7 @@ Every screen, grouped by sidebar section. Detail lives in each module `admin.md`
 
 > **Built today** (the sidebar in `config/admin-nav.php`): Dashboard · Orders
 > (confirmation queue, all orders, order detail) · Catalogue (products, categories,
-> colours, reviews) · Customers (customers, messages) · Promotions (coupons, offers) ·
+> sub-categories, colours, reviews) · Customers (customers, messages) · Promotions (coupons, offers) ·
 > Delivery (calendar, blackout dates, PIN codes, slots) · Content (homepage, menus, pages,
 > FAQs, banners, media library, settings). The other screens below are the original plan
 > and are **not built**: reports, delivery day view, coupon usage, abandoned carts,
@@ -32,7 +32,8 @@ customers are waiting in it.
 
 | Screen | Module |
 |---|---|
-| Categories tree | [catalog](../02-modules/catalog/admin.md) |
+| Categories | [catalog](../02-modules/catalog/admin.md) |
+| Sub-categories | catalog |
 | Colours | catalog |
 | Products list and form | catalog |
 | Reviews moderation | catalog |

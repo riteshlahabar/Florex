@@ -29,6 +29,8 @@ final class SettingRules
         'mail.port' => ['nullable', 'integer', 'min:1', 'max:65535'],
         'mail.from_address' => ['nullable', 'email:rfc', 'max:255'],
 
+        'contact.pincode' => ['nullable', 'digits:6'],
+
         // A code shorter than 4 digits is guessable; longer than 8 is a chore
         // to type off a phone screen.
         'otp.code_length' => ['nullable', 'integer', 'min:4', 'max:8'],
@@ -59,6 +61,15 @@ final class SettingRules
             SettingType::Password => ['nullable', 'string', 'max:255'],
             SettingType::Select => ['nullable', 'string', Rule::in(SettingOptions::values((string) $key))],
         };
+    }
+
+    /**
+     * An amount of money: stored as integer paise, typed and read in rupees on
+     * the settings form. A sheet carries the stored paise, as its key says.
+     */
+    public static function isMoney(SettingType $type, string $key): bool
+    {
+        return $type === SettingType::Integer && str_ends_with($key, '_paise');
     }
 
     /**

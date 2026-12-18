@@ -47,6 +47,7 @@ class ImportRequest extends FormRequest
     {
         return [
             'file.required' => 'Choose a CSV, XLSX or XLS file to import.',
+            'file.uploaded' => 'That file could not be uploaded - it is probably too large for the server. Split it into smaller parts and try again.',
             'file.max' => 'Import files can be up to 5 MB. Split a larger sheet into parts.',
             'file.extensions' => 'Import files must be CSV, XLSX or XLS.',
             'file.mimes' => 'That file is not a spreadsheet. Save it as CSV, XLSX or XLS.',

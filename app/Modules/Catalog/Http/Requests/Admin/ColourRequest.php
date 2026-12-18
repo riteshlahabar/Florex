@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Requests\Admin;
 
+use App\Support\Admin\Concerns\DerivesSlug;
+use App\Support\Admin\UniqueName;
+use Florex\Catalog\Models\Colour;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -22,28 +24,16 @@ use Illuminate\Validation\Rule;
  */
 class ColourRequest extends FormRequest
 {
+    use DerivesSlug;
+
     public function authorize(): bool
     {
         return $this->user('admin') !== null;
     }
 
-    /**
-     * The slug is derived **before** validation, not after.
-     *
-     * Deriving it afterwards leaves the `unique` rule validating the empty
-     * field the admin left alone, so two colours both named "Red" would both
-     * pass and the second insert would hit the unique index as a 500. Prepared
-     * here, the collision is a field message on the slug - which also tells the
-     * admin what actually clashed.
-     */
     protected function prepareForValidation(): void
     {
-        $slug = trim((string) $this->input('slug', ''));
-        $name = trim((string) $this->input('name', ''));
-
-        $this->merge([
-            'slug' => $slug !== '' ? $slug : Str::slug($name),
-        ]);
+        $this->deriveSlug($this->names(), 'name', 'colour');
     }
 
     /**
@@ -52,7 +42,8 @@ class ColourRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'min:2', 'max:60'],
+            'name' => ['required', 'string', 'min:2', 'max:60',
+                $this->uniqueName($this->names(), 'colour', 'Another colour already has that name.')],
             'slug' => [
                 'required', 'string', 'max:80', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
                 // The storefront filters by slug, so two colours sharing one
@@ -68,18 +59,26 @@ class ColourRequest extends FormRequest
     }
 
     /**
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [$this->showSlugErrorsOn('name')];
+    }
+
+    /**
      * @return array<string, string>
      */
     public function messages(): array
     {
         return [
+            'slug.required' => 'Please use a name with English letters or numbers.',
+            'slug.regex' => 'Please use a name with English letters or numbers.',
+            'slug.unique' => 'Another colour already has that name.',
             'name.required' => 'Please name the colour.',
             'name.min' => 'A colour name needs at least 2 characters.',
-            'slug.required' => 'Please enter a slug, or a name it can be made from.',
-            'slug.regex' => 'A slug is lowercase letters, numbers and hyphens, e.g. deep-red.',
-            'slug.unique' => 'Another colour already uses that slug.',
-            'hex.required' => 'Please give the colour a hex code, e.g. #b4245c.',
-            'hex.regex' => 'A hex code looks like #b4245c - a hash and six characters.',
+            'hex.required' => 'Please pick a colour.',
+            'hex.regex' => 'Please pick a colour from the palette.',
             'sort_order.integer' => 'Sort order is a whole number.',
         ];
     }
@@ -109,5 +108,10 @@ class ColourRequest extends FormRequest
         }
 
         return $attributes;
+    }
+
+    private function names(): UniqueName
+    {
+        return new UniqueName(Colour::class);
     }
 }

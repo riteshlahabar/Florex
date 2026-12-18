@@ -54,6 +54,9 @@ final class CartItemResource extends JsonResource
             // A variant withdrawn after it was added cannot be ordered; the
             // client must prompt for its removal rather than fail at checkout.
             'is_available' => (bool) $variant?->is_active,
+            // Same definition as the product API's per-variant `is_in_stock`:
+            // stock not held by other orders. The count itself is never sent.
+            'is_in_stock' => $variant !== null && (int) $variant->stock - (int) $variant->reserved_stock > 0,
         ];
     }
 

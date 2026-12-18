@@ -54,12 +54,13 @@
                             <div class="d-flex align-items-start gap-3" data-image-upload>
                                 <img src="{{ $value ? asset($value) : '' }}" alt="" width="120" height="90" data-preview
                                      class="b-r-10 border object-fit-cover @if (! $value) d-none @endif">
-                                <div class="flex-grow-1">
+                                <div class="flex-grow-1" data-invalid="{{ $errors->has('image_files.'.$key) ? 'true' : 'false' }}">
                                     <input id="{{ $errorKey }}" class="form-control" type="file" name="image_files[{{ $key }}]"
                                            accept="image/jpeg,image/png,image/webp" aria-describedby="image_files.{{ $key }}-error">
                                     @error('image_files.'.$key)
-                                        <div class="invalid-feedback d-block" role="alert">{{ $message }}</div>
+                                        <div class="invalid-feedback d-block" id="image_files.{{ $key }}-error" role="alert">{{ $message }}</div>
                                     @enderror
+                                    <div class="form-text">{{ \App\Support\Images\ImageStore::HELP }}</div>
                                     @if ($value)
                                         <div class="form-check mt-2">
                                             <input class="form-check-input" type="checkbox" id="remove_images_{{ $key }}" name="remove_images[{{ $key }}]" value="1">
@@ -82,6 +83,7 @@
 
                 <div class="col-12">
                     <div class="form-check form-switch">
+                        <input type="hidden" name="is_active" value="0">
                         <input class="form-check-input" id="is_active" type="checkbox" role="switch" name="is_active" value="1" @checked(old('is_active', $section?->is_active ?? true))>
                         <label class="form-check-label" for="is_active">Shown on the homepage</label>
                     </div>

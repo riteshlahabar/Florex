@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Florex\Content\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Florex\Catalog\Repositories\Admin\CategoryPathRepository;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
-use Florex\Catalog\Repositories\CategoryRepository;
 use Florex\Content\Actions\SaveHomeSectionAction;
 use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Http\Requests\Admin\HomeSectionRequest;
@@ -77,7 +77,7 @@ final class HomeSectionController extends Controller
             'values' => HomeSectionFields::toForm($type, $config, app(ProductAdminRepository::class)
                 ->skusFor(array_map('intval', (array) ($config['product_ids'] ?? [])))),
             'banners' => app(BannerAdminRepository::class)->options(),
-            'categories' => app(CategoryRepository::class)->selectableParents(),
+            'categories' => app(CategoryPathRepository::class)->fullNames(),
         ]);
     }
 

@@ -6,6 +6,7 @@ namespace Florex\Orders\Exceptions;
 
 use App\Support\Exceptions\DomainRuleException;
 use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Support\OrderStatusLabel;
 
 /**
  * The state machine refused the move. Transitions are checked against an
@@ -16,7 +17,11 @@ class IllegalStatusTransitionException extends DomainRuleException
 {
     public static function between(OrderStatus $from, OrderStatus $to): self
     {
-        return new self("An order cannot move from {$from->value} to {$to->value}.");
+        return new self(sprintf(
+            'This order is "%s" and cannot be changed to "%s".',
+            OrderStatusLabel::for($from),
+            OrderStatusLabel::for($to),
+        ));
     }
 
     public function errorCode(): string

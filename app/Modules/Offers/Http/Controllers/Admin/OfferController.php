@@ -6,8 +6,8 @@ namespace Florex\Offers\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Florex\Catalog\Data\CategorySelection;
+use Florex\Catalog\Repositories\Admin\CategoryPathRepository;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
-use Florex\Catalog\Repositories\CategoryRepository;
 use Florex\Offers\Actions\SaveOfferAction;
 use Florex\Offers\Http\Requests\Admin\OfferRequest;
 use Florex\Offers\Models\Offer;
@@ -21,7 +21,7 @@ use Illuminate\View\View;
 final class OfferController extends Controller
 {
     public function __construct(
-        private readonly CategoryRepository $categories,
+        private readonly CategoryPathRepository $categories,
         private readonly ProductAdminRepository $products,
     ) {}
 
@@ -71,7 +71,7 @@ final class OfferController extends Controller
 
         return view('admin.offers.collections.form', [
             'offer' => $offer,
-            'categories' => $this->categories->selectableParents(),
+            'categories' => $this->categories->fullNames(),
             'skus' => implode(', ', $this->products->skusFor(array_map('intval', $config['product_ids'] ?? []))),
             'selectedCategories' => CategorySelection::fromConfig($config),
         ]);

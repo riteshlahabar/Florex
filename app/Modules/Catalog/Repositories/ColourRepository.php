@@ -71,6 +71,11 @@ class ColourRepository implements TableSource
             ->get(['id', 'name', 'hex', 'is_active']);
     }
 
+    public function productCount(Colour $colour): int
+    {
+        return $colour->products()->count();
+    }
+
     public function forget(): void
     {
         Cache::forget(self::CACHE_KEY);
@@ -97,7 +102,8 @@ class ColourRepository implements TableSource
                 ->where('is_active', $query->filter('status') === 'active'))
             ->when(
                 $query->sortColumn !== null,
-                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection),
+                // The id settles ties, so no row repeats or goes missing between pages.
+                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection)->orderBy('colours.id'),
                 // The storefront's own order, so the admin list reads the way
                 // the shop filter does.
                 fn (Builder $builder) => $builder->orderBy('sort_order')->orderBy('id'),

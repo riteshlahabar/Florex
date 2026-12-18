@@ -75,12 +75,6 @@
                 </div>
             @else
                 <div class="account-main">
-                    <div class="account-page-head">
-                        <small>YOUR FLOREX ACCOUNT</small>
-                        <h2>{{ $title }}</h2>
-                        @if ($intro)<p>{{ $intro }}</p>@endif
-                    </div>
-
                     @if ($errorTitle)
                         <x-form.error-summary :title="$errorTitle" />
                     @else

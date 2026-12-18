@@ -24,6 +24,7 @@ use Florex\Orders\Http\Resources\OrderQuoteResource;
 use Florex\Orders\Http\Resources\OrderResource;
 use Florex\Orders\Http\Resources\OrderSummaryResource;
 use Florex\Orders\Http\Resources\OrderTrackingResource;
+use Florex\Orders\Support\PaymentMethods;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -49,7 +50,7 @@ final class OrderController extends Controller
      * Checkout calls this on every change, so a customer never reaches the pay
      * button with an order placement would refuse. It writes nothing.
      */
-    public function quote(QuoteOrderRequest $request, QuoteOrderAction $quoteOrder, GetCartAction $getCart): JsonResponse
+    public function quote(QuoteOrderRequest $request, QuoteOrderAction $quoteOrder, GetCartAction $getCart, PaymentMethods $paymentMethods): JsonResponse
     {
         $quote = $quoteOrder->handle(
             $this->cart($request, $getCart),
@@ -59,15 +60,16 @@ final class OrderController extends Controller
             $request->couponCode(),
         );
 
-        return ApiResponse::data(new OrderQuoteResource($quote));
+        return ApiResponse::data(new OrderQuoteResource($quote, $paymentMethods->available()));
     }
 
     /**
      * POST /orders
      *
-     * Creates the order in `pending_payment`. It is not a sale yet: payment is
-     * verified server-side (rule 3) and then an admin confirms or rejects it
-     * (rule 5).
+     * Creates the order in `awaiting_confirmation` with payment `pending`. It
+     * is not a sale yet: a COD order waits for an admin, an online one for its
+     * server-verified payment (rules 3 and 5). A method that is not available
+     * is refused on `payment_method` before anything is held.
      */
     public function store(PlaceOrderRequest $request, PlaceOrderAction $placeOrder, GetCartAction $getCart, ClearCartAction $clearCart): JsonResponse
     {
@@ -93,6 +95,7 @@ final class OrderController extends Controller
             houseNumber: $request->houseNumber(),
             street: $request->street(),
             city: $request->city(),
+            district: $request->district(),
             state: $request->state(),
         ));
 

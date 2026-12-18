@@ -1494,3 +1494,131 @@ admin alert for auto-confirmed online orders, `npm run build` (gallery.js change
   creates a cash refund (`refunds.method = cash`) read as refund pending until an admin
   records amount, date and note (`processed_by`).
 - Email alerts unchanged (owner: decide later).
+
+### Admin panel and app changes (17-12-2026) - not pushed, not deployed
+
+- Products, categories and colours: Active/Inactive toggle, edit and delete icons on each row
+  (`x-admin.row-toggle`, `row-edit`, `row-delete`). Products keep Feature/Unfeature.
+- Colours: edit page, palette instead of a hex field, guarded delete (`DeleteColourAction`).
+- Category form reduced to name, sort order, image and the live toggle; a missing parent field
+  leaves `parent_id` alone.
+- Slugs hidden on admin screens (`DerivesSlug`): derived from the name, kept on rename, still
+  in export files.
+- Fixed: unticking On sale, Featured or Live in the product and category forms was not saved.
+- Add button always on the right; Per page at the bottom beside the pagination.
+- Suite: 946 tests, 939 passed, 7 skipped. Needs `php -d memory_limit=1G vendor/bin/phpunit`;
+  it ran out of memory at 128 MB.
+- Mobile app: the delivery PIN box was drawn 16 high beside a 39-high button (no vertical
+  padding in the dense input theme); both are now 48, with a widget test.
+- Sub-categories: own menu and screen below Categories, which now lists top-level categories
+  only. Two levels; both imports refuse rows that would break them. Suite: 964 tests, 957
+  passed, 7 skipped. When a category gains its first sub-category its products stay in the
+  shop, but each must be given a sub-category before it can be saved; the screen counts them.
+- Mobile app text sizes raised: body 15, input 16, smallest 11, with layouts adjusted. 197 app
+  tests pass, at 360 and 430 wide. Not yet seen on a phone.
+- Browser test of admin and website, on a copy of the local database. Passed: COD from order to
+  cash refund, the 30 and 15 minute expiry, stock reserve/deduct/release, Out of Stock, free
+  delivery, minimum order, tax, banners, guarded deletes, access control. Not covered: real
+  Razorpay payments, native delete dialogs, product and category import, export contents, the
+  status mapping command. Late payment and the production sign-in code rule: tests only.
+
+- Admin lists: one shared table everywhere, now including the confirmation queue (search, sort
+  and export added). The bottom bar has Per page, "Showing X to Y of Z" and page links. Fixed
+  rows repeating between pages, sideways scrolling on phones and misaligned columns. Edit and
+  delete are 32x32 icon buttons. Reviews intro removed; header-only cards have no empty strip.
+- Product form: Category and Sub-category dropdowns. Sheets write a sub-category as
+  "Roses / Red".
+- Latest full runs: backend 1,087 tests, 0 failed, 7 skipped; app 234 passed.
+
+Defects found by the browser test:
+- [ ] High: web checkout loops on "The total has changed" when the chosen address has a
+  different delivery charge from the default one.
+- [x] High: a failed variant save refills the product's own name, SKU and On sale fields, and
+  Save product then stores them.
+- [x] A new variant with On sale off is saved as on sale.
+- [x] The product page does not show the short description, variant photos or mobile gallery.
+- [x] COD wording: "not available" beside a working option, "have already paid" on the queue,
+  "refunded" when rejecting an unpaid order.
+- [ ] Checkout shows only the first error, in a banner rather than on the field.
+- [x] A record can be renamed to a name already in use; a freed name is refused as taken.
+- [ ] The cart says to apply a coupon at checkout, but checkout has no coupon field.
+- [x] Account pages scroll sideways at 390px.
+- [x] Console error where no sidebar item is active; queue badge overlaps its label.
+- [x] Free delivery threshold and minimum order are typed in paise, not rupees. Money settings
+  and PIN code and area delivery charges are now typed in rupees; storage stays in paise.
+  Sheets keep their units (settings in paise, all others in rupees) and say so in the heading;
+  old headings still import.
+- [x] Rejecting or cancelling a paid order says the refund is pending until it is recorded.
+- [x] Two parents may each have a sub-category of the same name.
+
+Found by reading the code:
+- [x] The mobile app sent no `payment_method`, so the API created Razorpay orders nobody could
+  pay. Done 17-12-2026: `POST /orders/quote` lists `payment_methods`, the app offers them and
+  sends the choice, and `PlaceOrderAction` refuses an unavailable method before holding stock
+  or a slot (`ONLINE_PAYMENT_UNAVAILABLE`, `COD_UNAVAILABLE`). Web, quote and placement share
+  one rule, `Orders\Support\PaymentMethods`. A COD order skips the payment step; once
+  processing starts the app sends a cancellation request. Not yet seen on a phone.
+
+- Settings, menus, calendar and order messages show words instead of keys and codes
+  (`SettingLabels`, `OrderStatusLabel`). To add settings missing on an existing database:
+  `php artisan db:seed --class="Florex\Content\Database\Seeders\ContentSettingsSeeder" --force`.
+- [x] The mobile app printed the raw `payment_status`. The API now sends `payment_status_label`
+  and `payment_method_label` (`OrderPaymentLabel`); the app has a worded fallback.
+- [x] 18-12-2026: `is_cancellable` was true for unpaid online orders and for orders past the
+  cutoff, which the server then refused. The API flag, the website's cancel button and
+  `CancelOrderAction` now share one rule, `Orders\Support\CustomerCancellationRule` (status,
+  unpaid online order, cutoff). Tests: `OrderAccessTest`, `OrderCancelButtonTest`.
+- [x] 18-12-2026: cart items carry `is_in_stock` (`stock - reserved_stock > 0`, as in the
+  product API). No count is sent; no extra query (the variant is already loaded).
+
+Deploy note: `florex:orders:separate-statuses` asks for a typed "yes". With
+`--no-interaction` it changes nothing.
+
+In progress:
+- [x] Add one or more variants while creating a product (finished 18-12-2026): one Save stores
+  product, variants and photos; two-column layout on Add and Edit (Edit photo card made two
+  columns too), one column on phones. The earlier 500 was the missing views, now restored;
+  Add and every Edit page on `florex_qa` render 200. Tests added in
+  `CreateProductWithVariantsTest` (variant price error, edit in one save). Admin suite: 361
+  tests, 354 passed, 0 failed, 0 errors, 7 skipped. Browser check by the owner still due.
+- [ ] Website font sizes and design, account pages first
+- [ ] Image uploads in `public/uploads` under 2 MB, larger photos reduced automatically
+- [ ] Remaining admin amounts in rupees (PIN code and area charges), refund-pending wording,
+  sub-category names unique per parent
+- [x] Standard address format everywhere, with a new district column (D19): website, app, admin,
+  order emails, orders export and FLOREX's own address. Not yet checked on a phone.
+- [x] Coupon box on the website checkout
+- [x] Website checkout: the delivery charge and total follow the chosen address, and every
+  problem is shown on its own field
+- [ ] Phone test: booking flow, design, Cash on Delivery and the new address form
+
+Before going live:
+- [ ] Back up the database.
+- [ ] `php artisan migrate` (11 were pending on the local `florex` database, plus four for the
+  standard address: `2026_12_17_200000` to `200300`). Orders cannot be placed until `orders.district` exists.
+- [ ] The same `migrate` runs `2026_12_17_210000_stop_timestamps_rewriting_themselves`. Without it, one
+  wrong sign-in code makes the correct code expire.
+- [ ] `php artisan db:seed --class="Florex\Delivery\Database\Seeders\IndiaPincodesSeeder" --force`,
+  so district and state fill in from the PIN.
+- [ ] Owner: in Settings > Contact, fill in FLOREX's area, city, district, state and PIN code
+  (landmark optional), and shorten the Address line so the city is not shown twice.
+- [ ] `php artisan florex:orders:separate-statuses --dry-run`, then without it, typing "yes".
+- [ ] `npm run build`, then deploy all of `public/build` and `public/admin`, and run
+  `php artisan optimize:clear`.
+- [ ] Optional: the settings seeder above, only after the new code is deployed and migrated. On
+  the old code it overwrites edited settings.
+- [ ] Reload any open settings page before saving: an amount typed as paise on an old page
+  would now be read as rupees.
+- [ ] The `schedule:run` cron, or unpaid and unapproved orders never expire.
+- [ ] Enter stock: every variant in the local data has 0 after migrating, so the whole shop
+  shows Out of Stock.
+- [ ] Deploy the server first, then release the new app straight away. Old app versions send no payment
+  method and will be refused at checkout.
+
+### 18-12-2026 - not deployed
+- [x] Product page: choosing a variant now changes the headline price. Each variant's price is
+  rendered by the server (`DisplayPrice::forVariant`) into a `<template>`; `variant-price.js`
+  only swaps it in.
+- [x] Web checkout: the preferred delivery date is a month calendar (`Orders\Support\DeliveryCalendar`)
+  instead of a dropdown. Only bookable dates are buttons; arrows move between months that have
+  bookable dates. Browser-tested: COD order FX10015 placed on `florex_qa`.

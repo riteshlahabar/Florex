@@ -31,6 +31,21 @@ enum SettingType: string
     case Select = 'select';
 
     /**
+     * What a value of this type is, completing "The value must be ...".
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::String, self::Text, self::Password => 'text in the allowed format and length',
+            self::Boolean => '1 for on or 0 for off',
+            self::Integer => 'a whole number in the allowed range',
+            self::Image => 'an image path on this site',
+            self::Json => 'valid JSON',
+            self::Select => 'one of the listed options',
+        };
+    }
+
+    /**
      * Whether the value is a secret: masked in the panel, encrypted in the row.
      */
     public function isSecret(): bool

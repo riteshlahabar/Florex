@@ -1,3 +1,4 @@
+@php($form = \App\Support\Admin\FormState::main('area'))
 <x-admin.layout title="Service areas" :breadcrumbs="['Delivery' => null, 'Service areas' => null]">
     <x-admin.card title="Service areas">
         <x-slot:sub>
@@ -10,45 +11,47 @@
 
     <form method="POST" action="{{ route('admin.delivery.areas.store') }}" class="theme-form" id="areaForm">
         @csrf
+        {{ $form->marker() }}
         <x-admin.card title="Add an area">
             <div class="row g-3">
-                <x-admin.field name="type" label="Deliver to" :required="true" col="col-md-3">
+                <x-admin.field :form="$form" name="type" label="Deliver to" :required="true" col="col-md-3">
                     <select id="type" class="form-select" name="type" required aria-describedby="type-error"
-                            aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}">
+                            aria-invalid="{{ $form->hasError('type') ? 'true' : 'false' }}">
                         @foreach ($types as $type)
-                            <option value="{{ $type->value }}" @selected(old('type', 'city') === $type->value)>{{ $type->label() }}</option>
+                            <option value="{{ $type->value }}" @selected($form->old('type', 'city') === $type->value)>{{ $type->label() }}</option>
                         @endforeach
                     </select>
                 </x-admin.field>
 
-                <x-admin.field name="city" label="City" :required="true" col="col-md-5" data-area-for="city">
+                <x-admin.field :form="$form" name="city" label="City" :required="true" col="col-md-5" data-area-for="city">
                     <select id="city" class="form-select" name="city" aria-describedby="city-error"
-                            aria-invalid="{{ $errors->has('city') ? 'true' : 'false' }}">
+                            aria-invalid="{{ $form->hasError('city') ? 'true' : 'false' }}">
                         <option value="">Choose a city</option>
                         @foreach ($districtsByState as $state => $districts)
                             <optgroup label="{{ $state }}">
                                 @foreach ($districts as $district)
-                                    <option value="{{ $state }}|{{ $district }}" @selected(old('city') === $state.'|'.$district)>{{ $district }}</option>
+                                    <option value="{{ $state }}|{{ $district }}" @selected($form->old('city') === $state.'|'.$district)>{{ $district }}</option>
                                 @endforeach
                             </optgroup>
                         @endforeach
                     </select>
                 </x-admin.field>
 
-                <x-admin.field name="state" label="State" :required="true" col="col-md-5" data-area-for="state">
+                <x-admin.field :form="$form" name="state" label="State" :required="true" col="col-md-5" data-area-for="state">
                     <select id="state" class="form-select" name="state" aria-describedby="state-error"
-                            aria-invalid="{{ $errors->has('state') ? 'true' : 'false' }}">
+                            aria-invalid="{{ $form->hasError('state') ? 'true' : 'false' }}">
                         <option value="">Choose a state</option>
                         @foreach ($states as $state)
-                            <option value="{{ $state }}" @selected(old('state') === $state)>{{ $state }}</option>
+                            <option value="{{ $state }}" @selected($form->old('state') === $state)>{{ $state }}</option>
                         @endforeach
                     </select>
                 </x-admin.field>
 
-                <x-admin.field name="delivery_charge_paise" label="Delivery charge, in paise" col="col-md-4"
+                <x-admin.field :form="$form" name="delivery_charge" label="Delivery charge (₹)" col="col-md-4"
                                help="Leave empty to use the default charge from settings. 0 means free delivery.">
-                    <input id="delivery_charge_paise" class="form-control" name="delivery_charge_paise"
-                           value="{{ old('delivery_charge_paise') }}" inputmode="numeric">
+                    <input id="delivery_charge" class="form-control" name="delivery_charge"
+                           value="{{ $form->old('delivery_charge') }}" inputmode="decimal"
+                           aria-invalid="{{ $form->hasError('delivery_charge') ? 'true' : 'false' }}" aria-describedby="delivery_charge-error">
                 </x-admin.field>
             </div>
 

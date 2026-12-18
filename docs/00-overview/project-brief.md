@@ -48,9 +48,9 @@ workflow; the December 2026 update removed it. Remnants in the prototype
 
 ## Scope boundaries
 
-In scope: catalogue, cart, scheduled delivery, Razorpay prepaid checkout, order
+In scope: catalogue, cart, scheduled delivery, Razorpay and cash on delivery checkout, order
 confirmation workflow, customer accounts, reviews, coupons, fully admin-managed content,
 notifications, and the `/api/v1` surface for the Flutter app.
 
-Out of scope: COD, same-day/instant delivery, multi-vendor, B2B pricing, WhatsApp
+Out of scope: same-day/instant delivery, multi-vendor, B2B pricing, WhatsApp
 notifications (kept pluggable), multi-language, multi-city beyond Nashik PIN codes.

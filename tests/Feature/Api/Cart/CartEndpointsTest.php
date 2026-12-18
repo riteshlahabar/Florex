@@ -131,4 +131,28 @@ class CartEndpointsTest extends CartTestCase
             ->assertJsonPath('data.items.0.is_available', false)
             ->assertJsonPath('data.has_unavailable_items', true);
     }
+
+    public function test_each_line_says_whether_its_variant_is_in_stock_without_the_count(): void
+    {
+        $variant = $this->variant();
+        $variant->forceFill(['stock' => 5, 'reserved_stock' => 0])->save();
+        $token = $this->guestCartWith($variant);
+
+        $this->withHeader(CartResolver::HEADER, $token)
+            ->getJson($this->url('cart'))
+            ->assertOk()
+            ->assertJsonPath('data.items.0.is_in_stock', true)
+            // Counts stay out of the customer API.
+            ->assertJsonMissingPath('data.items.0.available_stock')
+            ->assertJsonMissingPath('data.items.0.variant.stock');
+
+        // Everything left is held by other orders: stock minus reserved_stock,
+        // the same definition the product API uses.
+        $variant->forceFill(['reserved_stock' => 5])->save();
+
+        $this->withHeader(CartResolver::HEADER, $token)
+            ->getJson($this->url('cart'))
+            ->assertOk()
+            ->assertJsonPath('data.items.0.is_in_stock', false);
+    }
 }

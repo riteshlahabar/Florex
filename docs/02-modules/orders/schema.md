@@ -18,7 +18,8 @@
 | `delivery_slot_id` | FK |
 | `recipient_name` | address **snapshot** |
 | `recipient_phone` | snapshot |
-| `pincode`, `area`, `landmark`, `full_address` | snapshot |
+| `full_address`, `area`, `city`, `landmark`, `district`, `state`, `pincode` | snapshot, in the standard address order. `district` is null on orders placed before 17-12-2026 |
+| `house_number`, `street` | legacy snapshot, nullable |
 | `special_instructions` | text, nullable |
 | `placed_at`, `confirmed_at`, `rejected_at`, `cancelled_at`, `delivered_at` | timestamps, UTC |
 | `rejection_reason` | text, nullable |

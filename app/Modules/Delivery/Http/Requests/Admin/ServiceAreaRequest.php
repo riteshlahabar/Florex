@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Delivery\Http\Requests\Admin;
 
+use App\Support\RupeeAmount;
 use Florex\Delivery\Enums\ServiceAreaType;
 use Florex\Delivery\Models\ServiceArea;
 use Florex\Delivery\Repositories\Admin\ServiceAreaAdminRepository;
@@ -50,7 +51,7 @@ class ServiceAreaRequest extends FormRequest
             'state' => $creating && $type === ServiceAreaType::State->value ? ['required', 'string', 'max:80'] : ['nullable'],
             'city' => $creating && $type === ServiceAreaType::City->value ? ['required', 'string', 'max:170'] : ['nullable'],
             // Null is meaningful: it falls back to the default delivery charge.
-            'delivery_charge_paise' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+            'delivery_charge' => ['nullable', RupeeAmount::RULE],
         ];
     }
 
@@ -63,8 +64,7 @@ class ServiceAreaRequest extends FormRequest
             'type.required' => 'Choose city, state or all over India.',
             'state.required' => 'Choose a state.',
             'city.required' => 'Choose a city.',
-            'delivery_charge_paise.integer' => 'The charge is a whole number of paise, e.g. 5000 for Rs 50.',
-            'delivery_charge_paise.min' => 'A delivery charge cannot be negative.',
+            'delivery_charge.regex' => 'Enter the charge in rupees, such as 49 or 49.50.',
         ];
     }
 
@@ -97,8 +97,7 @@ class ServiceAreaRequest extends FormRequest
      */
     public function areaAttributes(): array
     {
-        $charge = $this->validated('delivery_charge_paise');
-        $attributes = ['delivery_charge_paise' => ($charge === null || $charge === '') ? null : (int) $charge];
+        $attributes = ['delivery_charge_paise' => RupeeAmount::paise($this->validated('delivery_charge'))];
 
         if (! $this->route('area') instanceof ServiceArea) {
             [$type, $state, $district] = $this->place();

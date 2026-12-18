@@ -9,6 +9,14 @@ use App\Support\Admin\TableQuery;
 use Florex\Admin\Enums\AdminRole;
 use Florex\Catalog\Http\Livewire\Admin\ColoursTable;
 use Florex\Catalog\Models\Colour;
+use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
+use Florex\Catalog\Repositories\Admin\SubCategoryAdminRepository;
+use Florex\Catalog\Repositories\CategoryRepository;
+use Florex\Catalog\Repositories\ColourRepository;
+use Florex\Offers\Repositories\Admin\CouponAdminRepository;
+use Florex\Offers\Repositories\Admin\OfferAdminRepository;
+use Florex\Orders\Repositories\Admin\OrderAdminRepository;
+use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
@@ -219,5 +227,69 @@ class DataTableTest extends AdminTestCase
         );
 
         return (string) preg_replace('/^\xEF\xBB\xBF/', '', $content);
+    }
+
+    public function test_the_bottom_bar_holds_per_page_and_the_count_even_on_one_page(): void
+    {
+        Colour::factory()->count(3)->create();
+
+        Livewire::actingAs($this->admin(AdminRole::Manager))
+            ->test(ColoursTable::class)
+            ->assertSeeInOrder(['</table>', 'Per page', 'Showing 1 to 3 of 3'], false)
+            ->assertDontSee('Next page');
+    }
+
+    public function test_changing_per_page_returns_to_page_one_and_keeps_the_rest(): void
+    {
+        Colour::factory()->count(60)->create(['name' => 'Rose', 'is_active' => true]);
+
+        Livewire::actingAs($this->admin(AdminRole::Manager))
+            ->test(ColoursTable::class)
+            ->set('search', 'Rose')
+            ->set('filters.status', 'active')
+            ->call('sortBy', 'name')
+            ->call('gotoPage', 3)
+            ->assertSee('Showing 51 to 60 of 60')
+            ->set('perPage', 50)
+            ->assertSet('paginators.page', 1)
+            ->assertSee('Showing 1 to 50 of 60')
+            ->call('nextPage')
+            ->assertSee('Showing 51 to 60 of 60')
+            ->assertSet('perPage', 50)
+            ->assertSet('search', 'Rose')
+            ->assertSet('filters.status', 'active')
+            ->assertSet('sort', 'name');
+    }
+
+    public function test_a_page_past_the_end_shows_the_last_page(): void
+    {
+        Colour::factory()->count(30)->create();
+
+        Livewire::withQueryParams(['page' => 9])
+            ->actingAs($this->admin(AdminRole::Manager))
+            ->test(ColoursTable::class)
+            ->assertSet('paginators.page', 2)
+            ->assertSee('Showing 26 to 30 of 30');
+    }
+
+    /**
+     * Rows tying on the sort need a fixed order, or MySQL may repeat one on
+     * the next page and skip another.
+     */
+    public function test_every_sorted_list_breaks_ties_on_the_id(): void
+    {
+        $query = new TableQuery(sortColumn: 'created_at');
+
+        foreach ([
+            ProductAdminRepository::class, CategoryRepository::class, ColourRepository::class,
+            SubCategoryAdminRepository::class,
+            CouponAdminRepository::class, OfferAdminRepository::class, OrderAdminRepository::class,
+        ] as $source) {
+            DB::enableQueryLog();
+            DB::flushQueryLog();
+            app($source)->cursorForTable($query)->all();
+
+            $this->assertMatchesRegularExpression('/order by .*"id" asc$/', DB::getQueryLog()[0]['query'], $source);
+        }
     }
 }

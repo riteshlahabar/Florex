@@ -34,6 +34,8 @@ class PlaceWebOrderRequest extends FormRequest
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
             'expected_total_paise' => ['required', 'integer', 'min:0'],
             'special_instructions' => ['nullable', 'string', 'max:500'],
+            // A code typed but never applied would otherwise be lost silently.
+            'coupon_code' => ['prohibited'],
         ];
     }
 
@@ -45,8 +47,13 @@ class PlaceWebOrderRequest extends FormRequest
         return [
             'address_id.required' => 'Choose a delivery address.',
             'delivery_date.required' => 'Choose a delivery date.',
+            'delivery_date.date_format' => 'Choose a delivery date from the list.',
             'slot_id.required' => 'Choose a delivery time slot.',
             'payment_method.required' => 'Choose how you would like to pay.',
+            'payment_method.enum' => 'Choose online payment or cash on delivery.',
+            'expected_total_paise.required' => 'Please check the order total and try again.',
+            'coupon_code.prohibited' => 'Press Apply to use this coupon, or clear the box.',
+            'special_instructions.max' => 'Please keep the note under 500 characters.',
         ];
     }
 

@@ -248,6 +248,9 @@ class AddressScopingTest extends StorefrontTestCase
             'area' => 'College Road',
             'landmark' => 'Near the clock tower',
             'full_address' => '12 Rose Villa, College Road, Nashik',
+            'city' => 'Nashik',
+            'district' => 'Nashik',
+            'state' => 'Maharashtra',
             ...$overrides,
         ];
     }

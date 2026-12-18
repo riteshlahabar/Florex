@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Http\Livewire\Admin;
 
+use App\Support\Address\AddressFormat;
 use App\Support\Admin\Column;
 use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\DataTable;
@@ -11,6 +12,7 @@ use App\Support\Dates;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\Admin\OrderAdminRepository;
+use Florex\Orders\Support\OrderStatusLabel;
 
 /**
  * The full orders list. Export only: an imported order would be a sale
@@ -90,8 +92,8 @@ class OrdersTable extends DataTable
     protected function exportHeadings(): array
     {
         return [
-            'Order', 'Placed', 'Delivery date', 'Slot', 'Recipient', 'Recipient phone', 'PIN code',
-            'Area', 'Customer phone', 'Subtotal (INR)', 'Discount (INR)', 'Delivery (INR)', 'Total (INR)', 'Status',
+            'Order', 'Placed', 'Delivery date', 'Slot', 'Recipient', 'Recipient phone',
+            ...array_values(AddressFormat::LABELS), 'Customer phone', 'Subtotal (INR)', 'Discount (INR)', 'Delivery (INR)', 'Total (INR)', 'Status',
         ];
     }
 
@@ -105,8 +107,7 @@ class OrdersTable extends DataTable
             $row->slot?->label,
             $row->recipient_name,
             $row->recipient_phone,
-            $row->pincode,
-            $row->area,
+            ...AddressFormat::values($row),
             $row->user?->phone,
             $row->subtotal_paise->rupees(),
             $row->discount_paise->rupees(),
@@ -118,6 +119,6 @@ class OrdersTable extends DataTable
 
     public static function label(OrderStatus $status): string
     {
-        return (string) setting('orders.status_label.'.$status->value, $status->value);
+        return OrderStatusLabel::for($status);
     }
 }

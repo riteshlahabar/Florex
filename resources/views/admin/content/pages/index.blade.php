@@ -8,7 +8,7 @@
     <x-admin.import-form
         :action="route('admin.content.pages.import')"
         :headings="\Florex\Content\Http\Livewire\Admin\PagesTable::HEADINGS"
-        matched-on="Slug"
+        matched-on="Title"
     />
 
     <livewire:admin.content.pages-table />

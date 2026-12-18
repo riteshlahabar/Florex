@@ -9,11 +9,12 @@ use Florex\Catalog\Http\Controllers\Admin\CategoryController;
 use Florex\Catalog\Http\Controllers\Admin\ColourController;
 use Florex\Catalog\Http\Controllers\Admin\ProductController;
 use Florex\Catalog\Http\Controllers\Admin\ProductImageController;
-use Florex\Catalog\Http\Controllers\Admin\ProductVariantController;
 use Florex\Catalog\Http\Controllers\Admin\ReviewModerationController;
+use Florex\Catalog\Http\Controllers\Admin\SubCategoryController;
 use Florex\Catalog\Imports\CategoryImporter;
 use Florex\Catalog\Imports\ColourImporter;
 use Florex\Catalog\Imports\ProductImporter;
+use Florex\Catalog\Imports\SubCategoryImporter;
 use Florex\Delivery\Http\Controllers\Admin\DeliveryCalendarController;
 use Florex\Delivery\Http\Controllers\Admin\PincodeController;
 use Florex\Delivery\Http\Controllers\Admin\SlotController;
@@ -155,22 +156,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::delete('products/{product}', [ProductController::class, 'destroy'])
                 ->whereNumber('product')->name('products.destroy');
 
-            /*
-             * Variants carry the price, and they are nested with SCOPED
-             * BINDINGS: /products/7/variants/12 must 404 unless variant 12
-             * belongs to product 7. A top-level {variant} would let an admin
-             * repoint any variant in the shop from a URL meant for one product.
-             */
+            // The gallery, with SCOPED BINDINGS: an image id from another
+            // product 404s. Variants are saved with their product, and
+            // ProductRequest refuses one that belongs to another product.
             Route::scopeBindings()->group(function (): void {
-                Route::post('products/{product}/variants', [ProductVariantController::class, 'store'])
-                    ->whereNumber('product')->name('products.variants.store');
-                Route::patch('products/{product}/variants/{variant}', [ProductVariantController::class, 'update'])
-                    ->whereNumber(['product', 'variant'])->name('products.variants.update');
-                Route::post('products/{product}/variants/{variant}/toggle', [ProductVariantController::class, 'toggle'])
-                    ->whereNumber(['product', 'variant'])->name('products.variants.toggle');
-
-                // The gallery, scoped the same way: an image id from another
-                // product 404s.
                 Route::post('products/{product}/images', [ProductImageController::class, 'store'])
                     ->whereNumber('product')->name('products.images.store');
                 Route::patch('products/{product}/images/{image}', [ProductImageController::class, 'update'])
@@ -191,14 +180,31 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->whereNumber('category')->name('categories.toggle');
             Route::delete('categories/{category}', [CategoryController::class, 'destroy'])
                 ->whereNumber('category')->name('categories.destroy');
+            Route::get('sub-categories', [SubCategoryController::class, 'index'])->name('sub-categories.index');
+            Route::get('sub-categories/create', [SubCategoryController::class, 'create'])->name('sub-categories.create');
+            Route::post('sub-categories', [SubCategoryController::class, 'store'])->name('sub-categories.store');
+            Route::post('sub-categories/import', ImportController::class)
+                ->defaults('importer', SubCategoryImporter::class)->name('sub-categories.import');
+            Route::get('sub-categories/{subCategory}/edit', [SubCategoryController::class, 'edit'])
+                ->whereNumber('subCategory')->name('sub-categories.edit');
+            Route::patch('sub-categories/{subCategory}', [SubCategoryController::class, 'update'])
+                ->whereNumber('subCategory')->name('sub-categories.update');
+            Route::post('sub-categories/{subCategory}/toggle', [SubCategoryController::class, 'toggle'])
+                ->whereNumber('subCategory')->name('sub-categories.toggle');
+            Route::delete('sub-categories/{subCategory}', [SubCategoryController::class, 'destroy'])
+                ->whereNumber('subCategory')->name('sub-categories.destroy');
             Route::get('colours', [ColourController::class, 'index'])->name('colours.index');
             Route::post('colours', [ColourController::class, 'store'])->name('colours.store');
             Route::post('colours/import', ImportController::class)
                 ->defaults('importer', ColourImporter::class)->name('colours.import');
+            Route::get('colours/{colour}/edit', [ColourController::class, 'edit'])
+                ->whereNumber('colour')->name('colours.edit');
             Route::patch('colours/{colour}', [ColourController::class, 'update'])
                 ->whereNumber('colour')->name('colours.update');
             Route::post('colours/{colour}/toggle', [ColourController::class, 'toggle'])
                 ->whereNumber('colour')->name('colours.toggle');
+            Route::delete('colours/{colour}', [ColourController::class, 'destroy'])
+                ->whereNumber('colour')->name('colours.destroy');
         });
         /*
          * Review moderation. Every review arrives pending and nothing else can

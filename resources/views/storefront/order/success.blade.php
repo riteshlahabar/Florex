@@ -58,7 +58,7 @@
 
                 <p class="success-text">
                     Delivering to {{ $order->recipient_name }} &middot; {{ $order->recipient_phone }}<br>
-                    {{ $order->full_address }}, {{ $order->area }} &ndash; {{ $order->pincode }}
+                    <x-address-lines :of="$order" />
                 </p>
 
                 <div class="success-actions">

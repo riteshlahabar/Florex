@@ -7,7 +7,7 @@
                         @csrf
                         @method('PATCH')
                         <div class="card-body">
-                            <label class="form-label" for="menu-name-{{ $menu->id }}">{{ $menu->location->value }}</label>
+                            <label class="form-label" for="menu-name-{{ $menu->id }}">{{ $menu->location->label() }}</label>
                             <input id="menu-name-{{ $menu->id }}" class="form-control" name="name" value="{{ $menu->name }}" required maxlength="60">
                             <div class="mt-2 d-flex flex-wrap gap-2">
                                 <button type="submit" class="btn btn-sm btn-primary">Rename</button>

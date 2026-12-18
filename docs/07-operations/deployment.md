@@ -74,6 +74,29 @@ FCM push only - sign-in does not use Firebase (D4).
   the repository
 - Android SHA fingerprints registered for the release keystore, not just debug
 
+## Image uploads
+
+Images are stored in `public/uploads/<module>/YYYY/MM/`; no `storage:link` is needed.
+
+- The folder must be writable by the PHP user (`775`, owner or group = PHP user).
+- `git pull` and `git reset --hard` leave uploads alone, because git ignores them.
+  `git clean -fdx` deletes them - never run it on the server.
+- Stored images are under 2 MB. The panel reduces larger photos in the browser
+  (`public/admin/js/image-upload.js`), so PHP's defaults (2M / 8M) are enough.
+- `public/.user.ini` raises the limits to `upload_max_filesize = 8M` and
+  `post_max_size = 32M` under PHP-FPM, CGI and LiteSpeed. Optional headroom. Never put
+  `php_value` in `.htaccess`; under PHP-FPM it is a server error.
+- nginx's own default body limit is 1 MB: set `client_max_body_size 32m;`.
+- Apache and LiteSpeed read `public/uploads/.htaccess`, which refuses everything but plain
+  image names. nginx ignores it, and needs this before the PHP location:
+
+```
+location ^~ /uploads/ {
+    location ~* ^/uploads/(?:[^/]+/)*[^/.]+\.(?:jpe?g|png|webp|gif)$ { }
+    location ~ . { return 403; }
+}
+```
+
 ## Going live checklist
 
 - [ ] `RAZORPAY_MODE=live` with live keys

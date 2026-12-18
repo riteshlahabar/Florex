@@ -7,6 +7,7 @@ namespace Florex\Orders\Http\Resources;
 use App\Support\Dates;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Models\OrderStatusHistory;
+use Florex\Orders\Support\OrderStatusLabel;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
@@ -35,10 +36,7 @@ final class OrderTrackingResource extends JsonResource
             'timeline' => $this->resource['timeline']
                 ->map(fn (OrderStatusHistory $entry): array => [
                     'status' => $entry->to_status,
-                    'status_label' => setting(
-                        'orders.status_label.'.$entry->to_status,
-                        $entry->to_status,
-                    ),
+                    'status_label' => OrderStatusLabel::for($entry->to_status),
                     'note' => $entry->note,
                     'at' => Dates::dateTime($entry->created_at),
                     'at_iso' => $entry->created_at?->toAtomString(),

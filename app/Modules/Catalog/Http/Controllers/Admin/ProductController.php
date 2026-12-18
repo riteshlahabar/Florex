@@ -5,24 +5,23 @@ declare(strict_types=1);
 namespace Florex\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Florex\Catalog\Actions\AddProductImageAction;
 use Florex\Catalog\Actions\DeleteProductAction;
 use Florex\Catalog\Actions\SaveProductAction;
-use Florex\Catalog\Enums\ProductImageKind;
+use Florex\Catalog\Actions\SaveProductWithVariantsAction;
 use Florex\Catalog\Http\Requests\Admin\ProductRequest;
 use Florex\Catalog\Models\Product;
-use Florex\Catalog\Repositories\CategoryRepository;
+use Florex\Catalog\Repositories\Admin\CategoryPathRepository;
 use Florex\Catalog\Repositories\ColourRepository;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
  * Products.
  *
- * The edit screen is also where variants are managed, because a product with no
- * active variant has no price and the shop renders it as unavailable - sending
- * an admin to a second screen to finish creating something buyable is how a
- * product ships unbuyable.
+ * One form holds the product, its variants and its photos, and saves them
+ * together: a product with no active variant has no price and the shop renders
+ * it as unavailable, so adding one is a single step.
  *
  * Permanent delete only for a product that was never ordered, reviewed or
  * featured in an offer or homepage section (DeleteProductAction); otherwise
@@ -31,7 +30,7 @@ use Illuminate\View\View;
 final class ProductController extends Controller
 {
     public function __construct(
-        private readonly CategoryRepository $categories,
+        private readonly CategoryPathRepository $categories,
         private readonly ColourRepository $colours,
     ) {}
 
@@ -44,22 +43,19 @@ final class ProductController extends Controller
     {
         return view('admin.catalog.products.form', [
             'product' => null,
-            'categories' => $this->categories->selectableParents(),
+            'categoryOptions' => $this->categories->productOptions(),
             'colours' => $this->colours->allForPicker(),
         ]);
     }
 
-    public function store(ProductRequest $request, SaveProductAction $save, AddProductImageAction $addImage): RedirectResponse
+    public function store(ProductRequest $request, SaveProductWithVariantsAction $save): RedirectResponse
     {
-        $product = $save->handle(null, $request->productAttributes(), $request->colourIds());
-        $this->saveMainImages($request, $product, $addImage);
+        $variants = $request->variantInputs();
+        $product = $save->handle(null, $request->productAttributes(), $request->colourIds(), $variants, $request->photos());
 
-        // Straight to the edit screen, not back to the list: the product has no
-        // variant yet, so it has no price and cannot be bought. The next step
-        // is on that page.
         return redirect()
             ->route('admin.catalog.products.edit', $product)
-            ->with('status', "Product {$product->name} added. Add a variant to give it a price.");
+            ->with('status', "Product {$product->name} added with ".count($variants).' '.Str::plural('variant', count($variants)).'.');
     }
 
     public function edit(Product $product): View
@@ -67,19 +63,14 @@ final class ProductController extends Controller
         return view('admin.catalog.products.form', [
             'product' => $product->load(['variants' => fn ($variants) => $variants
                 ->orderBy('sort_order')->orderBy('id'), 'colours:id', 'allImages']),
-            'categories' => $this->categories->selectableParents(),
+            'categoryOptions' => $this->categories->productOptions(),
             'colours' => $this->colours->allForPicker(),
         ]);
     }
 
-    public function update(
-        ProductRequest $request,
-        Product $product,
-        SaveProductAction $save,
-        AddProductImageAction $addImage,
-    ): RedirectResponse {
-        $save->handle($product, $request->productAttributes(), $request->colourIds());
-        $this->saveMainImages($request, $product, $addImage);
+    public function update(ProductRequest $request, Product $product, SaveProductWithVariantsAction $save): RedirectResponse
+    {
+        $save->handle($product, $request->productAttributes(), $request->colourIds(), $request->variantInputs(), $request->photos());
 
         return back()->with('status', "Product {$product->name} updated.");
     }
@@ -114,17 +105,5 @@ final class ProductController extends Controller
         $delete->handle($product);
 
         return redirect()->route('admin.catalog.products.index')->with('status', "Product {$name} deleted.");
-    }
-
-    private function saveMainImages(ProductRequest $request, Product $product, AddProductImageAction $addImage): void
-    {
-        foreach ([
-            [$request->mainDesktopImage(), ProductImageKind::MainDesktop],
-            [$request->mainMobileImage(), ProductImageKind::MainMobile],
-        ] as [$file, $kind]) {
-            if ($file !== null) {
-                $addImage->handle($product, $file, $kind, $product->name, null);
-            }
-        }
     }
 }

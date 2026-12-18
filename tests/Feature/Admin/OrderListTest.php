@@ -220,7 +220,7 @@ class OrderListTest extends AdminTestCase
                 'to' => OrderStatus::Delivered->value,
             ])
             ->assertOk()
-            ->assertSee('cannot move from');
+            ->assertSee('cannot be changed to');
 
         $this->assertSame(OrderStatus::Confirmed, $order->fresh()?->status);
     }

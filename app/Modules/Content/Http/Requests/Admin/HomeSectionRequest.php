@@ -64,13 +64,13 @@ class HomeSectionRequest extends FormRequest
             'type.required' => 'Choose what kind of section this is.',
             'type.prohibited' => 'A section\'s type cannot be changed. Add a new section instead.',
             'config.*.integer' => 'This must be a whole number.',
+            'config.*.min' => 'This cannot be less than 0.',
+            'config.*.string' => 'This must be text.',
+            'config.*.in' => 'Choose one of the listed options.',
             'config.*.max' => 'This is too long, or the number is too large.',
             'config.selection.required' => 'Choose which items this section shows.',
             'config.banner_ids.*.exists' => 'One of those banners no longer exists.',
-            'image_files.*.image' => 'The image must be a JPG, PNG or WebP file.',
-            'image_files.*.mimes' => 'The image must be a JPG, PNG or WebP file.',
-            'image_files.*.extensions' => 'The image must be a JPG, PNG or WebP file.',
-            'image_files.*.max' => 'The image can be up to 4 MB.',
+            ...ImageStore::messages('image_files.*', 'The image'),
             'config.category_ids.*.exists' => 'One of those categories no longer exists.',
         ];
     }

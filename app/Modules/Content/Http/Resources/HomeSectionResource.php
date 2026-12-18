@@ -9,6 +9,7 @@ use Florex\Catalog\Http\Resources\ProductCardResource;
 use Florex\Catalog\Http\Resources\ReviewResource;
 use Florex\Content\Data\ResolvedHomeSection;
 use Florex\Content\Enums\HomeSectionType;
+use Florex\Content\Support\HomeSectionFields;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,8 +20,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * uses, so the app home screen and the web homepage cannot disagree about what
  * the homepage contains. All this does is choose the right Resource per type.
  *
- * `config` is passed through untouched: layout keys like columns or
- * button_label are the client's business, not the API's.
+ * `config` is passed through: layout keys like columns or button_label are the
+ * client's business, not the API's. Only its image paths change, to absolute
+ * URLs like every other image in the API.
  *
  * @property-read ResolvedHomeSection $resource
  */
@@ -38,9 +40,25 @@ final class HomeSectionResource extends JsonResource
             'type' => $section->type->value,
             'title' => $section->title,
             'subtitle' => $section->subtitle,
-            'config' => $section->config,
+            'config' => $this->config(),
             'items' => $this->items($request),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function config(): array
+    {
+        $config = $this->resource->config;
+
+        foreach (HomeSectionFields::for($this->resource->type) as $field => [, $kind]) {
+            if ($kind === 'image' && filled($config[$field] ?? null)) {
+                $config[$field] = asset($config[$field]);
+            }
+        }
+
+        return $config;
     }
 
     /**

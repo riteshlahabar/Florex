@@ -13,14 +13,13 @@
                         <span class="pill">Default address</span>
                     @endif
 
-                    <h4 @if ($address->is_default) style="margin-top:12px" @endif>{{ $address->label }} &middot; {{ $address->recipient_name }}</h4>
+                    <h4>{{ $address->label }} &middot; {{ $address->recipient_name }}</h4>
                     <p>
-                        {{ $address->full_address }}<br>
-                        {{ $address->area }}, {{ $address->city ?? 'Nashik' }}, {{ $address->state ?? 'Maharashtra' }}<br>
-                        {{ $address->area }}@if ($address->landmark), near {{ $address->landmark }}@endif &ndash; {{ $address->pincode }}<br>
+                        <x-address-lines :of="$address" /><br>
                         Mobile: {{ $address->recipient_phone }}
                     </p>
 
+                    <div class="address-card-actions">
                     <a class="account-btn light" href="{{ route('account.addresses.edit', $address->id) }}">Edit address</a>
 
                     {{-- Nothing to promote when it is already the default. --}}
@@ -37,11 +36,12 @@
                         @method('DELETE')
                         <button type="submit" class="account-btn light">Remove</button>
                     </form>
+                    </div>
                 </article>
             @endforeach
 
-            <article class="address-card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#fdf9fb">
-                <div style="font-size:30px;color:#bb3267">＋</div>
+            <article class="address-card is-new">
+                <div class="address-card-plus" aria-hidden="true">＋</div>
                 <h4>Add a new address</h4>
                 <p>Save another delivery location for future orders.</p>
                 <a class="account-btn" href="#add-address">Add address</a>
@@ -52,23 +52,17 @@
     <section class="account-panel" id="add-address">
         <h3>Add a delivery address</h3>
 
-        <form method="post" action="{{ route('account.addresses.store') }}">
+        <form method="post" action="{{ route('account.addresses.store') }}" data-pincode-form>
             @csrf
 
             <div class="account-form-grid">
                 <x-form.input name="recipient_name" label="Recipient name" required placeholder="Full name" wrap="account-field" />
                 <x-form.input name="recipient_phone" label="Mobile number" type="tel" inputmode="numeric" maxlength="10" required wrap="account-field" />
-                <x-form.input name="pincode" label="PIN code" inputmode="numeric" maxlength="6" required placeholder="6-digit PIN code" wrap="account-field" />
                 <x-form.input name="label" label="Address type" required help="For example Home or Office." wrap="account-field" />
-                <x-form.input name="area" label="Area or locality" required wrap="account-field" />
-                <x-form.input name="landmark" label="Landmark" wrap="account-field" />
-                <x-form.input name="house_number" label="House / flat number" required wrap="account-field" />
-                <x-form.input name="street" label="Building / street" wrap="account-field" />
-                <x-form.input name="city" label="City" value="Nashik" readonly wrap="account-field" />
-                <x-form.input name="state" label="State" value="Maharashtra" readonly wrap="account-field" />
+                <x-account.address-fields />
 
                 <div class="account-field full">
-                    <label><input type="checkbox" name="is_default" value="1" style="width:auto"> Make this my default delivery address</label>
+                    <label class="check-label"><input type="checkbox" name="is_default" value="1"> Make this my default delivery address</label>
                 </div>
 
                 <div class="account-field full">

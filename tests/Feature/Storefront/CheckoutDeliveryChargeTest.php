@@ -117,8 +117,7 @@ class CheckoutDeliveryChargeTest extends CheckoutTestCase
 
         $this->get(route('checkout'))
             ->assertOk()
-            ->assertSee('₹75')
-            ->assertDontSee('₹110');
+            ->assertSee('<b data-checkout-delivery>₹75</b>', false);
     }
 
     /**
@@ -153,8 +152,7 @@ class CheckoutDeliveryChargeTest extends CheckoutTestCase
 
         $this->get(route('checkout'))
             ->assertOk()
-            ->assertSee('₹0')
-            ->assertDontSee('₹110');
+            ->assertSee('<b data-checkout-delivery>₹0</b>', false);
     }
 
     /**

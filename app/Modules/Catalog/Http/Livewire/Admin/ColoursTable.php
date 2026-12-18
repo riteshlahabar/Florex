@@ -22,9 +22,8 @@ class ColoursTable extends DataTable
     protected function columns(): array
     {
         return [
-            Column::make('name', 'Colour')->sortable(),
-            Column::make('slug', 'Slug')->sortable(),
-            Column::make('hex', 'Hex')->sortable(),
+            Column::make('swatch', 'Colour'),
+            Column::make('name', 'Name')->sortable(),
             Column::make('sort_order', 'Order')->sortable()->numeric(),
             Column::make('status', 'Status'),
             Column::actions(),
@@ -49,7 +48,7 @@ class ColoursTable extends DataTable
         return [
             'status' => [
                 'label' => 'Status',
-                'options' => ['active' => 'On the filter', 'inactive' => 'Switched off'],
+                'options' => ['active' => 'Active', 'inactive' => 'Inactive'],
             ],
         ];
     }
@@ -62,7 +61,7 @@ class ColoursTable extends DataTable
 
     protected function searchPlaceholder(): string
     {
-        return 'Search by name, slug or hex';
+        return 'Search by name';
     }
 
     /**
@@ -78,5 +77,15 @@ class ColoursTable extends DataTable
             $row->sort_order,
             $row->is_active ? 'Active' : 'Inactive',
         ];
+    }
+
+    /**
+     * The file keeps the hex and slug the screen hides, so it imports back.
+     *
+     * @return array<int, string>
+     */
+    protected function exportHeadings(): array
+    {
+        return ['Colour', 'Slug', 'Hex', 'Order', 'Status'];
     }
 }

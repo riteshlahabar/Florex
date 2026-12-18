@@ -33,6 +33,19 @@ class AddressRepository
     }
 
     /**
+     * The customer's saved address with this PIN and Address, if there is one.
+     */
+    public function findMatching(int $userId, string $pincode, string $fullAddress): ?Address
+    {
+        return Address::query()
+            ->where('user_id', $userId)
+            ->where('pincode', $pincode)
+            ->where('full_address', $fullAddress)
+            ->latest('id')
+            ->first();
+    }
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function create(array $attributes): Address

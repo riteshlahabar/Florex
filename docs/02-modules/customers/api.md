@@ -18,6 +18,17 @@ All routes require a Sanctum token unless stated. Prefix `/api/v1`.
 | `POST` | `/devices` | Register or refresh an FCM token |
 | `DELETE` | `/devices/{token}` | Deregister on logout |
 
+## Address fields
+
+Standard order: `full_address` (Address), `area`, `city`, `landmark`, `district`, `state`,
+`pincode`. `full_address`, `area` and `pincode` are required.
+
+- `city`, `state` may be omitted; `district` may be omitted but not sent blank. The server
+  fills them in from the PIN (`CompleteAddressPlaceAction`). The website form requires all three.
+- `house_number` and `street` from older clients are still accepted and joined into
+  `full_address`. If both arrive, `full_address` wins.
+- Responses carry every field; `district` is null on an old address.
+
 ## Security
 
 `/addresses/{id}` is the classic IDOR surface. Every route binding resolves through a

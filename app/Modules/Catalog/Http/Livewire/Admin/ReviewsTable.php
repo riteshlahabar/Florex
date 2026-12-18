@@ -57,7 +57,7 @@ class ReviewsTable extends DataTable
 
     protected function emptyMessage(): string
     {
-        return 'No reviews yet. Nothing a customer writes is visible until it is published here.';
+        return 'No reviews yet. They appear here as soon as customers write them.';
     }
 
     protected function searchPlaceholder(): string

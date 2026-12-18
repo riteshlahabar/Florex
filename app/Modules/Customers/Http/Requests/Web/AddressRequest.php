@@ -23,7 +23,7 @@ class AddressRequest extends FormRequest
     {
         return [
             'label' => ['required', 'string', 'max:40'],
-            ...AddressFields::rules(),
+            ...AddressFields::standardRules(),
             'is_default' => ['nullable', 'boolean'],
         ];
     }

@@ -8,7 +8,7 @@ customer can read it, there is a screen here for it.
 Grouped tabs: Brand, Top strip, Contact, Social, Delivery, Shop, Checkout, SEO, Cart,
 **Mail** and **OTP**.
 
-Image settings use the media library. Money settings accept rupees and store paise.
+Image settings upload on the form; there is no media library. Money settings accept rupees and store paise.
 Boolean settings are toggles. A `select` setting renders its allowed options rather than
 a free text box, and a `password` setting renders empty with a "currently set / not set"
 note - blank on save keeps what is stored.
@@ -52,7 +52,8 @@ Replaces the prototype hardcoded nav and footer columns.
 
 ## Pages
 
-List: title, slug, published, updated. Form: title, slug, rich-text body, published, SEO.
+List: title, published, updated. Form: title, rich-text body, published, SEO. The slug comes
+from the title, stays the same on rename and is not shown.
 
 Seeded: about, contact, delivery, policies.
 
@@ -98,4 +99,7 @@ toggle, and a send-test action. See
   write is moving a message between New, In progress and Closed
   (`UpdateContactSubmissionAction`, needs `customers.manage`), which records who
   handled it. Internal notes are not built (no column for them).
+- Setting names, descriptions and group headings come from `Content\Support\SettingLabels`; a new
+  setting needs an entry there. Keys stay in the database and in export/import files only.
+- The settings seeders add missing rows only, so re-running one keeps the owner's edits.
 - Notification templates have no screen yet.

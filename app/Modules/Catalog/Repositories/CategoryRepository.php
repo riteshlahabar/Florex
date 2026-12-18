@@ -74,6 +74,7 @@ class CategoryRepository implements TableSource
     {
         return Category::query()
             ->where('is_active', true)
+            ->with('parent:id,name,parent_id')
             ->withCount(['products' => function (Builder $products): void {
                 $products->where('products.is_active', true);
                 $this->whereHasSellableVariant($products);
@@ -117,14 +118,9 @@ class CategoryRepository implements TableSource
     }
 
     /**
-     * The admin list. Every category, active or not, in tree order - a parent
-     * immediately followed by its children, so the screen reads as the
-     * taxonomy rather than as an alphabetical jumble of unrelated names.
-     *
-     * Tree order is produced by sorting on the parent's own position first
-     * (`COALESCE(parent_id, id)`), which is one query. The obvious alternative,
-     * loading the roots and recursing, is one query per level and loses
-     * server-side pagination the moment the tree is deeper than a page.
+     * The admin Categories list: top-level categories, active or not, in the
+     * order the shop shows them. Sub-categories have their own list, see
+     * Admin\SubCategoryAdminRepository.
      *
      * @return LengthAwarePaginator<int, Category>
      */
@@ -142,59 +138,38 @@ class CategoryRepository implements TableSource
     }
 
     /**
-     * Every category as a flat `id => name` list for a parent picker, with
-     * `$excluding` and its descendants removed.
-     *
-     * The exclusion is not cosmetic: a category made its own descendant's child
-     * is a cycle, and `descendantIds()` would then answer with a set that never
-     * reaches the root. Offering the option at all is the bug.
+     * The parents offered for a sub-category, as `id => name`: the top-level
+     * categories, never itself. Older data nested deeper keeps its own parent
+     * on the list, so editing it does not move it.
      *
      * @return array<int, string>
      */
-    public function selectableParents(?Category $excluding = null): array
+    public function parentOptions(?Category $subCategory = null): array
     {
-        $forbidden = $excluding instanceof Category
-            ? $this->descendantIdsIncludingInactive($excluding)
-            : [];
-
         return Category::query()
-            ->when($forbidden !== [], fn (Builder $builder) => $builder->whereNotIn('id', $forbidden))
+            ->where(fn (Builder $parents) => $parents
+                ->whereNull('parent_id')
+                ->when($subCategory?->parent_id, fn (Builder $query, int $current) => $query->orWhere('id', $current)))
+            ->when($subCategory !== null, fn (Builder $query) => $query->whereKeyNot($subCategory?->id))
             ->orderBy('name')
             ->pluck('name', 'id')
             ->all();
     }
 
     /**
-     * Like `descendantIds()`, but it does **not** filter on `is_active`.
+     * Parents that still hold products of their own. Those products cannot be
+     * saved until each is given one of the sub-categories (ProductRequest).
      *
-     * The storefront version only walks live categories, which is right for a
-     * shop page. Reused for the parent picker it would offer a switched-off
-     * child as a valid parent and let an admin build the cycle anyway.
-     *
-     * @return array<int, int>
+     * @return Collection<int, Category>
      */
-    public function descendantIdsIncludingInactive(Category $category): array
+    public function parentsHoldingProducts(): Collection
     {
-        $ids = [$category->id];
-        $frontier = [$category->id];
-
-        while ($frontier !== []) {
-            $children = Category::query()
-                ->whereIn('parent_id', $frontier)
-                ->pluck('id')
-                ->all();
-
-            $children = array_values(array_diff($children, $ids));
-
-            if ($children === []) {
-                break;
-            }
-
-            $ids = [...$ids, ...$children];
-            $frontier = $children;
-        }
-
-        return $ids;
+        return Category::query()
+            ->has('children')
+            ->has('products')
+            ->withCount('products')
+            ->orderBy('name')
+            ->get();
     }
 
     public function forget(): void
@@ -244,7 +219,7 @@ class CategoryRepository implements TableSource
     private function forTable(TableQuery $query): Builder
     {
         return Category::query()
-            ->with('parent:id,name')
+            ->whereNull('parent_id')
             ->withCount('products')
             ->when($query->hasSearch(), function (Builder $builder) use ($query): void {
                 $term = $query->searchTerm();
@@ -260,15 +235,9 @@ class CategoryRepository implements TableSource
                 ->where('show_in_menu', $query->filter('menu') === 'shown'))
             ->when(
                 $query->sortColumn !== null,
-                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection),
-                // Tree order: the parent's position, then parents before
-                // their own children, then the sibling order the admin set.
-                // Raw, but constant - no part of the request reaches it.
-                fn (Builder $builder) => $builder
-                    ->orderByRaw('COALESCE(parent_id, id)')
-                    ->orderByRaw('CASE WHEN parent_id IS NULL THEN 0 ELSE 1 END')
-                    ->orderBy('sort_order')
-                    ->orderBy('id'),
+                // The id settles ties, so no row repeats or goes missing between pages.
+                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection)->orderBy('categories.id'),
+                fn (Builder $builder) => $builder->orderBy('sort_order')->orderBy('id'),
             );
     }
 }

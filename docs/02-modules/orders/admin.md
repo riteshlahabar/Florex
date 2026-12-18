@@ -3,13 +3,14 @@
 ## Confirmation queue - the primary screen
 
 **Business rule 5 lives here.** Orders in `awaiting_confirmation`, oldest first, because
-every one of them is a paid customer waiting.
+every one of them is a customer waiting. Unpaid online orders are left out; COD orders are
+not paid yet.
 
 Columns: order number, customer, items, total, delivery date, slot, placed at, time
 waiting.
 
-Per order: **Confirm** or **Reject with a reason**. Rejection refunds and releases the
-slot.
+Per order: **Confirm** or **Reject with a reason**. Rejection releases the
+slot and stock, and sets a paid order to refund pending.
 
 Bulk confirm is available; bulk reject is not - a rejection takes a reason and a refund,
 and should be a deliberate act.

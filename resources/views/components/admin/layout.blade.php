@@ -50,7 +50,8 @@
         <div class="page-body-wrapper">
             <x-admin.sidebar :sections="$navSections ?? []" />
 
-            <div class="page-body">
+            {{-- Clips Cuba's page-title, whose side margins overhang the page by 15px on a phone. --}}
+            <div class="page-body overflow-x-hidden">
                 <div class="container-fluid">
                     <div class="page-title">
                         <div class="row">

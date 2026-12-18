@@ -8,11 +8,13 @@
     <td>
         <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $row->is_active ? 'Shown' : 'Hidden' }}</span>
     </td>
-    <td class="text-nowrap">
-        <a href="{{ route('admin.content.faqs.edit', $row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-        <form method="POST" action="{{ route('admin.content.faqs.toggle', $row) }}" class="d-inline">
-            @csrf
-            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_active ? 'Hide' : 'Show' }}</button>
-        </form>
+    <td>
+        <div class="row-actions">
+            <x-admin.row-edit :href="route('admin.content.faqs.edit', $row)" :name="$row->question" />
+            <form method="POST" action="{{ route('admin.content.faqs.toggle', $row) }}" class="d-inline">
+                @csrf
+                <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_active ? 'Hide' : 'Show' }}</button>
+            </form>
+        </div>
     </td>
 </tr>

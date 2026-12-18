@@ -1,0 +1,46 @@
+/*
+ | The storefront type scale - the one place text sizes are decided.
+ |
+ | Every font-size in the other storefront stylesheets names one of these
+ | steps. Headings shrink with the screen through clamp(), so no page needs a
+ | media query of its own for text. Literal px sizes remain only on glyphs used
+ | as icons.
+ |
+ | Do not bring back the prototype's `font-size: max(13px, 1em) !important`
+ | rule: it made labels, buttons, table cells and small print all inherit the
+ | body size, whatever their own class said.
+ */
+:root {
+    --fs-xs: 12px;        /* badges, eyebrows, table headings - the minimum */
+    --fs-sm: 13px;        /* help text, captions, secondary lines */
+    --fs-md: 14px;        /* labels, tables, navigation, card text */
+    --fs-body: 15px;      /* body copy */
+    --fs-button: 14px;
+    --fs-control: 15px;   /* form fields; 16px on phones and tablets, below */
+    --fs-lg: 16px;
+    --fs-h4: clamp(16px, calc(15px + .22vw), 18px);    /* card titles */
+    --fs-h3: clamp(18px, calc(17px + .28vw), 21px);    /* panel titles */
+    --fs-h2: clamp(22px, calc(18px + .7vw), 28px);     /* section headings */
+    --fs-account: clamp(24px, calc(22px + .35vw), 27px); /* account page titles */
+    --fs-h1: clamp(26px, calc(20px + 1vw), 34px);      /* page titles */
+    --fs-hero: clamp(32px, calc(24px + 1.7vw), 48px);  /* home banner only */
+    --fs-price-lg: clamp(22px, calc(20px + .4vw), 26px);
+}
+
+/* iOS zooms the page when a focused field is smaller than 16px. */
+@media (max-width: 900px) {
+    :root { --fs-control: 16px; }
+}
+
+body { font-size: var(--fs-body); line-height: 1.55; }
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+h4 { font-size: var(--fs-h4); }
+small { font-size: var(--fs-sm); }
+button { font-size: var(--fs-button); }
+input, select, textarea { font-size: var(--fs-control); }
+
+/* Account pages are working pages, so their titles are quieter. */
+.account-page .inner-hero h1,
+.account-dashboard .inner-hero h1 { font-size: var(--fs-account); }

@@ -112,9 +112,17 @@ abstract class DataTable extends Component
     public function render(): View
     {
         $query = $this->tableQuery();
+        $rows = $this->source()->paginateForTable($query);
+
+        // The last row of the last page was just dealt with, or the link is
+        // old: show the last page there is, not an empty table.
+        if ($rows->isEmpty() && $rows->total() > 0) {
+            $this->setPage($rows->lastPage());
+            $rows = $this->source()->paginateForTable($query);
+        }
 
         return view('admin.tables.shell', [
-            'rows' => $this->source()->paginateForTable($query),
+            'rows' => $rows,
             'columns' => $this->columns(),
             'rowView' => $this->rowView(),
             'tableQuery' => $query,

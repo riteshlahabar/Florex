@@ -13,6 +13,7 @@ use Florex\Content\Enums\HomeSectionType;
 use Florex\Content\Models\HomeSection;
 use Florex\Content\Repositories\BannerRepository;
 use Florex\Content\Repositories\FaqRepository;
+use Florex\Payments\Support\PaymentWording;
 use Illuminate\Support\Collection;
 
 /**
@@ -37,6 +38,7 @@ class ResolveHomeSectionsAction
         private readonly ReviewRepository $reviews,
         private readonly BannerRepository $banners,
         private readonly FaqRepository $faqs,
+        private readonly PaymentWording $paymentWording,
     ) {}
 
     /**
@@ -48,6 +50,7 @@ class ResolveHomeSectionsAction
             fn (HomeSection $section): ResolvedHomeSection => ResolvedHomeSection::fromSection(
                 $section,
                 $this->itemsFor($section),
+                $this->paymentWording->resolveBadges($section->config ?? []),
             )
         );
 

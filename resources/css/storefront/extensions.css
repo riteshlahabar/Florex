@@ -26,7 +26,7 @@
 
 .breadcrumbs {
     padding: 14px 0;
-    font-size: 13.2px;
+    font-size: var(--fs-sm);
     color: var(--muted);
     background: var(--cream);
     border-bottom: 1px solid var(--line);
@@ -55,7 +55,7 @@
 .form-field label {
     display: block;
     margin-bottom: 6px;
-    font-size: 14.4px;
+    font-size: var(--fs-md);
     font-weight: 600;
     color: var(--ink, var(--text));
 }
@@ -70,7 +70,7 @@
 .form-control {
     width: 100%;
     padding: 11px 13px;
-    font-size: 15.6px;
+    font-size: var(--fs-control);
     color: var(--ink, var(--text));
     background: #fff;
     border: 1px solid var(--line);
@@ -87,7 +87,7 @@
 .field-help {
     display: block;
     margin-top: 5px;
-    font-size: 13.2px;
+    font-size: var(--fs-sm);
     color: var(--muted);
 }
 
@@ -95,7 +95,7 @@
 .field-error {
     display: block;
     margin-top: 5px;
-    font-size: 13.2px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: #c0392b;
 }
@@ -116,7 +116,7 @@
 .form-error-summary {
     margin-bottom: 22px;
     padding: 14px 16px;
-    font-size: 14.4px;
+    font-size: var(--fs-md);
     color: #8c2b20;
     background: #fdf1ef;
     border: 1px solid #f0cfc9;
@@ -144,7 +144,7 @@
     display: inline-block;
     margin-left: 7px;
     padding: 2px 7px;
-    font-size: 10.8px;
+    font-size: var(--fs-xs);
     font-weight: 700;
     letter-spacing: .04em;
     color: #fff;
@@ -181,7 +181,7 @@
     border-bottom: 1px solid #dfead6;
     color: #4a6b38;
     padding: 13px 0;
-    font-size: 15.6px;
+    font-size: var(--fs-body);
 }
 
 .flash-status .container {
@@ -203,21 +203,21 @@
  | replace the prototype's inline style="" attributes on the order pages.
  */
 .account-nav form{margin:0}
-.account-nav button.logout{display:flex;align-items:center;gap:11px;width:100%;padding:16px 11px 11px;margin-top:5px;border:0;border-top:1px solid #f1e8ec;background:none;color:#6e5b65;font:inherit;font-size:14.4px;text-align:left;cursor:pointer}
-.account-nav button.logout span{width:18px;text-align:center;font-size:19.2px;color:#a77a8e}
+.account-nav button.logout{display:flex;align-items:center;gap:11px;width:100%;padding:16px 11px 11px;margin-top:5px;border:0;border-top:1px solid #f1e8ec;background:none;color:#6e5b65;font:inherit;font-size:var(--fs-md);text-align:left;cursor:pointer}
+.account-nav button.logout span{width:18px;text-align:center;font-size:19.2px;color:#96667b}
 .account-nav button.logout:hover{color:#a92859}
 .inline-form{display:inline-block;margin:0}
 .table-scroll{overflow-x:auto}
-.account-panel-text{font-size:13.2px;color:#786b74;line-height:1.8;margin:0 0 12px}
+.account-panel-text{font-size:var(--fs-md);color:#786b74;line-height:1.8;margin:0 0 12px}
 .order-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:#fbf5f7;padding:14px;border-radius:7px}
-.order-facts small{font-size:10.8px;color:#95848d}
-.order-facts b{display:block;font-size:13.2px;color:#4b3040;margin-top:5px}
+.order-facts small{font-size:var(--fs-sm);color:var(--muted)}
+.order-facts b{display:block;font-size:var(--fs-md);color:#4b3040;margin-top:5px}
 .order-product+.order-product{margin-top:12px}
 .order-rule{border:0;border-top:1px solid #f1e9ed;margin:15px 0}
-.order-sum{display:flex;justify-content:space-between;font-size:13.2px;color:#786b74;margin-top:9px}
-.order-sum.total{font-size:15.6px;color:#48243a;margin-top:13px}
-.order-rejected{margin:14px 0 0;padding:11px 13px;border-radius:6px;background:#fdecef;color:#a3324f;font-size:13.2px}
-.order-status.ended{background:#f5edf1;color:#8b6678}
+.order-sum{display:flex;justify-content:space-between;font-size:var(--fs-md);color:#786b74;margin-top:9px}
+.order-sum.total{font-size:var(--fs-body);color:#48243a;margin-top:13px}
+.order-rejected{margin:14px 0 0;padding:11px 13px;border-radius:6px;background:#fdecef;color:#a3324f;font-size:var(--fs-sm)}
+.order-status.ended{background:#f5edf1;color:var(--muted)}
 @media(max-width:620px){.order-facts{grid-template-columns:1fr}}
 
 
@@ -234,13 +234,13 @@
 .account-menu{position:relative}
 .account-menu summary{list-style:none;cursor:pointer}
 .account-menu summary::-webkit-details-marker{display:none}
-.account-menu-caret{font-size:10.8px;color:#9b8b94;transition:transform .2s}
+.account-menu-caret{font-size:12px;color:var(--muted);transition:transform .2s}
 .account-menu[open] .account-menu-caret{transform:rotate(180deg)}
 .account-menu-panel{position:absolute;right:0;top:calc(100% + 12px);z-index:60;width:240px;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 12px 30px rgba(62,20,43,.14);padding:6px 0}
 .account-menu-who{padding:10px 16px 11px;border-bottom:1px solid var(--line);margin-bottom:4px}
-.account-menu-who b{display:block;color:var(--wine);font-size:14.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.account-menu-who small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.account-menu-panel a,.account-menu-panel button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 16px;border:0;background:none;color:#5f4a58;font-size:13.8px;text-align:left;cursor:pointer}
+.account-menu-who b{display:block;color:var(--wine);font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-menu-who small{display:block;color:var(--muted);font-size:var(--fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-menu-panel a,.account-menu-panel button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 16px;border:0;background:none;color:#5f4a58;font-size:var(--fs-sm);text-align:left;cursor:pointer}
 .account-menu-panel a span,.account-menu-panel button span{width:16px;text-align:center;color:var(--pink)}
 .account-menu-panel a:hover,.account-menu-panel button:hover,.account-menu-panel a[aria-current]{background:#fbf2f6;color:var(--wine)}
 .account-menu-panel form{margin:4px 0 0;border-top:1px solid var(--line);padding-top:4px}
@@ -249,15 +249,46 @@
 /* Verify screen: "Didn't get the code? Send another code" as a quiet text line
    under the submit button, not a bare browser button. */
 .auth-resend{margin:16px 0 0;text-align:center}
-.auth-resend-line{margin:0;font-size:13.2px;color:#887780}
+.auth-resend-line{margin:0;font-size:var(--fs-sm);color:var(--muted)}
 .auth-link{border:0;background:none;padding:0;margin-left:3px;font:inherit;font-weight:700;color:#b32f63;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .auth-link:hover{color:#672b49}
 .auth-link:disabled{color:#b9aab2;cursor:not-allowed;text-decoration:none}
-.auth-resend-wait{display:block;margin-top:5px;font-size:12px;color:#a8979f}
+.auth-resend-wait{display:block;margin-top:5px;font-size:var(--fs-sm);color:var(--muted)}
 
 /* Hero banner: <picture> (mobile image) and an image-only link fill the frame like the bare <img> did. */
 .hero-image picture,.hero-image>a{display:block;width:100%;height:100%}
 .gallery-main picture{display:contents}
 .shop-product-image picture{display:contents}
-.stock-badge.out{display:inline-block;color:#a2384b;background:#fdecef;border:1px solid #f4c9d2;padding:4px 9px;font-size:12px;font-weight:700;letter-spacing:.04em;border-radius:3px}
+.stock-badge.out{display:inline-block;color:#a2384b;background:#fdecef;border:1px solid #f4c9d2;padding:4px 9px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.04em;border-radius:3px}
 .shop-product-tag.stock-out{background:#6f5965}
+
+/* Checkout fields sit in their own groups rather than .form-field. */
+.checkout-layout [data-invalid="true"] select,
+.checkout-layout [data-invalid="true"] input:not([type="radio"]),
+.checkout-layout [data-invalid="true"] .payment-choice {
+    border-color: #c0392b;
+}
+
+.checkout-layout .field-invalid {
+    border-radius: 8px;
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, .16);
+}
+
+/* Product gallery: phones have their own thumbnails when mobile photos exist. */
+.gallery-phone{display:none}
+@media(max-width:767px){.gallery-desktop{display:none}.gallery-phone{display:flex}}
+
+.checkout-coupon{padding:14px 0;margin-top:12px;border-top:1px solid #f0e5ea}
+.checkout-coupon label{display:block;margin-bottom:6px;font-size:var(--fs-md);font-weight:700;color:#6d5863}
+.checkout-coupon-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:var(--fs-md)}
+.checkout-coupon-row input{flex:1;min-width:0;padding:11px 12px;border:1px solid #e9dfe5;border-radius:5px;font-size:var(--fs-control);text-transform:uppercase}
+.checkout-coupon-row .btn-primary{flex:none;padding:11px 18px}
+.checkout-coupon-row .account-link{border:0;background:none;cursor:pointer;color:#b22d61;font-weight:700}
+
+/* Error pages (resources/views/errors): one centred flow-card. */
+.error-panel{max-width:560px;margin:0 auto;text-align:center}
+.error-panel p{font-size:var(--fs-body);color:var(--muted);line-height:1.7;margin:8px 0 14px}
+.error-code{display:block;font:500 var(--fs-hero) Georgia,serif;color:#b32f63;line-height:1}
+.error-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.flow-btn.light{background:#faedf2;color:#a92859}
+.flow-btn.light:hover{background:#f3dbe5}

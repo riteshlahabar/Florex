@@ -11,9 +11,11 @@ use App\Support\Exceptions\DomainRuleException;
  */
 class CodUnavailableException extends DomainRuleException
 {
-    public static function make(): self
+    public static function make(bool $onlineAvailable): self
     {
-        return new self('Cash on delivery is not available right now. Please pay online.');
+        return new self($onlineAvailable
+            ? 'Cash on delivery is not available right now. Please pay online.'
+            : 'No payment method is open at the moment. Please contact FLOREX.');
     }
 
     public function errorCode(): string

@@ -29,6 +29,20 @@ trait FiltersSellable
     }
 
     /**
+     * Constrain a product query to products a customer can buy now: an active
+     * variant with stock that no other order is holding. The SQL twin of the
+     * `is_in_stock` flag on a product.
+     *
+     * @param  Builder<Product>  $query
+     */
+    protected function whereHasVariantInStock(Builder $query): void
+    {
+        $query->whereHas('variants', fn (Builder $variants) => $variants
+            ->where('is_active', true)
+            ->whereColumn('stock', '>', 'reserved_stock'));
+    }
+
+    /**
      * Constrain a variant query to the sellable ones.
      *
      * @param  Builder<ProductVariant>  $query

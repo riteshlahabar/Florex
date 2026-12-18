@@ -11,12 +11,8 @@ use Florex\Catalog\Models\Category;
 use Florex\Catalog\Repositories\CategoryRepository;
 
 /**
- * The categories list.
- *
- * Reads as the taxonomy rather than as an alphabetical list: the repository's
- * default order puts a parent immediately before its own children, and the row
- * partial indents a child. Sorting by a column deliberately flattens that -
- * someone sorting by name wants names in order, not a tree.
+ * The categories list: top-level only. Sub-categories have their own screen,
+ * see SubCategoriesTable.
  */
 class CategoriesTable extends DataTable
 {
@@ -53,7 +49,7 @@ class CategoriesTable extends DataTable
         return [
             'status' => [
                 'label' => 'Status',
-                'options' => ['active' => 'Live', 'inactive' => 'Switched off'],
+                'options' => ['active' => 'Active', 'inactive' => 'Inactive'],
             ],
             'menu' => [
                 'label' => 'Menu',
@@ -82,21 +78,17 @@ class CategoriesTable extends DataTable
         return [
             $row->name,
             $row->slug,
-            // Named rather than nested with an indent: a leading space in a
-            // spreadsheet cell is invisible, so the hierarchy has to be a
-            // value of its own.
-            $row->parent?->name,
+            // Always empty here. Kept so this file and the sub-categories file
+            // share one set of columns and import the same way.
+            null,
             $row->products_count,
             $row->sort_order,
             $row->show_in_menu ? 'Yes' : 'No',
-            $row->is_active ? 'Live' : 'Switched off',
+            $row->is_active ? 'Active' : 'Inactive',
         ];
     }
 
     /**
-     * The export carries the parent as a column of its own, which the screen
-     * shows as an indent.
-     *
      * @return array<int, string>
      */
     protected function exportHeadings(): array

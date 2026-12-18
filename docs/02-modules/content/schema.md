@@ -11,7 +11,7 @@ Key groups and examples:
 |---|---|
 | `brand` | `brand.logo`, `brand.favicon`, `brand.name`, `brand.tagline` |
 | `topstrip` | `topstrip.enabled`, `topstrip.text` |
-| `contact` | `contact.address`, `contact.email`, `contact.phone`, `contact.whatsapp`, `contact.map_embed` |
+| `contact` | `contact.address`, `contact.area`, `contact.city`, `contact.landmark`, `contact.district`, `contact.state`, `contact.pincode` (FLOREX's own address, in the standard order; blank parts are skipped), `contact.email`, `contact.phone`, `contact.whatsapp`, `contact.map_embed` |
 | `social` | `social.facebook`, `social.instagram`, and so on |
 | `delivery` | `delivery.min_lead_days`, `delivery.max_advance_days`, `delivery.default_charge_paise` |
 | `shop` | `shop.per_page`, `shop.sort_options`, `shop.empty_state_text` |

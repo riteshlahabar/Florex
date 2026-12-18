@@ -62,7 +62,7 @@ class OffersTable extends DataTable
 
     protected function searchPlaceholder(): string
     {
-        return 'Search by title or slug';
+        return 'Search by title';
     }
 
     protected function exportRow(mixed $row): array

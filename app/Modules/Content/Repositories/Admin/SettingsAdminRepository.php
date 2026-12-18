@@ -7,6 +7,8 @@ namespace Florex\Content\Repositories\Admin;
 use App\Support\Admin\SimpleTableSource;
 use App\Support\Admin\TableQuery;
 use Florex\Content\Models\Setting;
+use Florex\Content\Support\BusinessAddress;
+use Florex\Content\Support\SettingLabels;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -19,19 +21,29 @@ use Illuminate\Database\Eloquent\Collection;
 class SettingsAdminRepository extends SimpleTableSource
 {
     /**
-     * @return array<string, string>
+     * @return array<string, string> group => its name on screen
      */
     public function groups(): array
     {
-        return Setting::query()->distinct()->orderBy('group')->pluck('group', 'group')->all();
+        return Setting::query()->distinct()->pluck('group', 'group')
+            ->map(fn (string $group): string => SettingLabels::group($group))
+            ->sort()
+            ->all();
     }
 
     /**
+     * By key, except that the shop's own address comes first and in the
+     * standard order.
+     *
      * @return Collection<int, Setting>
      */
     public function forGroup(string $group): Collection
     {
-        return Setting::query()->where('group', $group)->orderBy('key')->get();
+        $address = array_flip(array_values(BusinessAddress::SETTINGS));
+
+        return Setting::query()->where('group', $group)->orderBy('key')->get()
+            ->sortBy(fn (Setting $setting): int => $address[$setting->key] ?? count($address))
+            ->values();
     }
 
     /**
@@ -55,6 +67,11 @@ class SettingsAdminRepository extends SimpleTableSource
     protected function searchColumns(): array
     {
         return ['key', 'value'];
+    }
+
+    protected function extendSearch(Builder $match, string $term): void
+    {
+        $match->orWhereIn('key', SettingLabels::keysMatching($term));
     }
 
     protected function statusColumn(): ?string

@@ -6,6 +6,8 @@ namespace Florex\Content\Database\Seeders;
 
 use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
+use Florex\Content\Repositories\SettingsRepository;
+use Florex\Orders\Support\OrderStatusLabel;
 use Illuminate\Database\Seeder;
 
 /**
@@ -20,12 +22,16 @@ class ContentSettingsSeeder extends Seeder
 {
     public function run(): void
     {
+        // Only missing rows are added: a re-run never undoes the owner's edits.
         foreach ($this->settings() as [$key, $value, $group, $type]) {
-            Setting::query()->updateOrCreate(
+            Setting::query()->firstOrCreate(
                 ['key' => $key],
                 ['value' => $value, 'group' => $group, 'type' => $type],
             );
         }
+
+        // The settings map is cached whole, so a re-run must clear it.
+        app(SettingsRepository::class)->forget();
     }
 
     /**
@@ -40,6 +46,25 @@ class ContentSettingsSeeder extends Seeder
             ...$this->catalogue(),
             ...$this->shopAndCheckout(),
             ...$this->orderStatusLabels(),
+            ...$this->errorPages(),
+        ];
+    }
+
+    /**
+     * The not-found and server-error pages. resources/views/errors/ falls back
+     * to these same words when a row is missing.
+     *
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function errorPages(): array
+    {
+        return [
+            ['errors.not_found_title', 'Page not found', 'errors', SettingType::String],
+            ['errors.not_found_text', 'The page you are looking for has moved or no longer exists. Browse our fresh flowers or head back home.', 'errors', SettingType::Text],
+            ['errors.server_error_title', 'Something went wrong', 'errors', SettingType::String],
+            ['errors.server_error_text', 'We could not load this page just now. Please try again in a few minutes.', 'errors', SettingType::Text],
+            ['errors.home_button', 'BACK TO HOME', 'errors', SettingType::String],
+            ['errors.shop_button', 'SHOP FLOWERS', 'errors', SettingType::String],
         ];
     }
 
@@ -69,6 +94,13 @@ class ContentSettingsSeeder extends Seeder
     {
         return [
             ['contact.address', 'Nashik, Maharashtra, India', 'contact', SettingType::String],
+            // The rest of the standard address, blank for the owner to fill in.
+            ['contact.area', null, 'contact', SettingType::String],
+            ['contact.city', null, 'contact', SettingType::String],
+            ['contact.landmark', null, 'contact', SettingType::String],
+            ['contact.district', null, 'contact', SettingType::String],
+            ['contact.state', null, 'contact', SettingType::String],
+            ['contact.pincode', null, 'contact', SettingType::String],
             ['contact.email', 'hello@florex.example', 'contact', SettingType::String],
             ['contact.phone', null, 'contact', SettingType::String],
             ['contact.whatsapp', null, 'contact', SettingType::String],
@@ -159,41 +191,18 @@ class ContentSettingsSeeder extends Seeder
     }
 
     /**
-     * Customer-facing status wording. awaiting_confirmation must never read as
-     * confirmed - that is business rule 5 in the customer language.
-     *
-     * paid, preparing, out_for_delivery, payment_failed and refunded are retired
-     * order statuses, kept so status history written before the order/payment
-     * split still reads in words.
+     * Customer-facing status wording, from the list the code falls back to.
      *
      * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
      */
     private function orderStatusLabels(): array
     {
-        $labels = [
-            'pending_payment' => 'Awaiting payment',
-            'paid' => 'Payment received',
-            'awaiting_confirmation' => 'Order received - awaiting FLOREX confirmation',
-            'confirmed' => 'Confirmed by FLOREX',
-            'processing' => 'Processing',
-            'packed' => 'Packed',
-            'dispatched' => 'Dispatched',
-            'delivered' => 'Delivered',
-            'rejected' => 'Could not be accepted',
-            'cancelled' => 'Cancelled',
-            'expired' => 'Payment not completed',
-            'preparing' => 'Being prepared',
-            'out_for_delivery' => 'Out for delivery',
-            'payment_failed' => 'Payment failed',
-            'refunded' => 'Refunded',
-        ];
-
         return array_values(array_map(
             fn (string $status, string $label): array => [
-                "orders.status_label.{$status}", $label, 'orders', SettingType::String,
+                OrderStatusLabel::SETTING_PREFIX.$status, $label, 'orders', SettingType::String,
             ],
-            array_keys($labels),
-            $labels,
+            array_keys(OrderStatusLabel::DEFAULTS),
+            OrderStatusLabel::DEFAULTS,
         ));
     }
 }

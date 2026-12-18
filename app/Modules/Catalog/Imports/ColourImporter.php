@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Florex\Catalog\Imports;
 
 use App\Support\Admin\Import\Flag;
+use App\Support\Admin\Import\NamedRows;
 use App\Support\Admin\Import\RowImporter;
+use App\Support\Admin\UniqueName;
 use Florex\Catalog\Actions\SaveColourAction;
 use Florex\Catalog\Models\Colour;
-use Illuminate\Support\Str;
 
 /**
- * Colours from a sheet, matched on slug - derived from the name when the slug
- * cell is empty, exactly as the form does.
+ * Colours from a sheet, matched on the slug when the sheet has one and on the
+ * name otherwise.
  */
 final class ColourImporter implements RowImporter
 {
@@ -47,7 +48,9 @@ final class ColourImporter implements RowImporter
 
     public function save(array $row): void
     {
-        $slug = $row['slug'] ?? Str::slug((string) $row['colour']);
+        $rows = new NamedRows(new UniqueName(Colour::class), 'colour');
+        $existing = $rows->match($row['slug'] ?? null, (string) $row['colour']);
+        $slug = $row['slug'] ?? $rows->slug($existing, (string) $row['colour']);
 
         $attributes = ['name' => $row['colour'], 'slug' => $slug, 'hex' => strtolower((string) $row['hex'])];
 
@@ -59,6 +62,6 @@ final class ColourImporter implements RowImporter
             $attributes['is_active'] = Flag::parse($row['status']);
         }
 
-        $this->save->handle(Colour::query()->where('slug', $slug)->first(), $attributes);
+        $this->save->handle($existing, $attributes);
     }
 }

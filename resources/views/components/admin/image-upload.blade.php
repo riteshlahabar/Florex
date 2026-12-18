@@ -7,31 +7,43 @@
 
     $current   the saved public path, or null
     $required  a required image cannot be removed, only replaced
+    $row       one row of several, e.g. `variants.0`: posts
+               `variants[0][{name}_file]` and `variants[0][remove_{name}]`
 
-    The preview script lives in <x-admin.scripts> and works on any
-    [data-image-upload] box.
+    The preview, and reducing a large photo to under 2 MB before it is sent,
+    live in public/admin/js/image-upload.js, which handles every image input in
+    the panel. A [data-image-upload] box gives it the preview to update.
 --}}
-@props(['name', 'label', 'current' => null, 'required' => false, 'help' => null, 'col' => 'col-md-6'])
+@props(['name', 'label', 'current' => null, 'required' => false, 'help' => null, 'col' => 'col-md-6', 'form' => null, 'row' => null])
 
-@php($fileField = $name.'_file')
+@php
+    $prefix = $row === null ? '' : $row.'.';
+    $fileField = $prefix.$name.'_file';
+    $removeField = $prefix.'remove_'.$name;
+    $id = str_replace('.', '-', $fileField);
+    $removeId = str_replace('.', '-', $removeField);
+    // variants.0.image_file is posted as variants[0][image_file].
+    $inputName = fn (string $field): string => preg_replace('/\.([^.]+)/', '[$1]', $field);
+@endphp
 @php($src = $current ? asset($current) : null)
 
-<x-admin.field :name="$fileField" :label="$label" :required="$required && ! $current" :col="$col"
-               :help="$help ?? 'JPG, PNG or WebP, up to 4 MB.'">
+<x-admin.field :name="$fileField" :id="$id" :form="$form" :label="$label" :required="$required && ! $current" :col="$col"
+               :help="$help ?? \App\Support\Images\ImageStore::HELP">
     <div class="d-flex align-items-start gap-3" data-image-upload>
         <img src="{{ $src }}" alt="" width="120" height="90" data-preview
              class="b-r-10 border object-fit-cover @if (! $src) d-none @endif">
         <div class="flex-grow-1">
-            <input id="{{ $fileField }}" class="form-control" type="file" name="{{ $fileField }}"
+            <input id="{{ $id }}" class="form-control" type="file" name="{{ $inputName($fileField) }}"
                    accept="image/jpeg,image/png,image/webp" @if ($required && ! $current) required @endif
-                   aria-invalid="{{ $errors->has($fileField) ? 'true' : 'false' }}" aria-describedby="{{ $fileField }}-error">
+                   aria-invalid="{{ ($form ? $form->hasError($fileField) : $errors->has($fileField)) ? 'true' : 'false' }}" aria-describedby="{{ $id }}-error">
             @if ($current && ! $required)
                 <div class="form-check mt-2">
-                    <input class="form-check-input" type="checkbox" id="remove_{{ $name }}" name="remove_{{ $name }}" value="1" @checked(old('remove_'.$name))>
-                    <label class="form-check-label" for="remove_{{ $name }}">Remove this image</label>
+                    <input class="form-check-input" type="checkbox" id="{{ $removeId }}" name="{{ $inputName($removeField) }}" value="1" @checked($form ? $form->old($removeField) : old($removeField))>
+                    <label class="form-check-label" for="{{ $removeId }}">Remove this image</label>
                 </div>
             @endif
         </div>
     </div>
+    <x-admin.photo-again :field="$fileField" />
 </x-admin.field>
 

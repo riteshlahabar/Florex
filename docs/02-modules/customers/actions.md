@@ -44,6 +44,13 @@ Name and optional contact number. Email changes are deliberately **not** support
 moving an account to a new address means proving ownership of that address, which a
 profile form cannot do.
 
+## `CompleteAddressPlaceAction`
+
+Fills the city, district and state a client did not send. In order: the sent value, the
+customer's saved address with the same PIN and Address, the `india_pincodes` directory, then
+Nashik / Maharashtra for city and state. An unknown district stays null. Used for saved
+addresses and for orders, so an installed app that predates `district` keeps working.
+
 ## `CreateAddressAction`
 
 - Validates the PIN against `service_pincodes` and warns (does not block) if

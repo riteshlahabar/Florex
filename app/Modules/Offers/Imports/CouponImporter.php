@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Offers\Imports;
 
 use App\Support\Admin\Import\Flag;
+use App\Support\Admin\Import\HasHeadingAliases;
 use App\Support\Admin\Import\RowImporter;
 use App\Support\Dates;
 use App\Support\Money;
@@ -20,7 +21,7 @@ use Illuminate\Validation\ValidationException;
  * Percent row and rupees for a Fixed row, exactly as the export writes it.
  * "Used" is read-only and ignored.
  */
-final class CouponImporter implements RowImporter
+final class CouponImporter implements HasHeadingAliases, RowImporter
 {
     private const RUPEES = 'regex:/^\d+(\.\d{1,2})?$/';
 
@@ -32,6 +33,11 @@ final class CouponImporter implements RowImporter
     public function headings(): array
     {
         return CouponHeadings::ALL;
+    }
+
+    public function headingAliases(): array
+    {
+        return ['value_percent_or_inr' => 'value'];
     }
 
     public function rules(): array

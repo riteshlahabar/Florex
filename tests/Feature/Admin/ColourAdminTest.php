@@ -6,6 +6,7 @@ namespace Tests\Feature\Admin;
 
 use Florex\Admin\Enums\AdminRole;
 use Florex\Catalog\Models\Colour;
+use Florex\Catalog\Models\Product;
 use Florex\Catalog\Repositories\ColourRepository;
 
 /**
@@ -46,7 +47,7 @@ class ColourAdminTest extends AdminTestCase
             ->post(route('admin.catalog.colours.store'), ['name' => 'Rose Pink', 'hex' => '#b4245c'])
             // Not a 500 from the unique index: the slug is derived before
             // validation, so the collision arrives as a field message.
-            ->assertSessionHasErrors('slug');
+            ->assertSessionHasErrors(['name' => 'Another colour already has that name.']);
 
         $this->assertSame(1, Colour::query()->count());
     }
@@ -101,7 +102,50 @@ class ColourAdminTest extends AdminTestCase
     {
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
             ->post(route('admin.catalog.colours.store'), ['name' => 'Nearly', 'hex' => 'b4245c'])
-            ->assertSessionHasErrors(['hex' => 'A hex code looks like #b4245c - a hash and six characters.']);
+            ->assertSessionHasErrors(['hex' => 'Please pick a colour from the palette.']);
+    }
+
+    public function test_the_screens_show_a_palette_and_never_the_slug_or_hex_code(): void
+    {
+        $colour = Colour::factory()->create(['name' => 'Rose Pink', 'slug' => 'rose-pink', 'hex' => '#b4245c']);
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin');
+
+        $this->get(route('admin.catalog.colours.index'))->assertOk()
+            ->assertSee('type="color"', false)
+            ->assertDontSee('name="slug"', false)
+            ->assertDontSee('rose-pink')
+            ->assertSee(route('admin.catalog.colours.destroy', $colour), false);
+        $this->get(route('admin.catalog.colours.edit', $colour))->assertOk()
+            ->assertSee('value="#b4245c"', false)
+            ->assertDontSee('name="slug"', false);
+    }
+
+    public function test_editing_keeps_the_slug_and_can_switch_the_colour_off(): void
+    {
+        $colour = Colour::factory()->create(['name' => 'Rose Pink', 'slug' => 'rose-pink', 'is_active' => true]);
+
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin')
+            ->patch(route('admin.catalog.colours.update', $colour), ['name' => 'Rose', 'hex' => '#ffffff', 'is_active' => '0'])
+            ->assertRedirect(route('admin.catalog.colours.index'));
+
+        $colour->refresh();
+        $this->assertSame('rose-pink', $colour->slug);
+        $this->assertFalse((bool) $colour->is_active);
+    }
+
+    public function test_only_a_colour_no_product_uses_can_be_deleted(): void
+    {
+        $used = Colour::factory()->create(['name' => 'Red']);
+        Product::factory()->create()->colours()->attach($used);
+        $unused = Colour::factory()->create(['name' => 'Teal']);
+        $this->actingAs($this->admin(AdminRole::Manager), 'admin');
+
+        $this->delete(route('admin.catalog.colours.destroy', $used))
+            ->assertSessionHasErrors(['colour' => 'Red cannot be deleted: 1 product uses it. Make it inactive instead.']);
+        $this->delete(route('admin.catalog.colours.destroy', $unused))
+            ->assertRedirect(route('admin.catalog.colours.index'));
+
+        $this->assertSame([$used->id], Colour::query()->pluck('id')->all());
     }
 
     /**

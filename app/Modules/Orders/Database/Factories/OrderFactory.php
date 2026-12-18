@@ -46,9 +46,12 @@ class OrderFactory extends Factory
             'delivery_slot_id' => DeliverySlot::factory(),
             'recipient_name' => fake()->name(),
             'recipient_phone' => '9'.fake()->numerify('#########'),
-            'pincode' => '422001',
-            'area' => 'College Road',
             'full_address' => fake()->streetAddress(),
+            'area' => 'College Road',
+            'city' => 'Nashik',
+            'district' => 'Nashik',
+            'state' => 'Maharashtra',
+            'pincode' => '422001',
             'placed_at' => now(),
         ];
     }

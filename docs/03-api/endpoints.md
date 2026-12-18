@@ -72,6 +72,8 @@ Prefix `/api/v1`. `P` public, `A` requires a Sanctum token, `G` works either way
 | A | `DELETE` | `/addresses/{id}` |
 | A | `POST` | `/addresses/{id}/default` |
 
+Fields: [customers/api.md](../02-modules/customers/api.md#address-fields).
+
 ## Offers
 
 | | Method | Path |

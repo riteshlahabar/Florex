@@ -22,8 +22,9 @@ class OtpSettingsSeeder extends Seeder
 {
     public function run(): void
     {
+        // Only missing rows are added: a re-run never undoes the owner's edits.
         foreach ($this->settings() as [$key, $value, $type]) {
-            Setting::query()->updateOrCreate(
+            Setting::query()->firstOrCreate(
                 ['key' => $key],
                 ['value' => $value, 'group' => OtpPolicy::GROUP, 'type' => $type],
             );

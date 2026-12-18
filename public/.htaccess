@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Server settings, not a page.
+    RewriteRule ^\.user\.ini$ - [F]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

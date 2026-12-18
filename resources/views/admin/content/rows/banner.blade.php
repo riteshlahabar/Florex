@@ -9,11 +9,13 @@
     <td>
         <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $row->is_active ? 'On' : 'Off' }}</span>
     </td>
-    <td class="text-nowrap">
-        <a href="{{ route('admin.content.banners.edit', $row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-        <form method="POST" action="{{ route('admin.content.banners.toggle', $row) }}" class="d-inline">
-            @csrf
-            <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_active ? 'Switch off' : 'Switch on' }}</button>
-        </form>
+    <td>
+        <div class="row-actions">
+            <x-admin.row-edit :href="route('admin.content.banners.edit', $row)" :name="$row->title" />
+            <form method="POST" action="{{ route('admin.content.banners.toggle', $row) }}" class="d-inline">
+                @csrf
+                <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_active ? 'Switch off' : 'Switch on' }}</button>
+            </form>
+        </div>
     </td>
 </tr>

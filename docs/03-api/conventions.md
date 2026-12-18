@@ -107,6 +107,8 @@ reused once shipped; a new failure gets a new code. Switch on these, never on `m
 | `PRICE_CHANGED` | **409** | The total moved since the quote — show both totals, re-confirm |
 | `ILLEGAL_STATUS_TRANSITION` | 422 | The order is not in a state that allows this |
 | `ORDER_NOT_CANCELLABLE` | 422 | Past the cancellation cutoff, or already progressed |
+| `ONLINE_PAYMENT_UNAVAILABLE` | 422 | Razorpay is not configured; on `payment_method` |
+| `COD_UNAVAILABLE` | 422 | Cash on delivery is switched off; on `payment_method` |
 | `PAYMENT_VERIFICATION_FAILED` | 422 | The Razorpay signature did not verify |
 | `WEBHOOK_SIGNATURE_INVALID` | 422 | The webhook signature did not verify |
 
@@ -185,6 +187,20 @@ guest-capable. `CartResolver` and `App\Support\Api\RateLimits` both do.
   refuse.
 - `is_available` is false for a variant withdrawn after it was added, and
   `has_unavailable_items` flags it at cart level.
+- `is_in_stock` (boolean, added 18-12-2026) says whether the line's variant has stock not
+  held by other orders (`stock - reserved_stock > 0`), the same definition as the product
+  API's per-variant `is_in_stock`. No count is sent. A client reads a missing value as in
+  stock. Placement still re-checks and reserves stock under row locks.
+
+Cart item shape:
+
+```
+{ id, quantity,
+  variant: { id, name, sku, is_active } | null,
+  product: { id, name, slug, image } | null,
+  unit_price, current_unit_price, price_changed, line_total,
+  is_available, is_in_stock }
+```
 
 Orders recalculates everything at placement, and a total that moved since the quote is
 answered as `PRICE_CHANGED` (409).

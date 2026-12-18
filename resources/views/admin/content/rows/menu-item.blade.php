@@ -9,12 +9,10 @@
     <td>
         <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $row->is_active ? 'Shown' : 'Hidden' }}</span>
     </td>
-    <td class="text-nowrap">
-        <a href="{{ route('admin.content.menus.edit', $row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-        <form method="POST" action="{{ route('admin.content.menus.destroy', $row) }}" class="d-inline">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
-        </form>
+    <td>
+        <div class="row-actions">
+            <x-admin.row-edit :href="route('admin.content.menus.edit', $row)" :name="$row->label" />
+            <x-admin.row-delete :action="route('admin.content.menus.destroy', $row)" :name="$row->label" />
+        </div>
     </td>
 </tr>

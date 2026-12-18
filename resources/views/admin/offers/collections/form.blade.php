@@ -13,11 +13,6 @@
                     <input id="title" class="form-control" name="title" value="{{ old('title', $offer?->title) }}" required
                            aria-invalid="{{ $errors->has('title') ? 'true' : 'false' }}" aria-describedby="title-error">
                 </x-admin.field>
-                <x-admin.field name="slug" label="Slug" help="Leave empty to make one from the title.">
-                    <input id="slug" class="form-control" name="slug" value="{{ old('slug', $offer?->slug) }}"
-                           aria-invalid="{{ $errors->has('slug') ? 'true' : 'false' }}" aria-describedby="slug-error">
-                </x-admin.field>
-
                 <x-admin.image-upload name="banner" label="Banner image" :current="$offer?->banner" col="col-12" />
 
                 <x-admin.field name="description" label="Description" col="col-12">
@@ -72,6 +67,7 @@
 
                 <div class="col-12">
                     <div class="form-check form-switch">
+                        <input type="hidden" name="is_active" value="0">
                         <input class="form-check-input" id="is_active" type="checkbox" role="switch" name="is_active" value="1"
                                @checked(old('is_active', $offer?->is_active ?? true))>
                         <label class="form-check-label" for="is_active">Live on the Offers page</label>

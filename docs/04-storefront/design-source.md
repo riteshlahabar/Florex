@@ -72,31 +72,34 @@ email-and-password forms. Since auth is an emailed one-time code, those become a
 screen and an OTP entry screen, styled in the FLOREX visual language.
 See [D4](../00-overview/decisions.md).
 
-### The 20% type scale is baked into the CSS
+### Text sizes come from one type scale
 
-The prototype renders its text 20% larger than its stylesheet declares. It achieved that
-with a script at the bottom of `js/main.js` that waited for load, walked every element
-with a direct text node, read its *computed* font size and wrote `size * 1.2` back as an
-inline style.
+The prototype rendered its text 20% larger than its stylesheet declared, using a script
+at the bottom of `js/main.js` that walked every element after load and wrote
+`size * 1.2` back as an inline style. That script was **not** carried over. At first the
+20% was baked into each ported `font-size` instead; the owner then found the sizes far
+too big, so that step was replaced as well.
 
-That script was **not** carried over. Instead every `font-size` declaration in the three
-ported stylesheets is multiplied by 1.2 — `15px` becomes `18px`, `10px` becomes `12px`,
-and so on through all 61 declarations.
+Today every storefront `font-size` names a step of the one type scale in
+`resources/css/storefront/type-scale.css` (`--fs-xs` 12px, the minimum, through
+`--fs-sm`, `--fs-md`, `--fs-body`, `--fs-lg`, and the `clamp()` heading steps `--fs-h4` to
+`--fs-hero`). Headings shrink with the screen through `clamp()`, so no page needs a media
+query for text; the one breakpoint raises `--fs-control` to 16px at 900px and below so
+iOS does not zoom into focused fields. Change a size there, never page by page.
 
-The two are equivalent, because every font size in the prototype is `px` and there is no
-`rem` or `em` anywhere: an element either declares its own size or inherits `body`'s, and
-scaling the declarations scales both cases identically.
+Literal `px` sizes remain only on decorative glyphs and display numerals (search button,
+header and account-nav icons, timeline dots, dashboard art) and on the unused demo-menu rules in
+`style.css`.
 
-Baking it in is better in three ways the runtime version could not be:
-
-| Runtime DOM walk | Baked into CSS |
+| Runtime DOM walk (prototype) | Type scale (now) |
 |---|---|
 | Text paints at the declared size, then jumps 20% larger on load | Correct on first paint |
 | Writes an inline style on nearly every element, which nothing can override | Normal cascade, fully overridable |
 | Re-walks the DOM on every page, and misses anything rendered later by Livewire | Costs nothing, applies to all markup |
 
-The transform is recorded at the top of `resources/css/storefront.css`. Re-porting the
-prototype CSS means re-applying it.
+The rule is recorded at the top of `resources/css/storefront.css` and
+`type-scale.css`. Re-porting the prototype CSS means mapping its sizes onto the scale
+again; do not bring back the prototype's `font-size: max(13px, 1em) !important` rule.
 
 ### Prototype JS kept only where it is purely visual
 

@@ -62,7 +62,8 @@ class OfferAdminRepository implements TableSource
                 ->where('is_active', $query->filter('status') === 'active'))
             ->when(
                 $query->sortColumn !== null,
-                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection),
+                // The id settles ties, so no row repeats or goes missing between pages.
+                fn (Builder $builder) => $builder->orderBy($query->sortColumn, $query->sortDirection)->orderBy('offers.id'),
                 fn (Builder $builder) => $builder->orderBy('sort_order')->orderBy('id'),
             );
     }

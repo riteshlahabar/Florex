@@ -20,4 +20,4 @@
 @endphp
 
 {{-- Given the order, an unpaid online order reads "awaiting payment". --}}
-<span @class([$base, $tone])>{{ $order ? \Florex\Orders\Support\OrderAwaitsPayment::label($order) : setting('orders.status_label.'.$status->value, $status->value) }}</span>
+<span @class([$base, $tone])>{{ $order ? \Florex\Orders\Support\OrderAwaitsPayment::label($order) : \Florex\Orders\Support\OrderStatusLabel::for($status) }}</span>

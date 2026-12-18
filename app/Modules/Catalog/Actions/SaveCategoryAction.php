@@ -51,7 +51,7 @@ class SaveCategoryAction
 
         $this->categories->forget();
 
-        if (($attributes['image'] ?? $oldImage) !== $oldImage) {
+        if ($category->image !== $oldImage) {
             $this->images->deleteIfUnused($oldImage);
         }
 

@@ -14,6 +14,7 @@ use Florex\Orders\Actions\DeclineCancellationAction;
 use Florex\Orders\Actions\MarkCashCollectedAction;
 use Florex\Orders\Actions\RecordCashRefundAction;
 use Florex\Orders\Actions\RefundLatePaymentAction;
+use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\OrderRepository;
@@ -39,12 +40,14 @@ final class OrderActionController extends Controller
         );
 
         try {
-            $cancel->handle($this->order($orderNumber), $this->adminId($request), $validated['reason'], byAdmin: true);
+            $cancelled = $cancel->handle($this->order($orderNumber), $this->adminId($request), $validated['reason'], byAdmin: true);
         } catch (OrderNotCancellableException $e) {
             return back()->withErrors(['reason' => $e->getMessage()]);
         }
 
-        return back()->with('status', "Order {$orderNumber} cancelled.");
+        return back()->with('status', $cancelled->payment_status === PaymentStatus::RefundPending
+            ? "Order {$orderNumber} cancelled. The refund is pending."
+            : "Order {$orderNumber} cancelled.");
     }
 
     public function declineCancellation(Request $request, string $orderNumber, DeclineCancellationAction $decline): RedirectResponse
@@ -69,7 +72,7 @@ final class OrderActionController extends Controller
     public function cashRefund(Request $request, string $orderNumber, RecordCashRefundAction $record): RedirectResponse
     {
         $validated = $request->validate([
-            'refund_amount' => ['required', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'refund_amount' => ['required', 'regex:/^\d{1,7}(\.\d{1,2})?$/'],
             'refunded_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'refund_note' => ['nullable', 'string', 'max:255'],
         ], [
@@ -82,7 +85,7 @@ final class OrderActionController extends Controller
         $record->handle(
             $this->order($orderNumber),
             $this->adminId($request),
-            Money::fromPaise((int) round(((float) $validated['refund_amount']) * 100)),
+            Money::fromRupees((string) $validated['refund_amount']),
             CarbonImmutable::createFromFormat('!Y-m-d', $validated['refunded_on'], Dates::TIMEZONE),
             $validated['refund_note'] ?? null,
         );

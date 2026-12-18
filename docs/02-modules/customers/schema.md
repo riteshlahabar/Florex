@@ -46,10 +46,14 @@ row is the only record that a code was asked for at all.
 | `label` | string | Home, Office |
 | `recipient_name` | string | |
 | `recipient_phone` | string | required - this is the number a delivery is called on |
+| `full_address` | text | the **Address** field: house or flat, building and street |
+| `area` | string | Area / Locality |
+| `city` | string | City / Village |
+| `landmark` | string, nullable | the only optional field |
+| `district` | string(80), nullable | null on addresses saved before 17-12-2026 |
+| `state` | string | |
 | `pincode` | string(6) | validated against `service_pincodes` at order time |
-| `area` | string | area / locality |
-| `landmark` | string, nullable | optional in the prototype |
-| `full_address` | text | |
+| `house_number`, `street` | string, nullable | **legacy**. No form writes them; kept so nothing already saved is lost (D19) |
 | `is_default` | boolean | only one per user |
 
 ## `device_tokens`

@@ -36,7 +36,9 @@ class ProductRepository
         $this->applySearch($query, $filters);
         $this->applyPriceRange($query, $filters);
 
-        if ($filters->availableOnly || $filters->sort->sortsByPrice()) {
+        if ($filters->availableOnly) {
+            $this->whereHasVariantInStock($query);
+        } elseif ($filters->sort->sortsByPrice()) {
             $this->whereHasSellableVariant($query);
         }
 

@@ -1,0 +1,84 @@
+/*
+ | Shared pieces the prototype left without styling: keyboard focus, page
+ | links, the review breakdown and the cancellation form.
+ */
+
+/* ------------------------------------------------------------------ focus */
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #b32f63;
+    outline-offset: 2px;
+}
+
+.search input:focus-visible,
+.shop-search input:focus-visible,
+.newsletter-form input:focus-visible { outline: 2px solid #b32f63; outline-offset: -2px; }
+
+footer a:focus-visible,
+.top-strip a:focus-visible { outline-color: #ffb9d4; }
+
+.variant-card:has(input:focus-visible) { outline: 2px solid #b32f63; outline-offset: 2px; }
+
+/* ------------------------------------------------------------- page links */
+
+/* Laravel's paginator markup; its own classes belong to Tailwind, which the storefront does not load. */
+nav[aria-label="Pagination Navigation"] { margin-top: 20px; font-size: var(--fs-md); color: var(--muted); }
+nav[aria-label="Pagination Navigation"] > div:first-child { display: none; }
+nav[aria-label="Pagination Navigation"] > div:last-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+nav[aria-label="Pagination Navigation"] p { margin: 0; font-size: var(--fs-sm); }
+nav[aria-label="Pagination Navigation"] > div:last-child > div:last-child > span { display: flex; flex-wrap: wrap; gap: 6px; }
+nav[aria-label="Pagination Navigation"] a,
+nav[aria-label="Pagination Navigation"] span[aria-current] > span,
+nav[aria-label="Pagination Navigation"] span[aria-disabled] > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    color: var(--wine);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+}
+nav[aria-label="Pagination Navigation"] a:hover { background: #fbf2f6; }
+nav[aria-label="Pagination Navigation"] span[aria-current] > span { color: #fff; background: var(--wine); border-color: var(--wine); }
+nav[aria-label="Pagination Navigation"] span[aria-disabled] > span { color: var(--muted); background: #faf7f8; }
+nav[aria-label="Pagination Navigation"] svg { width: 16px; height: 16px; }
+
+/* ---------------------------------------------------------------- reviews */
+
+.rating-breakdown { display: grid; gap: 7px; max-width: 360px; margin-top: 14px; font-size: var(--fs-sm); color: var(--muted); }
+.rating-bar-row { display: grid; grid-template-columns: 34px 1fr 28px; align-items: center; gap: 10px; }
+.rating-bar { height: 7px; overflow: hidden; background: #f3e8ed; border-radius: 7px; }
+.rating-bar span { display: block; height: 100%; background: #d4a33b; border-radius: 7px; }
+
+/* ----------------------------------------------------------------- account */
+
+.cancel-form { display: flex; flex-wrap: wrap; gap: 10px; }
+.cancel-form .form-control { flex: 1 1 260px; width: auto; min-width: 0; }
+
+.address-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-page .address-card.is-new { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #fdf9fb; }
+.address-card-plus { font-size: 26px; line-height: 1; color: #b32f63; margin-bottom: 8px; }
+.account-page .address-card .pill { margin-bottom: 10px; }
+
+body.account-page .account-field .check-label input { width: auto; margin: 0 6px 0 0; vertical-align: -2px; }
+
+.account-form-grid .form-field,
+.auth-form .form-field,
+.form-grid .form-field { margin-bottom: 0; }
+
+/* Phones: the account links are one scrolling row, sign out included. */
+@media (max-width: 650px) {
+    .account-nav { align-items: center; scrollbar-width: thin; }
+    .account-nav button.logout { width: auto; margin: 0; padding: 9px; border-top: 0; white-space: nowrap; }
+    body.account-dashboard .account-stat { flex-direction: column; align-items: flex-start; }
+    body.account-dashboard .order-total { max-width: 38%; }
+    body.account-dashboard .order-status { white-space: normal; border-radius: 8px; }
+}

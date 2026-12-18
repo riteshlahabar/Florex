@@ -8,6 +8,7 @@ use App\Support\Modules\ModuleServiceProvider;
 use Florex\Catalog\Contracts\VerifiesPurchase;
 use Florex\Orders\Console\ExpireUnpaidOrdersCommand;
 use Florex\Orders\Console\SeparateOrderStatusesCommand;
+use Florex\Orders\Http\Livewire\Admin\ConfirmationQueueTable;
 use Florex\Orders\Http\Livewire\Admin\OrdersTable;
 use Florex\Orders\Http\Livewire\Storefront\CheckoutForm;
 use Florex\Orders\Services\OrderPurchaseVerifier;
@@ -33,6 +34,7 @@ class OrdersServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Livewire::component('admin.orders.orders-table', OrdersTable::class);
+        Livewire::component('admin.orders.confirmation-queue-table', ConfirmationQueueTable::class);
         Livewire::component('storefront.checkout-form', CheckoutForm::class);
 
         if ($this->app->runningInConsole()) {

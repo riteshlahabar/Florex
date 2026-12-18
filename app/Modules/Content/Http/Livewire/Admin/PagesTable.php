@@ -20,7 +20,6 @@ class PagesTable extends DataTable
     {
         return [
             Column::make('title', 'Page')->sortable(),
-            Column::make('slug', 'Address')->sortable(),
             Column::make('updated_at', 'Updated')->sortable(),
             Column::make('status', 'Status'),
             Column::actions(),
@@ -49,7 +48,7 @@ class PagesTable extends DataTable
 
     protected function searchPlaceholder(): string
     {
-        return 'Search by title or slug';
+        return 'Search by title';
     }
 
     protected function exportRow(mixed $row): array

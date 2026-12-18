@@ -16,8 +16,9 @@ use Illuminate\Support\Facades\Storage;
 /**
  * The product record and its screen: adding one, and the colour relation.
  *
- * Variants - prices, defaults, stock, product-scoped URLs - are their own
- * screen and their own file, `ProductVariantAdminTest`.
+ * Variants - prices, defaults, stock - have their own file,
+ * `ProductVariantAdminTest`; adding several with photos is in
+ * `CreateProductWithVariantsTest`.
  *
  * The colour tests are the ones worth more than the CRUD here: a screen with
  * no colour field must leave the colours alone rather than clearing them, and
@@ -26,7 +27,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class ProductAdminTest extends AdminTestCase
 {
-    public function test_a_manager_can_add_a_product_and_is_sent_to_finish_it(): void
+    public function test_a_manager_can_add_a_product_with_its_first_variant(): void
     {
         Storage::fake(ImageStore::DISK);
         $category = Category::factory()->create();
@@ -41,12 +42,11 @@ class ProductAdminTest extends AdminTestCase
                 'main_desktop_file' => UploadedFile::fake()->image('roses.jpg', 900, 900),
                 'contains' => "12 red roses\n\nWrapping paper\n",
                 'is_active' => '1',
+                'variants' => [['name' => 'Bunch of 12', 'sku' => 'FLO-ROSE-010-M', 'price' => '795', 'mrp' => '995']],
             ]);
 
         $product = Product::query()->firstOrFail();
 
-        // To the edit screen, not the list: it has no variant yet, so it has
-        // no price and cannot be bought. The next step is on that page.
         $response->assertRedirect(route('admin.catalog.products.edit', $product));
 
         $this->assertSame('red-roses-bunch', $product->slug);
@@ -66,7 +66,7 @@ class ProductAdminTest extends AdminTestCase
                 'name' => 'No photo',
                 'sku' => 'FLO-ROSE-011',
             ])
-            ->assertSessionHasErrors(['short_description', 'main_desktop_file']);
+            ->assertSessionHasErrors(['short_description', 'main_desktop_file', 'variants']);
 
         $this->assertSame(0, Product::query()->count());
     }

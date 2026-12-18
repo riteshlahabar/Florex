@@ -9,7 +9,7 @@
     <x-admin.card title="Delivery calendar">
         <x-slot:sub>
             Bookings against capacity for every open slot, per day. Amber means at least
-            {{ $nearPercent }}% booked (setting <code>delivery.near_full_percent</code>).
+            {{ $nearPercent }}% booked (change it in Settings, under Delivery).
             Shaded days are <a href="{{ route('admin.delivery.blackouts') }}">blacked out</a>.
         </x-slot:sub>
 

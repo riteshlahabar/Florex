@@ -11,7 +11,8 @@ use Florex\Cart\Exceptions\VariantUnavailableException;
 use Florex\Cart\Models\Cart;
 use Florex\Catalog\Actions\ReserveVariantStockAction;
 use Florex\Catalog\Exceptions\OutOfStockException;
-use Florex\Content\Repositories\SettingsRepository;
+use Florex\Customers\Actions\CompleteAddressPlaceAction;
+use Florex\Customers\Repositories\AddressRepository;
 use Florex\Delivery\Actions\ReserveSlotAction;
 use Florex\Delivery\Actions\ValidateDeliveryScheduleAction;
 use Florex\Delivery\Exceptions\DateNotEligibleException;
@@ -28,11 +29,13 @@ use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Events\OrderAwaitingConfirmation;
 use Florex\Orders\Exceptions\CodUnavailableException;
 use Florex\Orders\Exceptions\MinimumOrderNotMetException;
+use Florex\Orders\Exceptions\OnlinePaymentUnavailableException;
 use Florex\Orders\Exceptions\PriceChangedException;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\OrderRepository;
 use Florex\Orders\Repositories\OrderStatusHistoryRepository;
 use Florex\Orders\Support\OrderQuantities;
+use Florex\Orders\Support\PaymentMethods;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -60,10 +63,12 @@ class PlaceOrderAction
         private readonly PriceOrderAction $price,
         private readonly RedeemCouponAction $redeemCoupon,
         private readonly ReserveVariantStockAction $reserveStock,
-        private readonly SettingsRepository $settings,
+        private readonly PaymentMethods $paymentMethods,
         private readonly GenerateOrderNumberAction $generateOrderNumber,
         private readonly OrderRepository $orders,
         private readonly OrderStatusHistoryRepository $history,
+        private readonly AddressRepository $addresses,
+        private readonly CompleteAddressPlaceAction $completePlace,
     ) {}
 
     /**
@@ -77,12 +82,11 @@ class PlaceOrderAction
      * @throws OutOfStockException
      * @throws MinimumOrderNotMetException
      * @throws CodUnavailableException
+     * @throws OnlinePaymentUnavailableException
      */
     public function handle(Cart $cart, PlaceOrderData $data): Order
     {
-        if ($data->paymentMethod === PaymentMethod::Cod && ! $this->settings->boolean(self::COD_SETTING, true)) {
-            throw CodUnavailableException::make();
-        }
+        $this->assertPaymentMethodAvailable($data->paymentMethod);
 
         $order = DB::transaction(function () use ($cart, $data): Order {
             // 1-2. PIN serviceability, delivery date eligibility (rules 2 and 1).
@@ -144,6 +148,25 @@ class PlaceOrderAction
     }
 
     /**
+     * Before anything is held: an order nobody can pay for must never take
+     * stock or a delivery slot.
+     *
+     * @throws CodUnavailableException
+     * @throws OnlinePaymentUnavailableException
+     */
+    private function assertPaymentMethodAvailable(PaymentMethod $method): void
+    {
+        if ($this->paymentMethods->isAvailable($method)) {
+            return;
+        }
+
+        throw match ($method) {
+            PaymentMethod::Cod => CodUnavailableException::make($this->paymentMethods->isAvailable(PaymentMethod::Razorpay)),
+            PaymentMethod::Razorpay => OnlinePaymentUnavailableException::make($this->paymentMethods->isAvailable(PaymentMethod::Cod)),
+        };
+    }
+
+    /**
      * @throws PriceChangedException
      */
     private function assertTotalUnchanged(PlaceOrderData $data, OrderQuote $quote): void
@@ -162,6 +185,13 @@ class PlaceOrderAction
 
     private function createOrder(PlaceOrderData $data, CarbonImmutable $date, OrderQuote $quote): Order
     {
+        // An older app, or an address saved before the district, leaves parts
+        // out: they come from the matching saved address, then the PIN.
+        $place = $this->completePlace->handle(
+            ['pincode' => $data->pincode, 'city' => $data->city, 'district' => $data->district, 'state' => $data->state],
+            $this->addresses->findMatching($data->userId, $data->pincode, $data->fullAddress),
+        );
+
         return $this->orders->create([
             'order_number' => $this->generateOrderNumber->handle(),
             'user_id' => $data->userId,
@@ -180,12 +210,13 @@ class PlaceOrderAction
             'recipient_phone' => $data->recipientPhone,
             'house_number' => $data->houseNumber,
             'street' => $data->street,
-            'city' => $data->city,
-            'state' => $data->state,
-            'pincode' => $data->pincode,
+            'full_address' => $data->fullAddress,
             'area' => $data->area,
             'landmark' => $data->landmark,
-            'full_address' => $data->fullAddress,
+            'city' => $place['city'],
+            'district' => $place['district'],
+            'state' => $place['state'],
+            'pincode' => $data->pincode,
             'special_instructions' => $data->specialInstructions,
             'placed_at' => Carbon::now(),
         ]);

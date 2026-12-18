@@ -51,7 +51,10 @@ class FormValidationMessagesTest extends StorefrontTestCase
                 'recipient_phone' => 'Please enter a valid 10-digit Indian mobile number.',
                 'pincode' => 'A PIN code is exactly 6 digits.',
                 'area' => 'Please enter the area or locality.',
-                'house_number' => 'Please enter the house or flat number.',
+                'full_address' => 'Please enter the address: house or flat, building and street.',
+                'city' => 'Please enter the city or village.',
+                'district' => 'Please enter the district.',
+                'state' => 'Please enter the state.',
             ]);
     }
 

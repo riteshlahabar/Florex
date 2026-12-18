@@ -16,7 +16,7 @@ and not per-screen discretion.
 Import is required where data arrives in bulk from the client - PIN codes, products,
 coupons. Export is required everywhere.
 
-**Export-only lists:** orders, reviews, customers, contact messages and media. Importing
+**Export-only lists:** orders, reviews, customers and contact messages. Importing
 them would forge sales, reviews, identities or customers' words ([D15](../00-overview/decisions.md)).
 
 ## Why Livewire and not DataTables
@@ -41,7 +41,7 @@ checklist.
 
 ## Pagination
 
-Server-side always. `per_page` is capped. A product list with thousands of rows must never
+Server-side always. The bottom bar holds "Per page", "Showing X to Y of Z" and the page links. `per_page` is capped. A product list with thousands of rows must never
 load unpaginated - that is how an admin panel becomes unusable after launch.
 
 ## Export rules

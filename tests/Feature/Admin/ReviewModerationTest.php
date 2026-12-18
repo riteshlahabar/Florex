@@ -187,4 +187,13 @@ class ReviewModerationTest extends AdminTestCase
 
         return $review->refresh();
     }
+
+    public function test_the_reviews_page_has_no_intro_text(): void
+    {
+        $this->actingAs($this->admin(), 'admin')
+            ->get('/admin/reviews')
+            ->assertOk()
+            ->assertDontSee('Nothing a customer writes')
+            ->assertDontSee('Reviews are never imported');
+    }
 }

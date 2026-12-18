@@ -43,6 +43,11 @@ If a snapshot differs from the current variant price, the item carries
 `price_changed: true` with both values, so the client can tell the customer rather than
 silently rebilling.
 
+## Stock flag
+
+Each item carries `is_in_stock` (`stock - reserved_stock > 0` on its variant, as in the
+product API). The count is never sent. See `docs/03-api/conventions.md` for the item shape.
+
 ## Security
 
 `/cart/items/{id}` is an IDOR surface. Item lookups always go through a cart-scoped

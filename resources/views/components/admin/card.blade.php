@@ -12,18 +12,21 @@
 <div {{ $attributes->class(['card']) }}>
     @if ($title || $sub || isset($actions))
         <div class="card-header">
-            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+            <div class="d-flex align-items-start justify-content-between gap-3">
                 <div>
                     @if ($title)<h5>{{ $title }}</h5>@endif
                     @if ($sub)<p class="f-m-light mt-1 mb-0">{{ $sub }}</p>@endif
                 </div>
                 @isset($actions)
-                    <div class="d-flex flex-wrap gap-2">{{ $actions }}</div>
+                    <div class="d-flex flex-wrap justify-content-end flex-shrink-0 gap-2 ms-auto">{{ $actions }}</div>
                 @endisset
             </div>
         </div>
     @endif
-    <div @class(['card-body', $bodyClass])>
-        {{ $slot }}
-    </div>
+    {{-- A header-only card gets no body: it would draw as an empty strip. --}}
+    @if ($slot->hasActualContent())
+        <div @class(['card-body', $bodyClass])>
+            {{ $slot }}
+        </div>
+    @endif
 </div>

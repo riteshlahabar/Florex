@@ -33,7 +33,7 @@ class DeliveryAdminTest extends AdminTestCase
             ->post('/admin/delivery/pincodes', [
                 'pincode' => '422005',
                 'area_name' => 'Gangapur Road',
-                'delivery_charge_paise' => 7500,
+                'delivery_charge' => '75',
                 'is_active' => '1',
             ])
             ->assertRedirect();
@@ -98,16 +98,12 @@ class DeliveryAdminTest extends AdminTestCase
 
     public function test_a_delivery_charge_submitted_as_a_string_is_accepted(): void
     {
-        // An HTML form always submits strings. `MoneyCast` refuses one, and the
-        // `integer` validation rule accepts "7500" without converting it - so
-        // validation passed and the cast threw, making every charge entered
-        // through the form a 500. The earlier add-a-PIN test passed an int,
-        // which is exactly why it did not catch this.
+        // An HTML form always submits strings, and `MoneyCast` refuses one.
         $this->actingAs($this->admin(), 'admin')
             ->post('/admin/delivery/pincodes', [
                 'pincode' => '422012',
                 'area_name' => 'Indira Nagar',
-                'delivery_charge_paise' => '7500',
+                'delivery_charge' => '75.00',
                 'is_active' => '1',
             ])
             ->assertRedirect()
@@ -125,7 +121,7 @@ class DeliveryAdminTest extends AdminTestCase
             ->post('/admin/delivery/pincodes', [
                 'pincode' => '422010',
                 'area_name' => 'Satpur',
-                'delivery_charge_paise' => '',
+                'delivery_charge' => '',
             ])
             ->assertRedirect();
 
@@ -184,7 +180,7 @@ class DeliveryAdminTest extends AdminTestCase
             ->patch("/admin/delivery/pincodes/{$pincode->id}", [
                 'pincode' => '422001',
                 'area_name' => 'College Road',
-                'delivery_charge_paise' => '7500',
+                'delivery_charge' => '75',
             ])
             ->assertRedirect();
 
