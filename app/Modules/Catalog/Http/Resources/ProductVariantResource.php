@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Catalog\Http\Resources;
 
 use Florex\Catalog\Data\DisplayPrice;
+use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Catalog\Models\ProductVariantImage;
 use Illuminate\Http\Request;
@@ -29,6 +30,8 @@ final class ProductVariantResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'sku' => $this->sku,
+            // What one unit is - price and stock count one: "₹500 / bundle".
+            ...VariantUnit::of($this->unit)->toApi(),
             'price' => $this->price_paise?->toArray(),
             'mrp' => $this->mrp_paise?->toArray(),
             // Through the DTO, so a variant row and the product headline derive

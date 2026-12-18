@@ -27,7 +27,8 @@
                         @endif
                         <div>
                             <h4><a href="{{ route('product', $product->slug) }}">{{ $product->name }}</a></h4>
-                            <small>{{ $item->variant->name }} &middot; {{ $item->unit_price_paise->format() }} each</small>
+                            @php($unit = \Florex\Catalog\Enums\VariantUnit::of($item->variant->unit))
+                            <small>{{ $item->variant->name }} &middot; {{ $item->unit_price_paise->format() }} <span class="price-unit">/ {{ $unit->label() }}</span> &middot; <span class="cart-line-qty">{{ $unit->quantity($item->quantity) }}</span></small>
 
                             {{--
                              | − and + are submit buttons carrying the new

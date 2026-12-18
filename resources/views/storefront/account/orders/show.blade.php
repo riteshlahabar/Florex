@@ -49,7 +49,7 @@
                 @endif
                 <div style="flex:1">
                     <b>{{ $item->product_name }}</b>
-                    <small>{{ $item->variant_name }} &middot; Qty {{ $item->quantity }}</small>
+                    <small>{{ $item->variant_name }} &middot; Qty {{ \Florex\Catalog\Enums\VariantUnit::of($item->unit)->quantity($item->quantity) }}</small>
                     {{-- $reviewed is null unless the order is delivered. --}}
                     @php($reviewProduct = $item->variant?->product)
                     @if (($reviewed ?? null) !== null && $reviewProduct?->is_active)
@@ -60,7 +60,7 @@
                         @endif
                     @endif
                 </div>
-                <b>{{ $item->unit_price_paise->format() }}</b>
+                <b>{{ $item->unit_price_paise->format() }} <small class="price-unit">/ {{ \Florex\Catalog\Enums\VariantUnit::of($item->unit)->label() }}</small></b>
             </div>
         @endforeach
 

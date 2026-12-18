@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Resources;
 
+use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Http\Resources\Concerns\PresentsProductPricing;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductImage;
@@ -74,6 +75,8 @@ final class ProductResource extends JsonResource
             'mrp' => $display?->mrp?->toArray(),
             // Floored, from GetDisplayPriceAction - never computed here.
             'discount_percent' => $display?->discountPercent ?? 0,
+            // The unit of the variant price_from is for; each variant carries its own.
+            ...VariantUnit::of($display?->variant->unit)->toApi(),
             // Prices above are before tax; the rate is the product's own (default 0).
             'tax_rate_percent' => round(((int) $this->tax_rate_bp) / 100, 2),
             'rating' => [

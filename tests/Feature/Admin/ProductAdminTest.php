@@ -42,7 +42,7 @@ class ProductAdminTest extends AdminTestCase
                 'main_desktop_file' => UploadedFile::fake()->image('roses.jpg', 900, 900),
                 'contains' => "12 red roses\n\nWrapping paper\n",
                 'is_active' => '1',
-                'variants' => [['name' => 'Bunch of 12', 'sku' => 'FLO-ROSE-010-M', 'price' => '795', 'mrp' => '995']],
+                'variants' => [['name' => 'Bunch of 12', 'sku' => 'FLO-ROSE-010-M', 'price' => '795', 'unit' => 'piece', 'mrp' => '995']],
             ]);
 
         $product = Product::query()->firstOrFail();

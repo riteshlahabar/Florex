@@ -48,6 +48,20 @@ is no longer sent. See [content api](../02-modules/content/api.md).
 Each variant in `/products/{slug}` has `image` (first photo URL or null, unchanged) and, added
 18-12-2026, `images` (all photo URLs in order, up to 5). See `02-modules/catalog/api.md`.
 
+**Variant unit (18-12-2026).** A variant's price and stock count one *unit* of it. Every
+variant in `/products/{slug}` (`product.variants[]`), every card (`/products`, `/search`,
+related, home carousels, wishlist; the unit of the quoted variant), `product` itself (for `price_from`),
+every cart line's `variant` and every order line carries:
+
+| Field | Example | Notes |
+|---|---|---|
+| `unit` | `"bundle"` | key: `piece` `bundle` `kg` `dozen` `pack` `bunch` |
+| `unit_label` | `"bundle"` | singular - show `₹500 / bundle` |
+| `unit_label_plural` | `"bundles"` | for a quantity other than 1 - `2 bundles`, `3 kg` |
+
+Order lines (`/orders/{orderNumber}` `items[]`) give the unit **as placed** (`order_items.unit`),
+not the variant's current one.
+
 ## Delivery - business rules 1, 2, 4
 
 | | Method | Path |

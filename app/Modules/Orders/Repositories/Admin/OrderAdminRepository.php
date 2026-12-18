@@ -7,6 +7,7 @@ namespace Florex\Orders\Repositories\Admin;
 use App\Support\Admin\SimpleTableSource;
 use App\Support\Admin\TableQuery;
 use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -48,6 +49,11 @@ class OrderAdminRepository extends SimpleTableSource
         $status = OrderStatus::tryFrom((string) $query->filter('status'));
         if ($status !== null) {
             $builder->where('status', $status);
+        }
+
+        $payment = PaymentStatus::tryFrom((string) $query->filter('payment'));
+        if ($payment !== null) {
+            $builder->where('payment_status', $payment);
         }
 
         // yyyy-mm-dd from the calendar's "Orders" link; anything else is ignored.

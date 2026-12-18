@@ -22,33 +22,14 @@
         {{ $row->total_paise->format() }}<br>
         <small class="f-light">{{ $isPaid ? 'Paid online' : 'Cash on delivery' }}</small>
     </td>
-    <td class="w-25 text-center">
-        <form novalidate method="POST" action="{{ route('admin.orders.confirm', $row) }}" class="d-inline">
-            @csrf
-            <button type="submit" class="btn btn-sm btn-success">Confirm</button>
-        </form>
-        <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse"
-                data-bs-target="#reject-{{ $row->id }}" aria-expanded="false"
-                aria-controls="reject-{{ $row->id }}">Reject</button>
-
-        {{--
-            The reason is required and the customer is told it.
-            "We could not accept your order" with no reason is
-            worse than no message at all.
-        --}}
-        <div class="collapse" id="reject-{{ $row->id }}">
-            <form novalidate method="POST" action="{{ route('admin.orders.reject', $row) }}" class="theme-form mt-2 text-start">
-                @csrf
-                <label class="form-label" for="reason-{{ $row->id }}">
-                    Reason <span class="txt-danger">*</span>
-                    <small class="f-light">(shown to the customer)</small>
-                </label>
-                <textarea id="reason-{{ $row->id }}" class="form-control" name="reason" rows="2" required
-                          placeholder="e.g. Roses sold out at market this morning."></textarea>
-                <button type="submit" class="btn btn-sm btn-danger mt-2">
-                    {{ $isPaid ? 'Reject and refund' : 'Reject order' }}
-                </button>
-            </form>
+    <td>
+        {{-- Each opens a popup (admin.orders.modals.queue); only the popup's own button submits. --}}
+        <div class="row-actions">
+            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#order-confirm-modal"
+                    data-order-key="{{ $row->id }}" data-order-number="{{ $row->order_number }}">Confirm</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#order-reject-modal"
+                    data-order-key="{{ $row->id }}" data-order-number="{{ $row->order_number }}"
+                    data-submit-label="{{ $isPaid ? 'Reject and refund' : 'Reject order' }}">Reject</button>
         </div>
     </td>
 </tr>

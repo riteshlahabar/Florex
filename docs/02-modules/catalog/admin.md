@@ -54,6 +54,11 @@ Tabs mirroring the storefront detail page:
    read-only "27% off" hint that updates as the admin types. A selling price above the
    MRP is refused on the selling-price field. (The old "Or set a discount" helper, which
    only filled the selling price and was never stored, was removed 18-12-2026.)
+   **Unit** (18-12-2026): each variant box has a required **Unit** select (red asterisk;
+   piece, bundle, kg, dozen, pack, bunch; a new row opens on piece), beside MRP, with Selling
+   price and the "% off" hint on the next line. Price and stock count one unit. Messages:
+   "Please choose a unit - what one price buys, e.g. bundle or kg." / "Please choose a unit
+   from the list." The products table price cell shows "₹500 / bundle".
    **Photos** (18-12-2026): each variant box has up to 5 photos (`product_variant_images`).
    The file input takes several at once with previews; saved photos show with move
    earlier / later arrows and a remove (x), which is a checkbox behind its label so it
@@ -90,6 +95,12 @@ Filters: status, rating, product, verified.
 
 Products and variants import from CSV / XLSX / XLS with per-row validation and an error
 report. A failed batch writes nothing.
+
+The products sheet has a **Unit** column (after MRP): the unit of the variant the row's price
+describes (the default, else the cheapest active one). Unlike price and stock it **imports
+back**, onto that same variant (`SetDisplayVariantUnitAction`): the key or the label, any
+case ("KG", "Bundle", "bundles"); a blank cell means piece; anything else refuses the row. A
+sheet without the column leaves every unit alone.
 
 Variant photos are **not** imported or exported through sheets: they are uploaded in each
 variant's box on the product form.

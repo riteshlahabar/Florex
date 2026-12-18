@@ -167,3 +167,37 @@
     .form-check-input { float: none; flex-shrink: 0; margin: 0; }
     .form-check-label { margin: 0; }
 }
+
+// Cuba's sidebar-menu.js draws the sub-menu arrow with Font Awesome
+// (`fa-angle-right` / `fa-angle-down`), which FLOREX does not load. Draw the
+// same chevron in CSS so a menu with a sub-menu (e.g. Settings) shows its arrow.
+.sidebar-wrapper .according-menu i.fa-angle-right,
+.sidebar-wrapper .according-menu i.fa-angle-down {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .2s;
+  vertical-align: middle;
+}
+
+.sidebar-wrapper .according-menu i.fa-angle-down {
+  transform: rotate(45deg);
+}
+
+// Order actions menu (admin/orders/partials/action-menu) -----------------------
+// Cuba's dropdown has no background of its own outside its demo wrappers.
+.order-action-menu .dropdown-menu {
+    min-width: 200px;
+    padding: 6px 0;
+    background-color: var(--white);
+    border: 1px solid rgba($primary-color, .12);
+    border-radius: 8px;
+    z-index: 1000;
+
+    .dropdown-item { padding: 8px 16px; font-size: 13px; opacity: 1; }
+    .dropdown-item.txt-danger { color: $danger-color; }
+    .dropdown-divider { margin: 4px 0; }
+}

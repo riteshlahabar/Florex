@@ -217,7 +217,7 @@ class VariantPhotosTest extends AdminTestCase
             'sku' => $this->product->sku, 'short_description' => 'Roses.',
             'variants' => [[
                 'id' => (string) $this->variant->id, 'name' => $this->variant->name, 'sku' => $this->variant->sku,
-                'price' => '795', 'mrp' => '995', ...$row,
+                'price' => '795', 'unit' => 'piece', 'mrp' => '995', ...$row,
             ]],
         ];
     }

@@ -30,12 +30,6 @@ final readonly class SettingsNavChildren implements NavChildren
             );
         }
 
-        $items[] = new NavItem(
-            label: 'Import and export',
-            url: route('admin.content.settings.sheet'),
-            isActive: request()->routeIs('admin.content.settings.sheet'),
-        );
-
         return $items;
     }
 }

@@ -28,7 +28,7 @@
                         <h4>{{ $product?->name }}</h4>
                         @if ($variant)
                             <p>
-                                {{ $variant->price_paise->format() }}
+                                {{ $variant->price_paise->format() }} <span class="price-unit">/ {{ \Florex\Catalog\Enums\VariantUnit::of($variant->unit)->label() }}</span>
                                 @if ($variant->mrp_paise && $variant->mrp_paise->paise > $variant->price_paise->paise)
                                     <del style="color:#aa9ba3;font-weight:400">{{ $variant->mrp_paise->format() }}</del>
                                 @endif

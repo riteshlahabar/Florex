@@ -161,7 +161,7 @@ class ProductImagesAndDeletionTest extends AdminTestCase
             ->assertSessionHasErrors('variants.0.mrp');
 
         $this->asManager()->patch(route('admin.catalog.products.update', $product), [...$form, 'variants' => [[
-            ...$variant, 'mrp' => '995', 'image_files' => [UploadedFile::fake()->image('v.jpg', 400, 400)],
+            ...$variant, 'unit' => 'piece', 'mrp' => '995', 'image_files' => [UploadedFile::fake()->image('v.jpg', 400, 400)],
         ]]])->assertSessionHasNoErrors();
 
         $this->assertStringStartsWith('uploads/variants/', (string) ProductVariant::query()->sole()->images()->value('path'));

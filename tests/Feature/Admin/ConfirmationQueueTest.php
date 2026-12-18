@@ -212,7 +212,7 @@ class ConfirmationQueueTest extends AdminTestCase
             ->test(ConfirmationQueueTable::class)
             ->assertSeeInOrder([$older->order_number, $newer->order_number, 'Per page', 'Showing 1 to 2 of 2'])
             ->set('search', $newer->order_number)
-            ->assertSee(route('admin.orders.confirm', $newer))
-            ->assertDontSee(route('admin.orders.confirm', $older));
+            ->assertSeeHtml('data-order-key="'.$newer->id.'"')
+            ->assertDontSeeHtml('data-order-key="'.$older->id.'"');
     }
 }

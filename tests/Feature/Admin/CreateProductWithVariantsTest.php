@@ -180,7 +180,7 @@ class CreateProductWithVariantsTest extends AdminTestCase
     private function variant(string $name): array
     {
         return [
-            'name' => $name, 'sku' => 'FLO-ROSE-010-'.$name, 'price' => '795', 'mrp' => '995', 'stock' => '10',
+            'name' => $name, 'sku' => 'FLO-ROSE-010-'.$name, 'price' => '795', 'unit' => 'piece', 'mrp' => '995', 'stock' => '10',
             'is_active' => '1', 'image_files' => [$this->photo()],
         ];
     }

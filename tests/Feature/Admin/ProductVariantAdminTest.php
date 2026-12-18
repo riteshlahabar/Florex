@@ -42,7 +42,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 // Exactly what a browser submits. An `integer` rule would
                 // accept this and hand MoneyCast a string, which it refuses.
                 'price' => '795.50',
-                'mrp' => '995',
+                'unit' => 'piece', 'mrp' => '995',
                 'is_active' => '1',
             ]]))
             ->assertRedirect()
@@ -63,7 +63,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'name' => 'Bunch of 12',
                 'sku' => 'FLO-ROSE-010-M',
                 'price' => '795',
-                'mrp' => '795',
+                'unit' => 'piece', 'mrp' => '795',
                 'stock' => '40',
                 'is_active' => '1',
             ]]))
@@ -81,7 +81,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'name' => 'Bunch of 12',
                 'sku' => 'FLO-ROSE-010-M',
                 'price' => '795',
-                'mrp' => '795',
+                'unit' => 'piece', 'mrp' => '795',
                 'stock' => '-5',
                 'is_active' => '1',
             ]]))
@@ -121,7 +121,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'name' => 'Single stem',
                 'sku' => 'FLO-ROSE-010-S',
                 'price' => '9.99',
-                'mrp' => '10',
+                'unit' => 'piece', 'mrp' => '10',
                 'is_active' => '1',
             ]]))
             ->assertSessionHasNoErrors();
@@ -139,7 +139,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'sku' => 'FLO-ROSE-010-M',
                 'price' => '995',
                 // Would advertise a negative saving.
-                'mrp' => '795',
+                'unit' => 'piece', 'mrp' => '795',
                 'is_active' => '1',
             ]]))
             ->assertSessionHasErrors(['variants.0.price' => 'The selling price cannot be above the MRP.'])
@@ -160,7 +160,7 @@ class ProductVariantAdminTest extends AdminTestCase
                 'name' => 'Bunch of 24',
                 'sku' => 'FLO-ROSE-010-L',
                 'price' => '1495',
-                'mrp' => '1495',
+                'unit' => 'piece', 'mrp' => '1495',
                 'is_active' => '1',
             ]], ['default_variant' => '0']))
             ->assertSessionHasNoErrors();
@@ -203,7 +203,7 @@ class ProductVariantAdminTest extends AdminTestCase
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
             ->patch(route('admin.catalog.products.update', $mine), $this->form($mine, [[
-                'id' => (string) $variant->id, 'name' => 'Stolen', 'sku' => $variant->sku, 'price' => '100', 'mrp' => '100',
+                'id' => (string) $variant->id, 'name' => 'Stolen', 'sku' => $variant->sku, 'price' => '100', 'unit' => 'piece', 'mrp' => '100',
             ]]))
             ->assertSessionHasErrors('variants.0.id');
 
@@ -218,9 +218,9 @@ class ProductVariantAdminTest extends AdminTestCase
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
             ->patch(route('admin.catalog.products.update', $product), $this->form($product, [
-                ['id' => (string) $saved->id, 'name' => 'Small', 'sku' => $saved->sku, 'price' => '850', 'mrp' => '900', 'stock' => '12', 'stock_was' => '10', 'is_active' => '0'],
-                ['name' => 'Medium', 'sku' => 'FLO-ROSE-010-M', 'price' => '950', 'mrp' => '950', 'is_active' => '1'],
-                ['name' => 'Large', 'sku' => 'FLO-ROSE-010-L', 'price' => '1950', 'mrp' => '1950', 'is_active' => '1'],
+                ['id' => (string) $saved->id, 'name' => 'Small', 'sku' => $saved->sku, 'price' => '850', 'unit' => 'piece', 'mrp' => '900', 'stock' => '12', 'stock_was' => '10', 'is_active' => '0'],
+                ['name' => 'Medium', 'sku' => 'FLO-ROSE-010-M', 'price' => '950', 'unit' => 'piece', 'mrp' => '950', 'is_active' => '1'],
+                ['name' => 'Large', 'sku' => 'FLO-ROSE-010-L', 'price' => '1950', 'unit' => 'piece', 'mrp' => '1950', 'is_active' => '1'],
                 // An empty row is not a variant.
                 ['name' => '', 'sku' => '', 'price' => '', 'mrp' => '', 'stock' => '0', 'is_active' => '1'],
             ], ['default_variant' => '2']))
@@ -240,7 +240,7 @@ class ProductVariantAdminTest extends AdminTestCase
 
         $this->actingAs($this->admin(AdminRole::Manager), 'admin')
             ->patch(route('admin.catalog.products.update', $product), $this->form($product, [[
-                'id' => (string) $variant->id, 'name' => 'Renamed', 'sku' => $variant->sku, 'price' => '850', 'mrp' => '850', 'stock' => '10', 'stock_was' => '10',
+                'id' => (string) $variant->id, 'name' => 'Renamed', 'sku' => $variant->sku, 'price' => '850', 'unit' => 'piece', 'mrp' => '850', 'stock' => '10', 'stock_was' => '10',
             ]]))
             ->assertSessionHasNoErrors();
 

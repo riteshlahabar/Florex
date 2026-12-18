@@ -7,6 +7,7 @@ namespace Florex\Orders\Actions;
 use Florex\Cart\Exceptions\CartEmptyException;
 use Florex\Cart\Exceptions\VariantUnavailableException;
 use Florex\Cart\Models\Cart;
+use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Repositories\ProductVariantRepository;
 use Florex\Orders\Data\PricedLine;
 
@@ -56,6 +57,7 @@ class RepriceCartAction
                 quantity: $item->quantity,
                 unitPrice: $variant->price_paise,
                 taxRateBp: (int) $variant->product->tax_rate_bp,
+                unit: VariantUnit::of($variant->unit),
             );
         }
 

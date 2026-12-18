@@ -166,7 +166,7 @@ class OrderListTest extends AdminTestCase
         ]);
 
         $this->actingAs($this->admin(), 'admin')
-            ->get("/admin/orders/{$confirmed->order_number}")
+            ->get('/admin/orders')
             ->assertOk()
             // Confirmed goes to processing, and nowhere else in fulfilment.
             ->assertSee('Mark Being prepared')

@@ -8,6 +8,7 @@ use App\Support\Admin\Column;
 use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\DataTable;
 use Florex\Catalog\Actions\GetDisplayPriceAction;
+use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Florex\Catalog\Repositories\CategoryRepository;
@@ -104,6 +105,8 @@ class ProductsTable extends DataTable
             // is a number someone will read as rupees.
             $price?->price->rupees(),
             $price?->mrp?->rupees(),
+            // The same variant's unit. Unlike price and stock, it imports back.
+            $price === null ? null : VariantUnit::of($price->variant->unit)->label(),
             // The displayed variant's count. Read-only here for the same reason
             // the prices are: a product row cannot say which variant a number
             // belongs to, and stock lives on the variant.
@@ -119,6 +122,6 @@ class ProductsTable extends DataTable
      */
     protected function exportHeadings(): array
     {
-        return ['Product', 'SKU', 'Category', 'Price (INR)', 'MRP (INR)', 'In stock', 'Rating', 'Featured', 'Status'];
+        return ['Product', 'SKU', 'Category', 'Price (INR)', 'MRP (INR)', 'Unit', 'In stock', 'Rating', 'Featured', 'Status'];
     }
 }

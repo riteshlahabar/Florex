@@ -1,73 +1,44 @@
 @php
-    $statusLabel = \Florex\Orders\Support\OrderStatusLabel::for($order->status);
-    // Colour only: green once FLOREX has said yes, red when the sale is off, amber while someone must act.
-    $statusBadge = match ($order->status->value) {
-        'confirmed', 'processing', 'packed', 'dispatched', 'delivered' => 'badge-light-success',
-        'rejected', 'cancelled' => 'badge-light-danger',
-        'expired' => 'badge-light-secondary',
-        default => 'badge-light-warning',
-    };
+    use App\Support\Dates;
+    use Florex\Orders\Enums\OrderStatus;
+    use Florex\Orders\Enums\PaymentStatus;
+    use Florex\Orders\Support\OrderBadge;
+    use Florex\Orders\Support\OrderStatusLabel;
 @endphp
 
 <x-admin.layout :title="'Order '.$order->order_number" :heading="$order->order_number"
                 :breadcrumbs="['Orders' => null, 'All orders' => route('admin.orders.index'), $order->order_number => null]">
+    <div class="card">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <span class="badge {{ OrderBadge::status($order->status) }}">{{ OrderStatusLabel::for($order->status) }}</span>
+                <span class="badge {{ OrderBadge::payment($order->payment_status) }}">{{ $order->payment_status->label() }}</span>
+                <span class="badge badge-light-secondary">{{ $order->payment_method->label() }}</span>
+                <p class="f-light mt-2 mb-0">Placed {{ Dates::dateTime($order->placed_at) }} &middot; {{ $order->total_paise->format() }}</p>
+            </div>
+        </div>
+    </div>
+
     @if ($order->rejection_reason)
         {{-- The customer was told this, so staff must be able to see it. --}}
         <div class="alert alert-light-danger txt-danger border-left-danger" role="alert">Turned down: {{ $order->rejection_reason }}</div>
     @endif
+    @if ($order->cancellation_requested_at)
+        <div class="alert alert-light-warning txt-warning border-left-warning" role="alert">
+            <strong>Cancellation requested</strong> on {{ Dates::dateTime($order->cancellation_requested_at) }}: {{ $order->cancellation_request_reason }}
+        </div>
+    @endif
+    @if ($order->status === OrderStatus::Expired && $order->payment_status === PaymentStatus::Paid)
+        <div class="alert alert-light-danger txt-danger border-left-danger" role="alert">
+            <strong>Late payment - needs review.</strong> Razorpay received {{ $order->total_paise->format() }} after this order expired. Check it in Razorpay before refunding.
+        </div>
+    @endif
 
     <div class="row">
         <div class="col-xl-8">
-            <x-admin.card body-class="p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="bg-primary">
-                            <tr>
-                                <th scope="col">Item</th>
-                                <th scope="col" class="text-end">Qty</th>
-                                <th scope="col" class="text-end">Unit</th>
-                                <th scope="col" class="text-end">Line</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        @foreach ($order->items as $item)
-                            <tr>
-                                <td>{{ $item->product_name }} <small class="f-light">{{ $item->variant_name }}</small></td>
-                                <td class="text-end">{{ $item->quantity }}</td>
-                                <td class="text-end">{{ $item->unit_price_paise->format() }}</td>
-                                <td class="text-end">{{ $item->line_total_paise->format() }}</td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </x-admin.card>
+            @include('admin.orders.partials.items', ['order' => $order])
 
-            @if ($nextStatuses !== [])
-                <x-admin.card title="Fulfilment">
-                    {{--
-                        Only the moves that are legal from the current status, so the screen
-                        cannot offer a button the domain will refuse. One form per step,
-                        because a select plus a submit would let a stale page post a move
-                        that was legal when it rendered.
-                    --}}
-                    <div class="d-flex flex-wrap gap-2">
-                        @foreach ($nextStatuses as $next)
-                            <form novalidate method="POST" action="{{ route('admin.orders.advance', $order->order_number) }}" class="d-inline">
-                                @csrf
-                                <input type="hidden" name="to" value="{{ $next->value }}">
-                                <button type="submit" class="btn btn-success">
-                                    Mark {{ \Florex\Orders\Support\OrderStatusLabel::for($next) }}
-                                </button>
-                            </form>
-                        @endforeach
-                    </div>
-                </x-admin.card>
-            @endif
-
-            @include('admin.orders.actions', ['order' => $order])
-
-            <x-admin.card title="History" body-class="p-0">
+            <x-admin.card title="Status history" body-class="p-0">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
                         <thead class="bg-primary">
@@ -80,8 +51,8 @@
                         <tbody>
                         @foreach ($order->statusHistory->sortBy('id') as $entry)
                             <tr>
-                                <td class="text-nowrap">{{ \App\Support\Dates::dateTime($entry->created_at) }}</td>
-                                <td>{{ \Florex\Orders\Support\OrderStatusLabel::for($entry->to_status) }}</td>
+                                <td class="text-nowrap">{{ Dates::dateTime($entry->created_at) }}</td>
+                                <td>{{ OrderStatusLabel::for($entry->to_status) }}</td>
                                 <td>{{ $entry->note }}</td>
                             </tr>
                         @endforeach
@@ -92,45 +63,39 @@
         </div>
 
         <div class="col-xl-4">
-            <x-admin.card :title="$order->order_number">
-                <span class="badge {{ $statusBadge }}">{{ $statusLabel }}</span>
-                <span class="badge badge-light-info">{{ $order->payment_status->label() }}</span>
-                <span class="badge badge-light-secondary">{{ $order->payment_method->label() }}</span>
-                <p class="f-light mt-2 mb-0">
-                    placed {{ \App\Support\Dates::dateTime($order->placed_at) }}
-                    &middot; {{ $order->total_paise->format() }}
-                </p>
-            </x-admin.card>
-
-            <x-admin.card title="Delivery">
-                {{ \App\Support\Dates::date($order->delivery_date) }}<br>
-                <span class="f-light">{{ $order->slot?->label }}</span>
-            </x-admin.card>
-
-            <x-admin.card title="Recipient">
-                {{ $order->recipient_name }}<br>
-                <span class="f-light">
-                    {{ $order->recipient_phone }}<br>
-                    <x-address-lines :of="$order" />
-                </span>
-                @if ($order->special_instructions)
-                    <br><strong>{{ $order->special_instructions }}</strong>
+            <x-admin.card title="Customer">
+                @if ($order->user)
+                    <p class="mb-0">
+                        @if (auth('admin')->user()?->can('customers.view'))
+                            <a href="{{ route('admin.customers.show', $order->user) }}">{{ $order->user->name ?: $order->user->email }}</a>
+                        @else
+                            {{ $order->user->name ?: $order->user->email }}
+                        @endif
+                        <br><span class="f-light">{{ $order->user->email }}</span>
+                        @if ($order->user->phone)<br><span class="f-light">{{ $order->user->phone }}</span>@endif
+                    </p>
+                @else
+                    <p class="f-light mb-0">No customer account on record.</p>
                 @endif
             </x-admin.card>
 
-            <x-admin.card title="Charges">
-                <dl class="row mb-0">
-                    <dt class="col-6 f-light fw-normal">Subtotal</dt>
-                    <dd class="col-6 text-end">{{ $order->subtotal_paise->format() }}</dd>
-                    <dt class="col-6 f-light fw-normal">Discount</dt>
-                    <dd class="col-6 text-end">{{ $order->discount_paise->format() }}</dd>
-                    <dt class="col-6 f-light fw-normal">Delivery</dt>
-                    <dd class="col-6 text-end">{{ $order->delivery_charge_paise->format() }}</dd>
-                    <dt class="col-6 f-light fw-normal">Tax</dt>
-                    <dd class="col-6 text-end">{{ $order->tax_paise->format() }}</dd>
-                    <dd class="col-12 text-end border-top pt-2 mb-0"><strong>{{ $order->total_paise->format() }}</strong></dd>
-                </dl>
+            <x-admin.card title="Delivery address">
+                <p class="mb-0">
+                    <strong>{{ $order->recipient_name }}</strong><br>
+                    <span class="f-light">{{ $order->recipient_phone }}</span><br>
+                    <x-address-lines :of="$order" />
+                </p>
+                @if ($order->special_instructions)
+                    <p class="mt-3 mb-0"><span class="f-light">Instructions:</span> <strong>{{ $order->special_instructions }}</strong></p>
+                @endif
             </x-admin.card>
+
+            <x-admin.card title="Delivery slot">
+                <p class="mb-0">{{ Dates::date($order->delivery_date) }}<br><span class="f-light">{{ $order->slot?->label }}</span></p>
+            </x-admin.card>
+
+            @include('admin.orders.partials.payment', ['order' => $order])
         </div>
     </div>
+
 </x-admin.layout>

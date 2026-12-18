@@ -1622,6 +1622,9 @@ Before going live:
 - [ ] The same `migrate` runs `2026_12_18_180000_merge_contact_details_into_company_profile`: the
   phone, email, WhatsApp and address settings move to the `brand` group (Company profile; keys and
   values unchanged) and `contact.map_embed` is deleted. down() moves them back and re-adds the key empty.
+- [ ] The same `migrate` runs `2026_12_18_200000_add_unit_to_variants_and_order_items`: adds
+  `product_variants.unit` and `order_items.unit` (string, default `piece`); every existing variant and
+  order line becomes piece. down() drops both columns.
 - [ ] `php artisan db:seed --class="Florex\Delivery\Database\Seeders\IndiaPincodesSeeder" --force`,
   so district and state fill in from the PIN.
 - [ ] Owner: in Settings > Company profile, fill in the phone and FLOREX's area, city, district,
@@ -1859,3 +1862,48 @@ Before going live (add to the list above):
 
 Before going live: re-run `ContentSettingsSeeder` (adds the `reviews.*` rows; defaults show
 until then) and deploy `public/build`.
+
+### Order admin actions in popups + payment status column (18-12-2026) - not deployed
+- [x] Confirmation queue: Confirm opens a small popup ("Confirm order FX...? Stock will be deducted
+  ..."); only the popup's Confirm submits. Reject opens a popup with the required reason; a failed
+  submit reopens it with the message inline. Bootstrap modals, one per action per page
+  (`components/admin/modal-form`, `admin/orders/modals/{queue,actions}`), filled from the opener's
+  data attributes by `public/admin/js/order-actions.js` (focus on open, focus back on close, Escape).
+- [x] All orders: Action column - eye icon to the order page and a three-dots menu
+  (`admin/orders/partials/action-menu`) with only what the order's state allows
+  (`Orders\Support\OrderAdminMenu`): Mark <next fulfilment step>, Cancel this order (reason popup) or
+  Approve / Decline a customer's cancellation request, Cash collected, Record cash refund (amount,
+  date, note), Refund late payment. Hidden for admins without `orders.fulfil` / `orders.confirm`.
+- [x] All orders: separate Payment status column (coloured badge, sortable), Payment status filter
+  (`filters[payment]`), and Payment status / Payment method in the CSV / XLSX / XLS export.
+- [x] Order page: the Fulfilment / Cancel / Cash on delivery / Cash refund / Late payment cards are
+  gone; the same actions sit in one Actions menu top right (same popups). Two columns: items with
+  totals and the status history left; customer, delivery address, delivery slot and payment
+  (method, status, payments and refunds) right. Notices (rejected, cancellation requested, late
+  payment) stay as alerts.
+- [x] Same routes, Form Requests and Actions; no new routes. Tests: `OrderActionMenuTest` (10);
+  `ActionColumnHeaderTest` now includes All orders; `ConfirmationQueueTest` updated for the popup.
+
+### Variant unit - "₹500 / bundle" (18-12-2026) - not deployed
+- [x] Owner decision: a variant's price and stock count **one unit** of it; the admin picks the unit
+  per variant (`Catalog\Enums\VariantUnit`: piece, bundle, kg, dozen, pack, bunch; default piece).
+  Migration `2026_12_18_200000_add_unit_to_variants_and_order_items` (`product_variants.unit`,
+  `order_items.unit`, old rows piece).
+- [x] Admin product form: required Unit select in each variant box (red asterisk, per-field
+  messages), beside MRP; Selling price and the "% off" hint on the next line. Products table price
+  cell shows "/ bundle". Products sheet: Unit column (export: the quoted variant's unit; import: key
+  or label, any case, blank = piece, onto the quoted variant via `SetDisplayVariantUnitAction`; a
+  sheet without the column changes no unit).
+- [x] Storefront: "₹500 / bundle" on the product headline, its variant-swap templates and option
+  tiles, product cards, search results, wishlist, cart lines, checkout summary and the customer's
+  order page (order lines use their own snapshot); cart and checkout lines and order lines count
+  "2 bundles" / "3 kg". Styles in `page-extensions.css` (`.price-unit`, `.cart-line-qty`).
+- [x] API: `unit`, `unit_label`, `unit_label_plural` on product variants, product, cards, cart line
+  `variant` and order items; order items snapshot the unit at placement (`PricedLine`). See
+  `03-api/endpoints.md`.
+- [x] Tests: `VariantUnitAdminTest` (10), `VariantUnitApiTest` (3), `VariantUnitStorefrontTest` (4);
+  existing product-form tests post a unit.
+- [ ] Later: show the unit on the admin order page and order lists (`admin/orders/show.blade.php` was
+  being reworked in parallel, so it was left alone). No email or invoice lists unit prices today.
+
+Before going live: the migrate line above, `npm run build`, deploy `public/build`.

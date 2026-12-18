@@ -193,7 +193,7 @@ class OrderRepository
     public function findByNumberForAdmin(string $orderNumber): ?Order
     {
         return Order::query()
-            ->with(['items', 'slot', 'user', 'coupon', 'statusHistory'])
+            ->with(['items', 'slot', 'user', 'coupon', 'statusHistory', 'payments.refunds'])
             ->where('order_number', $orderNumber)
             ->first();
     }

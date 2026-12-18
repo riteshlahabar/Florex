@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Resources;
 
+use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Http\Resources\Concerns\PresentsProductPricing;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductImage;
@@ -49,6 +50,8 @@ final class ProductCardResource extends JsonResource
             // Floored, from GetDisplayPriceAction - a 19.8% saving must never
             // be advertised as 20%, and this Resource must never compute it.
             'discount_percent' => $display?->discountPercent ?? 0,
+            // The unit of the variant the price is for: "₹500 / bundle".
+            ...VariantUnit::of($display?->variant->unit)->toApi(),
             'rating' => [
                 'average' => (float) $this->rating_avg,
                 'count' => (int) $this->rating_count,

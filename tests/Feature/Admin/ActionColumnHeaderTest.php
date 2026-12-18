@@ -15,7 +15,6 @@ use Florex\Delivery\Http\Livewire\Admin\PincodesTable;
 use Florex\Delivery\Models\ServicePincode;
 use Florex\Offers\Http\Livewire\Admin\CouponsTable;
 use Florex\Offers\Models\Coupon;
-use Florex\Orders\Http\Livewire\Admin\OrdersTable;
 use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use ReflectionMethod;
@@ -96,8 +95,7 @@ class ActionColumnHeaderTest extends AdminTestCase
             $module = basename(dirname($path, 4));
             $class = 'Florex\\'.$module.'\\Http\\Livewire\\Admin\\'.basename($path, '.php');
 
-            // All Orders has no row buttons: the order number is the link.
-            if (is_subclass_of($class, DataTable::class) && $class !== OrdersTable::class) {
+            if (is_subclass_of($class, DataTable::class)) {
                 $classes[] = $class;
             }
         }

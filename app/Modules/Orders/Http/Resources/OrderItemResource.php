@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Http\Resources;
 
+use Florex\Catalog\Enums\VariantUnit;
 use Florex\Orders\Models\OrderItem;
 use Florex\Orders\Support\ReviewedProducts;
 use Illuminate\Http\Request;
@@ -32,6 +33,8 @@ final class OrderItemResource extends JsonResource
             'variant_name' => $this->variant_name,
             'sku' => $this->sku,
             'quantity' => $this->quantity,
+            // The unit as it was when the order was placed (order_items.unit).
+            ...VariantUnit::of($this->unit)->toApi(),
             'unit_price' => $this->unit_price_paise->toArray(),
             'line_total' => $this->line_total_paise->toArray(),
             // Live reads, for the review link: null when the product is gone.

@@ -6,6 +6,7 @@ namespace Florex\Catalog\Models;
 
 use App\Support\Casts\MoneyCast;
 use Florex\Catalog\Database\Factories\ProductVariantFactory;
+use Florex\Catalog\Enums\VariantUnit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * number is low. See the column's migration.
  */
 #[Fillable([
-    'product_id', 'name', 'sku', 'price_paise', 'mrp_paise', 'stock',
+    'product_id', 'name', 'unit', 'sku', 'price_paise', 'mrp_paise', 'stock',
     'is_default', 'is_active', 'sort_order',
 ])]
 #[UseFactory(ProductVariantFactory::class)]
@@ -37,6 +38,8 @@ class ProductVariant extends Model
     protected function casts(): array
     {
         return [
+            // What one unit is: the price and the stock both count one of these.
+            'unit' => VariantUnit::class,
             'price_paise' => MoneyCast::class,
             'mrp_paise' => MoneyCast::class,
             'stock' => 'integer',

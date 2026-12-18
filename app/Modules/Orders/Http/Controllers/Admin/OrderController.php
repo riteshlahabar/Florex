@@ -7,7 +7,6 @@ namespace Florex\Orders\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Florex\Admin\Models\AdminUser;
 use Florex\Orders\Actions\AdvanceOrderStatusAction;
-use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Http\Requests\Admin\AdvanceOrderRequest;
 use Florex\Orders\Repositories\OrderRepository;
 use Florex\Orders\Support\OrderStatusLabel;
@@ -47,15 +46,8 @@ final class OrderController extends Controller
             throw new NotFoundHttpException('No such order.');
         }
 
-        return view('admin.orders.show', [
-            'order' => $order,
-            // Only the moves that are legal from here, so the screen cannot
-            // offer a button the domain will refuse.
-            'nextStatuses' => array_values(array_filter(
-                OrderStatus::fulfilmentStatuses(),
-                fn (OrderStatus $to): bool => $order->status->canTransitionTo($to),
-            )),
-        ]);
+        // The actions menu offers only what is legal from here (OrderAdminMenu).
+        return view('admin.orders.show', ['order' => $order]);
     }
 
     /**

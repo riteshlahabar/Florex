@@ -20,7 +20,9 @@
         const SCROLL_OFFSET_PX = 90;
 
         function focusFirstInvalid() {
-            const field = document.querySelector('[data-invalid="true"]');
+            // A popup's fields are its own: order-actions.js reopens the popup and focuses them.
+            const field = Array.from(document.querySelectorAll('[data-invalid="true"]'))
+                .find((candidate) => !candidate.closest('.modal'));
 
             if (!field) {
                 return;
@@ -57,3 +59,5 @@
         data-max-files="{{ \App\Support\Images\UploadLimits::files() }}"></script>
 {{-- New photos chosen in a multi-photo input: remove, and move earlier / later, before saving. --}}
 <script src="{{ asset('admin/js/new-photos.js') }}?v={{ filemtime(public_path('admin/js/new-photos.js')) }}" defer></script>
+{{-- Order action popups: fill, focus, and reopen after a failed submit. --}}
+<script src="{{ asset('admin/js/order-actions.js') }}?v={{ filemtime(public_path('admin/js/order-actions.js')) }}" defer></script>

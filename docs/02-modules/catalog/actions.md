@@ -182,7 +182,14 @@ on the product's variants screen.
 Adds or edits a variant. Enforces **at most one default variant** per product in the same
 transaction (two defaults mean `GetDisplayPriceAction` quotes a price that depends on
 load order), and asks `FlagLowStockAction` whether the stock the admin just typed crossed
-the low-stock level.
+the low-stock level. `unit` (a `VariantUnit` key) is one of the attributes it saves.
+
+### `SetDisplayVariantUnitAction`
+`handle(Product $product, VariantUnit $unit): void`
+
+The products sheet's Unit column: sets the unit on the variant `GetDisplayVariantAction`
+picks (the one the sheet's price describes), through `SaveProductVariantAction`. A product
+with no active variant is left alone.
 
 ### `SyncVariantPhotosAction`
 `handle(ProductVariant $variant, ?array $keepIds, array $uploads): void`

@@ -44,13 +44,14 @@ class SettingsMenuTest extends AdminTestCase
         $labels = array_map(fn (NavItem $child): string => $child->label, $this->settingsItem()->children);
 
         $this->assertSame('Company profile', $labels[0]);
-        $this->assertSame('Import and export', end($labels));
+        $this->assertNotContains('Import and export', $labels);
+        $this->assertNotContains('Product reviews', $labels);
 
-        foreach (['Email account', 'Error pages', 'Sign-in codes', 'Social media', 'Stock alerts', 'Top announcement bar'] as $kept) {
+        foreach (['Email account', 'Social media', 'Stock alerts', 'Top announcement bar'] as $kept) {
             $this->assertContains($kept, $labels);
         }
 
-        foreach (['Cart', 'Checkout', 'Delivery', 'Orders', 'Search engines', 'Shop page', 'Alerts and reminders', 'Contact details', 'Brand'] as $hidden) {
+        foreach (['Cart', 'Checkout', 'Delivery', 'Orders', 'Search engines', 'Shop page', 'Alerts and reminders', 'Contact details', 'Brand', 'Error pages', 'Sign-in codes'] as $hidden) {
             $this->assertNotContains($hidden, $labels);
         }
     }

@@ -120,7 +120,7 @@ class RenamedRecordsTest extends AdminTestCase
             'category' => ['admin.catalog.categories', ['name' => $name, 'image_file' => $image]],
             'product' => ['admin.catalog.products', ['name' => $name, 'category_id' => $this->category()->id, 'short_description' => 'One line.',
                 'sku' => $record?->getAttribute('sku') ?? 'FLO-ROSE-'.(Product::query()->count() + 100), 'main_desktop_file' => $image,
-                ...($record === null ? ['variants' => [['name' => 'One', 'sku' => 'VAR-'.(Product::query()->count() + 100), 'price' => '95', 'mrp' => '95']]] : [])]],
+                ...($record === null ? ['variants' => [['name' => 'One', 'sku' => 'VAR-'.(Product::query()->count() + 100), 'price' => '95', 'unit' => 'piece', 'mrp' => '95']]] : [])]],
             'offer' => ['admin.offers.collections', ['title' => $name, 'selection_type' => 'newest']],
             'page' => ['admin.content.pages', ['title' => $name]],
         };

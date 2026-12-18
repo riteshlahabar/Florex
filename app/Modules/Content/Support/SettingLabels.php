@@ -53,8 +53,11 @@ final class SettingLabels
         'checkout',
         'contact',
         'delivery',
+        'errors',
         'notifications',
         'orders',
+        'otp',
+        'reviews',
         'seo',
         'shop',
     ];

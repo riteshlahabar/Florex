@@ -21,6 +21,7 @@
         :paise="$display->price"
         :mrp-paise="$display->mrp"
         :discount-percent="$display->discountPercent"
+        :unit="$display->variant->unit"
         {{ $attributes }}
     />
 @endif

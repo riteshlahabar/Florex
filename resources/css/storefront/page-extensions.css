@@ -106,3 +106,10 @@
 .profile-photo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px}
 .profile-photo .profile-photo-preview{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:#fbf2f6;color:var(--pink);font-size:28px;flex:none}
 .profile-photo-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+
+/* Variant unit: "₹500 / bundle" after a price, "2 bundles" on a cart line. */
+.price-unit{font-size:var(--fs-sm);font-weight:400;color:var(--muted);margin-left:3px;white-space:nowrap}
+.product-price .price-unit{font-size:var(--fs-md)}
+.price-display.product-price .price-unit{font-size:var(--fs-lg)}
+.variant-card b .price-unit{font-size:var(--fs-xs)}
+.cart-line-qty{white-space:nowrap;font-weight:600;color:#4b3040}

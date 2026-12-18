@@ -7,6 +7,8 @@ namespace Florex\Catalog\Imports;
 use App\Support\Admin\Import\Flag;
 use App\Support\Admin\Import\RowImporter;
 use Florex\Catalog\Actions\SaveProductAction;
+use Florex\Catalog\Actions\SetDisplayVariantUnitAction;
+use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Illuminate\Support\Str;
 
@@ -18,6 +20,9 @@ use Illuminate\Support\Str;
  * import: both belong to a variant, and a product row has no way to say which
  * variant a number is for. Both are edited on the product's variants.
  *
+ * Unit is the exception: it is written to the variant the price column
+ * describes (SetDisplayVariantUnitAction). Key or label, any case; blank is piece.
+ *
  * The category cell holds the category name; ProductCategoryResolver also
  * reads the "Roses / Red" paths of sheets exported while sub-categories existed.
  */
@@ -27,11 +32,12 @@ final class ProductImporter implements RowImporter
         private readonly SaveProductAction $save,
         private readonly ProductCategoryResolver $categories,
         private readonly ProductAdminRepository $products,
+        private readonly SetDisplayVariantUnitAction $setUnit,
     ) {}
 
     public function headings(): array
     {
-        return ['Product', 'SKU', 'Category', 'Price (INR)', 'MRP (INR)', 'In stock', 'Rating', 'Featured', 'Status'];
+        return ['Product', 'SKU', 'Category', 'Price (INR)', 'MRP (INR)', 'Unit', 'In stock', 'Rating', 'Featured', 'Status'];
     }
 
     public function rules(): array
@@ -42,6 +48,11 @@ final class ProductImporter implements RowImporter
             'category' => ['required', 'string', $this->categories->rule()],
             'featured' => Flag::rule(),
             'status' => Flag::rule(),
+            'unit' => ['nullable', 'string', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (VariantUnit::parse((string) $value) === null) {
+                    $fail('Write one of '.implode(', ', VariantUnit::options()).' in the unit column, or leave it blank for piece.');
+                }
+            }],
         ];
     }
 
@@ -75,7 +86,13 @@ final class ProductImporter implements RowImporter
             }
         }
 
-        $this->save->handle($existing, $attributes);
+        $product = $this->save->handle($existing, $attributes);
+
+        // Only when the sheet has the column: an older sheet without it
+        // leaves every unit alone. A blank cell means piece.
+        if (array_key_exists('unit', $row)) {
+            $this->setUnit->handle($product, VariantUnit::parse((string) $row['unit']) ?? VariantUnit::DEFAULT);
+        }
     }
 
     /**

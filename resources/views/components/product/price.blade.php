@@ -14,16 +14,19 @@
  | Catalog\Actions\GetDisplayPriceAction, which is shared with the API, and is
  | passed in as `discountPercent` - so the web and the app can never advertise
  | different savings on the same flower. Omit it and the MRP is struck through
- | without a badge, which is what the variant list wants.
+ | without a badge, which is what the variant list wants. `unit` (a VariantUnit
+ | or its key) adds "/ bundle" after the price: the price is for one unit.
  --}}
 @props([
     'paise',
     'mrpPaise' => null,
     'discountPercent' => null,
+    'unit' => null,
 ])
 
 @php
     use App\Support\Money;
+    use Florex\Catalog\Enums\VariantUnit;
 
     $toMoney = static fn (mixed $value): ?Money => match (true) {
         $value instanceof Money => $value,
@@ -41,6 +44,7 @@
 @if ($price !== null)
     <div {{ $attributes->merge(['class' => 'product-price']) }}>
         <strong>{{ $price->format() }}</strong>
+        @if ($unit !== null)<span class="price-unit">/ {{ VariantUnit::of($unit)->label() }}</span>@endif
 
         @if ($showMrp)
             <del>{{ $mrp->format() }}</del>

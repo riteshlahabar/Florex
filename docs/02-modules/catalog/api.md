@@ -59,3 +59,18 @@ Each variant in `GET /products/{slug}` (`product.variants[]`) carries:
 With no photos of its own the app shows the product's `images`, as the website does. The
 photos are eager-loaded (`variants.images`), one query however many variants
 (`VariantImagesApiTest`).
+
+## Variant unit (18-12-2026)
+
+A variant's price and stock count one unit of it (`Catalog\Enums\VariantUnit`). Each
+`product.variants[]` item, each card (for the quoted variant), the product itself (for
+`price_from`) and - in other modules - each cart line's `variant` and each order line carry
+`VariantUnit::toApi()`:
+
+| Field | Example |
+|---|---|
+| `unit` | `"kg"` - key: `piece`, `bundle`, `kg`, `dozen`, `pack`, `bunch` |
+| `unit_label` | `"kg"` - show the price as `₹350 / kg` |
+| `unit_label_plural` | `"kg"` (`"bundles"` for bundle) - show a quantity as `3 kg`, `2 bundles` |
+
+An order line's unit is the one it was placed with (`order_items.unit`).

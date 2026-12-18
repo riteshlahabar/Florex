@@ -41,16 +41,25 @@
                 <input id="{{ $id('sku') }}" class="form-control" name="{{ $name('sku') }}" maxlength="40" data-sku @required($required)
                        value="{{ $form->old($row.'.sku', $variant?->sku) }}" aria-invalid="{{ $invalid('sku') }}" aria-describedby="{{ $id('sku') }}-error">
             </x-admin.field>
-            <x-admin.field :form="$form" :name="$row.'.mrp'" :id="$id('mrp')" label="MRP ₹" :required="true" help="Original price.">
+            @php $unit = (string) $form->old($row.'.unit', \Florex\Catalog\Enums\VariantUnit::of($variant?->unit)->value); @endphp
+            <x-admin.field :form="$form" :name="$row.'.unit'" :id="$id('unit')" label="Unit" :required="true" help="What one price buys. Stock counts these too.">
+                <select id="{{ $id('unit') }}" class="form-select" name="{{ $name('unit') }}" @required($required)
+                        aria-invalid="{{ $invalid('unit') }}" aria-describedby="{{ $id('unit') }}-error">
+                    @foreach (\Florex\Catalog\Enums\VariantUnit::options() as $value => $label)
+                        <option value="{{ $value }}" @selected($unit === $value)>{{ ucfirst($label) }}</option>
+                    @endforeach
+                </select>
+            </x-admin.field>
+            <x-admin.field :form="$form" :name="$row.'.mrp'" :id="$id('mrp')" label="MRP ₹" :required="true" help="Original price, for one unit.">
                 <input id="{{ $id('mrp') }}" class="form-control" name="{{ $name('mrp') }}" inputmode="decimal" data-mrp @required($required)
                        value="{{ $form->old($row.'.mrp', $variant?->mrp_paise?->rupees()) }}" aria-invalid="{{ $invalid('mrp') }}" aria-describedby="{{ $id('mrp') }}-error">
             </x-admin.field>
-            <x-admin.field :form="$form" :name="$row.'.price'" :id="$id('price')" label="Selling price ₹" :required="true" help="Before tax.">
+            <x-admin.field :form="$form" :name="$row.'.price'" :id="$id('price')" label="Selling price ₹" :required="true" help="For one unit, before tax.">
                 <input id="{{ $id('price') }}" class="form-control" name="{{ $name('price') }}" inputmode="decimal" data-selling @required($required)
                        value="{{ $form->old($row.'.price', $variant?->price_paise->rupees()) }}" aria-invalid="{{ $invalid('price') }}" aria-describedby="{{ $id('price') }}-error">
             </x-admin.field>
 
-            <div class="col-12" data-discount-box hidden>
+            <div class="col-md-6 pt-md-4" data-discount-box hidden>
                 {{-- Read-only: the discount is never entered or stored, only worked out from MRP and selling price (floored, as the shop shows it). --}}
                 <span class="small" data-discount aria-live="polite"></span>
             </div>

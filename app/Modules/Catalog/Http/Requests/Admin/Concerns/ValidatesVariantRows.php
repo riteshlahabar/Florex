@@ -7,9 +7,11 @@ namespace Florex\Catalog\Http\Requests\Admin\Concerns;
 use App\Support\Money;
 use Closure;
 use Florex\Catalog\Data\VariantInput;
+use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Repositories\ProductVariantRepository;
 use Illuminate\Support\Arr;
+use Illuminate\Validation\Rule;
 
 /**
  * The variant rows of the product form: `variants[0][name]`, `variants[0][sku]`
@@ -59,6 +61,8 @@ trait ValidatesVariantRows
             'variants.*.id' => $creating ? ['prohibited'] : ['nullable', 'integer', $this->ownVariant()],
             'variants.*.name' => ['required', 'string', 'min:1', 'max:120'],
             'variants.*.sku' => ['required', 'string', 'max:40', 'regex:/^[A-Z0-9]+(-[A-Z0-9]+)*$/', $this->freeSku()],
+            // What one unit is: price and stock both count one of these.
+            'variants.*.unit' => ['required', Rule::enum(VariantUnit::class)],
             // Both required: the discount is never entered, only worked out
             // from MRP and selling price.
             'variants.*.mrp' => ['required', 'regex:'.self::RUPEES],
@@ -86,6 +90,8 @@ trait ValidatesVariantRows
             'variants.*.sku.required' => 'Please enter a SKU for this variant.',
             'variants.*.sku.regex' => 'A SKU is uppercase letters, numbers and hyphens, e.g. FLO-ROSE-010-M.',
             'variants.*.sku.max' => 'A SKU can be up to 40 characters.',
+            'variants.*.unit.required' => 'Please choose a unit - what one price buys, e.g. bundle or kg.',
+            'variants.*.unit.enum' => 'Please choose a unit from the list.',
             'variants.*.mrp.required' => 'Please enter the MRP in rupees. Use the selling price if there is no discount.',
             'variants.*.mrp.regex' => 'An MRP is in rupees, e.g. 995 or 995.50.',
             'variants.*.price.required' => 'Please enter the selling price in rupees.',
@@ -141,6 +147,7 @@ trait ValidatesVariantRows
         $attributes = [
             'name' => trim((string) $row['name']),
             'sku' => (string) $row['sku'],
+            'unit' => (string) $row['unit'],
             'price_paise' => Money::fromRupees((string) $row['price'])->paise,
             'mrp_paise' => Money::fromRupees((string) $row['mrp'])->paise,
         ];

@@ -26,6 +26,7 @@ class ProductVariantFactory extends Factory
         return [
             'product_id' => Product::factory(),
             'name' => 'Standard',
+            'unit' => 'piece',
             'sku' => 'FLO-TSTV-'.str_pad((string) fake()->unique()->numberBetween(1, 9999), 3, '0', STR_PAD_LEFT),
             'price_paise' => 79500,
             'mrp_paise' => 99500,

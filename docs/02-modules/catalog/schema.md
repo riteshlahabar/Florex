@@ -37,6 +37,7 @@ Seeded: Red, Pink, White, Yellow, Mixed. Drives the shop colour filter.
 |---|---|
 | `product_id` | FK |
 | `name` | Classic, With Chocolates, With Cake |
+| `unit` | string(20), default `piece` - what one unit is (`Catalog\Enums\VariantUnit`: `piece`, `bundle`, `kg`, `dozen`, `pack`, `bunch`). **Price and stock both count one of these**: `price_paise` 50000 with unit `bundle` is "₹500 / bundle". Added by `2026_12_18_200000_add_unit_to_variants_and_order_items` (existing rows became `piece`) |
 | `sku` | unique |
 | **`price_paise`** | integer - the selling price |
 | **`mrp_paise`** | integer - strike-through price |

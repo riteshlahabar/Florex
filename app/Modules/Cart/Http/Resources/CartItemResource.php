@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Cart\Http\Resources;
 
 use Florex\Cart\Models\CartItem;
+use Florex\Catalog\Enums\VariantUnit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -38,6 +39,8 @@ final class CartItemResource extends JsonResource
                 'name' => $variant->name,
                 'sku' => $variant->sku,
                 'is_active' => (bool) $variant->is_active,
+                // unit, unit_label, unit_label_plural: "2 bundles", "₹500 / bundle".
+                ...VariantUnit::of($variant->unit)->toApi(),
             ],
             'product' => $product === null ? null : [
                 'id' => $product->id,

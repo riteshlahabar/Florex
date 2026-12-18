@@ -58,7 +58,7 @@
                 <i data-feather="calendar"></i> Open the calendar
             </a>
         </div>
-        <div class="row g-4">
+        <div class="row g-4 mb-5">
             @foreach ($outlook as $day)
                 <div class="col-lg-4">
                     @include('admin.dashboard.outlook-day', ['day' => $day, 'nearPercent' => $nearPercent, 'position' => $loop->index])

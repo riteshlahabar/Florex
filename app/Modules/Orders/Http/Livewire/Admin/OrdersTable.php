@@ -10,6 +10,7 @@ use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\DataTable;
 use App\Support\Dates;
 use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\Admin\OrderAdminRepository;
 use Florex\Orders\Support\OrderStatusLabel;
@@ -29,6 +30,8 @@ class OrdersTable extends DataTable
             Column::make('recipient_name', 'Recipient')->sortable(),
             Column::make('total_paise', 'Total')->sortable()->numeric(),
             Column::make('status', 'Status')->sortable(),
+            Column::make('payment_status', 'Payment status')->sortable(),
+            Column::actions(),
         ];
     }
 
@@ -49,8 +52,14 @@ class OrdersTable extends DataTable
             $statuses[$status->value] = self::label($status);
         }
 
+        $payments = [];
+        foreach (PaymentStatus::cases() as $payment) {
+            $payments[$payment->value] = $payment->label();
+        }
+
         return [
             'status' => ['label' => 'Status', 'options' => $statuses],
+            'payment' => ['label' => 'Payment status', 'options' => $payments],
             'delivery' => ['label' => 'Delivery date', 'options' => $this->deliveryDates()],
         ];
     }
@@ -93,7 +102,7 @@ class OrdersTable extends DataTable
     {
         return [
             'Order', 'Placed', 'Delivery date', 'Slot', 'Recipient', 'Recipient phone',
-            ...array_values(AddressFormat::LABELS), 'Customer phone', 'Subtotal (INR)', 'Discount (INR)', 'Delivery (INR)', 'Total (INR)', 'Status',
+            ...array_values(AddressFormat::LABELS), 'Customer phone', 'Subtotal (INR)', 'Discount (INR)', 'Delivery (INR)', 'Total (INR)', 'Status', 'Payment status', 'Payment method',
         ];
     }
 
@@ -114,6 +123,8 @@ class OrdersTable extends DataTable
             $row->delivery_charge_paise->rupees(),
             $row->total_paise->rupees(),
             self::label($row->status),
+            $row->payment_status->label(),
+            $row->payment_method->label(),
         ];
     }
 

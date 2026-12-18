@@ -1,5 +1,7 @@
 {{-- The prototype's pages/product-details.html, with every value from the catalogue. --}}
 @php
+    use Florex\Catalog\Enums\VariantUnit;
+
     $images = $product->images;
     $activeVariants = $product->variants->where('is_active', true);
     $anyInStock = $activeVariants->contains(fn ($v): bool => $v->isInStock());
@@ -57,7 +59,7 @@
                     @foreach ($variantPrices as $variantId => $variantPrice)
                         <template data-price-for="{{ $variantId }}">
                             <x-product.price :paise="$variantPrice->price" :mrp-paise="$variantPrice->mrp"
-                                :discount-percent="$variantPrice->discountPercent" class="price-display" />
+                                :discount-percent="$variantPrice->discountPercent" :unit="$variantPrice->variant->unit" class="price-display" />
                         </template>
                     @endforeach
                     @foreach ($activeVariants as $variant)
@@ -98,7 +100,7 @@
                                                     <img src="{{ asset($photo) }}" alt="">
                                                 @endif
                                                 <span>{{ $variant->name }}</span>
-                                                <b>{{ $variant->price_paise->format() }}</b>
+                                                <b>{{ $variant->price_paise->format() }} <small class="price-unit">/ {{ VariantUnit::of($variant->unit)->label() }}</small></b>
                                                 @unless ($variant->isInStock())<small class="stock-badge out">Out of stock</small>@endunless
                                             </label>
                                         @endforeach

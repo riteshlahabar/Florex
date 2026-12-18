@@ -37,7 +37,8 @@ address, order history must not change.
 | `product_name` | **snapshot** |
 | `variant_name` | snapshot |
 | `sku` | snapshot |
-| `quantity` | integer |
+| `quantity` | integer - counted in `unit` |
+| `unit` | **snapshot** of the variant's unit at placement (`VariantUnit` key, default `piece`; old rows became `piece`). Added by the Catalog migration `2026_12_18_200000_add_unit_to_variants_and_order_items`; copied by `RepriceCartAction` -> `PricedLine` |
 | `unit_price_paise` | integer - the price actually charged |
 | `line_total_paise` | integer |
 

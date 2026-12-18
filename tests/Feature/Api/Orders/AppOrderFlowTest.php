@@ -51,7 +51,7 @@ class AppOrderFlowTest extends OrderTestCase
         }
 
         $this->actingAs($this->admin, 'admin')
-            ->get(route('admin.orders.show', $order->order_number))
+            ->get(route('admin.orders.index'))
             ->assertOk()
             ->assertSee('Cash collected');
 
