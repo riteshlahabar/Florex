@@ -54,9 +54,9 @@ Two settings do exist, in Content's `settings` table under group `notifications`
 | `notifications.admin_alert_emails` | *(empty)* | Comma-separated operations recipients |
 
 `admin_alert_emails` ships empty and **must be filled in on install**, or no
-confirmation-queue alert is sent. It needs to be prominent on the screen rather than a
+new-order alert is sent. It needs to be prominent on the screen rather than a
 quiet blank field: an unconfigured value means staff find out an order is waiting only by
-opening the confirmation queue.
+opening the dashboard.
 
 SMS provider and FCM credentials live in `.env`; the mail credentials are the `mail`
 settings group (D18). The screen shows only

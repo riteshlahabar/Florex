@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Orders;
 
-use App\Support\Admin\TableQuery;
 use Florex\Admin\Models\AdminUser;
 use Florex\Orders\Actions\CancelOrderAction;
 use Florex\Orders\Actions\ConfirmOrderAction;
+use Florex\Orders\Actions\ListNewOrdersAction;
 use Florex\Orders\Actions\MarkOrderPaidAction;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\IllegalStatusTransitionException;
 use Florex\Orders\Models\Order;
-use Florex\Orders\Repositories\Admin\ConfirmationQueueRepository;
 use Florex\Payments\Enums\RefundStatus;
 use Florex\Payments\Models\Payment;
 use Florex\Payments\Models\Refund;
@@ -38,12 +37,12 @@ class PaymentDecisionsTest extends DomainTestCase
         $this->admin = AdminUser::factory()->manager()->create();
     }
 
-    public function test_an_unpaid_online_order_is_not_in_the_queue_and_cannot_be_accepted(): void
+    public function test_an_unpaid_online_order_is_not_a_new_order_and_cannot_be_accepted(): void
     {
         $unpaid = Order::factory()->create();
         $cod = Order::factory()->create(['payment_method' => PaymentMethod::Cod]);
 
-        $queue = app(ConfirmationQueueRepository::class)->paginateForTable(new TableQuery)->pluck('id')->all();
+        $queue = app(ListNewOrdersAction::class)->handle()->pluck('id')->all();
         $this->assertSame([$cod->id], $queue);
 
         $this->expectException(IllegalStatusTransitionException::class);

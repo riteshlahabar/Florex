@@ -228,7 +228,7 @@ stock and rejecting one spends none either.
 
 Takes a map rather than an `Order` so Catalog does not have to know what an order is -
 Orders already depends on Catalog and the arrow must not point both ways. Rows are locked
-in id order before they are read, so two admins working the confirmation queue on the
+in id order before they are read, so two admins confirming new orders on the
 same flower cannot have the second write restore the stock the first one spent. Floored
 at zero, because stock does not gate selling and a variant can be sold past what was
 recorded.

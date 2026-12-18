@@ -37,6 +37,25 @@ class CustomerCancellationRule
     }
 
     /**
+     * Why an open order can no longer be cancelled, when the reason is the
+     * cutoff before the delivery date (the setting's hours, in the rule's own
+     * words); null when it can be cancelled or is past cancelling anyway.
+     */
+    public function cutoffReason(Order $order): ?string
+    {
+        try {
+            $this->assert($order);
+        } catch (OrderNotCancellableException $closed) {
+            $open = in_array($order->status, OrderStatus::cancellableStatuses(), true)
+                && ! OrderAwaitsPayment::check($order);
+
+            return $open ? $closed->getMessage() : null;
+        }
+
+        return null;
+    }
+
+    /**
      * @throws OrderNotCancellableException
      */
     public function assert(Order $order): void

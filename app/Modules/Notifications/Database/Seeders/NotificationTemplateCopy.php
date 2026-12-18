@@ -99,7 +99,7 @@ final class NotificationTemplateCopy
     }
 
     /**
-     * Operations alerts. The confirmation-queue one matters most: rule 5 means
+     * Operations alerts. The new-order one matters most: rule 5 means
      * a paid order waits for a human, and nothing else tells anyone it is there.
      *
      * @return array<string, array{subject: string, body: string}>
@@ -109,7 +109,7 @@ final class NotificationTemplateCopy
         return [
             NotificationEvent::AdminOrderAwaitingConfirmation->value => [
                 'subject' => 'Confirmation needed: order {{ order_number }}',
-                'body' => "Order {{ order_number }} is paid ({{ total }}) and waiting for confirmation.\n\nDelivery {{ delivery_date }}, {{ delivery_slot }}, PIN {{ pincode }}.\n\nThe customer has been charged and is waiting - confirm or reject it in the admin panel.",
+                'body' => "Order {{ order_number }} is paid ({{ total }}) and waiting for confirmation.\n\nDelivery {{ delivery_date }}, {{ delivery_slot }}, PIN {{ pincode }}.\n\nThe customer has been charged and is waiting - confirm or cancel it under New orders on the admin dashboard.",
             ],
             NotificationEvent::AdminPaymentReceived->value => [
                 'subject' => 'Payment received: {{ total }}',

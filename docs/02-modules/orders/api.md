@@ -65,7 +65,9 @@ While `is_cancellable`, the call cancels. `is_cancellable` comes from
 `Orders\Support\CustomerCancellationRule`, the same rule `CancelOrderAction` and the website's
 cancel button use: a status before processing, not an unpaid online order (that expires),
 and before the cancellation cutoff. While `can_request_cancellation` (processing or
-packed) it files a request for an admin, and `cancellation_requested_on` is set. Read the
+packed) it files a request for an admin, and `cancellation_requested_on` is set. When
+neither is possible because the cutoff has passed, `cancellation_closed_reason` says so in
+the rule's words (the hours come from `orders.cancellation_cutoff_hours`); otherwise it is null. Read the
 returned `status` to know which happened.
 
 ## Error codes

@@ -61,7 +61,7 @@ Three slots in the prototype, but slots are **admin-defined** (label, window, ca
 **This is the rule most easily missed.** Checkout is not the end of the funnel.
 
 - A placed, paid order enters **`awaiting_confirmation`** - it is not a confirmed sale.
-- An admin reviews it in the **order confirmation queue** and either confirms or rejects.
+- An admin reviews it on the dashboard's **New orders** card and either confirms or cancels it (with a reason). An unapproved COD order is auto-rejected.
 - **Rejection triggers a refund** via Razorpay and notifies the customer.
 - Customer-facing copy must never imply the order is confirmed before an admin confirms.
 

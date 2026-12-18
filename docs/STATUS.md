@@ -914,7 +914,7 @@ away. Written up at the foot of the chrome section in
 - [x] Dashboard redesigned: welcome banner, quick actions (ability-gated), 5 stat widgets, 3 delivery-day cards with capacity bars (`admin/dashboard/*` partials)
 - [x] Admin suite green: 212 tests
 - [ ] Visual check of every screen with a real admin login (dashboard checked via a test-rendered preview only)
-- [ ] Sidebar "Confirmation queue" badge still overlaps the label in the compact sidebar - check in browser
+- [x] Sidebar "Confirmation queue" badge overlap - moot: the item was removed 18-12-2026 (badge now on Dashboard)
 
 - [x] Cuba skin (05-12-2026, owner approved adding `sass`): `resources/scss/admin/style.scss`
       is a second Vite entry. Taken from `Cuba design/laravel.zip`: Cuba's precompiled
@@ -1917,3 +1917,23 @@ Before going live: the migrate line above, `npm run build`, deploy `public/build
   page path in `cta_link` (storefront and API unchanged). No schema change, no build needed.
 - [x] Tests: `HomeSectionBannerTextTest` (11). Checked in the browser on local QA (link restored).
 
+
+### New orders on the dashboard; confirmation queue removed (18-12-2026) - not deployed
+- [x] Owner decision: no confirmation queue. A new order shows on the dashboard's **New orders**
+  card and on All orders; it is confirmed or cancelled from the card and then leaves it.
+  No admin Reject - saying no is **Cancel order** with a reason (`CancelOrderAction`).
+- [x] Removed: sidebar item "Confirmation queue", `/admin/orders/confirmation-queue` (now 404),
+  `ConfirmationQueueController` (confirm kept as `ConfirmOrderController`, same URL
+  `POST /admin/orders/{id}/confirm`), `ConfirmationQueueTable` + `ConfirmationQueueRepository`,
+  its views, the reject route `POST /admin/orders/{id}/reject`, `RejectOrderRequest` and the
+  reject popup. `RejectOrderAction` stays for the COD auto-reject (`orders.cod_approval_minutes`).
+- [x] Dashboard: New orders card (`dashboard/new-orders`, `ListNewOrdersAction`): COD or paid
+  online awaiting confirmation, newest first, 10 shown + View all (All orders filtered awaiting
+  confirmation); order link, placed, delivery date + slot, recipient + phone, items, total +
+  method; Confirm order / Cancel order popups for `orders.confirm`. Greeting "N new orders are
+  waiting" + New orders button, first stat card, and the sidebar Dashboard badge point at it.
+- [x] Admin alert email copy now says "confirm or cancel it under New orders on the admin
+  dashboard" (seeded template copy; an installed site gets it when `NotificationTemplateSeeder`
+  is re-run, or the admin edits the template).
+- [x] Tests: `NewOrdersDashboardTest` (11) replaces `ConfirmationQueueTest`; queue/reject tests
+  moved to the dashboard and cancel. Full suite green (1360 tests, 7 skipped). No SCSS change.

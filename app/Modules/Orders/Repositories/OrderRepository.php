@@ -9,6 +9,7 @@ use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
+use Illuminate\Database\Eloquent\Collection;
 
 class OrderRepository
 {
@@ -115,6 +116,23 @@ class OrderRepository
     public function awaitingConfirmationCount(): int
     {
         return Order::query()->awaitingAdminDecision()->count();
+    }
+
+    /**
+     * The newest orders waiting on a human (rule 5), for the dashboard's New
+     * orders card: COD, or online and already paid. Never an unpaid online order.
+     *
+     * @return Collection<int, Order>
+     */
+    public function newestAwaitingAdminDecision(int $limit): Collection
+    {
+        return Order::query()
+            ->awaitingAdminDecision()
+            ->with(['items', 'slot'])
+            ->orderByDesc('placed_at')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
     }
 
     public function lockForUpdate(int $orderId): ?Order

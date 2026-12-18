@@ -97,7 +97,7 @@ class AdminAuthTest extends AdminTestCase
     public function test_a_guest_is_sent_to_the_admin_sign_in_not_the_customer_one(): void
     {
         $this->get('/admin/dashboard')->assertRedirect(route('admin.login'));
-        $this->get('/admin/orders/confirmation-queue')->assertRedirect(route('admin.login'));
+        $this->get('/admin/orders')->assertRedirect(route('admin.login'));
     }
 
     public function test_an_admin_can_sign_out(): void

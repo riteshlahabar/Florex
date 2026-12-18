@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Event;
  * - **Rule 5 acceptance.** A paid order is not a sale until a human at FLOREX
  *   accepts it, so the customer has to be told it was *received* and then told
  *   again when it is confirmed or rejected.
- * - **The confirmation-queue alert.** An unattended queue is paying customers
+ * - **The new-order alert.** An unattended new order is a paying customer
  *   waiting, and until this alert existed nothing told anyone an order was
  *   there except opening the admin page.
  */

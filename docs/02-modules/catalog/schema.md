@@ -52,7 +52,7 @@ Prototype values: Classic `79500`, With Chocolates `109500`, With Cake `114500`.
 ### `stock` is not a gate on selling
 
 Rule 5 puts a human between a paid order and a confirmed sale, so nothing in FLOREX
-refuses an order because this number is low or zero - the confirmation queue is where
+refuses an order because this number is low or zero - the New orders card is where
 real availability is decided. What `stock` does:
 
 - an admin maintains it on the product's variants screen;

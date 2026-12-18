@@ -11,6 +11,7 @@ use Florex\Catalog\Actions\CountPendingReviewsAction;
 use Florex\Content\Actions\CountNewEnquiriesAction;
 use Florex\Delivery\Actions\DeliveryOutlookAction;
 use Florex\Orders\Actions\CountAwaitingConfirmationAction;
+use Florex\Orders\Actions\ListNewOrdersAction;
 use Florex\Orders\Actions\SummariseSalesAction;
 
 /**
@@ -26,6 +27,7 @@ final class BuildDashboardAction
         private readonly CountNewEnquiriesAction $newEnquiries,
         private readonly SummariseSalesAction $sales,
         private readonly DeliveryOutlookAction $outlook,
+        private readonly ListNewOrdersAction $newOrders,
     ) {}
 
     /**
@@ -40,6 +42,7 @@ final class BuildDashboardAction
             $now = now();
 
             $data['awaitingConfirmation'] = $this->awaitingConfirmation->handle();
+            $data['newOrders'] = $this->newOrders->handle();
             $data['today'] = $this->sales->handle($today->utc(), $now);
             $data['last30'] = $this->sales->handle($today->subDays(29)->utc(), $now);
         }

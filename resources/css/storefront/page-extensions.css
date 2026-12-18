@@ -125,3 +125,6 @@
 .nav-link:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;border-radius:2px;background:var(--pink);transform:scaleX(0);transition:transform .2s ease}
 .nav-link:hover:after,.nav-link.active:after{bottom:-9px;transform:scaleX(1)}
 @media(prefers-reduced-motion:reduce){.nav-link:after{transition:none}}
+
+/* Owner: no white wash over the hero banner; the image shows as uploaded. */
+.hero-image:before{display:none}

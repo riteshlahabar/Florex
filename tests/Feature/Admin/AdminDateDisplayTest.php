@@ -26,12 +26,12 @@ use Illuminate\Support\Carbon;
  */
 class AdminDateDisplayTest extends AdminTestCase
 {
-    public function test_the_confirmation_queue_shows_the_delivery_date_in_ist(): void
+    public function test_the_new_orders_card_shows_the_delivery_date_in_ist(): void
     {
         $order = $this->queuedOrderFor('2026-12-05', '2026-12-05 00:30:00');
 
         $response = $this->actingAs($this->admin(), 'admin')
-            ->get('/admin/orders/confirmation-queue')
+            ->get('/admin/dashboard')
             ->assertOk();
 
         $response->assertSee('05-12-2026')
@@ -43,12 +43,12 @@ class AdminDateDisplayTest extends AdminTestCase
         $this->assertSame('2026-12-05', $order->fresh()?->delivery_date->format('Y-m-d'));
     }
 
-    public function test_the_queue_shows_the_placed_time_in_ist_not_shifted(): void
+    public function test_the_new_orders_card_shows_the_placed_time_in_ist_not_shifted(): void
     {
         $this->queuedOrderFor('2026-12-10', '2026-12-05 18:00:00');
 
         $this->actingAs($this->admin(), 'admin')
-            ->get('/admin/orders/confirmation-queue')
+            ->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('05-12-2026 18:00')
             // 18:00 IST read as UTC is 12:30 - the exact shape of the bug that
@@ -89,7 +89,7 @@ class AdminDateDisplayTest extends AdminTestCase
         // The times inside a slot label are a string an admin typed, not a
         // datetime - rendering must leave it alone.
         $this->actingAs($this->admin(), 'admin')
-            ->get('/admin/orders/confirmation-queue')
+            ->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('9 AM - 12 noon');
     }

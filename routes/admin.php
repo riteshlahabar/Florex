@@ -19,7 +19,7 @@ use Florex\Delivery\Http\Controllers\Admin\SlotController;
 use Florex\Delivery\Imports\BlackoutDateImporter;
 use Florex\Delivery\Imports\PincodeImporter;
 use Florex\Delivery\Imports\SlotImporter;
-use Florex\Orders\Http\Controllers\Admin\ConfirmationQueueController;
+use Florex\Orders\Http\Controllers\Admin\ConfirmOrderController;
 use Florex\Orders\Http\Controllers\Admin\OrderActionController;
 use Florex\Orders\Http\Controllers\Admin\OrderController;
 use Illuminate\Support\Facades\Route;
@@ -69,23 +69,19 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
 
         /*
-         * Business rule 5. These customers have already paid and are waiting,
-         * so this queue is the panel's whole reason to exist.
+         * Business rule 5. New orders are decided (confirmed or cancelled) on
+         * the dashboard's New orders card; every order, new or not, is on the
+         * All orders list.
          */
         Route::prefix('orders')->name('orders.')->group(function (): void {
             /*
-             * The full list and one order in detail. Separate from the queue on
-             * purpose: the queue is deliberately narrow, and an order that has
-             * been confirmed must not vanish from the panel - rule 5 makes
-             * confirmation a step, not an end state.
+             * The full list and one order in detail. A confirmed order must not
+             * vanish from the panel - rule 5 makes confirmation a step, not an
+             * end state.
              */
             Route::get('/', [OrderController::class, 'index'])
                 ->middleware('admin.can:orders.view')
                 ->name('index');
-
-            Route::get('confirmation-queue', [ConfirmationQueueController::class, 'index'])
-                ->middleware('admin.can:orders.view')
-                ->name('queue');
 
             Route::get('{orderNumber}', [OrderController::class, 'show'])
                 ->middleware('admin.can:orders.view')
@@ -120,15 +116,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->where('orderNumber', 'FX[0-9]+')
                 ->name('refund-late-payment');
 
-            Route::post('{order}/confirm', [ConfirmationQueueController::class, 'confirm'])
+            // Accept a new order (dashboard New orders card, All orders menu).
+            // Saying no is the cancel route above, with a reason.
+            Route::post('{order}/confirm', ConfirmOrderController::class)
                 ->middleware('admin.can:orders.confirm')
                 ->whereNumber('order')
                 ->name('confirm');
-
-            Route::post('{order}/reject', [ConfirmationQueueController::class, 'reject'])
-                ->middleware('admin.can:orders.confirm')
-                ->whereNumber('order')
-                ->name('reject');
         });
 
         /*

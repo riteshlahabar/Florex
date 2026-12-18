@@ -3,7 +3,7 @@
 Every screen, grouped by sidebar section. Detail lives in each module `admin.md`.
 
 > **Built today** (the sidebar in `config/admin-nav.php`): Dashboard · Orders
-> (confirmation queue, all orders, order detail) · Catalogue (products, categories,
+> (all orders, order detail; new orders are decided on the Dashboard) · Catalogue (products, categories,
 > colours, reviews) · Customers (customers, messages) · Promotions (coupons, offers) ·
 > Delivery (calendar, blackout dates, PIN codes, slots) · Content (homepage, menus, pages,
 > FAQs, banners, media library, settings). The other screens below are the original plan
@@ -12,21 +12,21 @@ Every screen, grouped by sidebar section. Detail lives in each module `admin.md`
 
 ## Dashboard
 
-Orders awaiting confirmation (**the number that matters**), orders today, revenue this
+**New orders** card (confirm or cancel each order awaiting a decision; **the number that matters**), orders today, revenue this
 period, upcoming deliveries by slot, low-capacity slots, pending reviews, new enquiries.
 
 ## Orders
 
 | Screen | Module |
 |---|---|
-| **Confirmation queue** | [orders](../02-modules/orders/admin.md) |
+| **New orders** (on the Dashboard) | [orders](../02-modules/orders/admin.md) |
 | Orders list | orders |
 | Order detail | orders |
 | Delivery day view | orders |
 | Reports | orders |
 
-The confirmation queue carries a **live sidebar badge** - business rule 5 means paid
-customers are waiting in it.
+The Dashboard item carries a **live sidebar badge** of new orders - business rule 5 means
+customers are waiting on a decision. (The separate confirmation queue was removed 18-12-2026.)
 
 ## Catalogue
 
@@ -103,7 +103,7 @@ showing whether mail, Razorpay, FCM and SMS are configured and in which mode.
 |---|---|
 | Super admin | Everything, including settings and admin users |
 | Manager | Orders, catalogue, delivery, offers, content |
-| Operations | Confirmation queue, orders, delivery calendar only |
+| Operations | Dashboard new orders, orders, delivery calendar only |
 | Content editor | Content and media only |
 
 Every route is permission-gated. Missing endpoint authorization is on the security

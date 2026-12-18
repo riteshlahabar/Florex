@@ -41,6 +41,10 @@ return [
                 'icon' => 'home',
                 'route' => 'admin.dashboard',
                 'ability' => AdminAbility::ViewOrders->value,
+                // Rule 5: new orders are confirmed or cancelled on the
+                // dashboard's New orders card, so the count of orders waiting
+                // for a decision sits on this item.
+                'badge' => 'orders.awaiting_confirmation',
                 'active' => ['admin.dashboard'],
             ],
         ],
@@ -49,16 +53,6 @@ return [
     [
         'label' => 'Orders',
         'items' => [
-            [
-                // Rule 5. Paid customers are waiting in here, which is why it
-                // is the only item in the panel that carries a badge.
-                'label' => 'Confirmation queue',
-                'icon' => 'task',
-                'route' => 'admin.orders.queue',
-                'ability' => AdminAbility::ViewOrders->value,
-                'badge' => 'orders.awaiting_confirmation',
-                'active' => ['admin.orders.queue'],
-            ],
             [
                 'label' => 'All orders',
                 'icon' => 'ecommerce',

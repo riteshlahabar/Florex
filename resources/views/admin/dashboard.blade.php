@@ -1,6 +1,7 @@
 {{--
     Cuba's default dashboard: a welcome banner beside the quick actions, a row
-    of `widget-1` stat cards, then the next three delivery days as capacity
+    of `widget-1` stat cards, the New orders card (confirm or cancel, rule 5),
+    then the next three delivery days as capacity
     cards. Each block appears only when the signed-in role may act on it (the
     controller leaves the others unset; the shortcuts check abilities).
 
@@ -18,10 +19,10 @@
 
     <div class="row row-cols-xxl-5 row-cols-lg-3 row-cols-sm-2 row-cols-1 g-4 mb-4">
         @isset($awaitingConfirmation)
-            {{-- Rule 5: paid customers waiting on a human. --}}
+            {{-- Rule 5: new orders waiting on a human, decided on the card below. --}}
             <div class="col">
-                <x-admin.widget label="Orders awaiting confirmation" :value="$awaitingConfirmation"
-                    tone="primary" icon="c-invoice" :href="route('admin.orders.queue')" action="Review" />
+                <x-admin.widget label="New orders awaiting confirmation" :value="$awaitingConfirmation"
+                    tone="primary" icon="c-invoice" href="#new-orders" action="Review" />
             </div>
             <div class="col">
                 <x-admin.widget label="Orders today" :value="$today['count']"
@@ -47,6 +48,16 @@
             </div>
         @endisset
     </div>
+
+    @isset($newOrders)
+        <div class="mb-4">
+            @include('admin.dashboard.new-orders')
+        </div>
+
+        {{-- Outside the card, once per page: the popups its buttons open. --}}
+        @include('admin.orders.modals.confirm')
+        @include('admin.orders.modals.actions')
+    @endisset
 
     @isset($outlook)
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">

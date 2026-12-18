@@ -41,7 +41,7 @@ class NavigationBadges
         }
 
         $count = match ($key) {
-            // Rule 5's queue. The one number in the panel someone must act on.
+            // Rule 5's new orders. The one number in the panel someone must act on.
             'orders.awaiting_confirmation' => $this->awaitingConfirmation->handle(),
             'reviews.pending' => $this->pendingReviews->handle(),
             'enquiries.new' => $this->newEnquiries->handle(),

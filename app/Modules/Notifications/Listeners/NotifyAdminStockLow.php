@@ -14,8 +14,8 @@ use Florex\Notifications\Enums\NotificationEvent;
  * sale before more orders arrive for it.
  *
  * Nothing else would say so: stock does not gate selling (rule 5 puts a human
- * on the confirmation queue instead), so an empty variant keeps taking orders
- * and only shows up when an admin has to reject one.
+ * on the New orders card instead), so an empty variant keeps taking orders
+ * and only shows up when an admin has to cancel one.
  *
  * The reference carries **the variant and the IST date**, so operations hears
  * at most once a day per variant. `variant:7` alone would be claimed by the

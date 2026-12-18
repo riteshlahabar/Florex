@@ -137,7 +137,7 @@ class EveryAdminWriteRouteIsReachableTest extends TestCase
             'resources/views/admin/dashboard.blade.php',
             'resources/views/admin/auth/login.blade.php',
             'resources/views/admin/delivery/pincodes.blade.php',
-            'resources/views/admin/orders/confirmation-queue.blade.php',
+            'resources/views/admin/orders/modals/confirm.blade.php',
             'resources/views/components/admin/layout.blade.php',
         ] as $expected) {
             $this->assertTrue(

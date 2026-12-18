@@ -51,7 +51,7 @@ enum AdminRole: string
                 AdminAbility::ManageCustomers,
             ],
 
-            // Deliberately narrow: the confirmation queue, orders and the
+            // Deliberately narrow: new orders, orders and the
             // delivery calendar. No catalogue, no pricing, no settings.
             self::Operations => [
                 AdminAbility::ViewOrders,

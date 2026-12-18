@@ -42,45 +42,38 @@ class AdminFlashMessagesTest extends AdminTestCase
             ->assertRedirect();
 
         $this->actingAs($this->admin(), 'admin')
-            ->get('/admin/orders/confirmation-queue')
+            ->get('/admin/dashboard')
             ->assertOk()
             ->assertSee("Order {$order->order_number} confirmed.");
     }
 
-    public function test_rejecting_a_paid_order_says_the_refund_is_pending(): void
+    public function test_cancelling_a_paid_new_order_says_the_refund_is_pending(): void
     {
         $order = $this->queuedOrder();
         Payment::factory()->verified()->create(['order_id' => $order->id]);
 
         $this->actingAs($this->admin(), 'admin')
-            ->post("/admin/orders/{$order->id}/reject", ['reason' => 'Roses sold out at market.'])
-            ->assertRedirect();
-
-        // Requested is not refunded: that waits for the recorded refund.
-        $this->actingAs($this->admin(), 'admin')
-            ->get('/admin/orders/confirmation-queue')
+            ->from('/admin/dashboard')
+            ->followingRedirects()
+            ->post("/admin/orders/{$order->order_number}/cancel", ['reason' => 'Roses sold out at market.'])
             ->assertOk()
-            ->assertSee("Order {$order->order_number} rejected. The refund is pending.")
-            ->assertDontSee('rejected and refunded');
+            // Requested is not refunded: that waits for the recorded refund.
+            ->assertSee("Order {$order->order_number} cancelled. The refund is pending.")
+            ->assertDontSee('cancelled and refunded');
     }
 
-    public function test_rejecting_an_unpaid_cash_order_does_not_speak_of_a_refund(): void
+    public function test_cancelling_an_unpaid_cash_order_does_not_speak_of_a_refund(): void
     {
         $order = $this->queuedOrder();
         $order->forceFill(['payment_method' => PaymentMethod::Cod, 'payment_status' => PaymentStatus::Pending])->save();
 
         $this->actingAs($this->admin(), 'admin')
-            ->get('/admin/orders/confirmation-queue')
+            ->from('/admin/dashboard')
+            ->followingRedirects()
+            ->post("/admin/orders/{$order->order_number}/cancel", ['reason' => 'Roses sold out at market.'])
             ->assertOk()
-            ->assertSee('Reject order')
-            ->assertDontSee('Reject and refund');
-
-        $this->post("/admin/orders/{$order->id}/reject", ['reason' => 'Roses sold out at market.'])->assertRedirect();
-
-        $this->get('/admin/orders/confirmation-queue')
-            ->assertOk()
-            ->assertSee("Order {$order->order_number} rejected. Nothing was paid, so there is nothing to refund.")
-            ->assertDontSee('rejected and refunded');
+            ->assertSee("Order {$order->order_number} cancelled.")
+            ->assertDontSee('refund is pending');
     }
 
     public function test_the_pincode_toggle_says_what_it_actually_did(): void
@@ -179,7 +172,7 @@ class AdminFlashMessagesTest extends AdminTestCase
          * page is both more faithful and the only version that works.
          */
         $this->actingAs($admin, 'admin')
-            ->from('/admin/orders/confirmation-queue')
+            ->from('/admin/dashboard')
             ->followingRedirects()
             ->post("/admin/orders/{$order->id}/confirm")
             ->assertOk()

@@ -1,22 +1,40 @@
 # Orders - Admin Screens
 
-## Confirmation queue - the primary screen
+## New orders - on the dashboard (owner, 18-12-2026)
 
-**Business rule 5 lives here.** Orders in `awaiting_confirmation`, oldest first, because
-every one of them is a customer waiting. Unpaid online orders are left out; COD orders are
-not paid yet.
+**Business rule 5 lives here.** There is no separate confirmation queue any more (its menu
+item, page `/admin/orders/confirmation-queue`, Livewire table and export were removed; the URL
+is a 404). A new order is decided on the dashboard's **New orders** card and appears on
+**All orders** from the moment it is placed.
 
-Columns: order number, customer, items, total, delivery date, slot, placed at, time
-waiting.
+The card (`resources/views/admin/dashboard/new-orders.blade.php`, data from
+`Orders\Actions\ListNewOrdersAction` -> `OrderRepository::newestAwaitingAdminDecision`) lists the
+orders an admin may decide - `awaiting_confirmation` and COD or already paid online, the same
+rule as `ConfirmOrderAction` (`Order::scopeAwaitingAdminDecision`) - newest first, at most 10,
+with **View all** linking to All orders filtered `?filters[status]=awaiting_confirmation`.
+An unpaid online order is waiting for its payment and is never listed.
 
-Per order: **Confirm** or **Reject with a reason**. Rejection releases the
-slot and stock, and sets a paid order to refund pending.
+Each row: order number (link to the order page), placed (dd-mm-yyyy HH:mm), delivery date and
+slot, recipient and phone, items (qty x product (variant)), total and payment method, and two
+buttons for admins with `orders.confirm`:
 
-Bulk confirm is available; bulk reject is not - a rejection takes a reason and a refund,
-and should be a deliberate act.
+- **Confirm order** - small popup (`admin/orders/modals/confirm`), posts
+  `POST /admin/orders/{id}/confirm` (`ConfirmOrderController`, `ConfirmOrderRequest`,
+  `ConfirmOrderAction`).
+- **Cancel order** - popup with a required reason (`order-cancel-modal` in
+  `admin/orders/modals/actions`), posts `POST /admin/orders/{number}/cancel`
+  (`CancelOrderAction`: releases stock and slot, paid -> refund pending).
 
-Shown prominently: a count badge in the sidebar, since an unattended queue means unhappy
-paying customers.
+Both redirect back to the dashboard with a success message; the order has left the card. Admins
+without `orders.confirm` see the list without buttons (no current role has view without confirm;
+the content editor has no dashboard). The greeting says "N new orders are waiting for you to
+confirm or cancel" with a **New orders** button to the card, the first stat card links to it,
+and the sidebar **Dashboard** item carries the live count badge (`orders.awaiting_confirmation`).
+
+**No admin Reject.** Saying no is cancelling with a reason. `RejectOrderAction` stays only for
+the automatic rejection of COD orders not approved within `orders.cod_approval_minutes`
+(`RejectUnapprovedCodOrdersAction`, run by `florex:orders:expire-unpaid`); online orders still
+expire after `orders.payment_window_minutes`.
 
 ## Orders list
 
@@ -36,7 +54,7 @@ Filters: status, payment status, delivery date range, slot, PIN code, coupon use
 - Special instructions
 - Payment record with Razorpay ids, and any refund
 - **Status timeline** from `order_status_history`, with actor and note
-- Actions by state: confirm, reject, advance fulfilment, cancel
+- Actions by state: confirm, advance fulfilment, cancel (reject is automatic only: unapproved COD)
 
 ## Delivery day view
 
@@ -63,10 +81,10 @@ with amounts in rupees. **No import** - an imported order would be a sale nobody
 
 ## As built - order actions in popups (18-12-2026)
 
-**Confirmation queue.** Each row has Confirm and Reject buttons; both open a small Bootstrap
-popup. Confirm asks "Confirm order FX...? Stock will be deducted and the customer is told the
-order is accepted." (Cancel / Confirm). Reject asks for the reason (required, shown to the
-customer). Only the popup's button submits.
+**New orders card (dashboard).** Confirm order opens a small popup: "Confirm order FX...? Stock
+will be deducted and the customer is told the order is accepted." (Not now / Confirm order).
+Cancel order asks for the reason (required, shown to the customer). Only the popup's button
+submits. (Replaced the confirmation queue's Confirm / Reject, 18-12-2026.)
 
 **All orders.** Columns: order, placed, delivery, recipient, total, status, payment status
 (coloured badge, sortable, own filter `filters[payment]`, exported with payment method), Action.
@@ -75,6 +93,7 @@ order's state allows, built by `Orders\Support\OrderAdminMenu`:
 
 | Item | Shown when | Ability | Popup fields |
 |---|---|---|---|
+| Confirm order | awaiting confirmation, COD or paid online | `orders.confirm` | - (confirm) |
 | Mark <next step> | the next fulfilment move is legal | `orders.fulfil` | - (confirm) |
 | Cancel this order | status is admin-cancellable and no customer request | `orders.confirm` | reason * |
 | Approve cancellation / Decline cancellation | a customer asked to cancel | `orders.confirm` | reason * |
@@ -91,8 +110,8 @@ payment (method, status, each payment and refund). Rejected / cancellation reque
 payment show as alerts.
 
 **How the popups work.** One popup per action per page (`components/admin/modal-form`,
-`admin/orders/modals/queue` and `.../actions`), rendered outside the Livewire table. The
-opening button carries `data-order-key` (route key: order number, or id for confirm/reject) and
+`admin/orders/modals/confirm` and `.../actions`), rendered outside the Livewire table. The
+opening button carries `data-order-key` (route key: order number, or id for confirm) and
 any values to fill; `public/admin/js/order-actions.js` sets the form action from the popup's
 `route(..., '__ORDER__')` template. Each popup posts its `FormState` id plus `_order` / `_number`,
 so after a validation error the page reopens that popup for that order with the message inline.

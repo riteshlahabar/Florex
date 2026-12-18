@@ -54,6 +54,11 @@ final class OrderResource extends JsonResource
             'payment_method_label' => $this->payment_method->label(),
             'can_request_cancellation' => $this->cancellation_requested_at === null
                 && in_array($this->status, OrderStatus::cancellationRequestStatuses(), true),
+            // Shown when neither cancelling nor asking is possible: the cutoff, in words.
+            'cancellation_closed_reason' => $this->cancellation_requested_at === null
+                && in_array($this->status, OrderStatus::cancellationRequestStatuses(), true)
+                ? null
+                : app(CustomerCancellationRule::class)->cutoffReason($this->resource),
             'cancellation_requested_on' => Dates::dateTime($this->cancellation_requested_at),
 
             'items' => OrderItemResource::collection($this->whenLoaded('items'))->resolve($request),

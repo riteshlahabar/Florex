@@ -18,8 +18,8 @@ use Florex\Notifications\Enums\NotificationEvent;
  * are Phase 4's concern. One setting keeps the alert working no matter how
  * admin accounts end up modelled.
  *
- * The confirmation-queue alert is the one that matters most. Rule 5 means a
- * paid order is not a sale until a human accepts it, so an unattended queue is
+ * The new-order alert is the one that matters most. Rule 5 means a
+ * paid order is not a sale until a human accepts it, so unattended new orders are
  * paying customers waiting - and nothing else in the system tells anyone.
  */
 class SendAdminAlertAction

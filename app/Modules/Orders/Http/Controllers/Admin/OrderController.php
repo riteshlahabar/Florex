@@ -17,7 +17,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Every order, and one order in detail.
  *
- * This closes the panel's last operational hole. The confirmation queue shows
+ * This closes the panel's last operational hole. The (since removed) confirmation queue showed
  * only `awaiting_confirmation`, so until now an order **disappeared from the
  * panel the moment it was confirmed** - staff had no way to look up an order a
  * customer phoned about. That is rule 5's own shape read wrongly: confirmation

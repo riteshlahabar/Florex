@@ -19,8 +19,8 @@ use Illuminate\Database\Seeder;
  * Content's own seeder does not have to know about them.
  *
  * `admin_alert_emails` is seeded **empty** on purpose. A placeholder address
- * would send real confirmation-queue alerts to somewhere nobody reads, which is
- * worse than sending none: the queue would look attended when it is not. The
+ * would send real new-order alerts to somewhere nobody reads, which is
+ * worse than sending none: new orders would look attended when it is not. The
  * admin fills it in on install.
  */
 class NotificationSettingsSeeder extends Seeder

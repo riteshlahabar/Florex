@@ -38,7 +38,7 @@ Each module folder is documented **function-wise**:
 | [catalog/](02-modules/catalog/README.md) | Categories, colours, products, variants, images, reviews |
 | [delivery/](02-modules/delivery/README.md) | Serviceable PIN codes, slots, capacity, blackout dates |
 | [cart/](02-modules/cart/README.md) | Cart, cart items, price snapshots |
-| [orders/](02-modules/orders/README.md) | Order placement, confirmation queue, status history |
+| [orders/](02-modules/orders/README.md) | Order placement, new-order confirmation (dashboard), status history |
 | [payments/](02-modules/payments/README.md) | Razorpay orders, signature verification, webhooks, refunds |
 | [offers/](02-modules/offers/README.md) | Coupons, redemptions, offer collections |
 | [content/](02-modules/content/README.md) | Settings, pages, FAQs, banners, home sections, menus, media |

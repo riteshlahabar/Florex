@@ -9,7 +9,7 @@ use Florex\Orders\Models\Order;
 /**
  * The order is paid and waiting for a human at FLOREX to accept it - rule 5.
  * Notifications tells the customer the order was received (never "confirmed")
- * and raises the admin confirmation-queue alert.
+ * and raises the admin new-order alert.
  */
 class OrderAwaitingConfirmation
 {

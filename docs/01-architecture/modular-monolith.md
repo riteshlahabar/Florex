@@ -35,7 +35,7 @@ PSR-4 namespaces are registered in `composer.json` as `Florex\<Module>\`.
 | `Catalog` | Categories, colours, products, variants, images, reviews |
 | `Delivery` | Serviceable PIN codes, slots, capacity, blackout dates |
 | `Cart` | Cart and cart items with price snapshots |
-| `Orders` | Placement, confirmation queue, status history |
+| `Orders` | Placement, new-order confirmation, status history |
 | `Payments` | Razorpay orders, verification, webhooks, refunds |
 | `Offers` | Coupons, redemptions, offer collections |
 | `Content` | Settings, pages, FAQs, banners, home sections, menus, media |

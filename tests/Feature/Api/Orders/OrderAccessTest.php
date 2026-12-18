@@ -100,7 +100,8 @@ class OrderAccessTest extends OrderTestCase
             ->assertJsonPath('data.status', OrderStatus::Confirmed->value)
             ->assertJsonPath('data.is_awaiting_confirmation', false)
             ->assertJsonPath('data.payment_status', 'paid')
-            ->assertJsonPath('data.is_cancellable', true);
+            ->assertJsonPath('data.is_cancellable', true)
+            ->assertJsonPath('data.cancellation_closed_reason', null);
     }
 
     public function test_a_customer_can_cancel_a_paid_order_before_processing(): void
@@ -151,7 +152,8 @@ class OrderAccessTest extends OrderTestCase
 
         $this->asCustomer($token, 'GET', "orders/{$order->order_number}")
             ->assertOk()
-            ->assertJsonPath('data.is_cancellable', false);
+            ->assertJsonPath('data.is_cancellable', false)
+            ->assertJsonPath('data.cancellation_closed_reason', 'Orders can only be cancelled up to 100000 hours before the delivery date.');
     }
 
     public function test_a_client_cannot_claim_to_be_an_admin_to_dodge_the_cutoff(): void

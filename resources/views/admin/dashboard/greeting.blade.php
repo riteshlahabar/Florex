@@ -20,11 +20,11 @@
             @isset($awaitingConfirmation)
                 @if ($awaitingConfirmation > 0)
                     <p class="mb-0 text-white opacity-75">
-                        {{ $awaitingConfirmation }} paid {{ \Illuminate\Support\Str::plural('order', $awaitingConfirmation) }}
-                        {{ $awaitingConfirmation === 1 ? 'is' : 'are' }} waiting for you to confirm stock.
+                        {{ $awaitingConfirmation }} new {{ \Illuminate\Support\Str::plural('order', $awaitingConfirmation) }}
+                        {{ $awaitingConfirmation === 1 ? 'is' : 'are' }} waiting for you to confirm or cancel.
                     </p>
                 @else
-                    <p class="mb-0 text-white opacity-75">Every paid order has been confirmed. Nothing is waiting on you.</p>
+                    <p class="mb-0 text-white opacity-75">Every new order has been confirmed or cancelled. Nothing is waiting on you.</p>
                 @endif
             @else
                 <p class="mb-0 text-white opacity-75">Here is what is happening at {{ setting('brand.name') ?: 'FLOREX' }} today.</p>
@@ -33,8 +33,8 @@
 
         <div class="d-flex flex-wrap gap-2 mt-4">
             @isset($awaitingConfirmation)
-                <a href="{{ route('admin.orders.queue') }}" class="btn florex-greeting-btn">
-                    <i data-feather="check-square"></i> Confirmation queue
+                <a href="#new-orders" class="btn florex-greeting-btn">
+                    <i data-feather="check-square"></i> New orders
                 </a>
             @endisset
             <a href="{{ route('home') }}" target="_blank" rel="noopener" class="btn florex-greeting-btn-outline">

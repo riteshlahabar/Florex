@@ -59,10 +59,10 @@ final class OrderAdminMenu
     }
 
     /**
-     * Confirm, the same decision as the confirmation queue: an order awaiting
+     * Confirm, the same decision as the dashboard's New orders card: an order awaiting
      * confirmation that is COD or already paid online (ConfirmOrderAction's rule).
      * Saying no is "Cancel this order" (owner's choice: no separate Reject here).
-     * The queue popup is addressed by order id, so the item carries that key.
+     * The confirm popup is addressed by order id, so the item carries that key.
      *
      * @return array<int, MenuItem>
      */

@@ -6,6 +6,7 @@ namespace Tests\Feature\Admin;
 
 use Florex\Admin\Enums\AdminRole;
 use Florex\Delivery\Models\DeliverySlot;
+use Florex\Orders\Actions\RejectOrderAction;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
 
@@ -133,8 +134,9 @@ class OrderListTest extends AdminTestCase
         $order = $this->queuedOrder();
         $admin = $this->admin();
 
-        $this->actingAs($admin, 'admin')
-            ->post("/admin/orders/{$order->id}/reject", ['reason' => 'Roses sold out at market.']);
+        // Rejection is now only the automatic one (COD not approved in time);
+        // the Action is what stores the reason either way.
+        app(RejectOrderAction::class)->handle($order, null, 'Roses sold out at market.');
 
         // The customer was told this, so staff must be able to see what was
         // said when the customer phones to ask.

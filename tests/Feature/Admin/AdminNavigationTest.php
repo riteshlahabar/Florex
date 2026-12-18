@@ -102,10 +102,10 @@ class AdminNavigationTest extends AdminTestCase
         }
     }
 
-    public function test_the_badge_is_hidden_at_zero_and_counts_the_queue(): void
+    public function test_the_dashboard_badge_is_hidden_at_zero_and_counts_new_orders(): void
     {
         $sections = app(AdminNavigation::class)->sections($this->admin(AdminRole::Manager));
-        $queue = $this->item($sections, 'Confirmation queue');
+        $queue = $this->item($sections, 'Dashboard');
 
         // A permanent 0 trains staff to ignore the one number that matters.
         $this->assertSame(0, $queue->badge);
@@ -114,7 +114,7 @@ class AdminNavigationTest extends AdminTestCase
         $this->queuedOrder();
 
         $sections = app(AdminNavigation::class)->sections($this->admin(AdminRole::Manager));
-        $queue = $this->item($sections, 'Confirmation queue');
+        $queue = $this->item($sections, 'Dashboard');
 
         $this->assertSame(1, $queue->badge);
         $this->assertTrue($queue->showsBadge());
@@ -163,7 +163,8 @@ class AdminNavigationTest extends AdminTestCase
             ->get(route('admin.catalog.colours.index'))
             ->assertOk()
             ->assertSee('Catalogue')
-            ->assertSee('Confirmation queue')
+            ->assertSee('All orders')
+            ->assertDontSee('Confirmation queue')
             ->assertSee(route('admin.delivery.slots'));
     }
 

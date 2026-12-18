@@ -112,7 +112,7 @@ Seeded by this module into Content's `settings` table, group `notifications`:
 | `notifications.admin_alert_emails` | *(empty)* | Comma-separated operations recipients |
 
 `admin_alert_emails` is seeded **empty** on purpose. A placeholder address would send real
-confirmation-queue alerts somewhere nobody reads, which is worse than sending none: the
+new-order alerts somewhere nobody reads, which is worse than sending none: the
 queue would look attended when it is not.
 
 ## Models

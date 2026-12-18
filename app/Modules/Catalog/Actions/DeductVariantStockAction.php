@@ -18,7 +18,7 @@ use Florex\Catalog\Repositories\ProductVariantRepository;
  * and the arrow must not point both ways.
  *
  * Rows are locked in id order before they are read. Two admins working the
- * confirmation queue at the same moment on the same flower would otherwise both
+ * New orders card at the same moment on the same flower would otherwise both
  * read the old count, and the second write would quietly restore the stock the
  * first one spent - and swallow the low-stock alert with it.
  */

@@ -3,5 +3,5 @@
 
     {{-- Outside the Livewire table, so a re-render never drops an open popup. --}}
     @include('admin.orders.modals.actions')
-    @include('admin.orders.modals.queue')
+    @include('admin.orders.modals.confirm')
 </x-admin.layout>

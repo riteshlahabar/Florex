@@ -36,7 +36,7 @@ go back and re-read what they were told.
 Mail only. FLOREX staff are not customers - they have no registered handset and no in-app
 centre - so mail is the only channel the matrix enables for an `admin.` event.
 
-The confirmation-queue alert matters most: rule 5 means a paid order is not a sale until a
+The new-order alert matters most: rule 5 means a paid order is not a sale until a
 human accepts it, so an unattended queue is paying customers waiting.
 
 **Wired today:**
@@ -191,7 +191,7 @@ registration; nothing in `SendNotificationAction`, the job or any listener chang
 
 | Event | Listener | Also does |
 |---|---|---|
-| `OrderAwaitingConfirmation` | `NotifyOrderAwaitingConfirmation` | raises the confirmation-queue alert |
+| `OrderAwaitingConfirmation` | `NotifyOrderAwaitingConfirmation` | raises the new-order alert |
 | `OrderConfirmed` | `NotifyOrderConfirmed` | schedules the day-before reminder |
 | `OrderRejected` | `NotifyOrderRejected` | cancels pending reminders |
 | `OrderCancelled` | `NotifyOrderCancelled` | cancels pending reminders |

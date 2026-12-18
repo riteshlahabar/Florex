@@ -14,23 +14,26 @@ use Florex\Orders\Support\OrderAdminMenu;
 use Livewire\Livewire;
 
 /**
- * The order actions moved into popups: the queue's Confirm / Reject, and the
+ * The order actions live in popups: the dashboard's Confirm / Cancel, and the
  * three-dots menu on All orders and the order page (fulfilment, cancel, COD).
  * The routes, Form Requests and Actions behind them are unchanged.
  */
 class OrderActionMenuTest extends AdminTestCase
 {
-    public function test_the_queue_confirm_button_opens_one_shared_popup(): void
+    public function test_the_dashboard_confirm_and_cancel_buttons_open_one_shared_popup_each(): void
     {
         $order = $this->queuedOrder();
 
-        $page = $this->actingAs($this->admin(), 'admin')->get('/admin/orders/confirmation-queue')->assertOk();
+        $page = $this->actingAs($this->admin(), 'admin')->get('/admin/dashboard')->assertOk();
 
         $page->assertSee('Stock will be deducted')
             ->assertSee('data-bs-target="#order-confirm-modal"', false)
-            ->assertSee('data-order-key="'.$order->id.'"', false);
+            ->assertSee('data-order-key="'.$order->id.'"', false)
+            ->assertSee('data-bs-target="#order-cancel-modal"', false)
+            ->assertSee('data-order-key="'.$order->order_number.'"', false);
         $this->assertSame(1, substr_count((string) $page->getContent(), 'id="order-confirm-modal"'));
-        $this->assertSame(1, substr_count((string) $page->getContent(), 'id="order-reject-modal"'));
+        $this->assertSame(1, substr_count((string) $page->getContent(), 'id="order-cancel-modal"'));
+        $this->assertSame(0, substr_count((string) $page->getContent(), 'order-reject-modal'));
     }
 
     public function test_the_popup_form_still_confirms_the_order(): void
@@ -44,18 +47,18 @@ class OrderActionMenuTest extends AdminTestCase
         $this->assertSame(OrderStatus::Confirmed, $order->fresh()?->status);
     }
 
-    public function test_a_reject_without_a_reason_reopens_its_popup_with_the_message(): void
+    public function test_a_dashboard_cancel_without_a_reason_reopens_its_popup_with_the_message(): void
     {
         $order = $this->queuedOrder();
 
         $this->actingAs($this->admin(), 'admin')
-            ->from('/admin/orders/confirmation-queue')
+            ->from('/admin/dashboard')
             ->followingRedirects()
-            ->post("/admin/orders/{$order->id}/reject", $this->popup('order-reject-modal', (string) $order->id, $order, ['reason' => '']))
+            ->post("/admin/orders/{$order->order_number}/cancel", $this->popup('order-cancel-modal', $order->order_number, $order, ['reason' => '']))
             ->assertOk()
-            ->assertSee('Please give a reason - the customer is told this.')
+            ->assertSee('Give the customer a reason for the cancellation.')
             ->assertSee('data-reopen="true"', false)
-            ->assertSee('action="'.route('admin.orders.reject', $order->id).'"', false);
+            ->assertSee('action="'.route('admin.orders.cancel', $order->order_number).'"', false);
 
         $this->assertSame(OrderStatus::AwaitingConfirmation, $order->fresh()?->status);
     }
@@ -172,7 +175,7 @@ class OrderActionMenuTest extends AdminTestCase
         $this->assertStringContainsString('Payment pending', $csv);
     }
 
-    public function test_an_order_awaiting_confirmation_offers_confirm_and_reject_in_the_menu(): void
+    public function test_an_order_awaiting_confirmation_offers_confirm_and_cancel_in_the_menu(): void
     {
         $order = $this->cod(OrderStatus::AwaitingConfirmation, PaymentStatus::Pending);
 
@@ -181,7 +184,7 @@ class OrderActionMenuTest extends AdminTestCase
             ->assertOk()
             ->assertSee('Confirm order')
             ->assertDontSee('data-bs-target="#order-reject-modal"', false)
-            // The queue popups are addressed by order id, not number.
+            // The confirm popup is addressed by order id, not number.
             ->assertSee('data-bs-target="#order-confirm-modal"', false)
             ->assertSee('data-order-key="'.$order->id.'"', false)
             ->assertSee('id="order-confirm-modal"', false);

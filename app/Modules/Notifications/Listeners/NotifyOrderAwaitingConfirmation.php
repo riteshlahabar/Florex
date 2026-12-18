@@ -17,8 +17,8 @@ use Florex\Orders\Events\OrderAwaitingConfirmation;
  *
  * - the customer is told the order was **received**, never "confirmed", because
  *   it is not a sale yet;
- * - operations is alerted that the confirmation queue has something in it. An
- *   unattended queue is paying customers waiting, and nothing else in the
+ * - operations is alerted that a new order is waiting on the dashboard. An
+ *   unattended new order is a customer waiting, and nothing else in the
  *   system tells anyone.
  */
 class NotifyOrderAwaitingConfirmation

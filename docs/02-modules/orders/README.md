@@ -2,13 +2,13 @@
 
 Namespace `Florex\Orders`.
 
-The core of the application. Owns order placement, the **FLOREX confirmation queue**
+The core of the application. Owns order placement, the **New orders decision on the admin dashboard**
 (business rule 5), status history and customer-facing tracking.
 
 ## Responsibility
 
 - Placing an order: re-pricing, re-validating every business rule, reserving the slot
-- The `awaiting_confirmation` queue an admin confirms or rejects
+- New `awaiting_confirmation` orders an admin confirms or cancels (dashboard New orders card)
 - Status transitions with full history
 - Customer order list, detail and tracking
 - Cancellation

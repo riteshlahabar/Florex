@@ -68,7 +68,9 @@ refused transition rolls the deduction back with everything else.
 
 ## `RejectOrderAction`
 
-**Rule 5.** Admin-only. Requires a reason. In one transaction:
+**Rule 5.** No longer an admin button (owner, 18-12-2026: saying no is `CancelOrderAction`).
+Used only by `RejectUnapprovedCodOrdersAction` - a COD order not approved within
+`orders.cod_approval_minutes` - with its fixed reason. In one transaction:
 issues a **refund** via `Payments`, **releases the slot**, records reason and actor,
 writes history, raises `OrderRejected`.
 
