@@ -1,7 +1,8 @@
 /**
- * The banners of a banner slider section (admin/content/home/banners-field):
+ * The saved banners of a banner slider section (admin/content/home/banners-field):
  * move a saved banner earlier or later, dim a removed one, and refuse more
- * than the limit (data-max). Same approach as variant-photos.js.
+ * than the limit (data-max). Same approach as variant-photos.js. New banners'
+ * cards are home-banner-cards.js.
  *
  * The posted order of `banners[]` is the order on the page, so moving is only
  * moving the element. The server checks the limit too (HomeSectionRequest and
@@ -55,10 +56,10 @@
     }
 
     function showMoves(box) {
-        const tiles = Array.from(box.querySelectorAll('[data-saved-banner]'));
-        tiles.forEach(function (tile, index) {
-            tile.querySelector('[data-banner-move="-1"]').hidden = index === 0;
-            tile.querySelector('[data-banner-move="1"]').hidden = index === tiles.length - 1;
+        const cards = Array.from(box.querySelectorAll('[data-saved-banner]'));
+        cards.forEach(function (card, index) {
+            card.querySelector('[data-banner-move="-1"]').hidden = index === 0;
+            card.querySelector('[data-banner-move="1"]').hidden = index === cards.length - 1;
         });
     }
 
@@ -85,22 +86,22 @@
             return;
         }
         message(box, '');
-        target.closest('[data-saved-banner]').classList.toggle('opacity-25', !target.checked);
+        target.closest('[data-saved-banner]').classList.toggle('opacity-50', !target.checked);
     }, true);
 
     document.addEventListener('click', function (event) {
         const button = event.target.closest('[data-banner-move]');
-        if (!button) {
+        const card = button?.closest('[data-saved-banner]');
+        if (!card) {
             return;
         }
-        const tile = button.closest('[data-saved-banner]');
-        if (button.dataset.bannerMove === '-1' && tile.previousElementSibling) {
-            tile.parentElement.insertBefore(tile, tile.previousElementSibling);
-        } else if (button.dataset.bannerMove === '1' && tile.nextElementSibling) {
-            tile.parentElement.insertBefore(tile.nextElementSibling, tile);
+        if (button.dataset.bannerMove === '-1' && card.previousElementSibling) {
+            card.parentElement.insertBefore(card, card.previousElementSibling);
+        } else if (button.dataset.bannerMove === '1' && card.nextElementSibling) {
+            card.parentElement.insertBefore(card.nextElementSibling, card);
         }
-        showMoves(boxOf(tile));
-        button.hidden ? tile.querySelector('[data-banner-move]:not([hidden])')?.focus() : button.focus();
+        showMoves(boxOf(card));
+        button.hidden ? card.querySelector('[data-banner-move]:not([hidden])')?.focus() : button.focus();
     });
 
     document.querySelectorAll('[data-home-banners]').forEach(showMoves);

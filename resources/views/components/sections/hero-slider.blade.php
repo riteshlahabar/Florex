@@ -1,7 +1,7 @@
 {{--
  | Hero slider. Slides are the banners uploaded in this section, in the
- | admin's order; each shows the section's title and subtitle unless the
- | banner carries its own (banners moved in from the old Banners screen).
+ | admin's order; each shows its own title and subtitle, or the section's
+ | when the banner has none.
  | Autoplay is the section's `seconds_per_slide`; hero-slider.js holds it
  | still for anyone who prefers reduced motion.
  | Phones get the banner's mobile image when it has one; otherwise the desktop

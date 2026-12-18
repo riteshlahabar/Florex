@@ -1907,3 +1907,13 @@ until then) and deploy `public/build`.
   being reworked in parallel, so it was left alone). No email or invoice lists unit prices today.
 
 Before going live: the migrate line above, `npm run build`, deploy `public/build`.
+
+### Banner-wise text and button on the banner slider form (18-12-2026) - not deployed
+- [x] Each banner card on the slider form edits its own Title, Subtitle, Button text and where the button
+  goes: a product (searchable by name or SKU), a category (searchable) or another page (SafeLink path or
+  https URL). Prefilled from the saved row (a product / category page link shows picked); text and
+  destination required together; old input returns to the right card, new uploads included.
+- [x] Saved by `SyncSectionBannersAction` with each row in the posted order; picked items stored as their
+  page path in `cta_link` (storefront and API unchanged). No schema change, no build needed.
+- [x] Tests: `HomeSectionBannerTextTest` (11). Checked in the browser on local QA (link restored).
+

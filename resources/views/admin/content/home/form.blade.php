@@ -68,5 +68,7 @@
 
     @if ($isSlider)
         <script src="{{ asset('admin/js/home-banners.js') }}?v={{ filemtime(public_path('admin/js/home-banners.js')) }}" defer></script>
+        <script src="{{ asset('admin/js/home-banner-cards.js') }}?v={{ filemtime(public_path('admin/js/home-banner-cards.js')) }}" defer></script>
+        <script src="{{ asset('admin/js/banner-link-picker.js') }}?v={{ filemtime(public_path('admin/js/banner-link-picker.js')) }}" defer></script>
     @endif
 </x-admin.layout>

@@ -22,8 +22,8 @@
                     <li>
                         <button type="button" @class(['dropdown-item', 'txt-danger' => $item['danger']])
                                 data-bs-toggle="modal" data-bs-target="#{{ $item['modal'] }}"
-                                data-order-key="{{ $order->order_number }}" data-order-number="{{ $order->order_number }}"
-                                @foreach ($item['data'] as $name => $value) data-{{ $name }}="{{ $value }}" @endforeach>
+                                data-order-key="{{ $item['data']['order-key'] ?? $order->order_number }}" data-order-number="{{ $order->order_number }}"
+                                @foreach ($item['data'] as $name => $value) @continue($name === 'order-key') data-{{ $name }}="{{ $value }}" @endforeach>
                             {{ $item['label'] }}
                         </button>
                     </li>

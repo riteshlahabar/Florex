@@ -32,6 +32,7 @@ final class OrderAdminMenu
         $decide = $admin?->can(AdminAbility::ConfirmOrders->value) ?? false;
 
         return array_values(array_filter([
+            $decide ? self::decision($order) : [],
             $fulfil ? self::fulfilment($order) : [],
             $decide ? self::cancellation($order) : [],
             self::payment($order, $fulfil, $decide),
@@ -55,6 +56,24 @@ final class OrderAdminMenu
         }
 
         return $items;
+    }
+
+    /**
+     * Confirm, the same decision as the confirmation queue: an order awaiting
+     * confirmation that is COD or already paid online (ConfirmOrderAction's rule).
+     * Saying no is "Cancel this order" (owner's choice: no separate Reject here).
+     * The queue popup is addressed by order id, so the item carries that key.
+     *
+     * @return array<int, MenuItem>
+     */
+    private static function decision(object $order): array
+    {
+        $decidable = $order->status === OrderStatus::AwaitingConfirmation
+            && ($order->payment_method === PaymentMethod::Cod || $order->payment_status === PaymentStatus::Paid);
+
+        return $decidable
+            ? [self::item('Confirm order', 'order-confirm-modal', ['order-key' => (string) $order->id])]
+            : [];
     }
 
     /**

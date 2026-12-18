@@ -13,8 +13,10 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * A banner slider's slides after a save: the kept ones in the order given,
- * then the new uploads. **At most MAX per section**, checked before any file
- * is stored.
+ * then the new uploads, each with its own title, subtitle and button
+ * (`$texts` by saved banner id, `$newTexts` in upload order; a saved banner
+ * not in `$texts` keeps its text). **At most MAX per section**, checked
+ * before any file is stored.
  *
  * `$keepIds` null leaves the saved slides as they are (new ones go after
  * them); a list keeps exactly those, in that order, and removes the rest. Ids
@@ -35,12 +37,14 @@ class SyncSectionBannersAction
     /**
      * @param  array<int, int>|null  $keepIds
      * @param  array<int, UploadedFile>  $uploads
+     * @param  array<int, array<string, string|null>>  $texts
+     * @param  array<int, array<string, string|null>>  $newTexts
      *
      * @throws ValidationException
      */
-    public function handle(HomeSection $section, ?array $keepIds, array $uploads): void
+    public function handle(HomeSection $section, ?array $keepIds, array $uploads, array $texts = [], array $newTexts = []): void
     {
-        if ($keepIds === null && $uploads === []) {
+        if ($keepIds === null && $uploads === [] && $texts === []) {
             return;
         }
 
@@ -56,10 +60,10 @@ class SyncSectionBannersAction
         $removed = $saved->except($kept->pluck('id')->all());
         $this->banners->delete($section, $removed->pluck('id')->all());
 
-        $kept->each(fn (Banner $banner, int $index) => $this->banners->setOrder($banner, $index));
+        $kept->each(fn (Banner $banner, int $index) => $this->banners->update($banner, $index, $texts[$banner->id] ?? null));
 
         foreach (array_values($uploads) as $offset => $file) {
-            $this->banners->add($section, $this->images->store($file, 'banners'), $kept->count() + $offset);
+            $this->banners->add($section, $this->images->store($file, 'banners'), $kept->count() + $offset, $newTexts[$offset] ?? []);
         }
 
         $removed->each(function (Banner $banner): void {

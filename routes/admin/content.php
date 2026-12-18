@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Florex\Admin\Http\Controllers\ImportController;
+use Florex\Content\Http\Controllers\Admin\BannerLinkSearchController;
 use Florex\Content\Http\Controllers\Admin\HomeSectionController;
 use Florex\Content\Http\Controllers\Admin\MenuController;
 use Florex\Content\Http\Controllers\Admin\PageController;
@@ -52,6 +53,9 @@ Route::prefix('content')->name('content.')->middleware('admin.can:content.manage
     Route::post('home/{section}/move/{direction}', [HomeSectionController::class, 'move'])
         ->whereNumber('section')->whereIn('direction', ['up', 'down'])->name('home.move');
     Route::delete('home/{section}', [HomeSectionController::class, 'destroy'])->whereNumber('section')->name('home.destroy');
+
+    // A banner button's product / category dropdown on the banner slider form.
+    Route::get('home/link-targets', BannerLinkSearchController::class)->name('home.link-targets');
 
     // Menus: fixed locations, admin-owned links. A link can be deleted -
     // nothing references a menu item.

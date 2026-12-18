@@ -47,4 +47,14 @@ class CategoryPickerRepository
 
         return array_values(array_filter(array_map(fn (int $id): ?Category => $found->get($id), $ids)));
     }
+
+    /**
+     * A category a button can link to, by id or by its page slug.
+     */
+    public function forLink(?int $id, ?string $slug = null): ?Category
+    {
+        return Category::query()
+            ->when($id !== null, fn (Builder $builder) => $builder->whereKey($id), fn (Builder $builder) => $builder->where('slug', (string) $slug))
+            ->first(['id', 'name', 'slug', 'is_active']);
+    }
 }

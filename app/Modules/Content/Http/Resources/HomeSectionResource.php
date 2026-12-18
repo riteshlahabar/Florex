@@ -84,9 +84,8 @@ final class HomeSectionResource extends JsonResource
     }
 
     /**
-     * Banner slides in the admin's order. A slide uploaded on the section
-     * form has no text of its own, so it carries the section's title and
-     * subtitle - the app reads them from each slide.
+     * Banner slides in the admin's order. A slide with no title or subtitle
+     * of its own carries the section's - the app reads them from each slide.
      *
      * @param  array<int, array<string, mixed>>  $slides
      * @return array<int, array<string, mixed>>

@@ -25,6 +25,7 @@ use Illuminate\Validation\Validator;
 class HomeSectionRequest extends FormRequest
 {
     use HomeSectionBannerRules;
+    use HomeSectionBannerTextRules;
     use HomeSectionFaqRules;
 
     public function authorize(): bool
@@ -59,6 +60,7 @@ class HomeSectionRequest extends FormRequest
             'remove_images' => ['nullable', 'array'],
             'remove_images.*' => ['nullable', 'boolean'],
             ...$this->bannerRules(),
+            ...$this->bannerTextRules(),
             ...$this->faqRules(),
         ];
     }
@@ -71,6 +73,7 @@ class HomeSectionRequest extends FormRequest
         return [
             // First: a specific message must come before the config.* ones, the first match wins.
             ...$this->bannerMessages(),
+            ...$this->bannerTextMessages(),
             ...$this->faqMessages(),
             'config.category_ids.*.integer' => 'Choose categories from the list.',
             'config.category_ids.required_if' => 'Choose at least one category.',
@@ -96,6 +99,7 @@ class HomeSectionRequest extends FormRequest
     {
         $validator->after(function (Validator $validator): void {
             $this->checkBannerCount($validator);
+            $this->checkBannerTexts($validator);
             $this->rememberChosenBanners($validator);
         });
     }
@@ -137,6 +141,6 @@ class HomeSectionRequest extends FormRequest
      */
     public function children(): SectionChildren
     {
-        return new SectionChildren($this->keptBannerIds(), $this->bannerUploads(), $this->faqRows());
+        return new SectionChildren($this->keptBannerIds(), $this->bannerUploads(), $this->faqRows(), $this->bannerTexts(), $this->newBannerTexts());
     }
 }

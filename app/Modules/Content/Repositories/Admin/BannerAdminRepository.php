@@ -22,16 +22,37 @@ class BannerAdminRepository
         return Banner::query()->where('home_section_id', $section->id)->orderBy('sort_order')->orderBy('id')->get();
     }
 
-    public function add(HomeSection $section, string $path, int $order): Banner
+    /**
+     * @param  array<string, string|null>  $text  title, subtitle, cta_text, cta_link
+     */
+    public function add(HomeSection $section, string $path, int $order, array $text = []): Banner
     {
-        return Banner::query()->create(['home_section_id' => $section->id, 'image' => $path, 'sort_order' => $order]);
+        return Banner::query()->create([
+            ...self::onlyText($text), 'home_section_id' => $section->id, 'image' => $path, 'sort_order' => $order,
+        ]);
     }
 
-    public function setOrder(Banner $banner, int $order): void
+    /**
+     * Its place, and its text when given (null leaves the text as it is).
+     *
+     * @param  array<string, string|null>|null  $text
+     */
+    public function update(Banner $banner, int $order, ?array $text): void
     {
-        if ($banner->sort_order !== $order) {
-            $banner->forceFill(['sort_order' => $order])->save();
+        $banner->fill([...($text === null ? [] : self::onlyText($text)), 'sort_order' => $order]);
+
+        if ($banner->isDirty()) {
+            $banner->save();
         }
+    }
+
+    /**
+     * @param  array<string, string|null>  $text
+     * @return array<string, string|null>
+     */
+    private static function onlyText(array $text): array
+    {
+        return array_intersect_key($text, array_flip(['title', 'subtitle', 'cta_text', 'cta_link']));
     }
 
     /**

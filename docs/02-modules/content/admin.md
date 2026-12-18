@@ -55,6 +55,20 @@ refused save - `home/banners-field.blade.php` + `public/admin/js/home-banners.js
 **Seconds per slide** (2-30, default 5). Banners belong to their section; the separate Banners
 screen and menu item were removed.
 
+**Banner-wise text (18-12-2026):** each banner, saved or newly chosen, is a card - photo with
+left / right and x on the left, then Title | Subtitle, Button text | Button opens (A product /
+A category / Another page) and, under it, a searchable Product dropdown (name or SKU, 20 results),
+a searchable Category dropdown or the Link field (site path like `/shop` or an https address,
+`SafeLink`). Prefilled from the saved banner; a saved `/product/{slug}` or `/category/{slug}` link
+comes back picked. Button text and destination go together (per-field messages). An empty title or
+subtitle shows the section's. After a refused save the cards return as typed; a new one keeps its
+text and asks for its photo, and the next files chosen fill those cards in order. Posts
+`banner_text[id][...]` and `new_banner_text[n][...]` (`HomeSectionBannerTextRules`); views
+`home/banner-card.blade.php`, scripts `home-banner-cards.js` and `banner-link-picker.js`; search
+`GET admin/content/home/link-targets?type=product|category&q=` (`BannerLinkSearchController`).
+A picked product or category is stored as its page path in `banners.cta_link`, so the storefront
+and the API are unchanged.
+
 **Product carousel (18-12-2026):** the SKU box is gone. "Products shown" (featured, newest, on
 offer, hand-picked, from categories), then a searchable Categories dropdown and a searchable
 Products dropdown listing the chosen categories' products (all when none), chips in the order

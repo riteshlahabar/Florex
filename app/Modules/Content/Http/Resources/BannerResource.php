@@ -10,8 +10,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * A slide of a banner slider section. The field names are the ones the app
- * already reads; title, subtitle and button are null on uploaded slides
- * (HomeSectionResource fills title and subtitle from the section).
+ * already reads; title, subtitle and button are the banner's own, null when
+ * empty (HomeSectionResource fills title and subtitle from the section).
  *
  * @mixin Banner
  */

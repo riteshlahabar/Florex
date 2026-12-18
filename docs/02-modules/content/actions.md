@@ -101,7 +101,11 @@ unrelated keys and cause a thundering herd.
   slider it calls `SyncSectionBannersAction` in the same transaction.
 - `SyncSectionBannersAction` - the kept banners (`banners[]`, only this section's ids, in the
   posted order) then the new uploads; at most `MAX` = 10, checked before any file is stored;
-  removed files go through `ImageStore::deleteIfUnused` after the commit.
+  removed files go through `ImageStore::deleteIfUnused` after the commit. Each kept banner gets its
+  posted title / subtitle / cta_text / cta_link (`BannerAdminRepository::update`), each upload the
+  text posted with it (`new_banner_text[n]` with the n-th file). A picked product or category is
+  resolved to `/product/{slug}` or `/category/{slug}` by `Catalog\Actions\CatalogLinkAction`, which
+  also reads a saved link back to its product or category for the form (`BannerFormCards`).
 - `DeleteHomeSectionAction` - deletes the section and its banners, then each banner and config
   image file that no other record uses. No guard: nothing references a section.
 - `MoveHomeSectionAction` - the list's up / down arrows; renumbers every section 0..n.

@@ -60,4 +60,14 @@ class ProductPickerRepository
 
         return array_values(array_filter(array_map(fn (int $id): ?Product => $found->get($id), $ids)));
     }
+
+    /**
+     * A product a button can link to, by id or by its page slug.
+     */
+    public function forLink(?int $id, ?string $slug = null): ?Product
+    {
+        return Product::query()
+            ->when($id !== null, fn (Builder $builder) => $builder->whereKey($id), fn (Builder $builder) => $builder->where('slug', (string) $slug))
+            ->first(['id', 'name', 'sku', 'slug', 'is_active']);
+    }
 }

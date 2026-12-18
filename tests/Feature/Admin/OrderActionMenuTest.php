@@ -172,6 +172,37 @@ class OrderActionMenuTest extends AdminTestCase
         $this->assertStringContainsString('Payment pending', $csv);
     }
 
+    public function test_an_order_awaiting_confirmation_offers_confirm_and_reject_in_the_menu(): void
+    {
+        $order = $this->cod(OrderStatus::AwaitingConfirmation, PaymentStatus::Pending);
+
+        $this->actingAs($this->admin(), 'admin')
+            ->get(route('admin.orders.index'))
+            ->assertOk()
+            ->assertSee('Confirm order')
+            ->assertDontSee('data-bs-target="#order-reject-modal"', false)
+            // The queue popups are addressed by order id, not number.
+            ->assertSee('data-bs-target="#order-confirm-modal"', false)
+            ->assertSee('data-order-key="'.$order->id.'"', false)
+            ->assertSee('id="order-confirm-modal"', false);
+
+        $this->actingAs($this->admin(), 'admin')
+            ->post(route('admin.orders.confirm', $order), $this->popup('order-confirm-modal', (string) $order->id, $order))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(OrderStatus::Confirmed, $order->fresh()?->status);
+    }
+
+    public function test_a_confirmed_order_offers_the_next_fulfilment_step_not_confirm(): void
+    {
+        $this->cod(OrderStatus::Confirmed, PaymentStatus::Pending);
+
+        $this->actingAs($this->admin(), 'admin')
+            ->get(route('admin.orders.index'))
+            ->assertOk()
+            ->assertSee('Mark ')
+            ->assertDontSee('data-bs-target="#order-confirm-modal"', false);
+    }
+
     private function cod(OrderStatus $status, PaymentStatus $payment): Order
     {
         return Order::factory()->create([

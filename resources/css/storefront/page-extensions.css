@@ -113,3 +113,15 @@
 .price-display.product-price .price-unit{font-size:var(--fs-lg)}
 .variant-card b .price-unit{font-size:var(--fs-xs)}
 .cart-line-qty{white-space:nowrap;font-weight:600;color:#4b3040}
+
+/* Hero banner: show the banner photo as uploaded. The prototype's wash covered
+   most of the image in white; keep only a soft scrim behind the text on the
+   left so the title stays readable, and leave the rest of the photo clear. */
+.hero-image:before{background:linear-gradient(90deg,rgba(255,247,250,.86) 0%,rgba(255,247,250,.74) 38%,rgba(255,247,250,0) 58%)}
+@media(max-width:600px){.hero-image:before{background:linear-gradient(90deg,rgba(255,247,250,.85) 0%,rgba(255,247,250,.5) 50%,rgba(255,247,250,0) 80%)}}
+
+/* Header menu underline: sit it clear of the text instead of touching the
+   letters, rounded, and grow it from the centre on hover. */
+.nav-link:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;border-radius:2px;background:var(--pink);transform:scaleX(0);transition:transform .2s ease}
+.nav-link:hover:after,.nav-link.active:after{bottom:-9px;transform:scaleX(1)}
+@media(prefers-reduced-motion:reduce){.nav-link:after{transition:none}}
