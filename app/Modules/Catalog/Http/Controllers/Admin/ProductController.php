@@ -9,8 +9,9 @@ use Florex\Catalog\Actions\DeleteProductAction;
 use Florex\Catalog\Actions\SaveProductAction;
 use Florex\Catalog\Actions\SaveProductWithVariantsAction;
 use Florex\Catalog\Http\Requests\Admin\ProductRequest;
+use Florex\Catalog\Imports\ProductImporter;
 use Florex\Catalog\Models\Product;
-use Florex\Catalog\Repositories\Admin\CategoryPathRepository;
+use Florex\Catalog\Repositories\CategoryRepository;
 use Florex\Catalog\Repositories\ColourRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
@@ -30,20 +31,20 @@ use Illuminate\View\View;
 final class ProductController extends Controller
 {
     public function __construct(
-        private readonly CategoryPathRepository $categories,
+        private readonly CategoryRepository $categories,
         private readonly ColourRepository $colours,
     ) {}
 
-    public function index(): View
+    public function index(ProductImporter $importer): View
     {
-        return view('admin.catalog.products.index');
+        return view('admin.catalog.products.index', ['importHeadings' => $importer->headings()]);
     }
 
     public function create(): View
     {
         return view('admin.catalog.products.form', [
             'product' => null,
-            'categoryOptions' => $this->categories->productOptions(),
+            'categoryOptions' => $this->categories->productFormOptions(),
             'colours' => $this->colours->allForPicker(),
         ]);
     }
@@ -62,8 +63,8 @@ final class ProductController extends Controller
     {
         return view('admin.catalog.products.form', [
             'product' => $product->load(['variants' => fn ($variants) => $variants
-                ->orderBy('sort_order')->orderBy('id'), 'colours:id', 'allImages']),
-            'categoryOptions' => $this->categories->productOptions(),
+                ->orderBy('sort_order')->orderBy('id'), 'variants.images', 'colours:id', 'allImages']),
+            'categoryOptions' => $this->categories->productFormOptions(),
             'colours' => $this->colours->allForPicker(),
         ]);
     }

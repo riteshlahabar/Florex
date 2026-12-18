@@ -6,6 +6,7 @@ namespace Florex\Catalog\Repositories\Admin;
 
 use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\TableQuery;
+use App\Support\Database\LikeSearch;
 use Florex\Catalog\Models\Product;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,11 +25,16 @@ use Illuminate\Support\LazyCollection;
  */
 class ProductAdminRepository implements TableSource
 {
-    public function __construct(private readonly CategoryPathRepository $categories) {}
+    public function findBySku(string $sku): ?Product
+    {
+        return Product::query()->where('sku', $sku)->first();
+    }
 
-    /**
-     * @return LengthAwarePaginator<int, Product>
-     */
+    public function slugTaken(string $slug): bool
+    {
+        return Product::query()->where('slug', $slug)->exists();
+    }
+
     /**
      * Product ids for a list of SKUs, keyed by SKU. A SKU with no product is
      * simply absent, so the caller can name what was not found.
@@ -97,24 +103,21 @@ class ProductAdminRepository implements TableSource
     private function forTable(TableQuery $query): Builder
     {
         return Product::query()
-            ->with(['category:id,name,parent_id', 'category.parent:id,name,parent_id', 'variants'])
+            ->with(['category:id,name', 'variants'])
             ->when($query->hasSearch(), function (Builder $builder) use ($query): void {
                 $term = $query->searchTerm();
 
                 $builder->where(function (Builder $match) use ($term): void {
-                    $match->where('products.name', 'like', "%{$term}%")
-                        ->orWhere('products.slug', 'like', "%{$term}%")
-                        ->orWhere('products.sku', 'like', "%{$term}%")
-                        // A staff member looking up "FLO-ROSE-010" may be
-                        // holding a variant's SKU, not the product's.
-                        ->orWhereHas('variants', fn (Builder $variants) => $variants
-                            ->where('sku', 'like', "%{$term}%"));
+                    LikeSearch::where($match, 'products.name', $term);
+                    LikeSearch::orWhere($match, 'products.slug', $term);
+                    LikeSearch::orWhere($match, 'products.sku', $term);
+                    // A staff member looking up "FLO-ROSE-010" may be
+                    // holding a variant's SKU, not the product's.
+                    $match->orWhereHas('variants', fn (Builder $variants) => LikeSearch::where($variants, 'sku', $term));
                 });
             })
             ->when($query->filter('category') !== null, fn (Builder $builder) => $builder
-                ->whereIn('category_id', $this->categories->idsWithin((int) $query->filter('category'))))
-            ->when($query->filter('placement') === 'missing', fn (Builder $builder) => $builder
-                ->whereHas('category.children'))
+                ->where('category_id', (int) $query->filter('category')))
             ->when($query->filter('status') !== null, fn (Builder $builder) => $builder
                 ->where('is_active', $query->filter('status') === 'active'))
             ->when($query->filter('featured') !== null, fn (Builder $builder) => $builder

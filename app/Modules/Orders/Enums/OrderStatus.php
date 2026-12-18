@@ -101,4 +101,21 @@ enum OrderStatus: string
     {
         return [self::AwaitingConfirmation, self::Confirmed, self::Processing, self::Packed, self::Dispatched];
     }
+
+    /**
+     * Still going - the app's "My order" tab (`GET /orders?status=active`).
+     * The same set as inProgressStatuses(); everything else is past.
+     */
+    public function isActive(): bool
+    {
+        return in_array($this, self::inProgressStatuses(), true);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function activeValues(): array
+    {
+        return array_map(fn (self $status): string => $status->value, self::inProgressStatuses());
+    }
 }

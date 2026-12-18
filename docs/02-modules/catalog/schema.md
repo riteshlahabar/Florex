@@ -2,8 +2,11 @@
 
 ## `categories`
 
-`parent_id` (nullable, self), `name`, `slug` (unique), `image`, `description`,
-`sort_order`, `show_in_menu`, `is_active`, `meta_title`, `meta_description`.
+`name` (unique), `slug` (unique), `image`, `description`, `sort_order`, `show_in_menu`,
+`is_active`, `meta_title`, `meta_description`. One flat level: `parent_id` was dropped by
+`2026_12_18_130000_flatten_categories`, which first moved sub-category products (and offer /
+homepage-section selections) to the top-level category and deleted the sub-categories. The
+unique index on `name` is skipped, with a warning, if two names already clash.
 
 Seeded from the prototype: Roses, Bouquets, Garlands, Lilies, Marigold, Loose Flowers,
 Exotic and Seasonal.
@@ -41,6 +44,8 @@ Seeded: Red, Pink, White, Yellow, Mixed. Drives the shop colour filter.
 | `is_default` | exactly one per product |
 | `is_active`, `sort_order` | |
 
+The single `image` column was replaced by `product_variant_images` (below).
+
 Prototype values: Classic `79500`, With Chocolates `109500`, With Cake `114500`.
 
 ### `stock` is not a gate on selling
@@ -64,6 +69,15 @@ would read as a promise FLOREX has not made.
 `product_id`, `path`, `alt`, `sort_order`. Drives the detail page gallery with thumbnail
 selection.
 
+## `product_variant_images`
+
+`product_variant_id` (FK, cascade on delete), `path`, `sort_order` (tiny int, lowest first),
+timestamps. **At most 5 per variant** (`SyncVariantPhotosAction::MAX`, enforced in the form
+request and the Action). Created by `2026_12_18_150000_create_product_variant_images_table`,
+which moved each `product_variants.image` in as that variant's first photo and dropped the
+column (down() restores the column from the first photo; the others are lost). `path` is
+registered in `ImageStore::REFERENCES`, so a shared file is never deleted.
+
 ## `product_colour`
 
 Pivot `product_id`, `colour_id` - a product may be multi-colour (the Mixed filter).
@@ -83,5 +97,5 @@ that is what renders the prototype Verified customer badge.
 
 ## Models
 
-`Category`, `Colour`, `Product`, `ProductVariant`, `ProductImage`, `Review`.
+`Category`, `Colour`, `Product`, `ProductVariant`, `ProductImage`, `ProductVariantImage`, `Review`.
 Relationships and casts only. `price_paise` uses the money cast.

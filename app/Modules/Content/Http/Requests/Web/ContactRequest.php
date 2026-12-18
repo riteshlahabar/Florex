@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Content\Http\Requests\Web;
 
-use Florex\Content\Actions\SubmitContactFormAction;
+use Florex\Content\Support\ContactTopics;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,14 +25,14 @@ class ContactRequest extends FormRequest
     /**
      * @return array<string, array<int, mixed>>
      */
-    public function rules(): array
+    public function rules(ContactTopics $topics): array
     {
         return [
             'name' => ['required', 'string', 'max:120'],
             // Either a 10-digit Indian mobile number or an email address.
             'contact' => ['required', 'string', 'max:255', 'regex:/^(?:[6-9]\d{9}|[^@\s]+@[^@\s]+\.[^@\s]+)$/'],
             // The authoritative check is the Action's, against the live setting.
-            'topic' => ['required', 'string', Rule::in($this->offeredTopics())],
+            'topic' => ['required', 'string', Rule::in($topics->offered())],
             'order_number' => ['nullable', 'string', 'max:20'],
             'message' => ['required', 'string', 'min:10', 'max:2000'],
         ];
@@ -81,13 +81,5 @@ class ContactRequest extends FormRequest
         $number = trim((string) ($this->validated()['order_number'] ?? ''));
 
         return $number === '' ? null : $number;
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function offeredTopics(): array
-    {
-        return app(SubmitContactFormAction::class)->offeredTopics();
     }
 }

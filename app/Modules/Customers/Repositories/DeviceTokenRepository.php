@@ -24,6 +24,20 @@ class DeviceTokenRepository
         return DeviceToken::query()->create(['token' => $token, ...$attributes]);
     }
 
+    public function findByToken(string $token): ?DeviceToken
+    {
+        return DeviceToken::query()->where('token', $token)->first();
+    }
+
+    /**
+     * Removes one registration row outright, so a token taken over by a new
+     * owner starts as a fresh row with nothing carried over from the old one.
+     */
+    public function delete(DeviceToken $device): void
+    {
+        DeviceToken::query()->whereKey($device->getKey())->delete();
+    }
+
     /**
      * Deregister one device, scoped to its owner.
      *

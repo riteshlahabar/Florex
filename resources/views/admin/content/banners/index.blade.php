@@ -1,5 +1,5 @@
 <x-admin.layout title="Banners" :breadcrumbs="['Content' => null, 'Banners' => null]">
-    <x-admin.card title="Banners" sub="The slides at the top of the homepage. A schedule shows a banner only between its start and end.">
+    <x-admin.card title="Banners">
         <x-slot:actions>
             <a href="{{ route('admin.content.banners.create') }}" class="btn btn-primary"><i data-feather="plus"></i> Add a banner</a>
         </x-slot:actions>

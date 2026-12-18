@@ -12,7 +12,7 @@ use Illuminate\Http\UploadedFile;
 /**
  * Adds or edits a category.
  *
- * The cache invalidation is why this is an Action. `CategoryRepository::menuTree()`
+ * The cache invalidation is why this is an Action. `CategoryRepository::menu()`
  * is read on **every single page render** of the storefront and cached under one
  * key, so a category added, renamed or hidden in admin would not change the shop
  * navigation until something else cleared it - the admin's edit would appear to

@@ -1,42 +1,33 @@
 {{--
- | The product page's photos, in the prototype's gallery markup. Phones get
- | their own main photo and thumbnails when the product has them; the swap is
- | CSS only, so it works without JS. ProductGallery decides which photos.
+ | The product page's photos. `$variant` is the option ticked when the page
+ | loads: its own photos when it has any, else the product's
+ | (ProductGallery decides which photos).
+ |
+ | Every other gallery the page can switch to is rendered here too, as a
+ | <template data-gallery-for="{variant id}"> per variant with photos and one
+ | `data-gallery-for="product"` for the rest. variant-price.js swaps the
+ | markup in; it never builds a URL.
  --}}
-@props(['product'])
+@props(['product', 'variant' => null])
 
 @php
-    $gallery = \Florex\Catalog\Data\ProductGallery::for($product);
-    $main = $gallery->desktop->first();
-    $phoneMain = $gallery->phone->first();
-    $rows = $gallery->isSameOnPhones()
-        ? ['' => $gallery->desktop]
-        : ['gallery-desktop' => $gallery->desktop, 'gallery-phone' => $gallery->phone];
+    use Florex\Catalog\Data\ProductGallery;
+
+    $keyFor = fn ($option): string => $option !== null && $option->images->isNotEmpty() ? (string) $option->id : 'product';
+    $withPhotos = $product->variants->where('is_active', true)->filter(fn ($option): bool => $option->images->isNotEmpty());
 @endphp
 
-<div class="product-gallery" data-florex-gallery>
-    <div class="gallery-main">
-        @if ($main)
-            {{-- Phones see their own main photo until a thumbnail is chosen (gallery.js drops the <source>). --}}
-            <picture>
-                @if ($phoneMain['path'] !== $main['path'])
-                    <source data-gallery-mobile media="(max-width: 767px)" srcset="{{ asset($phoneMain['path']) }}">
-                @endif
-                <img data-gallery-main src="{{ asset($main['path']) }}" alt="{{ $main['alt'] }}">
-            </picture>
-        @endif
-    </div>
-    @foreach ($rows as $device => $photos)
-        @if ($photos->count() > 1)
-            <div class="gallery-thumbs {{ $device }}">
-                @foreach ($photos as $photo)
-                    <button type="button" @class(['gallery-thumb', 'active' => $loop->first])
-                        data-src="{{ asset($photo['path']) }}" data-alt="{{ $photo['alt'] }}"
-                        aria-pressed="{{ $loop->first ? 'true' : 'false' }}" aria-label="Show image {{ $loop->iteration }}">
-                        <img src="{{ asset($photo['path']) }}" alt="" loading="lazy">
-                    </button>
-                @endforeach
-            </div>
-        @endif
-    @endforeach
+<div class="product-gallery" data-florex-gallery data-gallery-showing="{{ $keyFor($variant) }}">
+    <x-product.gallery-photos :gallery="$variant === null ? ProductGallery::for($product) : ProductGallery::forVariant($product, $variant)" />
 </div>
+
+@if ($withPhotos->isNotEmpty())
+    <template data-gallery-for="product">
+        <x-product.gallery-photos :gallery="ProductGallery::for($product)" />
+    </template>
+    @foreach ($withPhotos as $option)
+        <template data-gallery-for="{{ $option->id }}">
+            <x-product.gallery-photos :gallery="ProductGallery::forVariant($product, $option)" />
+        </template>
+    @endforeach
+@endif

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Florex\Catalog\Actions;
 
 use Florex\Catalog\Exceptions\OutOfStockException;
-use Florex\Catalog\Models\ProductVariant;
+use Florex\Catalog\Repositories\ProductVariantRepository;
 
 /**
  * Holds stock for a placed order until it is confirmed, rejected, cancelled or
@@ -16,6 +16,8 @@ use Florex\Catalog\Models\ProductVariant;
  */
 class ReserveVariantStockAction
 {
+    public function __construct(private readonly ProductVariantRepository $variants) {}
+
     /**
      * @param  array<int, int>  $quantities  variant id => quantity
      *
@@ -23,16 +25,11 @@ class ReserveVariantStockAction
      */
     public function handle(array $quantities): void
     {
-        $variants = ProductVariant::query()
-            ->with('product:id,name')
-            ->whereKey(array_keys($quantities))
-            ->orderBy('id')
-            ->lockForUpdate()
-            ->get();
+        $variants = $this->variants->lockForUpdate(array_keys($quantities), ['product:id,name']);
 
         foreach ($variants as $variant) {
             $wanted = (int) ($quantities[$variant->getKey()] ?? 0);
-            $available = (int) $variant->stock - (int) $variant->reserved_stock;
+            $available = $variant->availableStock();
 
             if ($wanted > $available) {
                 throw OutOfStockException::for(trim($variant->product?->name.' - '.$variant->name, ' -'), $available);

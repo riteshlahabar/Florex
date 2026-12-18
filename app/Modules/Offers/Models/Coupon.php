@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Usage counts are derived from redemptions, never from a counter column.
  */
 #[Fillable([
-    'code', 'description', 'type', 'value', 'min_order_paise', 'max_discount_paise',
+    'code', 'description', 'type', 'value', 'min_order_paise',
     'usage_limit', 'per_user_limit', 'starts_at', 'ends_at', 'is_active',
 ])]
 #[UseFactory(CouponFactory::class)]
@@ -36,7 +36,6 @@ class Coupon extends Model
             'type' => CouponType::class,
             'value' => 'integer',
             'min_order_paise' => MoneyCast::class,
-            'max_discount_paise' => MoneyCast::class,
             'usage_limit' => 'integer',
             'per_user_limit' => 'integer',
             'starts_at' => 'datetime',

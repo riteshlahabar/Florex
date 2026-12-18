@@ -1,5 +1,5 @@
 <x-admin.layout title="Menus" :breadcrumbs="['Content' => null, 'Menus' => null]">
-    <x-admin.card title="Menus" sub="The header navigation and the three footer columns. A footer menu's name is its column heading.">
+    <x-admin.card title="Menus">
         <div class="row g-3">
             @foreach ($menus as $menu)
                 <div class="col-sm-6 col-xl-3">

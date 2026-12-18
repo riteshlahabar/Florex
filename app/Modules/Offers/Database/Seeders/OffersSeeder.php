@@ -28,7 +28,6 @@ class OffersSeeder extends Seeder
                 'type' => CouponType::Percent,
                 'value' => 10,
                 'min_order_paise' => 50000,
-                'max_discount_paise' => 25000,
                 'usage_limit' => null,
                 'per_user_limit' => 5,
                 'starts_at' => null,

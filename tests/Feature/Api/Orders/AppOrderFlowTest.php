@@ -75,8 +75,9 @@ class AppOrderFlowTest extends OrderTestCase
         $this->assertSame(OrderStatus::Confirmed, $paid->status);
         $this->assertStock($variant, stock: 4, reserved: 0);
 
-        // An online order leaves the cart in place until payment; ordering again
-        // from the same cart places a second, unpaid order.
+        // Placing empties the cart, online or not (FinalizeCheckoutAction), so a
+        // second order needs the flowers added again. This one is never paid.
+        $this->asCustomer($token, 'POST', 'cart/items', ['variant_id' => $variant->id, 'quantity' => 1])->assertCreated();
         $unpaidNumber = $this->asCustomer($token, 'POST', 'orders', $this->orderPayload(84500))->assertCreated()->json('data.order_number');
         $this->assertStock($variant, stock: 4, reserved: 1);
 

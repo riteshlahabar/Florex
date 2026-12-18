@@ -11,8 +11,7 @@ use Florex\Catalog\Models\Category;
 use Florex\Catalog\Repositories\CategoryRepository;
 
 /**
- * The categories list: top-level only. Sub-categories have their own screen,
- * see SubCategoriesTable.
+ * The categories list: every category - they are one flat level.
  */
 class CategoriesTable extends DataTable
 {
@@ -78,9 +77,6 @@ class CategoriesTable extends DataTable
         return [
             $row->name,
             $row->slug,
-            // Always empty here. Kept so this file and the sub-categories file
-            // share one set of columns and import the same way.
-            null,
             $row->products_count,
             $row->sort_order,
             $row->show_in_menu ? 'Yes' : 'No',
@@ -93,6 +89,6 @@ class CategoriesTable extends DataTable
      */
     protected function exportHeadings(): array
     {
-        return ['Category', 'Slug', 'Parent', 'Products', 'Order', 'In the menu', 'Status'];
+        return ['Category', 'Slug', 'Products', 'Order', 'In the menu', 'Status'];
     }
 }

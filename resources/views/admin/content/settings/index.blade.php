@@ -1,8 +1,5 @@
 <x-admin.layout title="Settings" :breadcrumbs="['Content' => null, 'Settings' => null]">
     <x-admin.card title="Settings">
-        <x-slot:sub>
-            The shop's wording, contact details and rules &mdash; brand name, delivery lead time, checkout notices. Edit a group to change its values.
-        </x-slot:sub>
 
         <div class="d-flex flex-wrap gap-2">
             @foreach ($groups as $group => $groupLabel)

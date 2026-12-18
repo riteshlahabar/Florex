@@ -9,7 +9,6 @@ use App\Support\Admin\UniqueName;
 use App\Support\Dates;
 use App\Support\Images\ImageStore;
 use App\Support\Rules\IstDateTime;
-use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Florex\Offers\Enums\OfferSelectionType;
 use Florex\Offers\Models\Offer;
 use Illuminate\Foundation\Http\FormRequest;
@@ -19,9 +18,10 @@ use Illuminate\Validation\Validator;
 /**
  * An offer collection - a page of products under one banner.
  *
- * A manual pick is typed as **SKUs**, the key staff already use, and each one
- * must exist: a typo'd SKU is a field message naming it, not a product that
- * silently never appears.
+ * Categories and products arrive as ids from the form's `OfferProductPicker`
+ * (hidden `category_ids[]` / `product_ids[]`), and every id must still exist -
+ * active or not, as an admin may line up a product before switching it on.
+ * Hand-picked products keep the order chosen, which is the Offers page order.
  */
 class OfferRequest extends FormRequest
 {
@@ -51,9 +51,10 @@ class OfferRequest extends FormRequest
             'remove_banner' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string', 'max:5000'],
             'selection_type' => ['required', Rule::enum(OfferSelectionType::class)],
-            'skus' => ['nullable', 'required_if:selection_type,manual', 'string', 'max:5000'],
-            'category_ids' => ['nullable', 'required_if:selection_type,category', 'array'],
-            'category_ids.*' => ['integer', 'exists:categories,id'],
+            'product_ids' => ['nullable', 'required_if:selection_type,manual', 'array', 'max:200'],
+            'product_ids.*' => ['integer', 'distinct', 'exists:products,id'],
+            'category_ids' => ['nullable', 'required_if:selection_type,category', 'array', 'max:200'],
+            'category_ids.*' => ['integer', 'distinct', 'exists:categories,id'],
             'starts_at' => ['nullable', new IstDateTime],
             'ends_at' => ['nullable', new IstDateTime],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
@@ -81,7 +82,14 @@ class OfferRequest extends FormRequest
             'title.required' => 'Please give the offer a title.',
             ...ImageStore::messages('banner_file', 'Banner image'),
             'selection_type.required' => 'Choose which products the offer shows.',
-            'skus.required_if' => 'List the SKUs of the products in this offer.',
+            'product_ids.required_if' => 'Choose at least one product.',
+            'product_ids.max' => 'Choose at most 200 products.',
+            'product_ids.*.integer' => 'One of those products no longer exists.',
+            'product_ids.*.distinct' => 'A product is chosen twice.',
+            'product_ids.*.exists' => 'One of those products no longer exists.',
+            'category_ids.max' => 'Choose at most 200 categories.',
+            'category_ids.*.integer' => 'One of those categories no longer exists.',
+            'category_ids.*.distinct' => 'A category is chosen twice.',
             'category_ids.required_if' => 'Choose at least one category.',
             'category_ids.*.exists' => 'One of those categories no longer exists.',
         ];
@@ -92,12 +100,6 @@ class OfferRequest extends FormRequest
         $validator->after(function (Validator $validator): void {
             if ($validator->errors()->isNotEmpty()) {
                 return;
-            }
-
-            $missing = array_diff($this->skuList(), array_keys($this->productIdsBySku()));
-
-            if ($this->input('selection_type') === OfferSelectionType::Manual->value && $missing !== []) {
-                $validator->errors()->add('skus', 'No product has the SKU '.implode(', ', $missing).'.');
             }
 
             if ($this->filled('starts_at') && $this->filled('ends_at')
@@ -131,15 +133,13 @@ class OfferRequest extends FormRequest
     }
 
     /**
-     * In the order typed, which is the order the offer page shows them.
+     * In the order chosen, which is the order the offer page shows them.
      *
      * @return array<int, int>
      */
     public function productIds(): array
     {
-        $bySku = $this->productIdsBySku();
-
-        return array_values(array_filter(array_map(fn (string $sku): ?int => $bySku[$sku] ?? null, $this->skuList())));
+        return array_map('intval', (array) ($this->validated('product_ids') ?? []));
     }
 
     /**
@@ -148,24 +148,5 @@ class OfferRequest extends FormRequest
     public function categoryIds(): array
     {
         return array_map('intval', (array) ($this->validated('category_ids') ?? []));
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function skuList(): array
-    {
-        return array_values(array_unique(array_filter(array_map(
-            fn (string $sku): string => strtoupper(trim($sku)),
-            preg_split('/[\s,]+/', (string) $this->input('skus', '')) ?: [],
-        ))));
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private function productIdsBySku(): array
-    {
-        return app(ProductAdminRepository::class)->idsBySku($this->skuList());
     }
 }

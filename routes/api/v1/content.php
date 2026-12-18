@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Florex\Content\Http\Controllers\Api\AppVersionController;
 use Florex\Content\Http\Controllers\Api\ContactController;
 use Florex\Content\Http\Controllers\Api\ContentController;
 use Florex\Content\Http\Controllers\Api\HomeController;
@@ -37,3 +38,9 @@ Route::prefix('content')->name('api.v1.content.')->group(function (): void {
 Route::post('content/contact', ContactController::class)
     ->middleware('throttle:contact')
     ->name('api.v1.content.contact');
+
+/*
+| The version gate. Public, and deliberately dependency-free: it has to answer
+| even when the client is too old to call anything else.
+*/
+Route::get('app/version', AppVersionController::class)->name('api.v1.app.version');

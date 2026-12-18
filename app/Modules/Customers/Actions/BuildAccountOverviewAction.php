@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Actions;
 
-use Florex\Cart\Repositories\WishlistRepository;
-use Florex\Orders\Repositories\OrderRepository;
+use Florex\Cart\Actions\CountWishlistItemsAction;
+use Florex\Orders\Actions\CountCustomerOrdersAction;
 
 /**
  * The "at a glance" counts on the account dashboard. Every count is scoped to
@@ -14,8 +14,8 @@ use Florex\Orders\Repositories\OrderRepository;
 class BuildAccountOverviewAction
 {
     public function __construct(
-        private readonly OrderRepository $orders,
-        private readonly WishlistRepository $wishlist,
+        private readonly CountCustomerOrdersAction $orders,
+        private readonly CountWishlistItemsAction $wishlist,
     ) {}
 
     /**
@@ -23,10 +23,12 @@ class BuildAccountOverviewAction
      */
     public function handle(int $userId): array
     {
+        $orders = $this->orders->handle($userId);
+
         return [
-            'orders' => $this->orders->countForUser($userId),
-            'in_progress' => $this->orders->countInProgressForUser($userId),
-            'wishlist' => $this->wishlist->countForUser($userId),
+            'orders' => $orders['total'],
+            'in_progress' => $orders['in_progress'],
+            'wishlist' => $this->wishlist->handle($userId),
         ];
     }
 }

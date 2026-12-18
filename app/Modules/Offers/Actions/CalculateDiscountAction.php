@@ -9,8 +9,9 @@ use Florex\Offers\Enums\CouponType;
 use Florex\Offers\Models\Coupon;
 
 /**
- * Integer maths throughout, rounding down: a percent discount can never exceed
- * its cap by a paisa, and a fixed discount can never exceed the subtotal.
+ * Integer maths throughout, rounding down: a percent discount is a whole
+ * number of paise, and no discount can ever exceed the subtotal. There is no
+ * maximum-discount cap (removed at the owner's request, 18-12-2026).
  */
 class CalculateDiscountAction
 {
@@ -20,12 +21,6 @@ class CalculateDiscountAction
             CouponType::Percent => intdiv($subtotal->paise * $coupon->value, 100),
             CouponType::Fixed => $coupon->value,
         };
-
-        $cap = $coupon->max_discount_paise;
-
-        if ($coupon->type === CouponType::Percent && $cap !== null) {
-            $discount = min($discount, $cap->paise);
-        }
 
         return Money::fromPaise(min($discount, $subtotal->paise));
     }

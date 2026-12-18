@@ -20,6 +20,7 @@ import { registerAccountMenu } from './storefront/account-menu.js';
 import { registerPincodePlace } from './storefront/pincode-place.js';
 import { registerCheckoutTotal } from './storefront/checkout-total.js';
 import { registerVariantPrice } from './storefront/variant-price.js';
+import { registerVariantGallery } from './storefront/variant-gallery.js';
 
 function boot() {
     registerToast();
@@ -33,6 +34,7 @@ function boot() {
     registerPincodePlace();
     registerCheckoutTotal();
     registerVariantPrice();
+    registerVariantGallery();
 }
 
 if (document.readyState === 'loading') {

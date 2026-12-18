@@ -12,6 +12,8 @@ Prefix `/api/v1`. `P` public, `A` requires a Sanctum token, `G` works either way
 | A | `POST` | `/auth/logout` |
 | A | `GET` | `/me` |
 | A | `PATCH` | `/me` |
+| A | `POST` | `/me/avatar` |
+| A | `DELETE` | `/me/avatar` |
 
 ## Content - drives the app home screen
 
@@ -37,6 +39,9 @@ Prefix `/api/v1`. `P` public, `A` requires a Sanctum token, `G` works either way
 | P | `GET` | `/products/{slug}/reviews` |
 | A | `POST` | `/products/{slug}/reviews` |
 | P | `GET` | `/search` |
+
+Each variant in `/products/{slug}` has `image` (first photo URL or null, unchanged) and, added
+18-12-2026, `images` (all photo URLs in order, up to 5). See `02-modules/catalog/api.md`.
 
 ## Delivery - business rules 1, 2, 4
 
@@ -88,7 +93,7 @@ Fields: [customers/api.md](../02-modules/customers/api.md#address-fields).
 |---|---|---|
 | A | `POST` | `/orders/quote` |
 | A | `POST` | `/orders` |
-| A | `GET` | `/orders` |
+| A | `GET` | `/orders` - `?status=active\|past`, `?q=` order-number search; see [orders/api.md](../02-modules/orders/api.md) |
 | A | `GET` | `/orders/{orderNumber}` |
 | A | `GET` | `/orders/{orderNumber}/tracking` |
 | A | `POST` | `/orders/{orderNumber}/cancel` |

@@ -31,6 +31,8 @@ final class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            // Absolute, so the app can load it as is; null shows the initials.
+            'avatar_url' => $this->avatar === null ? null : asset($this->avatar),
             'joined_on' => Dates::date($this->created_at),
             'joined_on_iso' => $this->created_at?->toAtomString(),
         ];

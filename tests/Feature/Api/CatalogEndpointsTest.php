@@ -246,14 +246,17 @@ class CatalogEndpointsTest extends ApiTestCase
             ->assertJsonPath('data.0.name', 'Jasmine Garland');
     }
 
-    public function test_categories_are_returned_as_a_tree(): void
+    public function test_categories_are_one_level_with_an_empty_children_list(): void
     {
-        $parent = Category::factory()->create(['name' => 'Flowers']);
-        Category::factory()->create(['name' => 'Roses', 'parent_id' => $parent->id]);
+        Category::factory()->create(['name' => 'Flowers', 'sort_order' => 0]);
+        Category::factory()->create(['name' => 'Roses', 'sort_order' => 1]);
 
+        // The app reads `children`; it stays, always empty.
         $this->getJson($this->url('categories'))
             ->assertOk()
+            ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.name', 'Flowers')
-            ->assertJsonPath('data.0.children.0.name', 'Roses');
+            ->assertJsonPath('data.0.children', [])
+            ->assertJsonPath('data.1.name', 'Roses');
     }
 }

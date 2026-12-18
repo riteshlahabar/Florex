@@ -25,7 +25,7 @@ class UpdateCartItemAction
         $variant = $item->variant;
 
         if ($variant !== null && $quantity > $item->quantity) {
-            $available = max(0, (int) $variant->stock - (int) $variant->reserved_stock);
+            $available = $variant->availableStock();
 
             if ($quantity > $available) {
                 throw OutOfStockException::for((string) $variant->product?->name, $available);

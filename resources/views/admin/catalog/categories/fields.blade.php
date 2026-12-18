@@ -1,4 +1,4 @@
-{{-- The fields a category and a sub-category share. $category is null when adding. --}}
+{{-- The category form fields. $category is null when adding. --}}
 <x-admin.field name="name" label="Name" :required="true">
     <input id="name" class="form-control" name="name" value="{{ old('name', $category?->name) }}"
            aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"

@@ -9,7 +9,7 @@ use Florex\Catalog\Repositories\CategoryRepository;
 
 /**
  * A slug to Category lookup, for resolving `?category=roses` into the Category
- * that ListProductsAction expands to its descendants.
+ * that ListProductsAction limits the listing to.
  *
  * Null for a missing or inactive category rather than throwing.
  */

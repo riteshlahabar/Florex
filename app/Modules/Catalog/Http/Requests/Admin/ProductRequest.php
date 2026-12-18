@@ -6,10 +6,8 @@ namespace Florex\Catalog\Http\Requests\Admin;
 
 use App\Support\Admin\Concerns\DerivesSlug;
 use App\Support\Admin\UniqueName;
-use Closure;
 use Florex\Catalog\Http\Requests\Admin\Concerns\ValidatesProductPhotos;
 use Florex\Catalog\Http\Requests\Admin\Concerns\ValidatesVariantRows;
-use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Product;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -66,18 +64,7 @@ class ProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // The form sends the main category here and its sub-category below.
-            // Without a subcategory_id field, category_id is the product's own
-            // category, which may itself be a sub-category.
-            'category_id' => [
-                'required', 'integer', 'exists:categories,id',
-                ...($this->has('subcategory_id') ? [] : [$this->leafCategory()]),
-            ],
-            'subcategory_id' => [
-                Rule::requiredIf(fn (): bool => $this->has('subcategory_id')
-                    && Category::query()->where('parent_id', (int) $this->input('category_id'))->exists()),
-                'nullable', 'integer', $this->withinCategory(), $this->leafCategory(),
-            ],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'min:2', 'max:180',
                 $this->uniqueName($this->names(), 'product', 'Another product already has that name.')],
             'slug' => [
@@ -111,7 +98,7 @@ class ProductRequest extends FormRequest
      */
     public function after(): array
     {
-        return [$this->showSlugErrorsOn('name'), $this->refuseTooManyPhotos(...)];
+        return [$this->showSlugErrorsOn('name'), $this->refuseTooManyPhotos(...), $this->refuseTooManyVariantPhotos(...)];
     }
 
     /**
@@ -122,8 +109,6 @@ class ProductRequest extends FormRequest
         return [
             'category_id.required' => 'Please choose a category - every product belongs to one.',
             'category_id.exists' => 'That category no longer exists.',
-            'subcategory_id.required' => 'This category has sub-categories - please choose one.',
-            'subcategory_id.integer' => 'Please choose a sub-category from the list.',
             'slug.required' => 'Please use a name with English letters or numbers.',
             'slug.regex' => 'Please use a name with English letters or numbers.',
             'slug.unique' => 'Another product already has that name.',
@@ -149,7 +134,7 @@ class ProductRequest extends FormRequest
         $validated = $this->validated();
 
         $attributes = [
-            'category_id' => (int) ($validated['subcategory_id'] ?? $validated['category_id']),
+            'category_id' => (int) $validated['category_id'],
             'name' => trim((string) $validated['name']),
             'slug' => (string) $validated['slug'],
             'sku' => strtoupper((string) $validated['sku']),
@@ -219,38 +204,8 @@ class ProductRequest extends FormRequest
         return array_values(array_filter(array_map('trim', $lines), fn (string $line): bool => $line !== ''));
     }
 
-    /**
-     * The sub-category must belong to the chosen category.
-     */
-    private function withinCategory(): Closure
-    {
-        return function (string $attribute, mixed $value, Closure $fail): void {
-            $subCategory = Category::query()->find((int) $value);
-            $chosen = (int) $this->input('category_id');
-
-            if ($subCategory === null || $subCategory->id === $chosen || ! $subCategory->isWithin($chosen)) {
-                $fail('That sub-category does not belong to the chosen category.');
-            }
-        };
-    }
-
     private function names(): UniqueName
     {
         return new UniqueName(Product::class);
-    }
-
-    /**
-     * A product sits in the most specific category: when a category has
-     * sub-categories, one of them must be chosen.
-     */
-    private function leafCategory(): Closure
-    {
-        return function (string $attribute, mixed $value, Closure $fail): void {
-            $category = Category::query()->withCount('children')->find((int) $value);
-
-            if ($category !== null && $category->children_count > 0) {
-                $fail("{$category->name} has sub-categories - choose one of them.");
-            }
-        };
     }
 }

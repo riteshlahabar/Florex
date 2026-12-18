@@ -1,4 +1,4 @@
-{{-- One top-level category. --}}
+{{-- One category. --}}
 <tr wire:key="category-{{ $row->id }}">
     <td><a class="f-w-500" href="{{ route('admin.catalog.categories.edit', $row) }}">{{ $row->name }}</a></td>
     <td class="text-end">{{ $row->products_count }}</td>

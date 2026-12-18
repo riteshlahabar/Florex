@@ -58,3 +58,12 @@ failed to land.
 - Keys live in `.env`, never in the database and never in client code
 - The webhook route is exempt from CSRF but **not** from signature verification
 - A payment is paid only when `verified_at` is set by one of these Actions
+
+## Cash on delivery (built)
+
+Called by `Orders`, inside its transaction, so Orders never touches the Payments repositories:
+
+- `RecordCashPaymentAction` - writes collected COD cash as a captured `cash` payment.
+- `FindPendingRefundAction` - the newest pending refund on an order.
+- `CompleteCashRefundAction` - marks a cash refund processed (amount, date, admin, note) and
+  the payment refunded when the whole amount went back; returns whether it was full.

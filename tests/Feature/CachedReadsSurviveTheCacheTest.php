@@ -53,19 +53,18 @@ class CachedReadsSurviveTheCacheTest extends DomainTestCase
         $this->assertSame('Red', app(ColourRepository::class)->active()->first()->name);
     }
 
-    public function test_the_category_menu_tree_survives_a_second_read(): void
+    public function test_the_category_menu_survives_a_second_read(): void
     {
-        $parent = Category::factory()->create(['name' => 'Bouquets']);
-        Category::factory()->create(['name' => 'Roses', 'parent_id' => $parent->id]);
+        Category::factory()->create(['name' => 'Bouquets']);
+        Category::factory()->create(['name' => 'Roses', 'show_in_menu' => false]);
 
-        $first = app(CategoryRepository::class)->menuTree();
+        $first = app(CategoryRepository::class)->menu();
         $this->assertCount(1, $first);
 
-        $second = app(CategoryRepository::class)->menuTree();
+        $second = app(CategoryRepository::class)->menu();
 
         $this->assertCount(1, $second);
         $this->assertSame('Bouquets', $second->first()->name);
-        $this->assertSame(['Roses'], $second->first()->children->pluck('name')->all());
     }
 
     public function test_home_sections_survive_a_second_read(): void

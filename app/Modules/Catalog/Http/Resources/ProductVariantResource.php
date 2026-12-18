@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Florex\Catalog\Http\Resources;
 
 use Florex\Catalog\Data\DisplayPrice;
+use Florex\Catalog\Models\ProductVariant;
+use Florex\Catalog\Models\ProductVariantImage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -34,9 +36,12 @@ final class ProductVariantResource extends JsonResource
             'discount_percent' => DisplayPrice::forVariant($this->resource)->discountPercent,
             'is_default' => (bool) $this->is_default,
             // Added: stock still free to sell (stock minus other orders' holds).
-            'available_stock' => max(0, (int) $this->stock - (int) $this->reserved_stock),
-            'is_in_stock' => (int) $this->stock - (int) $this->reserved_stock > 0,
-            'image' => $this->image === null ? null : asset($this->image),
+            'available_stock' => $this->availableStock(),
+            'is_in_stock' => $this->isInStock(),
+            // `image` is the first photo, kept for older app versions; `images` all of
+            // them (up to five) in order. Eager-load `variants.images`.
+            'image' => $this->images->first() === null ? null : asset($this->images->first()->path),
+            'images' => $this->images->map(fn (ProductVariantImage $photo): string => asset($photo->path))->values()->all(),
         ];
     }
 }

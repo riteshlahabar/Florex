@@ -97,7 +97,8 @@
             return;
         }
         const off = mrp - selling;
-        let text = off > 0 ? 'Discount: ₹' + rupees(off) + ' (' + Math.floor(off * 100 / mrp) + '%).' : 'Discount: none.';
+        // Floored, as GetDisplayPriceAction shows it: 19.8% is never 20%.
+        let text = off > 0 ? Math.floor(off * 100 / mrp) + '% off (₹' + rupees(off) + ' below MRP).' : (off < 0 ? '' : 'No discount.');
         // A percentage with two decimals, so it reads like paise: 12.5 is 1250.
         const tax = paise(form.querySelector('[name="tax_rate"]').value);
         if (tax) {
@@ -106,18 +107,6 @@
         out.textContent = text;
     }
 
-    function fillSelling(row) {
-        const mrp = paise(row.querySelector('[data-mrp]').value);
-        const value = paise(row.querySelector('[data-discount-value]').value);
-        if (mrp === null || value === null) {
-            return;
-        }
-        const percent = row.querySelector('[data-discount-type]').value === 'percent';
-        const off = percent ? Math.round(mrp * value / 10000) : value;
-        const selling = row.querySelector('[data-selling]');
-        selling.value = rupees(Math.max(0, mrp - off));
-        selling.dispatchEvent(new Event('input', { bubbles: true }));
-    }
 
     /* Checks before sending */
 
@@ -172,10 +161,10 @@
         if (control.matches('[data-mrp], [data-selling]') && !RUPEES.test(value)) {
             return 'Enter an amount in rupees, e.g. 795 or 795.50.';
         }
-        if (control.matches('[data-mrp]')) {
-            const selling = paise(control.closest('[data-variant-row]').querySelector('[data-selling]').value);
-            if (selling !== null && paise(value) < selling) {
-                return 'The MRP cannot be lower than the price - that would show as a negative discount.';
+        if (control.matches('[data-selling]')) {
+            const mrp = paise(control.closest('[data-variant-row]').querySelector('[data-mrp]').value);
+            if (mrp !== null && paise(value) > mrp) {
+                return 'The selling price cannot be above the MRP.';
             }
         }
         if (control.matches('[data-whole]') && !/^\d+$/.test(value)) {
@@ -242,9 +231,8 @@
             renumber();
             chooseDefault();
             addButton.focus();
-        } else if (event.target.closest('[data-discount-apply]')) {
-            fillSelling(row);
         }
+
     });
 
     // Every problem is shown at its own field, not one browser bubble at a time.

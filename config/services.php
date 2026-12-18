@@ -62,6 +62,13 @@ return [
     ],
 
     'razorpay' => [
+        /*
+         * Online payment is offered only when this is true AND the keys are
+         * set. Leave false until the Razorpay checkout is built and tested:
+         * keys alone must not open a payment path that cannot complete.
+         */
+        'enabled' => (bool) env('RAZORPAY_ENABLED', false),
+
         'key_id' => env('RAZORPAY_KEY_ID'),
         'key_secret' => env('RAZORPAY_KEY_SECRET'),
 

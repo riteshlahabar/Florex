@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Requests\Admin\Concerns;
 
-use App\Support\Images\ImageStore;
 use App\Support\Money;
 use Closure;
 use Florex\Catalog\Data\VariantInput;
 use Florex\Catalog\Models\Product;
-use Florex\Catalog\Models\ProductVariant;
-use Illuminate\Http\UploadedFile;
+use Florex\Catalog\Repositories\ProductVariantRepository;
 use Illuminate\Support\Arr;
 
 /**
@@ -23,6 +21,8 @@ use Illuminate\Support\Arr;
  */
 trait ValidatesVariantRows
 {
+    use ValidatesVariantPhotos;
+
     private const string RUPEES = '/^\d+(\.\d{1,2})?$/';
 
     private const int MAX_VARIANTS = 50;
@@ -41,7 +41,7 @@ trait ValidatesVariantRows
             $this->input('variants'),
             fn (mixed $row, int|string $key): bool => ! is_array($row)
                 || array_filter(Arr::only($row, ['id', 'name', 'sku', 'price', 'mrp'])) !== []
-                || $this->file("variants.{$key}.image_file") !== null,
+                || $this->newVariantPhotos($key) !== [],
             ARRAY_FILTER_USE_BOTH,
         )]);
     }
@@ -59,17 +59,17 @@ trait ValidatesVariantRows
             'variants.*.id' => $creating ? ['prohibited'] : ['nullable', 'integer', $this->ownVariant()],
             'variants.*.name' => ['required', 'string', 'min:1', 'max:120'],
             'variants.*.sku' => ['required', 'string', 'max:40', 'regex:/^[A-Z0-9]+(-[A-Z0-9]+)*$/', $this->freeSku()],
-            'variants.*.price' => ['required', 'regex:'.self::RUPEES],
-            // Required: the discount is worked out from MRP and price.
-            'variants.*.mrp' => ['required', 'regex:'.self::RUPEES, $this->notBelowPrice()],
-            'variants.*.image_file' => ImageStore::rules(),
-            'variants.*.remove_image' => ['nullable', 'boolean'],
+            // Both required: the discount is never entered, only worked out
+            // from MRP and selling price.
+            'variants.*.mrp' => ['required', 'regex:'.self::RUPEES],
+            'variants.*.price' => ['required', 'regex:'.self::RUPEES, $this->notAboveMrp()],
             // Units on hand, and the number the page was opened with.
             'variants.*.stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'variants.*.stock_was' => ['nullable', 'integer'],
             'variants.*.is_active' => ['nullable', 'boolean'],
             'variants.*.sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'default_variant' => ['nullable', $this->existingRow()],
+            ...$this->variantPhotoRules(),
         ];
     }
 
@@ -86,16 +86,16 @@ trait ValidatesVariantRows
             'variants.*.sku.required' => 'Please enter a SKU for this variant.',
             'variants.*.sku.regex' => 'A SKU is uppercase letters, numbers and hyphens, e.g. FLO-ROSE-010-M.',
             'variants.*.sku.max' => 'A SKU can be up to 40 characters.',
-            'variants.*.price.required' => 'Please enter the selling price in rupees.',
-            'variants.*.price.regex' => 'A price is in rupees, e.g. 795 or 795.50.',
             'variants.*.mrp.required' => 'Please enter the MRP in rupees. Use the selling price if there is no discount.',
             'variants.*.mrp.regex' => 'An MRP is in rupees, e.g. 995 or 995.50.',
+            'variants.*.price.required' => 'Please enter the selling price in rupees.',
+            'variants.*.price.regex' => 'A price is in rupees, e.g. 795 or 795.50.',
             'variants.*.stock.integer' => 'Stock is a whole number of units, e.g. 40.',
             'variants.*.stock.min' => 'Stock cannot be negative. Enter 0 if there is none.',
             'variants.*.stock.max' => 'Stock can be up to 1000000.',
             'variants.*.sort_order.integer' => 'Order is a whole number.',
             'variants.*.sort_order.min' => 'Order cannot be negative.',
-            ...ImageStore::messages('variants.*.image_file', 'Variant image'),
+            ...$this->variantPhotoMessages(),
         ];
     }
 
@@ -118,15 +118,14 @@ trait ValidatesVariantRows
         $inputs = [];
 
         foreach ($rows as $key => $row) {
-            $image = $this->file("variants.{$key}.image_file");
             $inputs[] = new VariantInput(
                 id: isset($row['id']) ? (int) $row['id'] : null,
                 attributes: [
                     ...$this->variantAttributes($row),
                     ...($default === null ? [] : ['is_default' => (string) $key === (string) $default]),
                 ],
-                image: $image instanceof UploadedFile ? $image : null,
-                removeImage: (bool) ($row['remove_image'] ?? false),
+                photoIds: $this->keptPhotoIds($row),
+                photos: $this->newVariantPhotos($key),
             );
         }
 
@@ -194,7 +193,7 @@ trait ValidatesVariantRows
         return function (string $attribute, mixed $value, Closure $fail): void {
             $product = $this->route('product');
 
-            if (! $product instanceof Product || ! $product->variants()->whereKey((int) $value)->exists()) {
+            if (! $product instanceof Product || ! $this->variantRepository()->belongsToProduct($product->id, (int) $value)) {
                 $fail('That variant does not belong to this product. Please reload the page.');
             }
         };
@@ -217,31 +216,31 @@ trait ValidatesVariantRows
                 }
             }
 
-            $taken = ProductVariant::query()
-                ->where('sku', $value)
-                ->whereKeyNot((int) $this->input("variants.{$key}.id"))
-                ->exists();
-
-            if ($taken) {
+            if (is_scalar($value) && $this->variantRepository()->skuTaken((string) $value, (int) $this->input("variants.{$key}.id"))) {
                 $fail('Another variant already uses that SKU.');
             }
         };
     }
 
-    private function notBelowPrice(): Closure
+    private function variantRepository(): ProductVariantRepository
+    {
+        return $this->container->make(ProductVariantRepository::class);
+    }
+
+    private function notAboveMrp(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
-            $price = $this->input(str_replace('.mrp', '.price', $attribute));
+            $mrp = $this->input(str_replace('.price', '.mrp', $attribute));
 
             // The regex rules report a malformed one.
-            foreach ([$value, $price] as $amount) {
+            foreach ([$value, $mrp] as $amount) {
                 if (! is_string($amount) || preg_match(self::RUPEES, $amount) !== 1) {
                     return;
                 }
             }
 
-            if (Money::fromRupees($value)->paise < Money::fromRupees($price)->paise) {
-                $fail('The MRP cannot be lower than the price - that would show as a negative discount.');
+            if (Money::fromRupees($value)->paise > Money::fromRupees($mrp)->paise) {
+                $fail('The selling price cannot be above the MRP.');
             }
         };
     }

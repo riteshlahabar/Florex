@@ -1,12 +1,6 @@
 @php($form = \App\Support\Admin\FormState::main('area'))
 <x-admin.layout title="Service areas" :breadcrumbs="['Delivery' => null, 'Service areas' => null]">
     <x-admin.card title="Service areas">
-        <x-slot:sub>
-            Deliver to a whole city, a whole state, or all over India, beside the single PIN codes on the
-            <a href="{{ route('admin.delivery.pincodes') }}">PIN codes</a> screen. Several areas can be on at once.
-            For any PIN the most specific rule wins: the PIN code list first, then its city, then its state,
-            then all over India. A city is an India Post district, so it includes the villages around the town.
-        </x-slot:sub>
     </x-admin.card>
 
     <form method="POST" action="{{ route('admin.delivery.areas.store') }}" class="theme-form" id="areaForm">

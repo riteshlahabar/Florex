@@ -45,6 +45,27 @@ final class OrderSummaryResource extends JsonResource
             'delivery_date_iso' => $this->delivery_date?->format('Y-m-d'),
             'placed_on' => Dates::dateTime($this->placed_at),
             'placed_on_iso' => $this->placed_at?->toAtomString(),
+
+            // Added for the app's "My order" card, so it needs no per-order
+            // tracking call. All eager-loaded by CustomerOrderListRepository.
+            'is_active' => $this->status->isActive(),
+            'delivery_slot_label' => $this->whenLoaded('slot', fn () => $this->slot?->label),
+            'items' => OrderItemResource::collection($this->whenLoaded('items'))->resolve($request),
+            'timeline' => $this->whenLoaded(
+                'statusHistory',
+                fn () => OrderTimelineEntryResource::collection($this->statusHistory->values())->resolve($request),
+            ),
+            'latest_update' => $this->whenLoaded('statusHistory', fn () => $this->latestUpdate($request)),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function latestUpdate(Request $request): ?array
+    {
+        $latest = $this->statusHistory->last();
+
+        return $latest === null ? null : (new OrderTimelineEntryResource($latest))->resolve($request);
     }
 }

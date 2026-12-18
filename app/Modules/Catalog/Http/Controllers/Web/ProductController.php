@@ -43,6 +43,8 @@ class ProductController
         return view('storefront.product.show', [
             'detail' => $detail,
             'product' => $detail->product,
+            'displayVariant' => $detail->displayVariant,
+            'variantPrices' => $detail->variantPrices,
             'serviceability' => $pincode === '' ? null : $checkServiceability->handle($pincode),
         ]);
     }

@@ -27,7 +27,7 @@
     $nextKey = $rows === [] ? 0 : (int) max(array_keys($rows)) + 1;
 @endphp
 
-<x-admin.card title="Variants" sub="The sizes or packs customers choose from. Each has its own price, stock and photo.">
+<x-admin.card title="Variants">
     @if ($editing && $savedVariants->where('is_active', true)->isEmpty())
         <div class="alert alert-light-warning txt-warning" role="alert">
             This product has no variant on sale, so it has no price and nobody can buy it.
@@ -58,3 +58,4 @@
 </x-admin.card>
 
 <script src="{{ asset('admin/js/product-form.js') }}?v={{ filemtime(public_path('admin/js/product-form.js')) }}" defer></script>
+<script src="{{ asset('admin/js/variant-photos.js') }}?v={{ filemtime(public_path('admin/js/variant-photos.js')) }}" defer></script>

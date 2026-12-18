@@ -72,8 +72,16 @@ class VerifyEmailOtpAction
 
         $maxAttempts = $this->policy->maxAttempts();
 
-        if (! $otp->hasAttemptsLeft($maxAttempts)) {
-            throw OtpAttemptsExceededException::make();
+        /*
+         | The attempt is claimed BEFORE the code is compared, in one
+         | conditional UPDATE. Parallel requests on the last attempt cannot all
+         | read "one left" and all guess: only one claim changes a row. A
+         | correct code on try N (N <= max) still works, exactly as before.
+         */
+        if (! $this->otps->claimAttempt($otp, $maxAttempts)) {
+            throw $otp->fresh()?->isConsumed() === true
+                ? OtpInvalidException::make()
+                : OtpAttemptsExceededException::make();
         }
 
         /*
@@ -81,8 +89,6 @@ class VerifyEmailOtpAction
          | narrowed down by how long the answer took.
          */
         if (! Hash::check($code, $otp->code_hash)) {
-            $this->otps->recordFailedAttempt($otp);
-
             // Say which it was: a customer on their last try deserves to know
             // the code is finished rather than typing it a fourth time.
             throw $otp->fresh()?->hasAttemptsLeft($maxAttempts) === false
@@ -93,8 +99,16 @@ class VerifyEmailOtpAction
         return $otp;
     }
 
+    /**
+     * Uses the code up. Conditional on it still being live, so of two requests
+     * racing with the same correct code only one signs in.
+     *
+     * @throws OtpInvalidException when another request consumed it first
+     */
     public function consume(EmailOtp $otp): void
     {
-        $this->otps->consume($otp);
+        if (! $this->otps->consume($otp)) {
+            throw OtpInvalidException::make();
+        }
     }
 }

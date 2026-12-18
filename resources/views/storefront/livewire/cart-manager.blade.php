@@ -93,7 +93,7 @@
 
                 <a class="flow-btn block" href="{{ route('checkout') }}">PROCEED TO CHECKOUT &rarr;</a>
                 <p class="flow-fineprint">{{ setting('checkout.notice_text') }}</p>
-                <p class="flow-fineprint">{{ app(\Florex\Payments\Support\PaymentWording::class)->notice() }}</p>
+                <p class="flow-fineprint">{{ $paymentNotice }}</p>
             </aside>
         </div>
     @endif

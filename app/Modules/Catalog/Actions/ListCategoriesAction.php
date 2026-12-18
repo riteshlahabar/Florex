@@ -9,7 +9,7 @@ use Florex\Catalog\Repositories\CategoryRepository;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * The menu tree, for the storefront nav, the home category grid and the API.
+ * The menu categories, for the storefront nav, the home category grid and the API.
  */
 class ListCategoriesAction
 {
@@ -20,6 +20,6 @@ class ListCategoriesAction
      */
     public function handle(): Collection
     {
-        return $this->categories->menuTree();
+        return $this->categories->menu();
     }
 }

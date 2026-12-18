@@ -78,7 +78,7 @@ class TableImportTest extends AdminTestCase
         return ['xlsx' => ['xlsx'], 'xls' => ['xls']];
     }
 
-    public function test_a_category_parent_on_an_earlier_row_resolves(): void
+    public function test_an_older_category_sheet_with_a_parent_column_imports_flat(): void
     {
         $this->import('admin.catalog.categories.import', 'csv', [
             ['Category', 'Slug', 'Parent', 'Products', 'Order', 'In the menu', 'Status'],
@@ -87,16 +87,17 @@ class TableImportTest extends AdminTestCase
         ])->assertSessionHas('status');
 
         $roses = Category::query()->where('slug', 'roses')->firstOrFail();
-        $this->assertSame('Flowers', $roses->parent?->name);
+        $this->assertArrayNotHasKey('parent_id', $roses->getAttributes());
         $this->assertFalse((bool) $roses->show_in_menu);
+        $this->assertSame(2, Category::query()->count());
     }
 
-    public function test_a_missing_parent_rolls_the_whole_file_back(): void
+    public function test_a_refused_row_rolls_the_whole_file_back(): void
     {
         $this->import('admin.catalog.categories.import', 'csv', [
-            ['Category', 'Parent'],
+            ['Category', 'Slug'],
             ['Lilies', ''],
-            ['Roses', 'Nowhere'],
+            ['LILIES', 'other-lilies'],
         ])->assertSessionHasErrors('file');
 
         $this->assertSame(0, Category::query()->count());

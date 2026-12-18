@@ -50,7 +50,9 @@ class OffersTable extends DataTable
             'selection' => ['label' => 'Shows', 'options' => [
                 'manual' => 'Hand-picked', 'category' => 'Categories', 'newest' => 'Newest', 'featured' => 'Featured',
             ]],
-            'status' => ['label' => 'Status', 'options' => ['active' => 'Live', 'inactive' => 'Switched off']],
+            'status' => ['label' => 'Status', 'options' => [
+                'active' => 'Active', 'inactive' => 'Inactive', 'expired' => 'Expired',
+            ]],
         ];
     }
 
@@ -83,7 +85,7 @@ class OffersTable extends DataTable
             Dates::dateTime($row->starts_at),
             Dates::dateTime($row->ends_at),
             $row->sort_order,
-            $row->is_active ? 'Live' : 'Switched off',
+            $row->is_active ? 'Active' : 'Inactive',
         ];
     }
 

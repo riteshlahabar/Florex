@@ -31,9 +31,11 @@ use Florex\Orders\Exceptions\CodUnavailableException;
 use Florex\Orders\Exceptions\MinimumOrderNotMetException;
 use Florex\Orders\Exceptions\OnlinePaymentUnavailableException;
 use Florex\Orders\Exceptions\PriceChangedException;
+use Florex\Orders\Exceptions\TooManyOpenOrdersException;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\OrderRepository;
 use Florex\Orders\Repositories\OrderStatusHistoryRepository;
+use Florex\Orders\Support\OpenOrderLimit;
 use Florex\Orders\Support\OrderQuantities;
 use Florex\Orders\Support\PaymentMethods;
 use Illuminate\Support\Carbon;
@@ -69,6 +71,7 @@ class PlaceOrderAction
         private readonly OrderStatusHistoryRepository $history,
         private readonly AddressRepository $addresses,
         private readonly CompleteAddressPlaceAction $completePlace,
+        private readonly OpenOrderLimit $openOrderLimit,
     ) {}
 
     /**
@@ -83,10 +86,15 @@ class PlaceOrderAction
      * @throws MinimumOrderNotMetException
      * @throws CodUnavailableException
      * @throws OnlinePaymentUnavailableException
+     * @throws TooManyOpenOrdersException
      */
     public function handle(Cart $cart, PlaceOrderData $data): Order
     {
         $this->assertPaymentMethodAvailable($data->paymentMethod);
+
+        // Before anything is held: each unsettled order keeps stock and a slot
+        // place, so one account may not pile them up.
+        $this->openOrderLimit->assertCanPlace($data->userId);
 
         $order = DB::transaction(function () use ($cart, $data): Order {
             // 1-2. PIN serviceability, delivery date eligibility (rules 2 and 1).

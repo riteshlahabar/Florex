@@ -10,11 +10,9 @@ use Florex\Catalog\Http\Controllers\Admin\ColourController;
 use Florex\Catalog\Http\Controllers\Admin\ProductController;
 use Florex\Catalog\Http\Controllers\Admin\ProductImageController;
 use Florex\Catalog\Http\Controllers\Admin\ReviewModerationController;
-use Florex\Catalog\Http\Controllers\Admin\SubCategoryController;
 use Florex\Catalog\Imports\CategoryImporter;
 use Florex\Catalog\Imports\ColourImporter;
 use Florex\Catalog\Imports\ProductImporter;
-use Florex\Catalog\Imports\SubCategoryImporter;
 use Florex\Delivery\Http\Controllers\Admin\DeliveryCalendarController;
 use Florex\Delivery\Http\Controllers\Admin\PincodeController;
 use Florex\Delivery\Http\Controllers\Admin\SlotController;
@@ -180,19 +178,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->whereNumber('category')->name('categories.toggle');
             Route::delete('categories/{category}', [CategoryController::class, 'destroy'])
                 ->whereNumber('category')->name('categories.destroy');
-            Route::get('sub-categories', [SubCategoryController::class, 'index'])->name('sub-categories.index');
-            Route::get('sub-categories/create', [SubCategoryController::class, 'create'])->name('sub-categories.create');
-            Route::post('sub-categories', [SubCategoryController::class, 'store'])->name('sub-categories.store');
-            Route::post('sub-categories/import', ImportController::class)
-                ->defaults('importer', SubCategoryImporter::class)->name('sub-categories.import');
-            Route::get('sub-categories/{subCategory}/edit', [SubCategoryController::class, 'edit'])
-                ->whereNumber('subCategory')->name('sub-categories.edit');
-            Route::patch('sub-categories/{subCategory}', [SubCategoryController::class, 'update'])
-                ->whereNumber('subCategory')->name('sub-categories.update');
-            Route::post('sub-categories/{subCategory}/toggle', [SubCategoryController::class, 'toggle'])
-                ->whereNumber('subCategory')->name('sub-categories.toggle');
-            Route::delete('sub-categories/{subCategory}', [SubCategoryController::class, 'destroy'])
-                ->whereNumber('subCategory')->name('sub-categories.destroy');
             Route::get('colours', [ColourController::class, 'index'])->name('colours.index');
             Route::post('colours', [ColourController::class, 'store'])->name('colours.store');
             Route::post('colours/import', ImportController::class)

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\Http\ContentSecurityPolicy;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,9 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
  * - referrers trimmed to the origin when leaving the site
  * - camera, microphone and location never requested
  * - HSTS only over HTTPS, so local http://127.0.0.1 keeps working
- *
- * A Content-Security-Policy is not set yet: the storefront still has inline
- * prototype scripts. See docs/07-operations/security-checklist.md.
+ * - a Content-Security-Policy (see ContentSecurityPolicy): lenient on inline
+ *   scripts and styles, which the prototype and Cuba still use, but no plugins,
+ *   no <base> hijack and no framing. See docs/07-operations/security-checklist.md.
  */
 final class SecurityHeaders
 {
@@ -32,6 +33,10 @@ final class SecurityHeaders
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+        if (! $headers->has('Content-Security-Policy')) {
+            $headers->set('Content-Security-Policy', ContentSecurityPolicy::header());
+        }
 
         if ($request->isSecure()) {
             $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

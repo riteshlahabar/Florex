@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Admin;
 
 use App\Support\Admin\Contracts\TableSource;
+use App\Support\Database\LikeSearch;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -84,7 +85,7 @@ abstract class SimpleTableSource implements TableSource
             $term = $query->searchTerm();
             $builder->where(function (Builder $match) use ($term): void {
                 foreach ($this->searchColumns() as $column) {
-                    $match->orWhere($column, 'like', "%{$term}%");
+                    LikeSearch::orWhere($match, $column, $term);
                 }
 
                 $this->extendSearch($match, $term);

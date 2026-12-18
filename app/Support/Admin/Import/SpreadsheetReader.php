@@ -47,6 +47,10 @@ class SpreadsheetReader
             $reader->setInputEncoding('UTF-8');
         }
 
+        // Counted from the file's index before load(): load() reads every
+        // sheet into memory, so an oversized file must be refused first.
+        $this->assertWithinRowLimit($reader->listWorksheetInfo($path));
+
         $sheet = $reader->load($path)->getActiveSheet();
         $cells = $sheet->toArray(null, true, false, false);
 
@@ -60,10 +64,7 @@ class SpreadsheetReader
         );
 
         if (count($cells) > self::ROW_LIMIT) {
-            throw new RuntimeException(sprintf(
-                'This file has more than %s rows. Split it and import each part.',
-                number_format(self::ROW_LIMIT),
-            ));
+            throw self::tooManyRows();
         }
 
         $rows = [];
@@ -90,5 +91,28 @@ class SpreadsheetReader
         }
 
         return $rows;
+    }
+
+    /**
+     * Any sheet over the limit (plus its heading row) is refused: load()
+     * would read every sheet, not only the one imported.
+     *
+     * @param  array<int, array{totalRows?: int|string}>  $sheets
+     */
+    private function assertWithinRowLimit(array $sheets): void
+    {
+        foreach ($sheets as $sheet) {
+            if ((int) ($sheet['totalRows'] ?? 0) > self::ROW_LIMIT + 1) {
+                throw self::tooManyRows();
+            }
+        }
+    }
+
+    private static function tooManyRows(): RuntimeException
+    {
+        return new RuntimeException(sprintf(
+            'This file has more than %s rows. Split it and import each part.',
+            number_format(self::ROW_LIMIT),
+        ));
     }
 }

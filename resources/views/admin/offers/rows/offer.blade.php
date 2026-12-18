@@ -1,4 +1,4 @@
-<tr>
+<tr wire:key="offer-{{ $row->id }}">
     <td>
         <a class="f-w-500" href="{{ route('admin.offers.collections.edit', $row) }}">{{ $row->title }}</a>
     </td>
@@ -15,14 +15,16 @@
         &ndash; {{ \App\Support\Dates::dateTime($row->ends_at) ?? 'no end' }}
     </td>
     <td class="text-end">{{ $row->sort_order }}</td>
-    <td><span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $row->is_active ? 'Live' : 'Switched off' }}</span></td>
+    <td>
+        <x-admin.row-toggle :action="route('admin.offers.collections.toggle', $row)" id="offer-active-{{ $row->id }}" :active="$row->is_active" :name="$row->title" />
+        @if ($row->ends_at !== null && $row->ends_at->isPast())
+            <span class="badge badge-light-danger">Expired</span>
+        @endif
+    </td>
     <td>
         <div class="row-actions">
             <x-admin.row-edit :href="route('admin.offers.collections.edit', $row)" :name="$row->title" />
-            <form method="POST" action="{{ route('admin.offers.collections.toggle', $row) }}" class="d-inline">
-                @csrf
-                <button type="submit" class="btn btn-sm {{ $row->is_active ? 'btn-outline-danger' : 'btn-success' }}">{{ $row->is_active ? 'Switch off' : 'Switch on' }}</button>
-            </form>
+            <x-admin.row-delete :action="route('admin.offers.collections.destroy', $row)" :name="$row->title" />
         </div>
     </td>
 </tr>

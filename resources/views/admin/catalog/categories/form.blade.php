@@ -14,11 +14,6 @@
         @endif
 
         <x-admin.card :title="$heading">
-            <x-slot:sub>
-                A category is a page in the shop and a filter in the navigation. Its page also
-                shows the products of its sub-categories, so a parent is never empty while a
-                child has stock.
-            </x-slot:sub>
 
             <div class="row g-3">
                 @include('admin.catalog.categories.fields')
@@ -36,7 +31,7 @@
             @error('category')
                 <div class="alert alert-light-danger" role="alert">{{ $message }}</div>
             @enderror
-            <p class="f-light">Permanent. Only possible when no products, sub-categories, offers or homepage sections use it - otherwise switch it off instead.</p>
+            <p class="f-light">Permanent. Only possible when no products, offers or homepage sections use it - otherwise switch it off instead.</p>
             <form method="POST" action="{{ route('admin.catalog.categories.destroy', $category) }}"
                   onsubmit="return confirm('Delete {{ e($category->name) }} permanently?');">
                 @csrf

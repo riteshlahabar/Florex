@@ -89,7 +89,7 @@ class PromotionsAdminTest extends AdminTestCase
             ->assertViewHas('rows', fn ($rows): bool => $rows->pluck('code')->all() === ['OLD']);
     }
 
-    public function test_a_hand_picked_offer_resolves_its_skus_in_order(): void
+    public function test_a_hand_picked_offer_keeps_its_products_in_the_order_chosen(): void
     {
         $first = Product::factory()->create(['sku' => 'FLO-ROSE-001']);
         $second = Product::factory()->create(['sku' => 'FLO-LILY-001']);
@@ -97,7 +97,7 @@ class PromotionsAdminTest extends AdminTestCase
         $this->actingAs($this->admin(), 'admin')
             ->post(route('admin.offers.collections.store'), [
                 'title' => 'Valentines Week', 'selection_type' => 'manual',
-                'skus' => 'flo-lily-001, FLO-ROSE-001', 'is_active' => '1',
+                'product_ids' => [(string) $second->id, (string) $first->id], 'is_active' => '1',
             ])
             ->assertSessionHasNoErrors();
 
@@ -107,13 +107,13 @@ class PromotionsAdminTest extends AdminTestCase
         $this->assertCount(2, app(GetOfferAction::class)->handle('valentines-week')->products);
     }
 
-    public function test_an_unknown_sku_is_named(): void
+    public function test_an_unknown_product_is_refused(): void
     {
         $this->actingAs($this->admin(), 'admin')
             ->post(route('admin.offers.collections.store'), [
-                'title' => 'Typos', 'selection_type' => 'manual', 'skus' => 'FLO-NOPE-999',
+                'title' => 'Typos', 'selection_type' => 'manual', 'product_ids' => ['999999'],
             ])
-            ->assertSessionHasErrors(['skus' => 'No product has the SKU FLO-NOPE-999.']);
+            ->assertSessionHasErrors(['product_ids.0' => 'One of those products no longer exists.']);
     }
 
     public function test_a_category_offer_is_written_under_the_key_the_reader_uses(): void
@@ -183,8 +183,8 @@ class PromotionsAdminTest extends AdminTestCase
         file_put_contents($path, implode('
 ', [
             implode(',', CouponHeadings::ALL),
-            'welcome10,First order,Percent,10,,300.00,,1,0,,,Active',
-            'FLAT50,,Fixed,50.00,499.00,,100,,0,01-01-2027 00:00,31-01-2027 23:59,Inactive',
+            'welcome10,First order,Percent,10,,,1,0,,,Active',
+            'FLAT50,,Fixed,50.00,499.00,100,,0,01-01-2027 00:00,31-01-2027 23:59,Inactive',
         ]));
 
         $this->actingAs($this->admin(), 'admin')
@@ -193,7 +193,7 @@ class PromotionsAdminTest extends AdminTestCase
 
         $welcome = Coupon::query()->where('code', 'WELCOME10')->firstOrFail();
         $this->assertSame(10, $welcome->value);
-        $this->assertSame(30000, $welcome->max_discount_paise->paise);
+        $this->assertSame(1, $welcome->per_user_limit);
         $this->assertSame(5000, Coupon::query()->where('code', 'FLAT50')->value('value'));
     }
 }

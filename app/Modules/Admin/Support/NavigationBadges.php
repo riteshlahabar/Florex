@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Florex\Admin\Support;
 
-use Florex\Catalog\Repositories\ReviewRepository;
-use Florex\Content\Enums\ContactSubmissionStatus;
-use Florex\Content\Repositories\ContactSubmissionRepository;
-use Florex\Orders\Repositories\OrderRepository;
+use Florex\Catalog\Actions\CountPendingReviewsAction;
+use Florex\Content\Actions\CountNewEnquiriesAction;
+use Florex\Orders\Actions\CountAwaitingConfirmationAction;
 
 /**
  * The numbers on the sidebar.
@@ -30,9 +29,9 @@ class NavigationBadges
     private array $counted = [];
 
     public function __construct(
-        private readonly OrderRepository $orders,
-        private readonly ReviewRepository $reviews,
-        private readonly ContactSubmissionRepository $enquiries,
+        private readonly CountAwaitingConfirmationAction $awaitingConfirmation,
+        private readonly CountPendingReviewsAction $pendingReviews,
+        private readonly CountNewEnquiriesAction $newEnquiries,
     ) {}
 
     public function count(string $key): ?int
@@ -43,9 +42,9 @@ class NavigationBadges
 
         $count = match ($key) {
             // Rule 5's queue. The one number in the panel someone must act on.
-            'orders.awaiting_confirmation' => $this->orders->awaitingConfirmationCount(),
-            'reviews.pending' => $this->reviews->pendingCount(),
-            'enquiries.new' => $this->enquiries->countByStatus(ContactSubmissionStatus::New),
+            'orders.awaiting_confirmation' => $this->awaitingConfirmation->handle(),
+            'reviews.pending' => $this->pendingReviews->handle(),
+            'enquiries.new' => $this->newEnquiries->handle(),
             default => null,
         };
 

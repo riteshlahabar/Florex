@@ -47,7 +47,7 @@ class CouponsTable extends DataTable
         return [
             'type' => ['label' => 'Type', 'options' => ['percent' => 'Percent off', 'fixed' => 'Amount off']],
             'status' => ['label' => 'Status', 'options' => [
-                'active' => 'Usable', 'inactive' => 'Switched off', 'expired' => 'Expired',
+                'active' => 'Active', 'inactive' => 'Inactive', 'expired' => 'Expired',
             ]],
         ];
     }
@@ -72,7 +72,6 @@ class CouponsTable extends DataTable
             $row->type === CouponType::Percent ? 'Percent' : 'Fixed',
             $row->type === CouponType::Percent ? (string) $row->value : Money::fromPaise($row->value)->rupees(),
             $row->min_order_paise?->rupees(),
-            $row->max_discount_paise?->rupees(),
             $row->usage_limit,
             $row->per_user_limit,
             $row->redemptions_count,

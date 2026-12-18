@@ -13,6 +13,7 @@ use Florex\Cart\Http\Controllers\Web\Concerns\ResolvesCurrentCart;
 use Florex\Cart\Http\Support\GuestCartSession;
 use Florex\Cart\Models\Cart;
 use Florex\Catalog\Exceptions\OutOfStockException;
+use Florex\Payments\Support\PaymentWording;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -84,13 +85,14 @@ class CartManager extends Component
         $this->announceCount();
     }
 
-    public function render(GetCartAction $getCart, CalculateCartTotalsAction $totals): View
+    public function render(GetCartAction $getCart, CalculateCartTotalsAction $totals, PaymentWording $paymentWording): View
     {
         $cart = $this->cart($getCart)->load('items.variant.product.images');
 
         return view('storefront.livewire.cart-manager', [
             'cart' => $cart,
             'totals' => $totals->handle($cart),
+            'paymentNotice' => $paymentWording->notice(),
         ]);
     }
 

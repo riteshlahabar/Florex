@@ -8,6 +8,7 @@
 | `email` | string | **unique, required** - the identity. Lower-cased and trimmed before any lookup |
 | `name` | string | collected on first verification, optional then |
 | `phone` | string(15), nullable | optional delivery contact, unique where given. **Not** a credential |
+| `avatar` | string, nullable | profile photo, public path from `ImageStore` (`uploads/avatars/...`). **Not** mass assignable. Added by `2026_12_18_120000_add_avatar_to_users` |
 | `is_active` | boolean | admin can disable a customer |
 | `last_login_at` | timestamp, nullable | |
 | timestamps | | IST wall clock, see conventions.md |

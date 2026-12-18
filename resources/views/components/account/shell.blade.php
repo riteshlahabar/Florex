@@ -44,7 +44,13 @@
         <div class="container account-layout">
             <aside class="account-sidebar">
                 <div class="account-user">
-                    <div class="account-avatar">{{ $initials }}</div>
+                    <div class="account-avatar">
+                        @if ($customer?->avatar)
+                            <img src="{{ asset($customer->avatar) }}" alt="{{ $displayName }}">
+                        @else
+                            {{ $initials }}
+                        @endif
+                    </div>
                     <div><strong>{{ $displayName }}</strong><span>{{ $customer?->email }}</span></div>
                 </div>
 

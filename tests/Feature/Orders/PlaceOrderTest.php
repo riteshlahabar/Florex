@@ -42,7 +42,7 @@ class PlaceOrderTest extends DomainTestCase
         parent::setUp();
 
         // These orders are placed online, which needs keys to be configured.
-        config(['services.razorpay.key_id' => 'rzp_test_fake', 'services.razorpay.key_secret' => 'fake-secret']);
+        config(['services.razorpay.enabled' => true, 'services.razorpay.key_id' => 'rzp_test_fake', 'services.razorpay.key_secret' => 'fake-secret']);
 
         $this->user = User::factory()->create();
         $this->slot = $this->slot(capacity: 5);

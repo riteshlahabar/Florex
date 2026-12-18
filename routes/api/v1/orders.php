@@ -17,7 +17,8 @@ Route::middleware('auth:sanctum')->prefix('orders')->name('api.v1.orders.')->gro
     // Writes nothing. Checkout calls it on every change.
     Route::post('quote', [OrderController::class, 'quote'])->name('quote');
 
-    Route::post('/', [OrderController::class, 'store'])->name('store');
+    // Placement holds stock and a slot place: throttled per customer.
+    Route::post('/', [OrderController::class, 'store'])->middleware('throttle:checkout')->name('store');
     Route::get('/', [OrderController::class, 'index'])->name('index');
 
     Route::get('{orderNumber}', [OrderController::class, 'show'])

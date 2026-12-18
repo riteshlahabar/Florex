@@ -32,10 +32,9 @@
         <div class="container">
             <nav class="shop-category-list" aria-label="Flower categories">
                 <a @class(['category-chip', 'active' => $activeCategory === null]) href="{{ route('shop') }}"><span>✿</span>All Flowers</a>
-                @php $categoryLabels = \Florex\Catalog\Data\CategoryLabels::for($filterCategories); @endphp
                 @foreach ($filterCategories as $category)
                     <a @class(['category-chip', 'active' => $activeCategory?->id === $category->id])
-                        href="{{ route('category', $category->slug) }}"><span>❀</span>{{ $categoryLabels[$category->id] }}</a>
+                        href="{{ route('category', $category->slug) }}"><span>❀</span>{{ $category->name }}</a>
                 @endforeach
             </nav>
         </div>

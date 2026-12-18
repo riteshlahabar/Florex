@@ -71,21 +71,6 @@ class ProductAdminTest extends AdminTestCase
         $this->assertSame(0, Product::query()->count());
     }
 
-    public function test_a_category_with_sub_categories_needs_a_sub_category(): void
-    {
-        $parent = Category::factory()->create(['name' => 'Roses']);
-        Category::factory()->create(['parent_id' => $parent->id]);
-
-        $this->actingAs($this->admin(AdminRole::Manager), 'admin')
-            ->post(route('admin.catalog.products.store'), [
-                'category_id' => (string) $parent->id,
-                'name' => 'Roses bunch',
-                'sku' => 'FLO-ROSE-012',
-                'short_description' => 'Roses.',
-            ])
-            ->assertSessionHasErrors(['category_id' => 'Roses has sub-categories - choose one of them.']);
-    }
-
     public function test_colours_can_be_cleared_as_well_as_set(): void
     {
         $product = $this->product();

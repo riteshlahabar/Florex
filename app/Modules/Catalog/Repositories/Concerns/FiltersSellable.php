@@ -31,7 +31,8 @@ trait FiltersSellable
     /**
      * Constrain a product query to products a customer can buy now: an active
      * variant with stock that no other order is holding. The SQL twin of the
-     * `is_in_stock` flag on a product.
+     * `is_in_stock` flag on a product; mirrors `ProductVariant::isInStock()`,
+     * so change both together.
      *
      * @param  Builder<Product>  $query
      */

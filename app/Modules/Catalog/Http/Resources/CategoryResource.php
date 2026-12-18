@@ -10,10 +10,12 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A category, with its children when the caller asked for the tree.
+ * A category. Categories are one flat level, but `children` is still sent as
+ * an empty list: released app builds read it (customer_florex_app
+ * `Category.fromJson`), so the shape stays the same.
  *
- * `children` and `product_count` appear only when they were loaded - a Resource
- * that lazy-loads them would turn one menu call into a query per category.
+ * `product_count` appears only when it was counted - a Resource that counted
+ * it itself would turn one menu call into a query per category.
  *
  * @mixin Category
  */
@@ -32,10 +34,7 @@ final class CategoryResource extends JsonResource
             'slug' => $this->slug,
             'image' => $this->imageUrl($this->image),
             'description' => $this->description,
-            'children' => $this->whenLoaded(
-                'children',
-                fn () => self::collection($this->children)->resolve($request),
-            ),
+            'children' => [],
             'product_count' => $this->whenCounted('products'),
         ];
     }

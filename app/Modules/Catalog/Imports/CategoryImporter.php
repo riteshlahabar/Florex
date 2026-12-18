@@ -6,31 +6,28 @@ namespace Florex\Catalog\Imports;
 
 use App\Support\Admin\Import\Flag;
 use App\Support\Admin\Import\RowImporter;
+use App\Support\Admin\UniqueName;
 use Florex\Catalog\Actions\SaveCategoryAction;
-use Florex\Catalog\Data\CategoryNames;
 use Florex\Catalog\Models\Category;
-use Florex\Catalog\Repositories\Admin\CategoryPathRepository;
+use Florex\Catalog\Repositories\CategoryRepository;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Categories from a sheet, matched on the slug when the sheet has one and on
- * the name and parent otherwise: Roses and Lilies may each have a "Red".
+ * the name otherwise - names are unique, categories being one flat level.
  *
- * The parent is named, as the export writes it, and must already exist -
- * or appear on an earlier row of the same file. It must be a main category, and
- * a category with sub-categories cannot go under another; a row that keeps the
- * parent it already has is always accepted.
+ * An older export's Parent column is ignored: there are no sub-categories.
  */
 class CategoryImporter implements RowImporter
 {
     public function __construct(
         private readonly SaveCategoryAction $save,
-        private readonly CategoryPathRepository $paths,
+        private readonly CategoryRepository $categories,
     ) {}
 
     public function headings(): array
     {
-        return ['Category', 'Slug', 'Parent', 'Products', 'Order', 'In the menu', 'Status'];
+        return ['Category', 'Slug', 'Products', 'Order', 'In the menu', 'Status'];
     }
 
     public function rules(): array
@@ -38,7 +35,6 @@ class CategoryImporter implements RowImporter
         return [
             'category' => ['required', 'string', 'min:2', 'max:120'],
             'slug' => ['nullable', 'string', 'max:140', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/'],
-            'parent' => ['nullable', 'string', 'max:120', 'different:category'],
             'order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'in_the_menu' => Flag::rule(),
             'status' => Flag::rule(),
@@ -50,7 +46,6 @@ class CategoryImporter implements RowImporter
         return [
             'category.required' => 'Every row needs a category name.',
             'slug.regex' => 'A slug is lowercase letters, numbers and hyphens.',
-            'parent.different' => 'A category cannot sit under itself.',
             'order.integer' => 'Order is a whole number.',
         ];
     }
@@ -58,9 +53,8 @@ class CategoryImporter implements RowImporter
     public function save(array $row): void
     {
         $name = (string) $row['category'];
-        $existing = $this->existing($row);
-        $parentId = $this->parentId($existing, $row);
-        $names = CategoryNames::under($parentId);
+        $names = new UniqueName(Category::class);
+        $existing = $this->existing($row, $names);
 
         if ($names->isTaken($name, $existing)) {
             $this->refuse("Another category is already called \"{$name}\".");
@@ -69,7 +63,6 @@ class CategoryImporter implements RowImporter
         $attributes = [
             'name' => $name,
             'slug' => $row['slug'] ?? $existing->slug ?? $names->freeSlug($name),
-            'parent_id' => $parentId,
         ];
 
         if (($row['order'] ?? null) !== null) {
@@ -86,61 +79,19 @@ class CategoryImporter implements RowImporter
     }
 
     /**
-     * The category this row is about; null when it is a new one. The same name
-     * under another parent is another category.
+     * The category this row is about; null when it is a new one.
      *
      * @param  array<string, mixed>  $row
      */
-    private function existing(array $row): ?Category
+    private function existing(array $row, UniqueName $names): ?Category
     {
         if (($row['slug'] ?? null) !== null) {
-            return Category::query()->where('slug', $row['slug'])->first();
+            return $this->categories->findAnyBySlug((string) $row['slug']);
         }
 
-        $matches = $this->paths->named((string) $row['category'], $row['parent'] ?? null);
+        $match = $names->find((string) $row['category']);
 
-        if ($matches->count() > 1) {
-            $this->refuse("More than one category is called \"{$row['category']}\" there. Add the Slug column from the export.");
-        }
-
-        return Category::query()->find($matches->first()?->id);
-    }
-
-    /**
-     * @param  array<string, mixed>  $row
-     */
-    protected function parentId(?Category $existing, array $row): ?int
-    {
-        $name = $row['parent'] ?? null;
-
-        if ($name === null) {
-            // A blank cell must not turn a sub-category into a main one.
-            return $existing?->parent_id === null ? null : $this->refuse(
-                "\"{$existing->name}\" is a sub-category of \"{$existing->parent?->name}\". Name its parent in the Parent column."
-            );
-        }
-
-        if ($existing?->parent?->name === $name) {
-            return $existing->parent_id;
-        }
-
-        $parent = Category::query()->whereNull('parent_id')->where('name', $name)->first();
-
-        if ($parent === null) {
-            $this->refuse(Category::query()->where('name', $name)->exists()
-                ? "\"{$name}\" is a sub-category, so nothing can be placed under it."
-                : "The parent category \"{$name}\" does not exist. Add it first, or put it on an earlier row.");
-        }
-
-        if ($existing !== null && $existing->is($parent)) {
-            $this->refuse("\"{$existing->name}\" cannot be its own parent.");
-        }
-
-        if ($existing?->children()->exists()) {
-            $this->refuse("\"{$existing->name}\" has sub-categories, so it cannot go under \"{$name}\".");
-        }
-
-        return $parent->id;
+        return $match instanceof Category ? $match : null;
     }
 
     /**
@@ -148,7 +99,7 @@ class CategoryImporter implements RowImporter
      *
      * @throws ValidationException
      */
-    protected function refuse(string $message): never
+    private function refuse(string $message): never
     {
         throw ValidationException::withMessages(['file' => $message]);
     }

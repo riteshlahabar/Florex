@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Florex\Offers\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Florex\Catalog\Data\CategorySelection;
-use Florex\Catalog\Repositories\Admin\CategoryPathRepository;
-use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
+use Florex\Offers\Actions\DeleteOfferAction;
 use Florex\Offers\Actions\SaveOfferAction;
 use Florex\Offers\Http\Requests\Admin\OfferRequest;
 use Florex\Offers\Models\Offer;
@@ -15,16 +13,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
- * Offer collections. No delete - switching an offer off, or letting its
- * end date pass, takes it off the shop and keeps its slug for next season.
+ * Offer collections. Delete is guarded: an offer a menu item, banner or
+ * homepage section links to is refused (see DeleteOfferAction). Switching it
+ * off, or letting its end date pass, takes it off the shop and keeps its slug.
  */
 final class OfferController extends Controller
 {
-    public function __construct(
-        private readonly CategoryPathRepository $categories,
-        private readonly ProductAdminRepository $products,
-    ) {}
-
     public function index(): View
     {
         return view('admin.offers.collections.index');
@@ -65,15 +59,21 @@ final class OfferController extends Controller
             : "{$offer->title} is back on the Offers page.");
     }
 
+    public function destroy(Offer $offer, DeleteOfferAction $delete): RedirectResponse
+    {
+        $title = $offer->title;
+
+        $delete->handle($offer);
+
+        return redirect()->route('admin.offers.collections.index')->with('status', "Offer {$title} deleted.");
+    }
+
+    /**
+     * Categories and products are chosen in the `OfferProductPicker` Livewire
+     * component, which reads the offer's saved selection itself.
+     */
     private function form(?Offer $offer): View
     {
-        $config = $offer?->selection_config ?? [];
-
-        return view('admin.offers.collections.form', [
-            'offer' => $offer,
-            'categories' => $this->categories->fullNames(),
-            'skus' => implode(', ', $this->products->skusFor(array_map('intval', $config['product_ids'] ?? []))),
-            'selectedCategories' => CategorySelection::fromConfig($config),
-        ]);
+        return view('admin.offers.collections.form', ['offer' => $offer]);
     }
 }

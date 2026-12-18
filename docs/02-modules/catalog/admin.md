@@ -5,46 +5,24 @@ CSV / XLSX / XLS import and export.
 
 ## Categories
 
-Top-level categories only, in shop order. Form: name, sort order, image upload (required when adding) and a "Live in the shop" toggle.
-Description, SEO and `show_in_menu` are not on this form and keep what they hold; a parent is refused here.
+Every category, in shop order - categories are one flat level (sub-categories were removed
+18-12-2026; products are narrowed by colour instead). Form: name, sort order, image upload (required when adding) and a "Live in the shop" toggle.
+Description, SEO and `show_in_menu` are not on this form and keep what they hold.
 Each row has an Active/Inactive toggle, edit and delete icons. Delete is blocked, with the
-reason, while products, sub-categories, offers or homepage sections use the category.
+reason, while products, offers or homepage sections use the category.
 
 **Slugs are backend-only** on every admin screen (`DerivesSlug`): a new record gets one from
 its name, a rename keeps the old one so links never break, and a clash is an error on the
 name. Export files still carry the slug.
 
-**Names are unique** (`UniqueName`), ignoring case: colours, products, main categories
-against every category, and sub-categories within one parent (`CategoryNames`): Roses and Lilies
-may each have a "Red". A main category shares its name with nothing, because a sheet that says
-only "Red" would put the product in the main one. Where two share a name, pickers and the shop
-lists show "Roses / Red". A name freed by a rename can be reused
+**Names are unique** (`UniqueName`), ignoring case: colours, products and categories (the
+database also has a unique index on `categories.name`, see the flatten migration). A name freed by a rename can be reused
 and gets the next slug (`red-2`). A sheet row without a slug matches on the name (`NamedRows`),
-and a category row on the name and parent.
+and a category row on the name; an older sheet's Parent column is ignored.
 Product sheets match on SKU and may repeat a name.
 
 **Several forms on one page:** give each a `FormState`, so one form's old input and errors never
 fill another.
-
-## Sub-categories
-
-A sub-category is a `categories` row with a `parent_id`; there is no second table. The
-sidebar item sits below Categories and needs the same ability (`catalog.manage`).
-
-- List: name, parent, products, order, active. Parent and status filters, search, sorting,
-  import and export (same columns as Categories; Parent is required on every row).
-- Form: parent, name, sort order, image, "Live in the shop".
-- Parents offered are the top-level categories. Older data nested deeper keeps its own parent
-  on the list, so an edit does not move it.
-- Each screen finds only its own level: an id from the other one is a 404
-  (`Route::bind` in `CatalogServiceProvider`).
-- Both imports refuse to place a category that has sub-categories under another, and refuse a
-  blank parent for an existing sub-category.
-
-**Parents that already have products.** A product in a category with sub-categories must use
-one of them. Adding the first sub-category moves nothing: the parent's products stay in the
-shop, but their edit form will not save until a sub-category is chosen. The Sub-categories
-screen shows how many products each such parent holds, with a link to them.
 
 ## Colours
 
@@ -54,21 +32,9 @@ use cannot be deleted (`DeleteColourAction`) - make it inactive instead.
 
 ## Products list
 
-The category reads "Category / Sub-category". The category filter includes everything under
-the chosen category; "Sub-category: Needs choosing" lists products still directly in a
-category that has sub-categories.
-
-The category reads "Category / Sub-category". The category filter includes everything under
-the chosen category; "Sub-category: Needs choosing" lists products still directly in a
-category that has sub-categories.
-
-The category reads "Category / Sub-category". The category filter includes everything under
-the chosen category; "Sub-category: Needs choosing" lists products still directly in a
-category that has sub-categories.
-
-The category reads "Category / Sub-category". The category filter includes everything under
-the chosen category; "Sub-category: Needs choosing" lists products still directly in a
-category that has sub-categories.
+The category column and filter are the plain category name. A product sheet's Category cell
+is the name; an older sheet's "Roses / Red" is read as "Roses", where the migration moved
+those products.
 
 Columns: image, name, SKU, category, default variant price, variants count, featured,
 active, order.
@@ -81,18 +47,28 @@ ever ordered or reviewed, or that an offer or homepage section lists, cannot be 
 Tabs mirroring the storefront detail page:
 
 1. **Basics** - name, SKU, category, colours, featured, active
-2. **Variants** - repeater: name, SKU, `price_paise`, `mrp_paise`, `stock`, default,
-   active, order. At least one variant required; exactly one default
+2. **Variants** - repeater: name, SKU, MRP then selling price (both required, in rupees,
+   stored as `mrp_paise` / `price_paise`), `stock`, default, active, order. At least one
+   variant required; exactly one default. There is **no discount input**: the discount is
+   only ever derived from MRP and selling price (`DisplayPrice`, floored), shown as a
+   read-only "27% off" hint that updates as the admin types. A selling price above the
+   MRP is refused on the selling-price field. (The old "Or set a discount" helper, which
+   only filled the selling price and was never stored, was removed 18-12-2026.)
+   **Photos** (18-12-2026): each variant box has up to 5 photos (`product_variant_images`).
+   The file input takes several at once with previews; saved photos show with move
+   earlier / later arrows and a remove (x), which is a checkbox behind its label so it
+   works without a script (`public/admin/js/variant-photos.js` adds the arrows, the
+   dimming and the in-browser limit: a 6th photo is refused with "A variant can have at
+   most 5 photos."). Posts `variants[k][photos][]` (kept ids in page order, always one
+   empty value first) and `variants[k][image_files][]` (new, added last). After a refused
+   save the removals and order are kept and the new photos are marked "Please choose this
+   photo again". One Save stores everything (`SyncVariantPhotosAction`).
 3. **Gallery** - multi-upload with drag ordering and alt text
 4. **Details** - contains-list repeater, description, care instructions
 5. **Related** - manual product picker
 
-**Category and Sub-category** are two dropdowns over the single `products.category_id`, which
-holds the sub-category when one is chosen and otherwise the category. The second lists only
-the chosen category's sub-categories; it is required when there are any and disabled ("No
-sub-categories") when there are none. `ProductRequest` refuses a pair that does not match. A
-request with only `category_id` and no `subcategory_id` field still works: the id is then the
-product's own category.
+**Category** is one dropdown over `products.category_id`; a switched-off category is listed
+with "(off)" (`CategoryRepository::productFormOptions()`).
 
 Money inputs accept rupees and store paise. The conversion happens once, in the form
 request - never store what the user typed.
@@ -114,6 +90,9 @@ Filters: status, rating, product, verified.
 
 Products and variants import from CSV / XLSX / XLS with per-row validation and an error
 report. A failed batch writes nothing.
+
+Variant photos are **not** imported or exported through sheets: they are uploaded in each
+variant's box on the product form.
 
 A product's category is exported as "Roses / Red Roses" and imports the same way
 (`ProductCategoryResolver`). Older files with a plain name still work while one category has

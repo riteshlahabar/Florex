@@ -103,7 +103,7 @@
                         <x-form.error name="special_instructions" />
                     </div>
 
-                    <p class="muted checkout-hint">{{ app(\Florex\Payments\Support\PaymentWording::class)->notice() }}</p>
+                    <p class="muted checkout-hint">{{ $paymentNotice }}</p>
                 </section>
             </div>
 

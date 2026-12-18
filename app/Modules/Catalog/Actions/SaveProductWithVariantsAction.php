@@ -41,7 +41,7 @@ class SaveProductWithVariantsAction
 
             foreach ($variants as $row) {
                 $variant = $row->id === null ? null : $product->variants()->findOrFail($row->id);
-                $this->saveVariant->handle($product, $variant, $row->attributes, $row->image, $row->removeImage);
+                $this->saveVariant->handle($product, $variant, $row->attributes, $row->photoIds, $row->photos);
             }
 
             foreach ($photos as [$kind, $file]) {

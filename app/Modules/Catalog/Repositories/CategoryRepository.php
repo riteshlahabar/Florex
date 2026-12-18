@@ -7,6 +7,7 @@ namespace Florex\Catalog\Repositories;
 use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\TableQuery;
 use App\Support\Cache\ModelCache;
+use App\Support\Database\LikeSearch;
 use Florex\Catalog\Models\Category;
 use Florex\Catalog\Repositories\Concerns\FiltersSellable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -17,30 +18,29 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 
 /**
- * The taxonomy. The menu tree is read on every single page render, so it is
- * cached under one key and invalidated explicitly when an admin saves - never
- * with a blanket cache flush.
+ * The categories - one flat level. The menu is read on every single page
+ * render, so it is cached under one key and invalidated explicitly when an
+ * admin saves - never with a blanket cache flush.
  */
 class CategoryRepository implements TableSource
 {
     use FiltersSellable;
 
-    public const MENU_CACHE_KEY = 'catalog.categories.menu';
+    /**
+     * Renamed when sub-categories were removed, so a cache warmed before the
+     * change (which still held them) is never read again.
+     */
+    public const MENU_CACHE_KEY = 'catalog.categories.menu.flat';
 
     /**
-     * Top-level menu categories with their children, for the nav and the home
-     * category grid.
-     *
-     * The query fetches parents and children in one flat set and ModelCache
-     * rebuilds the nesting after the cache read - relations do not survive
-     * hydration, and caching the models themselves does not survive the cache
-     * at all. See ModelCache.
+     * Active menu categories in shop order, for the nav, the home category
+     * grid and the API. Cached as raw rows, see ModelCache.
      *
      * @return Collection<int, Category>
      */
-    public function menuTree(): Collection
+    public function menu(): Collection
     {
-        return ModelCache::rememberTree(
+        return ModelCache::rememberMany(
             self::MENU_CACHE_KEY,
             Category::class,
             fn (): Collection => Category::query()
@@ -64,6 +64,14 @@ class CategoryRepository implements TableSource
     }
 
     /**
+     * Any category with this slug, active or not - for the admin import.
+     */
+    public function findAnyBySlug(string $slug): ?Category
+    {
+        return Category::query()->where('slug', $slug)->first();
+    }
+
+    /**
      * The shop sidebar list. Counts only products a customer could actually
      * buy, otherwise the sidebar advertises a category whose every product is
      * inactive or has no sellable variant.
@@ -74,7 +82,6 @@ class CategoryRepository implements TableSource
     {
         return Category::query()
             ->where('is_active', true)
-            ->with('parent:id,name,parent_id')
             ->withCount(['products' => function (Builder $products): void {
                 $products->where('products.is_active', true);
                 $this->whereHasSellableVariant($products);
@@ -85,42 +92,37 @@ class CategoryRepository implements TableSource
     }
 
     /**
-     * The category's own id plus every descendant, so /category/{slug} includes
-     * the children rather than looking empty on a parent category.
+     * Every category as `id => name`, in name order, active or not - for the
+     * admin filters and pickers.
      *
-     * @return array<int, int>
+     * @return array<int, string>
      */
-    public function descendantIds(Category $category): array
+    public function names(): array
     {
-        $ids = [$category->id];
-        $frontier = [$category->id];
-
-        // Iterative rather than recursive: the tree is shallow and this keeps
-        // it to one query per level instead of one per node.
-        while ($frontier !== []) {
-            $children = Category::query()
-                ->where('is_active', true)
-                ->whereIn('parent_id', $frontier)
-                ->pluck('id')
-                ->all();
-
-            $children = array_values(array_diff($children, $ids));
-
-            if ($children === []) {
-                break;
-            }
-
-            $ids = [...$ids, ...$children];
-            $frontier = $children;
-        }
-
-        return $ids;
+        return Category::query()->orderBy('name')->orderBy('id')->pluck('name', 'id')->all();
     }
 
     /**
-     * The admin Categories list: top-level categories, active or not, in the
-     * order the shop shows them. Sub-categories have their own list, see
-     * Admin\SubCategoryAdminRepository.
+     * The product form's dropdown: like names(), with a switched-off category
+     * marked so the admin knows the product will not show in the shop.
+     *
+     * @return array<int, string>
+     */
+    public function productFormOptions(): array
+    {
+        return Category::query()
+            ->orderBy('name')
+            ->orderBy('id')
+            ->get(['id', 'name', 'is_active'])
+            ->mapWithKeys(fn (Category $category): array => [
+                $category->id => $category->name.($category->is_active ? '' : ' (off)'),
+            ])
+            ->all();
+    }
+
+    /**
+     * The admin Categories list: every category, active or not, in the order
+     * the shop shows them.
      *
      * @return LengthAwarePaginator<int, Category>
      */
@@ -135,41 +137,6 @@ class CategoryRepository implements TableSource
     public function cursorForTable(TableQuery $query): LazyCollection
     {
         return $this->forTable($query)->cursor();
-    }
-
-    /**
-     * The parents offered for a sub-category, as `id => name`: the top-level
-     * categories, never itself. Older data nested deeper keeps its own parent
-     * on the list, so editing it does not move it.
-     *
-     * @return array<int, string>
-     */
-    public function parentOptions(?Category $subCategory = null): array
-    {
-        return Category::query()
-            ->where(fn (Builder $parents) => $parents
-                ->whereNull('parent_id')
-                ->when($subCategory?->parent_id, fn (Builder $query, int $current) => $query->orWhere('id', $current)))
-            ->when($subCategory !== null, fn (Builder $query) => $query->whereKeyNot($subCategory?->id))
-            ->orderBy('name')
-            ->pluck('name', 'id')
-            ->all();
-    }
-
-    /**
-     * Parents that still hold products of their own. Those products cannot be
-     * saved until each is given one of the sub-categories (ProductRequest).
-     *
-     * @return Collection<int, Category>
-     */
-    public function parentsHoldingProducts(): Collection
-    {
-        return Category::query()
-            ->has('children')
-            ->has('products')
-            ->withCount('products')
-            ->orderBy('name')
-            ->get();
     }
 
     public function forget(): void
@@ -188,7 +155,6 @@ class CategoryRepository implements TableSource
     {
         $counts = [
             'product' => $category->products()->count(),
-            'sub-category' => $category->children()->count(),
             'offer' => $this->jsonIdUses('offers', 'selection_config', 'category_ids', $category->id),
             'homepage section' => $this->jsonIdUses('home_sections', 'config', 'category_ids', $category->id),
         ];
@@ -219,14 +185,13 @@ class CategoryRepository implements TableSource
     private function forTable(TableQuery $query): Builder
     {
         return Category::query()
-            ->whereNull('parent_id')
             ->withCount('products')
             ->when($query->hasSearch(), function (Builder $builder) use ($query): void {
                 $term = $query->searchTerm();
 
                 $builder->where(function (Builder $match) use ($term): void {
-                    $match->where('name', 'like', "%{$term}%")
-                        ->orWhere('slug', 'like', "%{$term}%");
+                    LikeSearch::where($match, 'name', $term);
+                    LikeSearch::orWhere($match, 'slug', $term);
                 });
             })
             ->when($query->filter('status') !== null, fn (Builder $builder) => $builder

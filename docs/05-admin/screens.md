@@ -4,7 +4,7 @@ Every screen, grouped by sidebar section. Detail lives in each module `admin.md`
 
 > **Built today** (the sidebar in `config/admin-nav.php`): Dashboard · Orders
 > (confirmation queue, all orders, order detail) · Catalogue (products, categories,
-> sub-categories, colours, reviews) · Customers (customers, messages) · Promotions (coupons, offers) ·
+> colours, reviews) · Customers (customers, messages) · Promotions (coupons, offers) ·
 > Delivery (calendar, blackout dates, PIN codes, slots) · Content (homepage, menus, pages,
 > FAQs, banners, media library, settings). The other screens below are the original plan
 > and are **not built**: reports, delivery day view, coupon usage, abandoned carts,
@@ -33,7 +33,6 @@ customers are waiting in it.
 | Screen | Module |
 |---|---|
 | Categories | [catalog](../02-modules/catalog/admin.md) |
-| Sub-categories | catalog |
 | Colours | catalog |
 | Products list and form | catalog |
 | Reviews moderation | catalog |
@@ -51,9 +50,9 @@ customers are waiting in it.
 
 | Screen | Module |
 |---|---|
-| Coupons | [offers](../02-modules/offers/admin.md) |
+| Coupons | [offers](../02-modules/offers/admin.md) - row Active / Inactive switch, edit, and a guarded delete (refused once any order used the coupon) |
 | Coupon usage report | offers |
-| Offer collections | offers |
+| Offer collections | [offers](../02-modules/offers/admin.md) - row Active / Inactive switch, edit, and a guarded delete (refused while a menu item, banner or homepage section links to it) |
 
 ## Customers
 

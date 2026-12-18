@@ -11,7 +11,7 @@ use Florex\Catalog\Http\Resources\CategoryResource;
 use Illuminate\Http\JsonResponse;
 
 /**
- * GET /categories - the menu tree, cached, with children nested.
+ * GET /categories - the menu categories, cached. One flat level.
  *
  * The same Action backs the storefront nav and the home category grid, so the
  * app and the web can never show a different taxonomy.

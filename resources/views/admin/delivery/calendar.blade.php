@@ -7,11 +7,6 @@
 
 <x-admin.layout title="Delivery calendar" :breadcrumbs="['Delivery' => null, 'Calendar' => null]">
     <x-admin.card title="Delivery calendar">
-        <x-slot:sub>
-            Bookings against capacity for every open slot, per day. Amber means at least
-            {{ $nearPercent }}% booked (change it in Settings, under Delivery).
-            Shaded days are <a href="{{ route('admin.delivery.blackouts') }}">blacked out</a>.
-        </x-slot:sub>
 
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
             <div class="d-flex align-items-center gap-3">
@@ -59,7 +54,7 @@
                                         <form method="POST" action="{{ route('admin.delivery.blackouts.store') }}" class="mt-1">
                                             @csrf
                                             <input type="hidden" name="date" value="{{ \App\Support\Dates::date($cell['date']) }}">
-                                            <button type="submit" class="btn btn-xs btn-outline-danger">Black out</button>
+                                            <button type="submit" class="btn btn-xs btn-outline-danger">Close day</button>
                                         </form>
                                     @endif
                                 </td>

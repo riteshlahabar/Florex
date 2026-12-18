@@ -6,9 +6,11 @@ namespace Florex\Offers\Repositories\Admin;
 
 use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\TableQuery;
+use App\Support\Database\LikeSearch;
 use Florex\Offers\Models\Coupon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 
 /**
@@ -33,6 +35,32 @@ class CouponAdminRepository implements TableSource
         return $coupon->refresh();
     }
 
+    /**
+     * What stops a coupon being deleted: its redemptions, and orders that name
+     * it - a rejected or cancelled order loses its redemption but still
+     * records the coupon it was placed with.
+     *
+     * @return list<string> e.g. ["2 redemptions", "3 orders"]
+     */
+    public function deletionBlockers(Coupon $coupon): array
+    {
+        $counts = [
+            'redemption' => DB::table('coupon_redemptions')->where('coupon_id', $coupon->id)->count(),
+            'order' => DB::table('orders')->where('coupon_id', $coupon->id)->count(),
+        ];
+
+        return array_values(array_filter(array_map(
+            fn (string $thing, int $count): ?string => $count > 0 ? $count.' '.$thing.($count === 1 ? '' : 's') : null,
+            array_keys($counts),
+            $counts,
+        )));
+    }
+
+    public function delete(Coupon $coupon): void
+    {
+        $coupon->delete();
+    }
+
     public function paginateForTable(TableQuery $query): LengthAwarePaginator
     {
         return $this->forTable($query)->paginate($query->perPage);
@@ -55,9 +83,11 @@ class CouponAdminRepository implements TableSource
             ->when($query->hasSearch(), function (Builder $builder) use ($query): void {
                 $term = $query->searchTerm();
 
-                $builder->where(fn (Builder $match) => $match
-                    ->where('code', 'like', '%'.mb_strtoupper($term).'%')
-                    ->orWhere('description', 'like', "%{$term}%"));
+                $builder->where(fn (Builder $match) => LikeSearch::orWhere(
+                    LikeSearch::where($match, 'code', mb_strtoupper($term)),
+                    'description',
+                    $term,
+                ));
             })
             ->when($query->filter('type') !== null, fn (Builder $builder) => $builder
                 ->where('type', $query->filter('type')))

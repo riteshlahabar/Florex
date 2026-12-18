@@ -12,11 +12,9 @@ use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\OrderRepository;
 use Florex\Orders\Repositories\OrderStatusHistoryRepository;
-use Florex\Payments\Enums\PaymentStatus as GatewayStatus;
-use Florex\Payments\Enums\RefundStatus;
+use Florex\Payments\Actions\CompleteCashRefundAction;
+use Florex\Payments\Actions\FindPendingRefundAction;
 use Florex\Payments\Models\Payment;
-use Florex\Payments\Repositories\PaymentRepository;
-use Florex\Payments\Repositories\RefundRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -24,15 +22,15 @@ use Illuminate\Validation\ValidationException;
  * An admin confirms that collected COD cash was handed back. Until then the
  * payment reads refund_pending; afterwards refunded, or partially refunded when
  * less than the collected amount was returned. Amount, date, method and the
- * admin are kept on the refund row; the order timeline gets a note.
+ * admin are kept on the refund row (by Payments); the order timeline gets a note.
  */
 class RecordCashRefundAction
 {
     public function __construct(
         private readonly OrderRepository $orders,
         private readonly OrderStatusHistoryRepository $history,
-        private readonly RefundRepository $refunds,
-        private readonly PaymentRepository $payments,
+        private readonly FindPendingRefundAction $findPendingRefund,
+        private readonly CompleteCashRefundAction $completeCashRefund,
     ) {}
 
     /**
@@ -40,7 +38,7 @@ class RecordCashRefundAction
      */
     public function handle(Order $order, int $adminId, Money $amount, CarbonImmutable $refundedOn, ?string $note): Order
     {
-        $refund = $this->refunds->pendingForOrder((int) $order->id);
+        $refund = $this->findPendingRefund->handle((int) $order->id);
 
         if ($order->payment_method !== PaymentMethod::Cod
             || $order->payment_status !== PaymentStatus::RefundPending
@@ -59,20 +57,8 @@ class RecordCashRefundAction
             ]);
         }
 
-        return DB::transaction(function () use ($order, $adminId, $amount, $refundedOn, $note, $refund, $collected): Order {
-            $full = $amount->paise >= $collected->paise;
-
-            $this->refunds->update($refund, [
-                'amount_paise' => $amount->paise,
-                'status' => RefundStatus::Processed,
-                'processed_at' => $refundedOn,
-                'processed_by' => $adminId,
-                'reason' => trim($refund->reason.($note ? ' | '.$note : '')),
-            ]);
-
-            if ($full) {
-                $this->payments->update($refund->payment, ['status' => GatewayStatus::Refunded]);
-            }
+        return DB::transaction(function () use ($order, $adminId, $amount, $refundedOn, $note, $refund): Order {
+            $full = $this->completeCashRefund->handle($refund, $amount, $refundedOn, $adminId, $note);
 
             $this->orders->update($order, [
                 'payment_status' => $full ? PaymentStatus::Refunded : PaymentStatus::PartiallyRefunded,

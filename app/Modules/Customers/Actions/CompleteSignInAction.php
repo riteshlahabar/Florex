@@ -12,6 +12,7 @@ use Florex\Customers\Exceptions\OtpExpiredException;
 use Florex\Customers\Exceptions\OtpInvalidException;
 use Florex\Customers\Models\User;
 use Florex\Customers\Repositories\UserRepository;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Turns a verified code into the customer to sign in, for login or sign-up.
@@ -50,10 +51,16 @@ class CompleteSignInAction
             throw AccountNotFoundException::make();
         }
 
-        $user = $this->findOrCreateUser->handle($otp->email, $mode === SignInMode::Signup ? $name : null);
+        /*
+         | Consumed first, inside one transaction with the sign-in: of two
+         | requests racing with the same code, the loser's conditional update
+         | changes no row and it is refused before any account is touched. A
+         | refusal below (a disabled customer) rolls the consumption back.
+         */
+        return DB::transaction(function () use ($otp, $mode, $name): User {
+            $this->verifyOtp->consume($otp);
 
-        $this->verifyOtp->consume($otp);
-
-        return $user;
+            return $this->findOrCreateUser->handle($otp->email, $mode === SignInMode::Signup ? $name : null);
+        });
     }
 }

@@ -12,7 +12,8 @@ Details of finished work are in [STATUS.md](STATUS.md), section 17-12-2026.
 | Add variants while creating a product; two-column product form | Done 18-12-2026. Add/Edit render 200 (also on every `florex_qa` product); Edit photos now two columns; tests added. Owner to check in the browser |
 | Website font sizes and design; logo sizing | Done 18-12-2026: avatar `flex-shrink:0`; cart badge on the type scale (`--fs-xs`, 18px pill); branded 404 (storefront layout) and 500 (standalone, DB-safe), copy in new `errors` settings group (re-run `ContentSettingsSeeder` on the server to show the rows in admin); `design-source.md` type-scale section rewritten; 1024px checked, nothing broken; storefront tests 202/202; `npm run build` OK. Not yet checked by the owner |
 | Admin lists: small search bar; one row up to two filters, two rows above that | Done (`admin/tables/shell.blade.php`) |
-| Remaining amounts in rupees; refund wording; sub-category name rule | Done; needs a clean full test run |
+| Remaining amounts in rupees; refund wording | Done; needs a clean full test run |
+| Remove sub-categories (categories one flat level; colour does the narrowing) | Done 18-12-2026, not committed. Migration `2026_12_18_130000_flatten_categories` moves the data - run it on `florex_qa` and check admin Categories, Products and the shop. App unaffected (`children` still sent, always empty) |
 | App bugs from the phone test (11 items) | **Not started**: causes found, no code changed - see below |
 | Server bugs from the phone test (3 items) | 2 of 3 done - see below |
 
@@ -65,7 +66,7 @@ App fixes done 18-12-2026 (not yet checked on the phone). App tests: analyze cle
 ## Product form: what the owner asked for
 
 Add one or more variants while adding the product, with one Save. All fields in two columns:
-Name | SKU, Category | Sub-category, Short description | Tax rate, main desktop | main mobile
+Name | SKU, Category | Short description, Tax rate | What's in it, Care instructions, Colour (full width), main desktop | main mobile
 image, desktop | mobile gallery, Sort order | switches. Each variant has its own box in the
 same two columns. One column on phones. Same layout on Edit product.
 

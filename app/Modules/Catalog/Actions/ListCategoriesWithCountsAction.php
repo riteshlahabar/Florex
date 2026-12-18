@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
  * product is worse than no count at all.
  *
  * Separate from ListCategoriesAction because that one serves the nav and the
- * home grid from a cached tree, while this carries counts that change whenever
+ * home grid from a cached list, while this carries counts that change whenever
  * a product or variant is toggled and so is read live.
  */
 class ListCategoriesWithCountsAction

@@ -104,6 +104,7 @@ final class SettingLabels
 
         'orders.cancellation_cutoff_hours' => ['Cancellation cut-off (hours)', 'How long before delivery a customer can still cancel.'],
         'orders.cod_approval_minutes' => ['Time to approve a cash order (minutes)', 'A cash on delivery order not approved in this time is turned down automatically.'],
+        'orders.max_open_per_customer' => ['Unpaid orders allowed per customer', 'Orders waiting for payment or approval one customer can hold at once. 0 means no limit.'],
         'orders.minimum_order_paise' => ['Minimum order amount (₹)', 'In rupees. 0 means no minimum.'],
         'orders.payment_window_minutes' => ['Time to pay online (minutes)', 'An online order not paid in this time expires.'],
 

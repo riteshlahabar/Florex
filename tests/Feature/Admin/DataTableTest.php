@@ -10,7 +10,6 @@ use Florex\Admin\Enums\AdminRole;
 use Florex\Catalog\Http\Livewire\Admin\ColoursTable;
 use Florex\Catalog\Models\Colour;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
-use Florex\Catalog\Repositories\Admin\SubCategoryAdminRepository;
 use Florex\Catalog\Repositories\CategoryRepository;
 use Florex\Catalog\Repositories\ColourRepository;
 use Florex\Offers\Repositories\Admin\CouponAdminRepository;
@@ -282,7 +281,6 @@ class DataTableTest extends AdminTestCase
 
         foreach ([
             ProductAdminRepository::class, CategoryRepository::class, ColourRepository::class,
-            SubCategoryAdminRepository::class,
             CouponAdminRepository::class, OfferAdminRepository::class, OrderAdminRepository::class,
         ] as $source) {
             DB::enableQueryLog();

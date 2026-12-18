@@ -8,12 +8,18 @@ use Florex\Catalog\Enums\ProductImageKind;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductImage;
 use Florex\Catalog\Models\ProductVariant;
+use Florex\Catalog\Models\ProductVariantImage;
 use Illuminate\Support\Collection;
 
 /**
- * The photos of a product page, per device: the main photo, the gallery, then
- * the photo of each variant on sale. A phone photo that was never uploaded is
- * replaced by its desktop one, main and gallery separately.
+ * The photos of a product page, per device.
+ *
+ * The product's own: the main photo then the gallery. A phone photo that was
+ * never uploaded is replaced by its desktop one, main and gallery separately.
+ *
+ * A variant's: its own photos (up to five, the same on every device) when it
+ * has any, otherwise the product's. The page renders one per variant and
+ * swaps them as the customer picks a variant.
  *
  * Reads the relations ProductRepository::findBySlugForDetail() loaded.
  */
@@ -33,16 +39,8 @@ final readonly class ProductGallery
         [$main, $gallery] = self::split($product->images, ProductImageKind::MainDesktop);
         [$phoneMain, $phoneGallery] = self::split($product->mobileImages, ProductImageKind::MainMobile);
 
-        $variants = $product->variants
-            ->filter(fn (ProductVariant $variant): bool => $variant->is_active && filled($variant->image))
-            ->map(fn (ProductVariant $variant): array => [
-                'path' => (string) $variant->image,
-                'alt' => "{$product->name} - {$variant->name}",
-            ]);
-
         $photos = fn (Collection $first, Collection $more): Collection => $first->concat($more)
             ->map(fn (ProductImage $image): array => ['path' => $image->path, 'alt' => $image->alt ?: $product->name])
-            ->concat($variants)
             ->unique('path')
             ->values();
 
@@ -50,6 +48,21 @@ final readonly class ProductGallery
             desktop: $photos($main, $gallery),
             phone: $photos($phoneMain->isEmpty() ? $main : $phoneMain, $phoneGallery->isEmpty() ? $gallery : $phoneGallery),
         );
+    }
+
+    public static function forVariant(Product $product, ProductVariant $variant): self
+    {
+        if ($variant->images->isEmpty()) {
+            return self::for($product);
+        }
+
+        $photos = $variant->images
+            ->map(fn (ProductVariantImage $image): array => ['path' => $image->path, 'alt' => "{$product->name} - {$variant->name}"])
+            ->unique('path')
+            ->values()
+            ->toBase();
+
+        return new self(desktop: $photos, phone: $photos);
     }
 
     public function isSameOnPhones(): bool

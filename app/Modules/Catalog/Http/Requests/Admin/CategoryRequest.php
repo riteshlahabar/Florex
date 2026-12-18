@@ -7,19 +7,16 @@ namespace Florex\Catalog\Http\Requests\Admin;
 use App\Support\Admin\Concerns\DerivesSlug;
 use App\Support\Admin\UniqueName;
 use App\Support\Images\ImageStore;
-use Florex\Catalog\Data\CategoryNames;
 use Florex\Catalog\Models\Category;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * A top-level category; SubCategoryRequest adds the parent.
+ * A category. Categories are one flat level, so names are unique across all
+ * of them.
  *
  * **The slug is derived before validation**, and a name already used by another
- * category or sub-category is a message on the name field.
- *
- * **A parent is refused here**, so a category on this screen can never be
- * placed under itself, under its own sub-categories or under another category.
+ * category is a message on the name field.
  */
 class CategoryRequest extends FormRequest
 {
@@ -32,7 +29,7 @@ class CategoryRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->deriveSlug($this->names(), 'name', $this->routeParameter());
+        $this->deriveSlug($this->names(), 'name', 'category');
     }
 
     /**
@@ -42,12 +39,11 @@ class CategoryRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:120',
-                $this->uniqueName($this->names(), $this->routeParameter(), $this->nameTaken())],
+                $this->uniqueName($this->names(), 'category', 'Another category already has that name.')],
             'slug' => [
                 'required', 'string', 'max:140', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
                 Rule::unique('categories', 'slug')->ignore($this->category()),
             ],
-            'parent_id' => ['prohibited'],
             'description' => ['nullable', 'string', 'max:5000'],
             'image_file' => ImageStore::rules(required: $this->category() === null),
             'remove_image' => ['nullable', 'boolean'],
@@ -69,7 +65,6 @@ class CategoryRequest extends FormRequest
             'slug.regex' => 'Please use a name with English letters or numbers.',
             'slug.unique' => 'Another category already has that name.',
             'name.required' => 'Please name the category.',
-            'parent_id.prohibited' => 'A main category has no parent. Use the Sub-categories screen instead.',
             'sort_order.required' => 'Please enter a sort order.',
             'sort_order.integer' => 'Sort order is a whole number.',
             ...ImageStore::messages('image_file', 'Category image'),
@@ -119,33 +114,17 @@ class CategoryRequest extends FormRequest
         return $attributes;
     }
 
-    /**
-     * A main category shares its name with no other category, main or sub.
-     */
-    protected function names(): UniqueName
+    private function names(): UniqueName
     {
-        return CategoryNames::under(null);
-    }
-
-    protected function nameTaken(): string
-    {
-        return 'Another category or sub-category already has that name.';
-    }
-
-    /**
-     * The route parameter holding the category being edited.
-     */
-    protected function routeParameter(): string
-    {
-        return 'category';
+        return new UniqueName(Category::class);
     }
 
     /**
      * The category being edited, null when adding one.
      */
-    protected function category(): ?Category
+    private function category(): ?Category
     {
-        $category = $this->route($this->routeParameter());
+        $category = $this->route('category');
 
         return $category instanceof Category ? $category : null;
     }

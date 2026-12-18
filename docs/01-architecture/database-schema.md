@@ -23,7 +23,7 @@ only proof of ownership. See [D4](../00-overview/decisions.md) and
 
 | Table | Key columns |
 |---|---|
-| `categories` | `parent_id` (nullable), `name`, `slug`, `image`, `description`, `sort_order`, `show_in_menu`, `is_active`, SEO fields |
+| `categories` | `name` (unique), `slug`, `image`, `description`, `sort_order`, `show_in_menu`, `is_active`, SEO fields |
 | `colours` | `name`, `slug`, `hex`, `sort_order`, `is_active` |
 | `products` | `category_id`, `name`, `slug`, `sku`, `description`, `care_instructions`, `contains` (json), `is_featured`, `is_active`, `rating_avg`, `rating_count`, `sort_order`, SEO fields |
 | `product_images` | `product_id`, `path`, `alt`, `sort_order` |
@@ -92,7 +92,7 @@ address or product never rewrite order history.
 
 | Table | Key columns |
 |---|---|
-| `coupons` | `code` (unique), `type` (percent/fixed), `value`, `min_order_paise`, `max_discount_paise`, `usage_limit`, `per_user_limit`, `starts_at`, `ends_at`, `is_active` |
+| `coupons` | `code` (unique), `type` (percent/fixed), `value`, `min_order_paise`, `usage_limit`, `per_user_limit`, `starts_at`, `ends_at`, `is_active` |
 | `coupon_redemptions` | `coupon_id`, `user_id`, `order_id`, `discount_paise` |
 | `offers` | `title`, `slug`, `banner`, `description`, `selection_type`, `selection_config` (json), `starts_at`, `ends_at`, `is_active` |
 

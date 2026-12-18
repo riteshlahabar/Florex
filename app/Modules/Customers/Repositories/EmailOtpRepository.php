@@ -49,13 +49,36 @@ class EmailOtpRepository
             ->update(['consumed_at' => Carbon::now()]);
     }
 
-    public function recordFailedAttempt(EmailOtp $otp): void
+    /**
+     * Takes one attempt on a live code, atomically.
+     *
+     * A single conditional UPDATE: of N verify requests racing for the last
+     * attempt, exactly one sees a changed row. A read-then-increment would let
+     * all N past the cap and turn it into N guesses. Returns false when the
+     * code is out of attempts or already used.
+     */
+    public function claimAttempt(EmailOtp $otp, int $maxAttempts): bool
     {
-        $otp->increment('attempts');
+        $claimed = EmailOtp::query()
+            ->whereKey($otp->getKey())
+            ->whereNull('consumed_at')
+            ->where('attempts', '<', $maxAttempts)
+            ->increment('attempts');
+
+        return $claimed === 1;
     }
 
-    public function consume(EmailOtp $otp): void
+    /**
+     * Uses the code up. Only one caller can win: the update is conditional on
+     * the code still being live, and false means someone else got there first.
+     */
+    public function consume(EmailOtp $otp): bool
     {
-        $otp->forceFill(['consumed_at' => Carbon::now()])->save();
+        $consumed = EmailOtp::query()
+            ->whereKey($otp->getKey())
+            ->whereNull('consumed_at')
+            ->update(['consumed_at' => Carbon::now()]);
+
+        return $consumed === 1;
     }
 }

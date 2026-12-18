@@ -56,7 +56,7 @@ final class CartItemResource extends JsonResource
             'is_available' => (bool) $variant?->is_active,
             // Same definition as the product API's per-variant `is_in_stock`:
             // stock not held by other orders. The count itself is never sent.
-            'is_in_stock' => $variant !== null && (int) $variant->stock - (int) $variant->reserved_stock > 0,
+            'is_in_stock' => (bool) $variant?->isInStock(),
         ];
     }
 

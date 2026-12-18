@@ -138,24 +138,18 @@ class ProductListingTest extends DomainTestCase
         );
     }
 
-    public function test_a_category_page_includes_its_child_categories(): void
+    public function test_a_category_page_lists_only_that_category(): void
     {
-        $parent = Category::factory()->create(['name' => 'Bouquets']);
-        $child = Category::factory()->create(['parent_id' => $parent->id]);
+        $bouquets = Category::factory()->create(['name' => 'Bouquets']);
 
-        $inParent = $this->productPricedAt(10000, 'Parent Product');
-        $inParent->update(['category_id' => $parent->id]);
-
-        $inChild = $this->productPricedAt(10000, 'Child Product');
-        $inChild->update(['category_id' => $child->id]);
+        $inCategory = $this->productPricedAt(10000, 'Bouquet Product');
+        $inCategory->update(['category_id' => $bouquets->id]);
 
         $this->productPricedAt(10000, 'Unrelated');
 
-        $ids = $this->action->handle(new ProductFilters, $parent)->pluck('id')->all();
+        $ids = $this->action->handle(new ProductFilters, $bouquets)->pluck('id')->all();
 
-        $this->assertCount(2, $ids);
-        $this->assertContains($inParent->id, $ids);
-        $this->assertContains($inChild->id, $ids);
+        $this->assertSame([$inCategory->id], $ids);
     }
 
     public function test_the_colour_filter_matches_any_of_the_chosen_colours(): void

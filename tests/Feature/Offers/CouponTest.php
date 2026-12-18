@@ -40,13 +40,17 @@ class CouponTest extends DomainTestCase
         $this->assertSame(10000, $evaluation->discount->paise);
     }
 
-    public function test_a_percent_discount_is_capped(): void
+    /**
+     * Coupons have no maximum-discount cap (owner, 18-12-2026): half of a
+     * large order is the full half.
+     */
+    public function test_a_percent_discount_has_no_cap(): void
     {
-        Coupon::factory()->percent(50, capPaise: 20000)->create(['code' => 'HALF']);
+        Coupon::factory()->percent(50)->create(['code' => 'HALF']);
 
         $evaluation = $this->validate->handle('HALF', Money::fromPaise(100000), null);
 
-        $this->assertSame(20000, $evaluation->discount->paise);
+        $this->assertSame(50000, $evaluation->discount->paise);
     }
 
     public function test_a_percent_discount_rounds_down_to_the_paisa(): void

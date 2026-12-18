@@ -11,9 +11,7 @@ use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\OrderRepository;
 use Florex\Orders\Repositories\OrderStatusHistoryRepository;
-use Florex\Payments\Enums\PaymentStatus as GatewayStatus;
-use Florex\Payments\Models\Payment;
-use Florex\Payments\Repositories\PaymentRepository;
+use Florex\Payments\Actions\RecordCashPaymentAction;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -29,7 +27,7 @@ class MarkCashCollectedAction
     public function __construct(
         private readonly OrderRepository $orders,
         private readonly OrderStatusHistoryRepository $history,
-        private readonly PaymentRepository $payments,
+        private readonly RecordCashPaymentAction $recordCashPayment,
     ) {}
 
     /**
@@ -49,14 +47,7 @@ class MarkCashCollectedAction
 
         return DB::transaction(function () use ($order, $adminId): Order {
             $this->orders->update($order, ['payment_status' => PaymentStatus::Paid]);
-            $this->payments->create([
-                'order_id' => $order->id,
-                'amount_paise' => $order->total_paise->paise,
-                'status' => GatewayStatus::Captured,
-                'method' => Payment::METHOD_CASH,
-                'raw_payload' => ['recorded_by_admin_id' => $adminId],
-                'verified_at' => now(),
-            ]);
+            $this->recordCashPayment->handle((int) $order->id, $order->total_paise, $adminId);
             $this->history->record($order, $order->status, $order->status, 'Cash collected.', $adminId, OrderActorType::Admin);
 
             return $order->refresh();

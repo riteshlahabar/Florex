@@ -25,7 +25,8 @@ use Laravel\Sanctum\HasApiTokens;
  * number an order is delivered to lives on the order itself.
  *
  * is_active is deliberately not mass assignable: only an admin may disable a
- * customer, and never a sign-in.
+ * customer, and never a sign-in. Nor is avatar: only the avatar Actions set
+ * it, with a path ImageStore produced, never a value from request data.
  */
 #[Fillable(['email', 'name', 'phone', 'last_login_at'])]
 #[UseFactory(UserFactory::class)]

@@ -17,11 +17,11 @@ Called from `ApplyCouponAction` in `Cart` **and again** inside `PlaceOrderAction
 
 ## `CalculateDiscountAction`
 
-- `percent`: `subtotal_paise * value / 100`, then capped by `max_discount_paise`
+- `percent`: `subtotal_paise * value / 100`, never more than the subtotal (no cap since 18-12-2026)
 - `fixed`: `value` paise, never more than the subtotal
 
-Integer maths throughout. Rounding is floor, so a discount can never exceed the cap by a
-paisa.
+Integer maths throughout. Rounding is floor, so a percent discount is always a whole
+number of paise.
 
 ## `RedeemCouponAction`
 

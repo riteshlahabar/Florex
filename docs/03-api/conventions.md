@@ -51,6 +51,12 @@ maths:
 { "paise": 79500, "display": "INR 795" }
 ```
 
+## Image uploads
+
+`multipart/form-data`. JPG, PNG or WebP, under 2 MB (`App\Support\Images\ImageStore`), with
+field-specific `VALIDATION_FAILED` messages. The server picks a random file name; responses
+carry an **absolute** URL (e.g. `avatar_url`), or null.
+
 ## Dates
 
 - Human fields: `dd-mm-yyyy` and `dd-mm-yyyy HH:mm`, already in **IST**
@@ -64,7 +70,7 @@ Page-based, `page` and `per_page`. `per_page` is capped server-side.
 
 ## Rate limiting
 
-Throttles on auth, PIN lookup, coupon validation and the contact form. Responses carry
+Throttles on auth, PIN lookup, coupon validation, the contact form and the profile photo. Responses carry
 standard rate-limit headers.
 
 ## Field errors
@@ -107,7 +113,8 @@ reused once shipped; a new failure gets a new code. Switch on these, never on `m
 | `PRICE_CHANGED` | **409** | The total moved since the quote — show both totals, re-confirm |
 | `ILLEGAL_STATUS_TRANSITION` | 422 | The order is not in a state that allows this |
 | `ORDER_NOT_CANCELLABLE` | 422 | Past the cancellation cutoff, or already progressed |
-| `ONLINE_PAYMENT_UNAVAILABLE` | 422 | Razorpay is not configured; on `payment_method` |
+| `ONLINE_PAYMENT_UNAVAILABLE` | 422 | Razorpay is not enabled (`RAZORPAY_ENABLED`) or not configured; on `payment_method` |
+| `TOO_MANY_OPEN_ORDERS` | 422 | The customer already holds `orders.max_open_per_customer` (default 3) orders awaiting payment or approval - pay for or cancel one first |
 | `COD_UNAVAILABLE` | 422 | Cash on delivery is switched off; on `payment_method` |
 | `PAYMENT_VERIFICATION_FAILED` | 422 | The Razorpay signature did not verify |
 | `WEBHOOK_SIGNATURE_INVALID` | 422 | The webhook signature did not verify |
@@ -133,6 +140,7 @@ everyone else by IP, so one busy network cannot throttle a whole building of cus
 | `pincode` | 30 / min | `GET /delivery/check/{pincode}` |
 | `coupon` | 10 / min | `POST /coupons/validate`, `POST /cart/coupon` |
 | `contact` | 3 / 10 min | `POST /content/contact` |
+| `avatar` | 10 / min | `POST /me/avatar`, `DELETE /me/avatar` |
 | `webhook` | 120 / min | `POST /webhooks/razorpay` |
 
 ## Where this is implemented

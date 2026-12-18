@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use Florex\Catalog\Actions\DeleteColourAction;
 use Florex\Catalog\Actions\SaveColourAction;
 use Florex\Catalog\Http\Requests\Admin\ColourRequest;
+use Florex\Catalog\Imports\ColourImporter;
 use Florex\Catalog\Models\Colour;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -25,9 +26,9 @@ use Illuminate\View\View;
  */
 final class ColourController extends Controller
 {
-    public function index(): View
+    public function index(ColourImporter $importer): View
     {
-        return view('admin.catalog.colours');
+        return view('admin.catalog.colours', ['importHeadings' => $importer->headings()]);
     }
 
     public function store(ColourRequest $request, SaveColourAction $save): RedirectResponse

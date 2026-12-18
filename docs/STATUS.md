@@ -177,7 +177,7 @@ asserted `true` is `true`.
 Also added for the phase 3 session: `Offers\Repositories\OfferRepository` with
 `ListOffersAction` and `GetOfferAction` (+ `Offers\Data\OfferWithProducts`), resolving an
 offer's `selection_config` in one place like home sections; and
-`ReviewRepository::byIds()` with `ListReviewsByIdsAction`, so the testimonials section's
+`ReviewRepository::byIds()` (read by `ResolveHomeSectionsAction`), so the testimonials section's
 `config.review_ids` contract is actually honoured instead of silently falling back to
 rating order. Offers are not cached — they carry a live window.
 
@@ -1584,7 +1584,7 @@ In progress:
 - [ ] Website font sizes and design, account pages first
 - [ ] Image uploads in `public/uploads` under 2 MB, larger photos reduced automatically
 - [ ] Remaining admin amounts in rupees (PIN code and area charges), refund-pending wording,
-  sub-category names unique per parent
+  (sub-category name rule superseded: sub-categories removed 18-12-2026)
 - [x] Standard address format everywhere, with a new district column (D19): website, app, admin,
   order emails, orders export and FLOREX's own address. Not yet checked on a phone.
 - [x] Coupon box on the website checkout
@@ -1596,8 +1596,18 @@ Before going live:
 - [ ] Back up the database.
 - [ ] `php artisan migrate` (11 were pending on the local `florex` database, plus four for the
   standard address: `2026_12_17_200000` to `200300`). Orders cannot be placed until `orders.district` exists.
+- [ ] The same `migrate` runs `2026_12_18_120000_add_avatar_to_users` (customer profile photo).
 - [ ] The same `migrate` runs `2026_12_17_210000_stop_timestamps_rewriting_themselves`. Without it, one
   wrong sign-in code makes the correct code expire.
+- [ ] The same `migrate` runs `2026_12_18_130000_flatten_categories`: products in a sub-category move to
+  its main category, offers and homepage sections that chose one follow, the sub-categories are
+  deleted and `categories.parent_id` dropped. One-way (down() only re-adds an empty column), so back
+  up first. If two category names clash it prints a warning and skips the unique name index.
+- [ ] The same `migrate` runs `2026_12_18_140000_drop_max_discount_from_coupons`: coupons lose their
+  maximum-discount cap (FLOREX10's ₹250 cap goes). down() re-adds the column empty, not the old caps.
+- [ ] The same `migrate` runs `2026_12_18_150000_create_product_variant_images_table`: each variant's
+  photo moves to `product_variant_images` as its first photo and `product_variants.image` is dropped.
+  down() copies the first photo back (any 2nd to 5th are lost). Deploy `public/admin/js/variant-photos.js`.
 - [ ] `php artisan db:seed --class="Florex\Delivery\Database\Seeders\IndiaPincodesSeeder" --force`,
   so district and state fill in from the PIN.
 - [ ] Owner: in Settings > Contact, fill in FLOREX's area, city, district, state and PIN code
@@ -1616,9 +1626,101 @@ Before going live:
   method and will be refused at checkout.
 
 ### 18-12-2026 - not deployed
+- [x] Variant photos: up to 5 per variant (`product_variant_images`, migration
+  `2026_12_18_150000_create_product_variant_images_table`, old `image` moved in as the first photo).
+  Admin Add/Edit product: several at once with previews, saved ones with move arrows and remove (x),
+  limit refused in the browser, the form request and `SyncVariantPhotosAction`. Product page: picking
+  a variant swaps the gallery to its photos (server-rendered `<template data-gallery-for>`,
+  `variant-gallery.js`), the option tile shows its first photo. API variants keep `image` and add
+  `images`. Not in the product sheets. Tests: `VariantPhotosTest` (12), `VariantImagesMigrationTest` (2),
+  `VariantImagesApiTest` (2), `ProductPagePhotosTest` (+2). Not browser-tested yet.
+- [x] Coupons list: each row has the Active / Inactive switch and a delete icon, like Products.
+  `DeleteCouponAction` refuses a coupon any order has used (redemptions or `orders.coupon_id`) and
+  says to switch it off instead. Tests: `CouponRowActionsTest`.
+- [x] Offers list: each row has the Active / Inactive switch, edit icon and delete icon, like
+  Coupons. `DeleteOfferAction` refuses an offer a menu item, banner or homepage section links to
+  (`/offers/{slug}`) and says to switch it off; otherwise deletes it and its unused banner. Status
+  filter / export read Active / Inactive / Expired. Tests: `OfferRowActionsTest`.
+- [x] Add / Edit coupon and Add / Edit offer forms are two columns (`col-md-6`), one on phones.
+  Tests: `PromotionFormColumnsTest`.
+- [x] Add / Edit offer: products are chosen in a picker, not typed. The "Product SKUs" box is gone.
+  Livewire `Offers\Http\Livewire\Admin\OfferProductPicker` (no new package): a searchable Categories
+  multi-select and a searchable Products multi-select (name, SKU as small text; the chosen
+  categories' products, or all; first 50, "refine your search"), chosen items as removable chips.
+  Hidden `category_ids[]` / `product_ids[]` post with the form; `OfferRequest` checks every id
+  exists. Old input and messages survive a failed save; existing offers load their saved products
+  and categories. New read-only `CategoryPickerRepository` / `ProductPickerRepository` (Catalog).
+  The sheet import/export still uses SKUs. Tests: `OfferProductPickerTest` (10).
+- [x] Coupon form: Type is "Percent discount" / "Fixed amount discount", one Discount field (1-100
+  percent, or rupees above 0), help text follows the type. The maximum-discount cap is removed
+  everywhere (form, request, import/export, list, discount maths) and its column dropped by
+  `2026_12_18_140000_drop_max_discount_from_coupons`; old sheets with the column still import.
+  Tests: `CouponDiscountFieldTest`.
+- [x] Sub-categories removed (owner: products are already filtered by colour). Categories are one
+  flat level with names unique across all of them. Gone: the Sub-categories menu, screen, routes,
+  import and export, the product form's Sub-category dropdown and its "must choose a sub-category"
+  rule, "Roses / Red" paths in product import/export and pickers, parent/children in the model, the
+  menu cache and the category page (which no longer includes children's products). Old product
+  sheets saying "Roses / Red" still import, into Roses; an old category sheet's Parent column is
+  ignored. `GET /categories` still sends `children: []` because the app reads that key. Data moved by
+  `2026_12_18_130000_flatten_categories` (see Before going live). The menu cache key was renamed so
+  a cache warmed before the change is never read.
 - [x] Product page: choosing a variant now changes the headline price. Each variant's price is
   rendered by the server (`DisplayPrice::forVariant`) into a `<template>`; `variant-price.js`
   only swaps it in.
 - [x] Web checkout: the preferred delivery date is a month calendar (`Orders\Support\DeliveryCalendar`)
   instead of a dropdown. Only bookable dates are buttons; arrows move between months that have
   bookable dates. Browser-tested: COD order FX10015 placed on `florex_qa`.
+- [x] Customer profile photo. `POST` / `DELETE /api/v1/me/avatar` (multipart `photo`, JPG/PNG/WebP
+  under 2 MB, throttled 10 / min per customer); `avatar_url` on every user resource; the website
+  account sidebar shows the photo instead of the initials. New column `users.avatar`
+  (`2026_12_18_120000_add_avatar_to_users`). Tests: `AvatarEndpointsTest` (11), `AccountAvatarTest` (2).
+
+### Security fixes (18-12-2026) - not deployed
+- [x] **M1** Disabling a customer now also deletes their `sessions` rows (`Customers\Repositories\SessionRepository`)
+  and rotates `remember_token`, as well as revoking Sanctum tokens. New web middleware
+  `Customers\Http\Middleware\LogOutDisabledCustomer` signs out any `web` customer whose `is_active` is
+  false at their next request, with a flash message (the admin session in the same browser is kept).
+  Tests: `Security\DisabledCustomerSignOutTest`.
+- [x] **M2** Sign-in code attempts are claimed atomically before the hash check
+  (`EmailOtpRepository::claimAttempt`: `UPDATE ... attempts + 1 WHERE attempts < max AND consumed_at IS NULL`),
+  and consuming is conditional on `consumed_at IS NULL` with the row count checked; `CompleteSignInAction`
+  consumes inside the sign-in transaction. Tests: `Security\SignInCodeAttemptRaceTest`.
+- [x] **M3** `throttle:checkout` (5 / min per customer) on `POST /checkout` and `POST /api/v1/orders`.
+  Open-order cap: setting `orders.max_open_per_customer` (default 3, 0 = off; seeded and added by
+  `2026_12_18_120000_add_max_open_orders_setting`), enforced by `Orders\Support\OpenOrderLimit` in
+  `PlaceOrderAction`; refusal `TOO_MANY_OPEN_ORDERS`. Tests: `Security\OrderPlacementLimitsTest`.
+- [x] **M4** Online payment needs `RAZORPAY_ENABLED=true` (`services.razorpay.enabled`, default false)
+  as well as the keys (`RazorpayConfig::isConfigured`).
+- [x] **L1** Admin login: a second limit, 20 / hour per email, beside the 5 / 5 min email + IP one.
+- [x] **L2** `.env.example`: `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true`.
+- [x] **L3** A push token registered by a different customer is no longer moved silently: the old
+  row is deleted, a fresh one inserted for the new owner, and a warning logged (both user ids and a
+  token fingerprint). Refusing would break a phone that changed hands; pushes only reach the device
+  holding the token, so a replayed token gains the caller nothing.
+- [x] **L4** `SafeLink` refuses backslashes, whitespace and control characters (`/\evil.com`, `/<tab>/evil.com`).
+- [x] **L5** `SpreadsheetReader` checks every sheet's row count with `listWorksheetInfo()` before `load()`.
+- [x] **L6** Content-Security-Policy on every response (`App\Support\Http\ContentSecurityPolicy`; see
+  security-checklist.md). `TRUSTED_PROXIES` env (`app.trusted_proxies`, empty = trust nobody).
+- [x] **L7** Admin searches escape `%` and `_` (`App\Support\Database\LikeSearch`) in `SimpleTableSource`
+  and the coupon and offer lists. **Not done:** the Catalog repositories (`ProductAdminRepository`,
+  `CategoryRepository`, `ColourRepository`, `AppliesProductFilters`) - left for the Catalog work in progress.
+  Tests (L1/L4/L5/L7): `Security\InputHardeningTest`; (L3/L6): `Security\HeadersAndDevicesTest`.
+
+Before going live (security):
+- [ ] `php artisan migrate` runs `2026_12_18_120000_add_max_open_orders_setting`.
+- [ ] Production `.env`: `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true` (existing sessions are
+  dropped once - everyone signs in again), `RAZORPAY_ENABLED=false` until Razorpay is built,
+  `TRUSTED_PROXIES` only if behind a proxy. Then `php artisan config:cache`.
+- [ ] Open the site and the admin panel once in a browser and check the console for CSP violations.
+
+### Order list filters for the app's "My order" tab (18-12-2026) - not deployed
+- [x] `GET /api/v1/orders?status=active|past&q=...` (`Orders\Http\Requests\ListOrdersRequest` ->
+  `ListCustomerOrdersAction` -> new `Orders\Repositories\CustomerOrderListRepository`, which took over
+  `OrderRepository::paginateForUser`). Active is `OrderStatus::activeValues()` / `isActive()` (the
+  `inProgressStatuses()` set); past is everything else. `q` is a partial order-number match escaped with
+  `LikeSearch`. An unknown `status` is a 422 field error. No parameters: unchanged.
+- [x] Each listed order now also carries `is_active`, `delivery_slot_label`, `items`, `timeline` and
+  `latest_update`, all eager-loaded (query count constant in the number of orders). The timeline row is
+  `OrderTimelineEntryResource`, shared with `/orders/{orderNumber}/tracking`.
+  Tests: `Api\Orders\OrderListFilterTest` (9).

@@ -9,7 +9,7 @@ use Florex\Content\Events\ContactFormSubmitted;
 use Florex\Content\Exceptions\InvalidContactTopicException;
 use Florex\Content\Models\ContactSubmission;
 use Florex\Content\Repositories\ContactSubmissionRepository;
-use Florex\Content\Repositories\SettingsRepository;
+use Florex\Content\Support\ContactTopics;
 
 /**
  * A public contact message. Stored as `new` for an admin to pick up.
@@ -23,7 +23,7 @@ class SubmitContactFormAction
 {
     public function __construct(
         private readonly ContactSubmissionRepository $submissions,
-        private readonly SettingsRepository $settings,
+        private readonly ContactTopics $topics,
     ) {}
 
     /**
@@ -56,22 +56,11 @@ class SubmitContactFormAction
     }
 
     /**
-     * @return array<int, string>
-     */
-    public function offeredTopics(): array
-    {
-        return array_values(array_filter(
-            array_map('strval', $this->settings->json('contact.topics')),
-            fn (string $topic): bool => $topic !== ''
-        ));
-    }
-
-    /**
      * @throws InvalidContactTopicException
      */
     private function assertTopicIsOffered(string $topic): void
     {
-        $offered = $this->offeredTopics();
+        $offered = $this->topics->offered();
 
         // An unconfigured list would otherwise refuse every message, which
         // would silently break the contact page.

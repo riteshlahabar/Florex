@@ -7,7 +7,7 @@ namespace Florex\Catalog\Imports;
 use App\Support\Admin\Import\Flag;
 use App\Support\Admin\Import\RowImporter;
 use Florex\Catalog\Actions\SaveProductAction;
-use Florex\Catalog\Models\Product;
+use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Illuminate\Support\Str;
 
 /**
@@ -18,14 +18,15 @@ use Illuminate\Support\Str;
  * import: both belong to a variant, and a product row has no way to say which
  * variant a number is for. Both are edited on the product's variants.
  *
- * The category cell holds "Roses / Red Roses", as the export writes it, or a
- * plain name as older files do; ProductCategoryResolver reads both.
+ * The category cell holds the category name; ProductCategoryResolver also
+ * reads the "Roses / Red" paths of sheets exported while sub-categories existed.
  */
 final class ProductImporter implements RowImporter
 {
     public function __construct(
         private readonly SaveProductAction $save,
         private readonly ProductCategoryResolver $categories,
+        private readonly ProductAdminRepository $products,
     ) {}
 
     public function headings(): array
@@ -56,12 +57,12 @@ final class ProductImporter implements RowImporter
 
     public function save(array $row): void
     {
-        $existing = Product::query()->where('sku', $row['sku'])->first();
+        $existing = $this->products->findBySku((string) $row['sku']);
 
         $attributes = [
             'name' => $row['product'],
             'sku' => $row['sku'],
-            'category_id' => $this->categories->resolve((string) $row['category'], $existing),
+            'category_id' => $this->categories->resolve((string) $row['category']),
         ];
 
         if ($existing === null) {
@@ -84,7 +85,7 @@ final class ProductImporter implements RowImporter
     {
         $slug = $base;
 
-        for ($n = 2; Product::query()->where('slug', $slug)->exists(); $n++) {
+        for ($n = 2; $this->products->slugTaken($slug); $n++) {
             $slug = "{$base}-{$n}";
         }
 

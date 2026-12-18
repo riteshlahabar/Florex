@@ -12,7 +12,8 @@ use Florex\Payments\Support\RazorpayConfig;
 /**
  * Which payment methods a customer can choose right now. One rule for the web
  * checkout, the app's quote and placement, so they can never disagree: online
- * payment needs the Razorpay keys, cash on delivery needs its setting on.
+ * payment needs RAZORPAY_ENABLED=true and the keys (see RazorpayConfig), cash
+ * on delivery needs its setting on.
  */
 class PaymentMethods
 {

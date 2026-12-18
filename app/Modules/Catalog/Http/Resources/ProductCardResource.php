@@ -7,6 +7,7 @@ namespace Florex\Catalog\Http\Resources;
 use Florex\Catalog\Http\Resources\Concerns\PresentsProductPricing;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductImage;
+use Florex\Catalog\Models\ProductVariant;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -60,7 +61,7 @@ final class ProductCardResource extends JsonResource
             // Stock" and disable buying, but keep the product listed.
             'is_in_stock' => $this->resource->relationLoaded('variants')
                 && $this->variants->where('is_active', true)->contains(
-                    fn ($variant): bool => (int) $variant->stock - (int) $variant->reserved_stock > 0,
+                    fn (ProductVariant $variant): bool => $variant->isInStock(),
                 ),
         ];
     }

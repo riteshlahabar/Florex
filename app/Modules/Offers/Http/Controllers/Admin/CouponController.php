@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Offers\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Florex\Offers\Actions\DeleteCouponAction;
 use Florex\Offers\Actions\SaveCouponAction;
 use Florex\Offers\Http\Requests\Admin\CouponRequest;
 use Florex\Offers\Models\Coupon;
@@ -12,9 +13,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
- * Coupons. No delete: `coupon_redemptions` references a coupon, and the
- * redemption is the record of what discount a past order was given.
- * Switching a coupon off is the reversible version.
+ * Coupons. Delete is guarded: a coupon any order has used is refused (see
+ * DeleteCouponAction), because the redemption is the record of what discount
+ * a past order was given. Switching a coupon off is the reversible version.
  */
 final class CouponController extends Controller
 {
@@ -56,5 +57,14 @@ final class CouponController extends Controller
         return back()->with('status', $wasActive
             ? "{$coupon->code} can no longer be used."
             : "{$coupon->code} can be used again.");
+    }
+
+    public function destroy(Coupon $coupon, DeleteCouponAction $delete): RedirectResponse
+    {
+        $code = $coupon->code;
+
+        $delete->handle($coupon);
+
+        return redirect()->route('admin.offers.coupons.index')->with('status', "Coupon {$code} deleted.");
     }
 }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Actions;
 
-use App\Support\Images\ImageStore;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
+use Florex\Catalog\Repositories\ProductVariantRepository;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
@@ -29,26 +29,23 @@ class SaveProductVariantAction
 {
     public function __construct(
         private readonly FlagLowStockAction $flagLowStock,
-        private readonly ImageStore $images,
+        private readonly SyncVariantPhotosAction $syncPhotos,
+        private readonly ProductVariantRepository $variants,
     ) {}
 
     /**
      * @param  array<string, mixed>  $attributes
+     * @param  array<int, int>|null  $keepPhotoIds  the saved photos to keep, in order; null leaves them alone
+     * @param  array<int, UploadedFile>  $newPhotos  added after the kept ones (SyncVariantPhotosAction)
      */
     public function handle(
         Product $product,
         ?ProductVariant $variant,
         array $attributes,
-        ?UploadedFile $image = null,
-        bool $removeImage = false,
+        ?array $keepPhotoIds = null,
+        array $newPhotos = [],
     ): ProductVariant {
-        $oldImage = $variant?->image;
-
-        if ($image !== null || $removeImage) {
-            $attributes['image'] = $this->images->resolve($image, $removeImage, $oldImage, 'variants');
-        }
-
-        $saved = DB::transaction(function () use ($product, $variant, $attributes): ProductVariant {
+        return DB::transaction(function () use ($product, $variant, $attributes, $keepPhotoIds, $newPhotos): ProductVariant {
             $variant ??= new ProductVariant(['product_id' => $product->id]);
 
             // Read before the fill. An admin dropping a count to its last few
@@ -61,23 +58,15 @@ class SaveProductVariantAction
             $variant->save();
 
             if ($variant->is_default) {
-                ProductVariant::query()
-                    ->where('product_id', $product->id)
-                    ->whereKeyNot($variant->id)
-                    ->update(['is_default' => false]);
+                $this->variants->clearOtherDefaults($product->id, $variant->id);
             }
 
             $variant->refresh();
 
             $this->flagLowStock->handle($variant, $stockBefore, (int) $variant->stock);
+            $this->syncPhotos->handle($variant, $keepPhotoIds, $newPhotos);
 
             return $variant;
         });
-
-        if ($oldImage !== null && $saved->image !== $oldImage) {
-            $this->images->deleteIfUnused($oldImage);
-        }
-
-        return $saved;
     }
 }

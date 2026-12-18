@@ -11,7 +11,7 @@ final class CouponHeadings
 {
     /** @var array<int, string> */
     public const ALL = [
-        'Code', 'Description', 'Type', 'Value (percent or INR)', 'Min order (INR)', 'Max discount (INR)',
+        'Code', 'Description', 'Type', 'Value (percent or INR)', 'Min order (INR)',
         'Usage limit', 'Per customer', 'Used', 'Starts', 'Ends', 'Status',
     ];
 }

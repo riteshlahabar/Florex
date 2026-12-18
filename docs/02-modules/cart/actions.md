@@ -54,3 +54,7 @@ Scheduled. Deletes carts past `expires_at` with no linked order.
 
 `AddToWishlistAction`, `RemoveFromWishlistAction`, `ListWishlistAction` - all
 user-scoped, all requiring authentication.
+
+## `CountWishlistItemsAction`
+
+How many products a customer has saved; read by the account overview.

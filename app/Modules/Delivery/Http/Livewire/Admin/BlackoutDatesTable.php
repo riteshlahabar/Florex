@@ -49,7 +49,7 @@ class BlackoutDatesTable extends DataTable
 
     protected function emptyMessage(): string
     {
-        return 'No blackout dates. Add one for a festival or holiday when FLOREX will not deliver.';
+        return 'No closed days. Add one for a festival or holiday when FLOREX will not deliver.';
     }
 
     protected function searchPlaceholder(): string

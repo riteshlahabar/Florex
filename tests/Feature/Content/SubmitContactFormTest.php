@@ -8,6 +8,7 @@ use Florex\Content\Actions\SubmitContactFormAction;
 use Florex\Content\Enums\ContactSubmissionStatus;
 use Florex\Content\Exceptions\InvalidContactTopicException;
 use Florex\Content\Models\ContactSubmission;
+use Florex\Content\Support\ContactTopics;
 use Tests\Feature\DomainTestCase;
 
 /**
@@ -112,7 +113,7 @@ class SubmitContactFormTest extends DomainTestCase
     {
         $this->assertSame(
             ['Product enquiry', 'Order support', 'Delivery enquiry'],
-            $this->action->offeredTopics()
+            app(ContactTopics::class)->offered()
         );
     }
 

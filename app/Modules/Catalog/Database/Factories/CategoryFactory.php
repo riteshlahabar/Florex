@@ -23,7 +23,6 @@ class CategoryFactory extends Factory
         $name = fake()->unique()->words(2, true);
 
         return [
-            'parent_id' => null,
             'name' => Str::title($name),
             'slug' => Str::slug($name).'-'.fake()->unique()->randomNumber(4),
             'sort_order' => 0,

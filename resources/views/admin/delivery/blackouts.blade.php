@@ -1,12 +1,7 @@
-<x-admin.layout title="Blackout dates" :breadcrumbs="['Delivery' => null, 'Blackout dates' => null]">
+<x-admin.layout title="Closed days" :breadcrumbs="['Delivery' => null, 'Closed days' => null]">
     <form method="POST" action="{{ route('admin.delivery.blackouts.store') }}" class="theme-form" novalidate>
         @csrf
-        <x-admin.card title="Blackout dates">
-            <x-slot:sub>
-                Days FLOREX does not deliver at all. Customers cannot pick a blacked-out date.
-                Orders already booked for it are <strong>not</strong> cancelled &mdash; you are told how many to handle.
-                See the load per day on the <a href="{{ route('admin.delivery.calendar') }}">delivery calendar</a>.
-            </x-slot:sub>
+        <x-admin.card title="Closed days">
 
             <div class="row g-3">
                 <x-admin.field name="date" label="Date" :required="true" help="dd-mm-yyyy" col="col-md-4">
@@ -20,7 +15,7 @@
             </div>
 
             <div class="mt-4">
-                <button type="submit" class="btn btn-primary">Black out this date</button>
+                <button type="submit" class="btn btn-primary">Add closed day</button>
             </div>
         </x-admin.card>
     </form>

@@ -22,9 +22,8 @@
                 </form>
 
                 <div class="search-chips">
-                    @php $categoryLabels = \Florex\Catalog\Data\CategoryLabels::for($filterCategories); @endphp
-                @foreach ($filterCategories as $category)
-                        <a class="category-chip" href="{{ route('category', $category->slug) }}">{{ $categoryLabels[$category->id] }}</a>
+                    @foreach ($filterCategories as $category)
+                        <a class="category-chip" href="{{ route('category', $category->slug) }}">{{ $category->name }}</a>
                     @endforeach
                 </div>
 
@@ -44,10 +43,7 @@
                 @else
                     <div class="search-results-grid">
                         @foreach ($products as $product)
-                            @php
-                                $image = $product->images->first();
-                                $display = app(\Florex\Catalog\Actions\GetDisplayPriceAction::class)->handle($product);
-                            @endphp
+                            @php($image = $product->images->first())
                             <a class="search-product" href="{{ route('product', $product->slug) }}">
                                 @if ($image)
                                     <img src="{{ asset($image->path) }}" alt="{{ $image->alt ?? $product->name }}" loading="lazy">
@@ -55,7 +51,7 @@
                                 <div>
                                     <b>{{ $product->name }}</b>
                                     <small>{{ $product->category?->name }}</small>
-                                    <strong>{{ $display?->price->format() ?? 'Currently unavailable' }}</strong>
+                                    <strong><x-product.display-price :product="$product" layout="text" /></strong>
                                 </div>
                             </a>
                         @endforeach

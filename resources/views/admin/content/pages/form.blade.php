@@ -8,10 +8,6 @@
         @if ($editing) @method('PATCH') @endif
 
         <x-admin.card :title="$heading">
-            <x-slot:sub>
-                The body accepts simple HTML: headings, paragraphs, lists, links, tables and images.
-                Scripts, styles and embedded frames are removed when you save.
-            </x-slot:sub>
 
             <div class="row g-3">
                 <x-admin.field name="title" label="Title" :required="true">

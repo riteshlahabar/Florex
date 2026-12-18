@@ -44,7 +44,7 @@ final class DeliveryCalendarController extends Controller
         $date = $request->blackoutDate();
         $booked = $save->handle($date, $request->reason());
 
-        $message = 'No deliveries on '.Dates::date($date).'.';
+        $message = Dates::date($date).' is now a closed day: no deliveries.';
         if ($booked > 0) {
             // Paid orders are never cancelled behind staff's back.
             $message .= $booked === 1

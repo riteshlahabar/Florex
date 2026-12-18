@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Permanently deletes a category - only when nothing depends on it.
  *
- * Products, sub-categories, offers and homepage sections that point at it
+ * Products, offers and homepage sections that point at it
  * block the delete, and the admin is told which ones. Nothing is moved
  * automatically: reassigning products is the admin's decision. Switching the
  * category off stays available as the reversible alternative.

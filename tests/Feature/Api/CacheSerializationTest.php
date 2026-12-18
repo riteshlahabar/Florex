@@ -78,7 +78,7 @@ class CacheSerializationTest extends ApiTestCase
 
         $cached = [
             'colours' => app(ColourRepository::class)->active(),
-            'category menu tree' => app(CategoryRepository::class)->menuTree(),
+            'category menu tree' => app(CategoryRepository::class)->menu(),
             'faqs' => app(FaqRepository::class)->groupedActive(),
             'home sections' => app(HomeSectionRepository::class)->activeOrdered(),
             'header menu' => app(MenuRepository::class)->byLocation(MenuLocation::Header),

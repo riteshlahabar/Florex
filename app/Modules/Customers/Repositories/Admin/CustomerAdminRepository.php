@@ -8,6 +8,7 @@ use App\Support\Admin\SimpleTableSource;
 use App\Support\Admin\TableQuery;
 use Florex\Customers\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 /**
  * Customers as staff see them: every account, with how many orders it has
@@ -63,5 +64,14 @@ class CustomerAdminRepository extends SimpleTableSource
     public function revokeTokens(User $user): void
     {
         $user->tokens()->delete();
+    }
+
+    /**
+     * A new random remember token invalidates every "remember me" cookie
+     * issued against the old one.
+     */
+    public function rotateRememberToken(User $user): void
+    {
+        $user->forceFill(['remember_token' => Str::random(60)])->save();
     }
 }

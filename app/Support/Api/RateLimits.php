@@ -39,6 +39,9 @@ final class RateLimits
         // someone enumerate live codes.
         RateLimiter::for('coupon', fn (Request $request): Limit => Limit::perMinute(10)->by(self::callerKey($request)));
 
+        // Profile photo upload and removal: each call writes a file to disk.
+        RateLimiter::for('avatar', fn (Request $request): Limit => Limit::perMinute(10)->by(self::callerKey($request)));
+
         // The contact form writes a row per call.
         RateLimiter::for('contact', fn (Request $request): Limit => Limit::perMinutes(10, 3)->by($request->ip() ?? 'unknown'));
 
@@ -46,11 +49,40 @@ final class RateLimits
         // gateway legitimately retries - but not unbounded.
         RateLimiter::for('webhook', fn (Request $request): Limit => Limit::perMinute(120)->by($request->ip() ?? 'unknown'));
 
-        // Admin sign-in: the only password in FLOREX, and the one credential
-        // worth brute-forcing. Keyed by email AND ip so one attacker cannot
-        // lock a known admin out of their own panel by failing on purpose.
-        RateLimiter::for('admin-login', fn (Request $request): Limit => Limit::perMinutes(5, 5)
-            ->by(strtolower((string) $request->input('email')).'|'.($request->ip() ?? 'unknown')));
+        // Placing an order holds stock, a slot place and a coupon use, so a
+        // loop of placements could empty the shop. Per customer, web or app.
+        RateLimiter::for('checkout', fn (Request $request): Limit => Limit::perMinute(5)
+            ->by(self::customerKey($request)));
+
+        /*
+         | Admin sign-in: the only password in FLOREX, and the one credential
+         | worth brute-forcing. Two limits:
+         | - email AND ip, tight, so one attacker cannot lock a known admin out
+         |   of their own panel by failing on purpose from elsewhere;
+         | - email alone, looser, so rotating through many IPs still caps the
+         |   guesses against one account at 20 an hour.
+         */
+        RateLimiter::for('admin-login', fn (Request $request): array => [
+            Limit::perMinutes(5, 5)->by(self::adminEmail($request).'|'.($request->ip() ?? 'unknown')),
+            Limit::perHour(20)->by('admin-email:'.self::adminEmail($request)),
+        ]);
+    }
+
+    private static function adminEmail(Request $request): string
+    {
+        return strtolower(trim((string) $request->input('email')));
+    }
+
+    /**
+     * The customer on either client: a storefront session or an app token.
+     */
+    private static function customerKey(Request $request): string
+    {
+        $id = $request->user('web')?->getAuthIdentifier() ?? $request->user('sanctum')?->getAuthIdentifier();
+
+        return $id !== null
+            ? 'user:'.$id
+            : 'ip:'.($request->ip() ?? 'unknown');
     }
 
     /**

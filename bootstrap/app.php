@@ -4,6 +4,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Support\Api\ApiExceptionRenderer;
 use App\Support\Exceptions\DomainRuleException;
 use Florex\Admin\Http\Middleware\EnsureAdminCan;
+use Florex\Customers\Http\Middleware\LogOutDisabledCustomer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -52,6 +53,10 @@ return Application::configure(basePath: dirname(__DIR__))
          */
         $middleware->remove(ValidatePostSize::class);
         $middleware->insertAfterInGroup('web', ShareErrorsFromSession::class, ValidatePostSize::class);
+
+        // A customer disabled by staff is signed out of the website at their
+        // next request, whatever session or remember cookie they still hold.
+        $middleware->web(append: [LogOutDisabledCustomer::class]);
 
         // Admin routes gate on an ability, never on a role - see
         // Florex\Admin\Enums\AdminAbility and routes/admin.php.

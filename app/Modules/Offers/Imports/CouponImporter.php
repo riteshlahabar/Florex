@@ -19,7 +19,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Coupons from a sheet, matched on code. "Value" is a percentage for a
  * Percent row and rupees for a Fixed row, exactly as the export writes it.
- * "Used" is read-only and ignored.
+ * "Used" is read-only and ignored, and so is "Max discount (INR)" on a sheet
+ * exported before the cap was removed (18-12-2026).
  */
 final class CouponImporter implements HasHeadingAliases, RowImporter
 {
@@ -48,7 +49,6 @@ final class CouponImporter implements HasHeadingAliases, RowImporter
             'type' => ['required', 'in:Percent,Fixed,percent,fixed'],
             'value' => ['required', self::RUPEES],
             'min_order_inr' => ['nullable', self::RUPEES],
-            'max_discount_inr' => ['nullable', self::RUPEES],
             'usage_limit' => ['nullable', 'integer', 'min:1'],
             'per_customer' => ['nullable', 'integer', 'min:1'],
             'starts' => ['nullable', new IstDateTime],
@@ -65,7 +65,6 @@ final class CouponImporter implements HasHeadingAliases, RowImporter
             'type.in' => 'Type is Percent or Fixed.',
             'value.regex' => 'Value is a number, e.g. 10 or 150.50.',
             'min_order_inr.regex' => 'Min order is an amount in rupees.',
-            'max_discount_inr.regex' => 'Max discount is an amount in rupees.',
         ];
     }
 
@@ -86,8 +85,6 @@ final class CouponImporter implements HasHeadingAliases, RowImporter
             'type' => $type,
             'value' => $type === CouponType::Percent ? (int) $value : Money::fromRupees($value)->paise,
             'min_order_paise' => isset($row['min_order_inr']) ? Money::fromRupees($row['min_order_inr']) : Money::zero(),
-            'max_discount_paise' => $type === CouponType::Percent && isset($row['max_discount_inr'])
-                ? Money::fromRupees($row['max_discount_inr']) : null,
             'usage_limit' => isset($row['usage_limit']) ? (int) $row['usage_limit'] : null,
             'per_user_limit' => isset($row['per_customer']) ? (int) $row['per_customer'] : null,
             'starts_at' => isset($row['starts']) ? Dates::parseDateTime($row['starts']) : null,

@@ -74,7 +74,7 @@ class PaymentWordingTest extends CheckoutTestCase
 
     private function offer(bool $online, bool $cash, string $notice): void
     {
-        config(['services.razorpay.key_id' => $online ? 'rzp_test_fake' : null, 'services.razorpay.key_secret' => $online ? 'fake' : null]);
+        config(['services.razorpay.enabled' => true, 'services.razorpay.key_id' => $online ? 'rzp_test_fake' : null, 'services.razorpay.key_secret' => $online ? 'fake' : null]);
         $this->setSettings(['checkout.cod_enabled' => $cash ? '1' : '0', 'checkout.prepaid_notice' => $notice]);
     }
 }

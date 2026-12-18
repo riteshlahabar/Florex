@@ -96,6 +96,9 @@ The client result is always advisory. `PlaceOrderAction` re-checks:
 | `APP_ENV` | `production` | debug pages, error detail and dev tooling all keyed off it |
 | `APP_DEBUG` | `false` | debug pages print config and stack traces |
 | `SESSION_SECURE_COOKIE` | `true` | session cookie only over HTTPS |
+| `SESSION_ENCRYPT` | `true` | session payloads encrypted at rest in the `sessions` table |
+| `TRUSTED_PROXIES` | the proxy addresses, or empty | only behind a proxy; empty trusts no `X-Forwarded-*` header |
+| `RAZORPAY_ENABLED` | `false` until the Razorpay checkout is built | keys alone never offer online payment |
 | `FIREBASE_PROJECT_ID` | the client's project id | FCM push only; sign-in does not use it |
 | Settings > Mail | real SMTP credentials, proved with the test email | sign-in codes depend on them |
 
@@ -103,5 +106,8 @@ Built-in protections: `SecurityHeaders` middleware (frame, sniffing, referrer,
 permissions, HSTS over HTTPS); `throttle:auth` on the web and API OTP steps; admin
 `admin.can:` checks re-run on every Livewire update (persistent middleware); exported
 cells starting with `= + - @` are prefixed so spreadsheets treat them as text
-(`SafeCell`). Not yet: a Content-Security-Policy (inline prototype scripts first), and
+(`SafeCell`). A Content-Security-Policy (`App\Support\Http\ContentSecurityPolicy`, 18-12-2026):
+`frame-ancestors 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`; scripts and
+styles still allow `'unsafe-inline'` (prototype and Cuba inline code) and scripts `'unsafe-eval'`
+(Alpine inside Livewire) - tighten with nonces once the inline code is moved into bundles. Not yet:
 the Razorpay webhook route (waits on keys; its `webhook` rate limiter already exists).

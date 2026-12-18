@@ -1,12 +1,6 @@
 @php($form = \App\Support\Admin\FormState::main('slot'))
 <x-admin.layout title="Delivery slots" :breadcrumbs="['Delivery' => null, 'Slots' => null]">
     <x-admin.card title="Delivery slots">
-        <x-slot:sub>
-            Business rule 4: a slot can sell out. Capacity is how many orders FLOREX will
-            accept in that window on any one date &mdash; the lever for a busy weekend.
-            <strong>Closing the last slot closes checkout for every customer</strong>, because
-            there is then no date to deliver on.
-        </x-slot:sub>
     </x-admin.card>
 
     <form method="POST" action="{{ route('admin.delivery.slots.store') }}" class="theme-form">

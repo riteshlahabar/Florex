@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Florex\Customers\Http\Controllers\Api\AuthController;
+use Florex\Customers\Http\Controllers\Api\AvatarController;
 use Florex\Customers\Http\Controllers\Api\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,4 +41,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('me', [ProfileController::class, 'show'])->name('api.v1.me.show');
     Route::patch('me', [ProfileController::class, 'update'])->name('api.v1.me.update');
+
+    // Each call writes or deletes a file, so both are throttled per customer.
+    Route::middleware('throttle:avatar')->group(function (): void {
+        Route::post('me/avatar', [AvatarController::class, 'store'])->name('api.v1.me.avatar.store');
+        Route::delete('me/avatar', [AvatarController::class, 'destroy'])->name('api.v1.me.avatar.destroy');
+    });
 });

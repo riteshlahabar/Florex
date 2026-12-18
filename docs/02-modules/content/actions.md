@@ -1,7 +1,7 @@
 # Content - Actions
 
 **Built in phase 1:** the whole read side below - `GetSettingsAction`, `GetMenuAction`,
-`GetHomeSectionsAction`, `GetPageAction`, `GetFaqsAction`, `GetBannersAction` - with
+`GetHomeSectionsAction`, `GetPageAction`, `GetFaqsAction` - with
 `SettingsRepository`, `MenuRepository`, `HomeSectionRepository`, `PageRepository` and
 `BannerRepository` behind them. The write side is phase 4 and `SubmitContactFormAction`
 is phase 2.
@@ -82,16 +82,14 @@ and an error envelope.
 `handle(): Collection` - active FAQs keyed by category string, each group in its own sort
 order, cached.
 
-### `GetBannersAction`
-`handle(): Collection` - active banners whose `starts_at`/`ends_at` window covers now,
+### Live banners (`BannerRepository::activeForSlider`)
+`GetBannersAction` was removed 18-12-2026 (only tests called it); the home slider reads
+the repository through `ResolveHomeSectionsAction`. Active banners whose `starts_at`/`ends_at` window covers now,
 ordered. A null bound means "no bound", so an unscheduled banner is always live.
 
 **Deliberately not cached.** A banner scheduled to start at noon has to actually appear
 at noon; caching it forever would hold yesterday's slider. Do not wrap it in a cache or
 a caching view composer.
-
-> Named `GetBannersAction`, not `GetActiveBannersAction` as the original plan had it -
-> "active" is the only thing it ever returns, so the word earned nothing.
 
 ## Write side - each invalidates its own cache key
 
@@ -147,3 +145,18 @@ Rate limiting belongs to the API/web layer, not here. After storing it dispatche
 The seeder behind **D6**. Loads the prototype exact copy, images, menus, banners, home
 sections, pages and FAQs, so a fresh install renders identical to `FLOREX.zip` while every
 word stays editable.
+
+## `CountNewEnquiriesAction`
+
+Contact enquiries still `new`; read by the admin dashboard and sidebar badge.
+
+## `Support\ContactTopics`
+
+`offered()` - the `contact.topics` setting without blanks. Shared by the contact page,
+`ContactRequest` (rules are method-injected) and `SubmitContactFormAction`, which used to
+expose this as a second public method.
+
+## Version gate
+
+`Http\Controllers\Api\AppVersionController` (moved from `app/Http` 18-12-2026) serves
+`GET /api/v1/app/version`; the route is in `routes/api/v1/content.php`.

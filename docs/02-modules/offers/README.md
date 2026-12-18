@@ -21,7 +21,8 @@ A coupon is validated **twice**: once when applied to the cart, and again inside
 `PlaceOrderAction`. A coupon can expire, hit its usage limit, or stop meeting the minimum
 order value between the two moments.
 
-Discount is always computed in **paise** and capped by `max_discount_paise`.
+Discount is always computed in **paise** and never exceeds the subtotal. There is no
+maximum-discount cap (removed 18-12-2026).
 
 ## Prototype reference
 

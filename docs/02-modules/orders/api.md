@@ -6,13 +6,40 @@ Prefix `/api/v1`. All routes require a Sanctum token.
 |---|---|---|
 | `POST` | `/orders/quote` | Dry run - totals, available payment methods and blocking errors, writes nothing |
 | `POST` | `/orders` | Place the order |
-| `GET` | `/orders` | Customer order list, paginated |
+| `GET` | `/orders` | Customer order list, paginated; `?status=active\|past`, `?q=` |
 | `GET` | `/orders/{orderNumber}` | Detail - **scoped to the authenticated user** |
 | `GET` | `/orders/{orderNumber}/tracking` | Status timeline |
 | `POST` | `/orders/{orderNumber}/cancel` | Cancel, or request it once processing has started |
 
 Orders are addressed by `order_number`, not by `id` - it is the identifier the customer
 actually sees, and it avoids exposing a sequential primary key.
+
+## `GET /orders` query
+
+| Param | Values | Notes |
+|---|---|---|
+| `status` | `active` \| `past` | `active` = awaiting_confirmation, confirmed, processing, packed, dispatched (`OrderStatus::activeValues()`); `past` = delivered, rejected, cancelled, expired. Left out: every order. Anything else is a 422 with `error.errors.status` |
+| `q` | text, max 30 | Part of an order number (`FX10015`, `1001`); `%` and `_` match literally. Combines with `status` |
+| `per_page` | 1 - `api.pagination.max_per_page` | Default 10, clamped |
+
+Always the caller's own orders; the filters only narrow them.
+
+## `GET /orders` response - each order
+
+`order_number`, `status`, `status_label`, `payment_status`, `payment_status_label`,
+`payment_method`, `payment_method_label`, `total`, `item_count`, `delivery_date`,
+`delivery_date_iso`, `placed_on`, `placed_on_iso`, and (added 18-12-2026, for the app's
+current-order card so it needs no per-order tracking call):
+
+| Field | Shape |
+|---|---|
+| `is_active` | bool - the status is in the active set |
+| `delivery_slot_label` | string or null |
+| `items` | the `OrderItemResource` rows: `id`, `product_name`, `variant_name`, `sku`, `quantity`, `unit_price`, `line_total` |
+| `timeline` | status history, oldest first: `{ status, status_label, note, at, at_iso }` - the same rows as `/tracking` |
+| `latest_update` | the last `timeline` entry, or null |
+
+Items, slot and history are eager-loaded: the query count does not grow with the page size.
 
 ## `POST /orders` request
 
@@ -53,6 +80,8 @@ returned `status` to know which happened.
 | `CART_EMPTY` | 422 | |
 | `ONLINE_PAYMENT_UNAVAILABLE` | 422 | Razorpay is not configured |
 | `COD_UNAVAILABLE` | 422 | `checkout.cod_enabled` is off |
+| `TOO_MANY_OPEN_ORDERS` | 422 | `orders.max_open_per_customer` (default 3, 0 = off) unsettled orders already held |
+| `RATE_LIMITED` | 429 | More than 5 placements a minute (`throttle:checkout`, per customer, web and app) |
 | `ORDER_NOT_CANCELLABLE` | 422 | Past the cancellation cutoff |
 
 `PRICE_CHANGED` is a 409 on purpose - the client must show the new total and get a fresh

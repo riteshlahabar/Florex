@@ -1,5 +1,5 @@
 <x-admin.layout title="Add a homepage section" :breadcrumbs="['Content' => null, 'Homepage' => route('admin.content.home.index'), 'Add a homepage section' => null]">
-    <x-admin.card title="Add a homepage section" sub="Choose what kind of section to add. Its settings depend on the kind.">
+    <x-admin.card title="Add a homepage section">
         <div class="row g-3">
             @foreach ($types as $type)
                 <div class="col-sm-6 col-lg-4">

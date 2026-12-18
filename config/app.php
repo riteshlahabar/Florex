@@ -124,4 +124,13 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    | Reverse proxies whose X-Forwarded-* headers are believed: a comma
+    | separated list of addresses or CIDR ranges, or `*` when only the proxy
+    | can reach the app. Empty (the default) trusts nobody, so a direct
+    | caller cannot spoof its IP - the key every rate limit uses.
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
 ];

@@ -8,6 +8,7 @@ use Florex\Content\Actions\GetPageAction;
 use Florex\Content\Actions\SubmitContactFormAction;
 use Florex\Content\Exceptions\InvalidContactTopicException;
 use Florex\Content\Http\Requests\Web\ContactRequest;
+use Florex\Content\Support\ContactTopics;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -24,12 +25,12 @@ use Illuminate\Http\RedirectResponse;
  */
 class ContactController
 {
-    public function create(GetPageAction $getPage, SubmitContactFormAction $submit): View
+    public function create(GetPageAction $getPage, ContactTopics $topics): View
     {
         return view('storefront.contact', [
             // The page row is optional: no row simply means no intro copy.
             'page' => $getPage->handle('contact'),
-            'topics' => $submit->offeredTopics(),
+            'topics' => $topics->offered(),
         ]);
     }
 

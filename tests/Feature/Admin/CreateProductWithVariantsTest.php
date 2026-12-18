@@ -65,6 +65,7 @@ class CreateProductWithVariantsTest extends AdminTestCase
         $this->post(route('admin.catalog.products.store'), $this->form())->assertSessionHasNoErrors();
         $product = Product::query()->sole();
         $variant = $product->variants()->orderBy('id')->firstOrFail();
+        $photos = $variant->images()->pluck('path')->all();
         $files = Storage::disk(ImageStore::DISK)->allFiles();
         $this->failWhenSaving('D');
 
@@ -74,7 +75,7 @@ class CreateProductWithVariantsTest extends AdminTestCase
         ]]))->assertServerError();
 
         $this->assertSame($files, Storage::disk(ImageStore::DISK)->allFiles());
-        $this->assertSame($variant->image, $variant->refresh()->image);
+        $this->assertSame($photos, $variant->images()->pluck('path')->all());
     }
 
     public function test_errors_are_on_their_own_row_and_every_row_keeps_what_was_typed(): void
@@ -92,7 +93,7 @@ class CreateProductWithVariantsTest extends AdminTestCase
             ->assertOk()
             ->assertSee('<div class="invalid-feedback d-block" id="variants-1-sku-error" role="alert">Another variant in this form has the same SKU.', false)
             ->assertSee('<div class="invalid-feedback d-block" id="variants-2-sku-error" role="alert">Another variant already uses that SKU.', false)
-            ->assertSee('<div class="invalid-feedback d-block" id="variants-2-mrp-error"', false)
+            ->assertSee('<div class="invalid-feedback d-block" id="variants-2-price-error" role="alert">The selling price cannot be above the MRP.', false)
             ->assertDontSee('<div class="invalid-feedback d-block" id="variants-0-', false)
             ->assertSee('name="variants[2][name]"', false)
             ->assertSee('value="FLO-TAKEN-001"', false)
@@ -104,7 +105,7 @@ class CreateProductWithVariantsTest extends AdminTestCase
     {
         $this->get(route('admin.catalog.products.create'))
             ->assertOk()
-            ->assertSee('name="variants[0][image_file]"', false)
+            ->assertSee('name="variants[0][image_files][]"', false)
             ->assertSee('name="gallery_desktop_files[]"', false);
     }
 
@@ -126,9 +127,9 @@ class CreateProductWithVariantsTest extends AdminTestCase
         $product = Product::query()->sole();
         $variants = $product->variants()->orderBy('id')->get();
         $form = $this->form(['name' => 'Red Roses Deluxe', 'variants' => [
-            [...$this->variant('A'), 'id' => (string) $variants[0]->id, 'name' => 'Small', 'price' => '850', 'mrp' => '995', 'image_file' => null],
-            [...$this->variant('B'), 'id' => (string) $variants[1]->id, 'image_file' => null],
-            [...$this->variant('C'), 'id' => (string) $variants[2]->id, 'image_file' => null],
+            [...$this->variant('A'), 'id' => (string) $variants[0]->id, 'name' => 'Small', 'price' => '850', 'mrp' => '995'],
+            [...$this->variant('B'), 'id' => (string) $variants[1]->id],
+            [...$this->variant('C'), 'id' => (string) $variants[2]->id],
             $this->variant('D'),
         ]]);
         unset($form['main_desktop_file'], $form['main_mobile_file'], $form['gallery_desktop_files']);
@@ -180,7 +181,7 @@ class CreateProductWithVariantsTest extends AdminTestCase
     {
         return [
             'name' => $name, 'sku' => 'FLO-ROSE-010-'.$name, 'price' => '795', 'mrp' => '995', 'stock' => '10',
-            'is_active' => '1', 'image_file' => $this->photo(),
+            'is_active' => '1', 'image_files' => [$this->photo()],
         ];
     }
 

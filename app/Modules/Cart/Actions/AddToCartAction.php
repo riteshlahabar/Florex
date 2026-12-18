@@ -37,7 +37,7 @@ class AddToCartAction
 
         $existing = $this->carts->findItem($cart, $variantId);
         $wanted = $quantity + ($existing instanceof CartItem ? $existing->quantity : 0);
-        $available = max(0, (int) $variant->stock - (int) $variant->reserved_stock);
+        $available = $variant->availableStock();
 
         // Checked again, under lock, when the order is placed. This stops an
         // out-of-stock product being added at all.

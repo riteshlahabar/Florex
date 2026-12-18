@@ -10,6 +10,8 @@ All routes require a Sanctum token unless stated. Prefix `/api/v1`.
 | `POST` | `/auth/refresh` | Rotate the token |
 | `GET` | `/me` | Current user profile |
 | `PATCH` | `/me` | Update name and optional contact number. The email address is the identity and is **not** editable |
+| `POST` | `/me/avatar` | Upload or replace the profile photo. Multipart, field `photo`: JPG, PNG or WebP, under 2 MB. Returns the user resource. Throttled `avatar` (10 / min per customer) |
+| `DELETE` | `/me/avatar` | Remove the profile photo. Returns the user resource. Not an error when there is none |
 | `GET` | `/addresses` | List the user addresses |
 | `POST` | `/addresses` | Create |
 | `PATCH` | `/addresses/{id}` | Update - **scoped to the authenticated user** |
@@ -34,10 +36,19 @@ Standard order: `full_address` (Address), `area`, `city`, `landmark`, `district`
 `/addresses/{id}` is the classic IDOR surface. Every route binding resolves through a
 user-scoped Repository method, never `Address::find($id)`.
 
+## Profile photo
+
+`AvatarController` -> `UpdateAvatarRequest` -> `UpdateCustomerAvatarAction` /
+`RemoveCustomerAvatarAction` -> `UserRepository::setAvatar`. Both routes act on the token's
+owner only - there is no id to point at. The file is stored by `ImageStore` under
+`public/uploads/avatars/YYYY/MM/` with a random name; replacing or removing deletes the old
+file after the commit, if nothing else uses it. `avatar` is not mass assignable, so
+`PATCH /me` cannot set it. The website account sidebar shows the photo, or the initials.
+
 ## Resources
 
-`UserResource` exposes `id`, `name`, `email`, `phone` (nullable), `joined_on` (IST,
-`dd-mm-yyyy`) and `joined_on_iso`. It never exposes `is_active`: a disabled customer is
+`UserResource` exposes `id`, `name`, `email`, `phone` (nullable), `avatar_url` (absolute URL,
+or null - show the initials), `joined_on` (IST, `dd-mm-yyyy`) and `joined_on_iso`. It never exposes `is_active`: a disabled customer is
 refused at sign-in, so an authenticated caller is always active.
 
 The sign-in code never appears in any resource, response or log line.

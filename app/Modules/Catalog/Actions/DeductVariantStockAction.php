@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Catalog\Actions;
 
 use Florex\Catalog\Models\ProductVariant;
+use Florex\Catalog\Repositories\ProductVariantRepository;
 
 /**
  * Takes sold quantities off variant stock. Called when an order is **confirmed**,
@@ -23,7 +24,10 @@ use Florex\Catalog\Models\ProductVariant;
  */
 class DeductVariantStockAction
 {
-    public function __construct(private readonly FlagLowStockAction $flagLowStock) {}
+    public function __construct(
+        private readonly FlagLowStockAction $flagLowStock,
+        private readonly ProductVariantRepository $variants,
+    ) {}
 
     /**
      * @param  array<int, int>  $quantities  variant id => quantity sold
@@ -34,11 +38,7 @@ class DeductVariantStockAction
             return;
         }
 
-        $variants = ProductVariant::query()
-            ->whereKey(array_keys($quantities))
-            ->orderBy('id')
-            ->lockForUpdate()
-            ->get();
+        $variants = $this->variants->lockForUpdate(array_keys($quantities));
 
         foreach ($variants as $variant) {
             $this->deduct($variant, (int) ($quantities[$variant->getKey()] ?? 0));

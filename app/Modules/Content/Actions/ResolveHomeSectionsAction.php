@@ -111,14 +111,14 @@ class ResolveHomeSectionsAction
      */
     private function gridCategories(array $config): Collection
     {
-        $tree = $this->categories->menuTree();
+        $menu = $this->categories->menu();
         $ids = CategorySelection::fromConfig($config);
 
         if ($ids === []) {
-            return $tree->values();
+            return $menu->values();
         }
 
-        $keyed = $tree->keyBy('id');
+        $keyed = $menu->keyBy('id');
 
         return (new Collection($ids))
             ->map(fn (int $id) => $keyed->get($id))

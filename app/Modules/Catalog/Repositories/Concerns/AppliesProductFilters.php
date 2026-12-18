@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Repositories\Concerns;
 
+use App\Support\Database\LikeSearch;
 use Florex\Catalog\Data\ProductFilters;
 use Florex\Catalog\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,19 +20,17 @@ use Illuminate\Database\Eloquent\Builder;
 trait AppliesProductFilters
 {
     /**
+     * A category page wins over the sidebar's category filter.
+     *
      * @param  Builder<Product>  $query
-     * @param  array<int, int>  $categoryIds  a category and its descendants
+     * @param  int|null  $categoryId  the category page being shown, if any
      */
-    protected function applyCategory(Builder $query, ProductFilters $filters, array $categoryIds): void
+    protected function applyCategory(Builder $query, ProductFilters $filters, ?int $categoryId): void
     {
-        if ($categoryIds !== []) {
-            $query->whereIn('category_id', $categoryIds);
+        $categoryId ??= $filters->categoryId;
 
-            return;
-        }
-
-        if ($filters->categoryId !== null) {
-            $query->where('category_id', $filters->categoryId);
+        if ($categoryId !== null) {
+            $query->where('category_id', $categoryId);
         }
     }
 
@@ -59,12 +58,13 @@ trait AppliesProductFilters
             return;
         }
 
-        $term = '%'.$filters->search.'%';
+        $term = $filters->search;
 
-        $query->where(fn (Builder $scoped) => $scoped
-            ->where('products.name', 'like', $term)
-            ->orWhere('products.sku', 'like', $term)
-            ->orWhere('products.description', 'like', $term));
+        $query->where(function (Builder $scoped) use ($term): void {
+            LikeSearch::where($scoped, 'products.name', $term);
+            LikeSearch::orWhere($scoped, 'products.sku', $term);
+            LikeSearch::orWhere($scoped, 'products.description', $term);
+        });
     }
 
     /**

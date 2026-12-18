@@ -27,7 +27,7 @@ class RenamedRecordsTest extends AdminTestCase
      */
     public static function records(): array
     {
-        return ['colour' => ['colour'], 'category' => ['category'], 'sub-category' => ['subCategory'],
+        return ['colour' => ['colour'], 'category' => ['category'],
             'product' => ['product'], 'offer' => ['offer'], 'page' => ['page']];
     }
 
@@ -118,8 +118,7 @@ class RenamedRecordsTest extends AdminTestCase
         [$route, $fields] = match ($kind) {
             'colour' => ['admin.catalog.colours', ['name' => $name, 'hex' => '#b4245c']],
             'category' => ['admin.catalog.categories', ['name' => $name, 'image_file' => $image]],
-            'subCategory' => ['admin.catalog.sub-categories', ['name' => $name, 'image_file' => $image, 'parent_id' => $this->parent()->id]],
-            'product' => ['admin.catalog.products', ['name' => $name, 'category_id' => $this->parent()->id, 'short_description' => 'One line.',
+            'product' => ['admin.catalog.products', ['name' => $name, 'category_id' => $this->category()->id, 'short_description' => 'One line.',
                 'sku' => $record?->getAttribute('sku') ?? 'FLO-ROSE-'.(Product::query()->count() + 100), 'main_desktop_file' => $image,
                 ...($record === null ? ['variants' => [['name' => 'One', 'sku' => 'VAR-'.(Product::query()->count() + 100), 'price' => '95', 'mrp' => '95']]] : [])]],
             'offer' => ['admin.offers.collections', ['title' => $name, 'selection_type' => 'newest']],
@@ -133,14 +132,14 @@ class RenamedRecordsTest extends AdminTestCase
             : $this->patch(route("{$route}.update", $record), $fields);
     }
 
-    private function parent(): Category
+    private function category(): Category
     {
-        return Category::query()->firstWhere('slug', 'parent') ?? Category::factory()->create(['name' => 'Parent', 'slug' => 'parent']);
+        return Category::query()->firstWhere('slug', 'bouquets') ?? Category::factory()->create(['name' => 'Bouquets', 'slug' => 'bouquets']);
     }
 
     private function find(string $kind, string $field, string $name): Model
     {
-        $model = ['colour' => Colour::class, 'category' => Category::class, 'subCategory' => Category::class,
+        $model = ['colour' => Colour::class, 'category' => Category::class,
             'product' => Product::class, 'offer' => Offer::class, 'page' => Page::class][$kind];
 
         return $model::query()->where($field, $name)->sole();

@@ -15,7 +15,7 @@
     $mobileImage = $product->relationLoaded('mobileImages') ? $product->mobileImages->first() : null;
     $activeVariants = $product->relationLoaded('variants') ? $product->variants->where('is_active', true) : collect();
     $outOfStock = $activeVariants->isNotEmpty()
-        && ! $activeVariants->contains(fn ($v): bool => (int) $v->stock - (int) $v->reserved_stock > 0);
+        && ! $activeVariants->contains(fn ($v): bool => $v->isInStock());
 @endphp
 
 <article class="shop-product-card">

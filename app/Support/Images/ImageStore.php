@@ -11,7 +11,7 @@ use League\Flysystem\FilesystemException;
 
 /**
  * Image files for the module upload controls (products, categories, banners,
- * offers, homepage sections, brand settings). There is no central library:
+ * offers, homepage sections, brand settings, customer profile photos). There is no central library:
  * each record stores the public path of its own file.
  *
  * - Uploads get a random name (`hashName()`), so a client can never choose a
@@ -47,11 +47,12 @@ class ImageStore
      */
     public const REFERENCES = [
         'product_images' => ['path'],
-        'product_variants' => ['image'],
+        'product_variant_images' => ['path'],
         'categories' => ['image'],
         'banners' => ['image', 'mobile_image'],
         'offers' => ['banner'],
         'settings' => ['value'],
+        'users' => ['avatar'],
     ];
 
     /**

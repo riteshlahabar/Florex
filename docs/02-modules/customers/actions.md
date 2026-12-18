@@ -20,11 +20,14 @@ Issues and emails a one-time code. Half of authentication - see
 ## `VerifyEmailOtpAction`
 
 - Reads the newest row for the address; missing or consumed is `OtpInvalidException`
-- Then expiry (`OtpExpiredException`), then the attempt cap
+- Then expiry (`OtpExpiredException`), then claims one attempt atomically before comparing
+  (`EmailOtpRepository::claimAttempt`, a conditional UPDATE - parallel requests cannot share the
+  last attempt); none left is
   (`OtpAttemptsExceededException`)
-- Compares with `Hash::check` (constant time); a wrong code increments `attempts` and
+- Compares with `Hash::check` (constant time); a wrong code
   says which refusal it was, so a customer on their last try is told the code is finished
-- Consumes the row on success - single use
+- Consumes the row on success - single use, conditional on `consumed_at IS NULL`; a lost race is
+  `OtpInvalidException`
 - **Returns the verified address**, which is the only thing a caller may treat as identity
 
 ## `FindOrCreateUserAction`
@@ -69,10 +72,21 @@ remaining address.
 
 ## `RegisterDeviceTokenAction`
 
-Upserts on `token`, reassigning it to the current user if the device changed hands, and
+Upserts on `token`. A token held by another customer is not moved: that row is deleted, a
+fresh one inserted for the current customer and a warning logged (phone changed hands). It
 updates `last_seen_at` and `app_version`.
 
 ## `PruneStaleDeviceTokensAction`
 
 Scheduled. Removes tokens unseen beyond a configurable window, and tokens FCM reported as
 permanently invalid.
+
+## `FindCustomerAddressAction`
+
+One of the caller's saved addresses, or null when the id is not theirs (IDOR-safe). Web
+checkout resolves the chosen address through it.
+
+## `BuildAccountOverviewAction`
+
+The account dashboard counts, through `Orders\CountCustomerOrdersAction` and
+`Cart\CountWishlistItemsAction` rather than their repositories.

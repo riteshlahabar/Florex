@@ -22,16 +22,16 @@ class ProductRepository
     use AppliesProductFilters, FiltersSellable;
 
     /**
-     * @param  array<int, int>  $categoryIds  a category and its descendants
+     * @param  int|null  $categoryId  the category page being shown, if any
      * @return LengthAwarePaginator<int, Product>
      */
-    public function paginateFiltered(ProductFilters $filters, array $categoryIds = []): LengthAwarePaginator
+    public function paginateFiltered(ProductFilters $filters, ?int $categoryId = null): LengthAwarePaginator
     {
         $query = $this->visible()
             ->select('products.*')
             ->selectSub($this->minSellablePriceSubquery(), 'min_price_paise');
 
-        $this->applyCategory($query, $filters, $categoryIds);
+        $this->applyCategory($query, $filters, $categoryId);
         $this->applyColours($query, $filters);
         $this->applySearch($query, $filters);
         $this->applyPriceRange($query, $filters);
@@ -78,6 +78,8 @@ class ProductRepository
                 'variants' => fn ($variants) => $variants->where('is_active', true)
                     ->orderBy('sort_order')
                     ->orderBy('id'),
+                // Each variant's photos, for its gallery and the API `images`.
+                'variants.images',
                 'colours' => fn ($colours) => $colours->where('is_active', true)->orderBy('sort_order'),
             ])
             ->first();
@@ -233,6 +235,7 @@ class ProductRepository
             'variants' => fn ($variants) => $variants->where('is_active', true)
                 ->orderBy('sort_order')
                 ->orderBy('id'),
+            'variants.images',
         ];
     }
 

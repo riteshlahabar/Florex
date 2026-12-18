@@ -12,7 +12,7 @@
 
     <x-admin.import-form
         :action="route('admin.catalog.colours.import')"
-        :headings="app(\Florex\Catalog\Imports\ColourImporter::class)->headings()"
+        :headings="$importHeadings"
         matched-on="Colour"
     />
 

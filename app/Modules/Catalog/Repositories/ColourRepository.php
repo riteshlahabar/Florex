@@ -7,6 +7,7 @@ namespace Florex\Catalog\Repositories;
 use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\TableQuery;
 use App\Support\Cache\ModelCache;
+use App\Support\Database\LikeSearch;
 use Florex\Catalog\Models\Colour;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -93,9 +94,9 @@ class ColourRepository implements TableSource
                 // Bound parameters, not interpolation. A search box is the
                 // most-typed-into field in the panel.
                 $builder->where(function (Builder $match) use ($term): void {
-                    $match->where('name', 'like', "%{$term}%")
-                        ->orWhere('slug', 'like', "%{$term}%")
-                        ->orWhere('hex', 'like', "%{$term}%");
+                    LikeSearch::where($match, 'name', $term);
+                    LikeSearch::orWhere($match, 'slug', $term);
+                    LikeSearch::orWhere($match, 'hex', $term);
                 });
             })
             ->when($query->filter('status') !== null, fn (Builder $builder) => $builder

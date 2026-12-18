@@ -99,7 +99,9 @@ location ^~ /uploads/ {
 
 ## Going live checklist
 
-- [ ] `RAZORPAY_MODE=live` with live keys
+- [ ] `RAZORPAY_MODE=live` with live keys, and `RAZORPAY_ENABLED=true` only once the Razorpay checkout is built
+- [ ] `SESSION_SECURE_COOKIE=true` and `SESSION_ENCRYPT=true` (see security-checklist.md)
+- [ ] `TRUSTED_PROXIES` set to the proxy addresses if PHP sits behind one; empty otherwise
 - [ ] Settings > Mail filled in with real SMTP credentials and proved with the test email
 - [ ] DLT templates approved and `SMS_DRIVER` switched off `log`
 - [ ] Real catalogue data loaded, prototype demo products removed

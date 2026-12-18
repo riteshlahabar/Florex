@@ -1,5 +1,5 @@
 <x-admin.layout title="FAQs" :breadcrumbs="['Content' => null, 'FAQs' => null]">
-    <x-admin.card title="FAQs" sub="The shop's FAQ page, grouped under each category.">
+    <x-admin.card title="FAQs">
         <x-slot:actions>
             <a href="{{ route('admin.content.faqs.create') }}" class="btn btn-primary"><i data-feather="plus"></i> Add an FAQ</a>
         </x-slot:actions>

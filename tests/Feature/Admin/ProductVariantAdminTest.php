@@ -129,7 +129,7 @@ class ProductVariantAdminTest extends AdminTestCase
         $this->assertSame(1000, ProductVariant::query()->firstOrFail()->mrp_paise->paise);
     }
 
-    public function test_an_mrp_below_the_price_is_refused(): void
+    public function test_a_selling_price_above_the_mrp_is_refused_on_the_selling_price(): void
     {
         $product = $this->product();
 
@@ -142,7 +142,8 @@ class ProductVariantAdminTest extends AdminTestCase
                 'mrp' => '795',
                 'is_active' => '1',
             ]]))
-            ->assertSessionHasErrors('variants.0.mrp');
+            ->assertSessionHasErrors(['variants.0.price' => 'The selling price cannot be above the MRP.'])
+            ->assertSessionDoesntHaveErrors('variants.0.mrp');
 
         $this->assertSame(0, ProductVariant::query()->count());
     }

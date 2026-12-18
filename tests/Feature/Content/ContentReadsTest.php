@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Content;
 
-use Florex\Content\Actions\GetBannersAction;
 use Florex\Content\Actions\GetFaqsAction;
 use Florex\Content\Actions\GetHomeSectionsAction;
 use Florex\Content\Actions\GetMenuAction;
@@ -16,6 +15,7 @@ use Florex\Content\Models\Faq;
 use Florex\Content\Models\HomeSection;
 use Florex\Content\Models\Menu;
 use Florex\Content\Models\Page;
+use Florex\Content\Repositories\BannerRepository;
 use Florex\Content\Repositories\MenuRepository;
 use Tests\Feature\DomainTestCase;
 
@@ -157,35 +157,35 @@ class ContentReadsTest extends DomainTestCase
     {
         $this->banner('Always on');
 
-        $this->assertCount(1, app(GetBannersAction::class)->handle());
+        $this->assertCount(1, app(BannerRepository::class)->activeForSlider());
     }
 
     public function test_a_banner_scheduled_for_later_is_not_live_yet(): void
     {
         $this->banner('Later', startsAt: now()->addDay());
 
-        $this->assertCount(0, app(GetBannersAction::class)->handle());
+        $this->assertCount(0, app(BannerRepository::class)->activeForSlider());
     }
 
     public function test_a_banner_whose_window_has_closed_is_not_live(): void
     {
         $this->banner('Done', startsAt: now()->subWeek(), endsAt: now()->subDay());
 
-        $this->assertCount(0, app(GetBannersAction::class)->handle());
+        $this->assertCount(0, app(BannerRepository::class)->activeForSlider());
     }
 
     public function test_a_banner_inside_its_window_is_live(): void
     {
         $this->banner('Running', startsAt: now()->subDay(), endsAt: now()->addDay());
 
-        $this->assertSame(['Running'], app(GetBannersAction::class)->handle()->pluck('title')->all());
+        $this->assertSame(['Running'], app(BannerRepository::class)->activeForSlider()->pluck('title')->all());
     }
 
     public function test_a_disabled_banner_is_never_live(): void
     {
         $this->banner('Off', isActive: false);
 
-        $this->assertCount(0, app(GetBannersAction::class)->handle());
+        $this->assertCount(0, app(BannerRepository::class)->activeForSlider());
     }
 
     private function homeSection(

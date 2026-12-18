@@ -125,14 +125,13 @@ class ProductImagesAndDeletionTest extends AdminTestCase
         $this->assertSame(1, OrderItem::query()->count());
     }
 
-    public function test_a_category_with_products_or_sub_categories_cannot_be_deleted(): void
+    public function test_a_category_with_products_cannot_be_deleted(): void
     {
         $parent = Category::factory()->create(['name' => 'Roses']);
-        Category::factory()->create(['parent_id' => $parent->id]);
         Product::factory()->create(['category_id' => $parent->id]);
 
         $this->asManager()->delete(route('admin.catalog.categories.destroy', $parent))
-            ->assertSessionHasErrors(['category' => 'Roses cannot be deleted while it has 1 product, 1 sub-category. Reassign or remove them first, or switch the category off instead.']);
+            ->assertSessionHasErrors(['category' => 'Roses cannot be deleted while it has 1 product. Reassign or remove them first, or switch the category off instead.']);
 
         $this->assertNotNull(Category::query()->find($parent->id));
     }
@@ -162,10 +161,10 @@ class ProductImagesAndDeletionTest extends AdminTestCase
             ->assertSessionHasErrors('variants.0.mrp');
 
         $this->asManager()->patch(route('admin.catalog.products.update', $product), [...$form, 'variants' => [[
-            ...$variant, 'mrp' => '995', 'image_file' => UploadedFile::fake()->image('v.jpg', 400, 400),
+            ...$variant, 'mrp' => '995', 'image_files' => [UploadedFile::fake()->image('v.jpg', 400, 400)],
         ]]])->assertSessionHasNoErrors();
 
-        $this->assertStringStartsWith('uploads/variants/', (string) ProductVariant::query()->sole()->image);
+        $this->assertStringStartsWith('uploads/variants/', (string) ProductVariant::query()->sole()->images()->value('path'));
     }
 
     private function upload(Product $product, ProductImageKind $kind)

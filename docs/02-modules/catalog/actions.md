@@ -13,8 +13,7 @@ behind them. Everything under *Admin-facing* below is phase 4.
 
 One listing use case behind `/shop`, `/category/{slug}` **and** `/search`, so the three
 screens cannot drift apart in what they treat as visible or in how they sort. Passing a
-`Category` expands it to its descendants, so a parent category page shows its children's
-products rather than looking empty.
+`Category` limits the listing to that category's products.
 
 Filters arrive as `Catalog\Data\ProductFilters` - a typed DTO rather than an array, so
 the storefront, the API and the repository cannot disagree about its shape.
@@ -36,13 +35,39 @@ returns the wrong rows.
 
 Loads the product with gallery, active variants ordered, colours, related products,
 approved reviews and the per-star rating breakdown, assembled into
-`Catalog\Data\ProductDetailData`.
+`Catalog\Data\ProductDetailData`. It also carries `displayVariant` (from
+`GetDisplayVariantAction`) and `variantPrices` (a `DisplayPrice` per active variant, keyed
+by id), which the web controller passes to the product page so the view calls no Action:
+the `<template data-price-for>` blocks read by `variant-price.js` are built from them.
+The product is loaded with `variants.images`; `components/product/gallery` renders each
+variant's gallery (`ProductGallery::forVariant`) into a `<template data-gallery-for>`, which
+`variant-gallery.js` swaps in when a variant is chosen (the product's gallery when it has
+no photos). No image URL is built in JS.
 
 Returns **null** for a missing or inactive product rather than throwing - the caller
 decides whether that is a 404 page or an error envelope.
 
+### `GetDisplayVariantAction`
+`handle(Product $product): ?ProductVariant`
+
+Which variant a product quotes: the **default** active variant, else the **cheapest**
+active one (lowest id on a tie); null with no active variant. Uses the eager-loaded
+`variants` when present, so a grid issues no query per card; otherwise
+`ProductVariantRepository::activeForProduct()`.
+
+### `GetDisplayPriceAction`
+`handle(Product $product): ?DisplayPrice`
+
+The headline price and floored discount of the variant `GetDisplayVariantAction` picks.
+Shared by the storefront, the admin products table and the API Resources. In Blade it is
+reached only through the class component `Catalog\View\Components\DisplayPrice`
+(`<x-product.display-price :product layout="headline|text|admin" />`), which gets the
+Action injected through its constructor - no view calls `app(...)`.
+
 ### `ListCategoriesAction`
-`handle(): Collection` - the active menu tree with children, cached.
+`handle(): Collection` - the active menu categories, one flat level, cached
+(`CategoryRepository::menu()`). The API still sends `children: []` on each category, because
+the app reads that key.
 
 ### `GetRelatedProductsAction`
 `handle(Product $product, int $limit = 4): Collection` - admin-curated related products
@@ -148,6 +173,19 @@ transaction (two defaults mean `GetDisplayPriceAction` quotes a price that depen
 load order), and asks `FlagLowStockAction` whether the stock the admin just typed crossed
 the low-stock level.
 
+### `SyncVariantPhotosAction`
+`handle(ProductVariant $variant, ?array $keepIds, array $uploads): void`
+
+A variant's photos after a save, called by `SaveProductVariantAction` (whose `handle()` now
+takes `?array $keepPhotoIds = null, array $newPhotos = []` instead of one image). `$keepIds`
+null leaves the saved photos alone (uploads go after them); a list keeps exactly those, in
+that order, and removes the rest. Ids of another variant's photos are ignored
+(`ProductVariantImageRepository` scopes every query to the variant). **At most 5**: more
+throws `TooManyVariantPhotosException` (`TOO_MANY_VARIANT_PHOTOS`) before any file is stored.
+Uploads go through `ImageStore` (2 MB, JPG/PNG/WebP, hashed names); removed files are deleted
+after the commit and only when unused. `ProductRequest` checks the same limit first, per row,
+with "A variant can have at most 5 photos." on `variants.k.image_files`.
+
 ### `FlagLowStockAction`
 `handle(ProductVariant $variant, int $before, int $after): void`
 
@@ -181,6 +219,22 @@ recorded.
 
 No Action in this module may read or write delivery, cart or order tables directly.
 
+### `ReserveVariantStockAction` / `ReleaseVariantStockAction` / `RestockVariantAction`
+`handle(array $quantities): void`
+
+Reserve holds stock at placement (refusing more than is available), release gives an
+unconfirmed order's hold back, restock returns deducted stock. Like
+`DeductVariantStockAction`, all lock their rows through
+`ProductVariantRepository::lockForUpdate()` (id order, inside the caller's transaction)
+rather than querying the model themselves.
+
+## One definition of "in stock"
+
+`ProductVariant::availableStock()` (stock minus `reserved_stock`, floored at 0) and
+`ProductVariant::isInStock()` are the only PHP definition, used by the cart Actions, the
+cart and product Resources, the stock Actions and the storefront views.
+`FiltersSellable::whereHasVariantInStock()` is its SQL twin; change both together.
+
 ## One definition of "sellable"
 
 `Repositories\Concerns\FiltersSellable` holds the single definition of a buyable item -
@@ -192,3 +246,7 @@ be bought. A mismatch there shows a customer a product they cannot add to the ca
 
 `ProductVariantRepository::findSellable()` / `findSellableMany()` - which Cart and Orders
 use - apply the same rule.
+
+## `CountPendingReviewsAction`
+
+How many reviews wait for moderation; read by the admin dashboard and sidebar badge.

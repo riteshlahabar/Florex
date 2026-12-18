@@ -3,6 +3,8 @@
     $isPercent = $coupon?->type === \Florex\Offers\Enums\CouponType::Percent;
     $value = $coupon === null ? null : ($isPercent ? $coupon->value : \App\Support\Money::fromPaise($coupon->value)->rupees());
     $heading = $editing ? 'Edit '.$coupon->code : 'Add a coupon';
+    $selectedType = (string) old('type', $coupon?->type?->value ?? 'percent');
+    $valueHelp = ['percent' => 'Percent off the order, 1 to 100.', 'fixed' => 'Rupees off the order, e.g. 150.'];
 @endphp
 
 <x-admin.layout :title="$heading" :breadcrumbs="['Promotions' => null, 'Coupons' => route('admin.offers.coupons.index'), $heading => null]">
@@ -13,45 +15,44 @@
 
         <x-admin.card :title="$heading" sub="Amounts are in rupees. Dates and times are dd-mm-yyyy HH:mm, Indian time.">
             <div class="row g-3">
-                <x-admin.field name="code" label="Code" :required="true" col="col-md-4" help="Customers type this. Stored in capitals.">
+                <x-admin.field name="code" label="Code" :required="true" help="Customers type this. Stored in capitals.">
                     <input id="code" class="form-control" name="code" value="{{ old('code', $coupon?->code) }}" required maxlength="32"
                            aria-invalid="{{ $errors->has('code') ? 'true' : 'false' }}" aria-describedby="code-error">
                 </x-admin.field>
-                <x-admin.field name="description" label="Description" col="col-md-8">
+                <x-admin.field name="description" label="Description">
                     <input id="description" class="form-control" name="description" value="{{ old('description', $coupon?->description) }}"
                            aria-describedby="description-error">
                 </x-admin.field>
 
-                <x-admin.field name="type" label="Type" :required="true" col="col-md-4">
+                <x-admin.field name="type" label="Type" :required="true">
+                    {{-- Changing the type swaps the Discount field's help text. --}}
                     <select id="type" class="form-select" name="type" required aria-describedby="type-error"
+                            onchange="var v=document.getElementById('value'),h=v.parentElement.querySelector('.form-text');if(h){h.textContent=this.value==='fixed'?v.dataset.helpFixed:v.dataset.helpPercent;}"
                             aria-invalid="{{ $errors->has('type') ? 'true' : 'false' }}">
-                        @foreach (['percent' => 'Percent off', 'fixed' => 'Fixed amount off'] as $key => $label)
-                            <option value="{{ $key }}" @selected(old('type', $coupon?->type?->value ?? 'percent') === $key)>{{ $label }}</option>
+                        @foreach (['percent' => 'Percent discount', 'fixed' => 'Fixed amount discount'] as $key => $label)
+                            <option value="{{ $key }}" @selected($selectedType === $key)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </x-admin.field>
-                <x-admin.field name="value" label="Discount" :required="true" col="col-md-4" help="A percentage, or rupees for a fixed amount.">
+                <x-admin.field name="value" label="Discount" :required="true" :help="$valueHelp[$selectedType] ?? $valueHelp['percent']">
                     <input id="value" class="form-control" name="value" value="{{ old('value', $value) }}" required inputmode="decimal"
+                           data-help-percent="{{ $valueHelp['percent'] }}" data-help-fixed="{{ $valueHelp['fixed'] }}"
                            aria-invalid="{{ $errors->has('value') ? 'true' : 'false' }}" aria-describedby="value-error">
-                </x-admin.field>
-                <x-admin.field name="max_discount" label="Max discount (₹)" col="col-md-4" help="Percent coupons only.">
-                    <input id="max_discount" class="form-control" name="max_discount" value="{{ old('max_discount', $coupon?->max_discount_paise?->rupees()) }}"
-                           inputmode="decimal" aria-invalid="{{ $errors->has('max_discount') ? 'true' : 'false' }}" aria-describedby="max_discount-error">
                 </x-admin.field>
             </div>
         </x-admin.card>
 
         <x-admin.card>
             <div class="row g-3">
-                <x-admin.field name="min_order" label="Minimum order (₹)" col="col-md-4">
+                <x-admin.field name="min_order" label="Minimum order (₹)">
                     <input id="min_order" class="form-control" name="min_order" value="{{ old('min_order', $coupon?->min_order_paise?->rupees()) }}"
                            inputmode="decimal" aria-invalid="{{ $errors->has('min_order') ? 'true' : 'false' }}" aria-describedby="min_order-error">
                 </x-admin.field>
-                <x-admin.field name="usage_limit" label="Total uses" col="col-md-4" help="Empty for no limit.">
+                <x-admin.field name="usage_limit" label="Total uses" help="Empty for no limit.">
                     <input id="usage_limit" class="form-control" name="usage_limit" value="{{ old('usage_limit', $coupon?->usage_limit) }}" inputmode="numeric"
                            aria-invalid="{{ $errors->has('usage_limit') ? 'true' : 'false' }}" aria-describedby="usage_limit-error">
                 </x-admin.field>
-                <x-admin.field name="per_user_limit" label="Uses per customer" col="col-md-4">
+                <x-admin.field name="per_user_limit" label="Uses per customer">
                     <input id="per_user_limit" class="form-control" name="per_user_limit" value="{{ old('per_user_limit', $coupon?->per_user_limit) }}" inputmode="numeric"
                            aria-invalid="{{ $errors->has('per_user_limit') ? 'true' : 'false' }}" aria-describedby="per_user_limit-error">
                 </x-admin.field>

@@ -153,7 +153,7 @@ abstract class OrderTestCase extends ApiTestCase
      */
     protected function setRazorpayKeys(?string $id, ?string $secret): void
     {
-        config(['services.razorpay.key_id' => $id, 'services.razorpay.key_secret' => $secret]);
+        config(['services.razorpay.enabled' => true, 'services.razorpay.key_id' => $id, 'services.razorpay.key_secret' => $secret]);
     }
 
     /**

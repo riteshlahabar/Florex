@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * The variant carries the price. mrp_paise is the strike-through price, and the
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * number is low. See the column's migration.
  */
 #[Fillable([
-    'product_id', 'name', 'sku', 'image', 'price_paise', 'mrp_paise', 'stock',
+    'product_id', 'name', 'sku', 'price_paise', 'mrp_paise', 'stock',
     'is_default', 'is_active', 'sort_order',
 ])]
 #[UseFactory(ProductVariantFactory::class)]
@@ -46,9 +47,35 @@ class ProductVariant extends Model
         ];
     }
 
+    /**
+     * Units no other order is holding: stock minus reserved_stock, never below
+     * zero. The one PHP definition; `FiltersSellable::whereHasVariantInStock`
+     * is its SQL twin and must stay in step with it.
+     */
+    public function availableStock(): int
+    {
+        return max(0, (int) $this->stock - (int) $this->reserved_stock);
+    }
+
+    public function isInStock(): bool
+    {
+        return $this->availableStock() > 0;
+    }
+
     /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    /**
+     * Up to five photos, first first. Eager-load it (`variants.images`) on any
+     * page or endpoint that lists variants.
+     *
+     * @return HasMany<ProductVariantImage, $this>
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductVariantImage::class)->orderBy('sort_order')->orderBy('id');
     }
 }

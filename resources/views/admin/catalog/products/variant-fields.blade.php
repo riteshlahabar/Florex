@@ -41,27 +41,18 @@
                 <input id="{{ $id('sku') }}" class="form-control" name="{{ $name('sku') }}" maxlength="40" data-sku @required($required)
                        value="{{ $form->old($row.'.sku', $variant?->sku) }}" aria-invalid="{{ $invalid('sku') }}" aria-describedby="{{ $id('sku') }}-error">
             </x-admin.field>
-            <x-admin.field :form="$form" :name="$row.'.price'" :id="$id('price')" label="Selling price ₹" :required="true" help="Before tax.">
-                <input id="{{ $id('price') }}" class="form-control" name="{{ $name('price') }}" inputmode="decimal" data-selling @required($required)
-                       value="{{ $form->old($row.'.price', $variant?->price_paise->rupees()) }}" aria-invalid="{{ $invalid('price') }}" aria-describedby="{{ $id('price') }}-error">
-            </x-admin.field>
             <x-admin.field :form="$form" :name="$row.'.mrp'" :id="$id('mrp')" label="MRP ₹" :required="true" help="Original price.">
                 <input id="{{ $id('mrp') }}" class="form-control" name="{{ $name('mrp') }}" inputmode="decimal" data-mrp @required($required)
                        value="{{ $form->old($row.'.mrp', $variant?->mrp_paise?->rupees()) }}" aria-invalid="{{ $invalid('mrp') }}" aria-describedby="{{ $id('mrp') }}-error">
             </x-admin.field>
+            <x-admin.field :form="$form" :name="$row.'.price'" :id="$id('price')" label="Selling price ₹" :required="true" help="Before tax.">
+                <input id="{{ $id('price') }}" class="form-control" name="{{ $name('price') }}" inputmode="decimal" data-selling @required($required)
+                       value="{{ $form->old($row.'.price', $variant?->price_paise->rupees()) }}" aria-invalid="{{ $invalid('price') }}" aria-describedby="{{ $id('price') }}-error">
+            </x-admin.field>
 
             <div class="col-12" data-discount-box hidden>
-                {{-- A helper only: it fills the selling price. The discount is always worked out from MRP and selling price. --}}
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <label class="form-label mb-0" for="{{ $id('discount') }}">Or set a discount</label>
-                    <input id="{{ $id('discount') }}" class="form-control form-control-sm" style="width: 90px" inputmode="decimal" placeholder="e.g. 10" data-discount-value>
-                    <select class="form-select form-select-sm w-auto" data-discount-type aria-label="Discount type">
-                        <option value="percent">% off MRP</option>
-                        <option value="amount">&#8377; off MRP</option>
-                    </select>
-                    <button type="button" class="btn btn-sm btn-outline-primary" data-discount-apply>Fill selling price</button>
-                    <span class="small" data-discount aria-live="polite"></span>
-                </div>
+                {{-- Read-only: the discount is never entered or stored, only worked out from MRP and selling price (floored, as the shop shows it). --}}
+                <span class="small" data-discount aria-live="polite"></span>
             </div>
 
             <x-admin.field :form="$form" :name="$row.'.stock'" :id="$id('stock')" label="In stock" help="Units on hand.">
@@ -77,7 +68,7 @@
                        value="{{ $form->old($row.'.sort_order', $variant?->sort_order ?? max($number - 1, 0)) }}" aria-invalid="{{ $invalid('sort_order') }}" aria-describedby="{{ $id('sort_order') }}-error">
             </x-admin.field>
 
-            <x-admin.image-upload :form="$form" :row="$row" name="image" label="Photo" :current="$variant?->image" />
+            @include('admin.catalog.products.variant-photos')
             <div class="col-md-6">
                 <span class="form-label d-block">Shop settings</span>
                 <div class="form-check">

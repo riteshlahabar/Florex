@@ -6,12 +6,11 @@ namespace Florex\Orders\Http\Controllers\Web;
 
 use App\Support\Exceptions\DomainRuleException;
 use Florex\Cart\Actions\CalculateCartTotalsAction;
-use Florex\Cart\Actions\ClearCartAction;
 use Florex\Cart\Actions\GetCartAction;
 use Florex\Cart\Http\Controllers\Web\Concerns\ResolvesCurrentCart;
+use Florex\Customers\Actions\FindCustomerAddressAction;
 use Florex\Customers\Actions\ListAddressesAction;
 use Florex\Customers\Models\Address;
-use Florex\Customers\Repositories\AddressRepository;
 use Florex\Customers\Support\AddressFields;
 use Florex\Delivery\Actions\AvailableDatesAction;
 use Florex\Delivery\Exceptions\DateNotEligibleException;
@@ -19,7 +18,7 @@ use Florex\Delivery\Exceptions\PinNotServiceableException;
 use Florex\Delivery\Exceptions\SlotUnavailableException;
 use Florex\Offers\Exceptions\CouponInvalidException;
 use Florex\Orders\Actions\CheckoutTotalsAction;
-use Florex\Orders\Actions\PlaceOrderAction;
+use Florex\Orders\Actions\FinalizeCheckoutAction;
 use Florex\Orders\Data\PlaceOrderData;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Exceptions\CodUnavailableException;
@@ -27,6 +26,7 @@ use Florex\Orders\Exceptions\OnlinePaymentUnavailableException;
 use Florex\Orders\Exceptions\PriceChangedException;
 use Florex\Orders\Http\Requests\Web\PlaceWebOrderRequest;
 use Florex\Orders\Support\PaymentMethods;
+use Florex\Payments\Support\PaymentWording;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +55,7 @@ class CheckoutController
         AvailableDatesAction $availableDates,
         ListAddressesAction $listAddresses,
         PaymentMethods $paymentMethods,
+        PaymentWording $paymentWording,
     ): View|RedirectResponse {
         $cart = $this->currentCart($request, $getCart)->load('items.variant.product.images');
 
@@ -101,6 +102,7 @@ class CheckoutController
             'deliveryDates' => $availableDates->handle(),
             'addresses' => $addresses,
             'paymentMethods' => $this->paymentMethods($paymentMethods),
+            'paymentNotice' => $paymentWording->notice(),
         ]);
     }
 
@@ -115,12 +117,11 @@ class CheckoutController
     public function store(
         PlaceWebOrderRequest $request,
         GetCartAction $getCart,
-        AddressRepository $addresses,
-        PlaceOrderAction $placeOrder,
-        ClearCartAction $clearCart,
+        FindCustomerAddressAction $findAddress,
+        FinalizeCheckoutAction $finalizeCheckout,
     ): RedirectResponse {
         $userId = (int) $request->user()->id;
-        $address = $addresses->findForUser((int) $request->validated('address_id'), $userId);
+        $address = $findAddress->handle((int) $request->validated('address_id'), $userId);
 
         if ($address === null) {
             return back()->withErrors(['address_id' => 'Choose one of your saved addresses.'])->withInput();
@@ -130,7 +131,7 @@ class CheckoutController
         $legacy = AddressFields::legacyParts($address);
 
         try {
-            $order = $placeOrder->handle($cart, new PlaceOrderData(
+            $order = $finalizeCheckout->handle($cart, new PlaceOrderData(
                 userId: $userId,
                 cartId: $cart->id,
                 deliveryDate: $request->deliveryDate(),
@@ -156,8 +157,6 @@ class CheckoutController
             // quoting that address and the next attempt sends its total.
             return back()->withErrors([$this->refusedField($refused) => $refused->getMessage()])->withInput();
         }
-
-        $clearCart->handle($cart);
 
         return redirect()->route('order.success', $order->order_number);
     }

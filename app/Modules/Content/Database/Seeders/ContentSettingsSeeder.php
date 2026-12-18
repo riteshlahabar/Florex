@@ -186,6 +186,7 @@ class ContentSettingsSeeder extends Seeder
             ['orders.payment_window_minutes', '15', 'orders', SettingType::Integer],
             ['orders.cod_approval_minutes', '30', 'orders', SettingType::Integer],
             ['orders.minimum_order_paise', '0', 'orders', SettingType::Integer],
+            ['orders.max_open_per_customer', '3', 'orders', SettingType::Integer],
             ['checkout.cod_enabled', '1', 'checkout', SettingType::Boolean],
         ];
     }

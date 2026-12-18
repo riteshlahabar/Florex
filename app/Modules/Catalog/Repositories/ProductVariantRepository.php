@@ -42,4 +42,66 @@ class ProductVariantRepository
             ->get()
             ->keyBy('id');
     }
+
+    public function belongsToProduct(int $productId, int $variantId): bool
+    {
+        return ProductVariant::query()
+            ->where('product_id', $productId)
+            ->whereKey($variantId)
+            ->exists();
+    }
+
+    /**
+     * Whether any variant other than `$exceptVariantId` already uses the SKU.
+     */
+    public function skuTaken(string $sku, int $exceptVariantId): bool
+    {
+        return ProductVariant::query()
+            ->where('sku', $sku)
+            ->whereKeyNot($exceptVariantId)
+            ->exists();
+    }
+
+    /**
+     * A product's active variants, for when the caller did not eager-load them.
+     *
+     * @return Collection<int, ProductVariant>
+     */
+    public function activeForProduct(int $productId): Collection
+    {
+        return ProductVariant::query()
+            ->where('product_id', $productId)
+            ->where('is_active', true)
+            ->get();
+    }
+
+    /**
+     * Locks the given variants for update, in id order so two transactions
+     * locking overlapping sets cannot deadlock. Call inside a transaction.
+     *
+     * @param  array<int, int>  $variantIds
+     * @param  array<int, string>  $with  relations to eager-load
+     * @return Collection<int, ProductVariant>
+     */
+    public function lockForUpdate(array $variantIds, array $with = []): Collection
+    {
+        return ProductVariant::query()
+            ->with($with)
+            ->whereKey($variantIds)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+    }
+
+    /**
+     * Clears the default flag on every other variant of the product, so a
+     * product has at most one default variant.
+     */
+    public function clearOtherDefaults(int $productId, int $keepVariantId): void
+    {
+        ProductVariant::query()
+            ->where('product_id', $productId)
+            ->whereKeyNot($keepVariantId)
+            ->update(['is_default' => false]);
+    }
 }

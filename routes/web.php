@@ -60,7 +60,7 @@ Route::controller(CartController::class)->group(function (): void {
 });
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
-Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('auth')->name('checkout.store');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware(['auth', 'throttle:checkout'])->name('checkout.store');
 // Throttled like the API's: an unlimited coupon field is a way to enumerate live codes.
 Route::post('/checkout/coupon', [CheckoutCouponController::class, 'store'])->middleware('throttle:coupon')->name('checkout.coupon.store');
 Route::post('/checkout/coupon/remove', [CheckoutCouponController::class, 'destroy'])->name('checkout.coupon.destroy');

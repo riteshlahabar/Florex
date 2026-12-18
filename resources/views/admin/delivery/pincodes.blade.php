@@ -1,11 +1,6 @@
 @php($form = \App\Support\Admin\FormState::main('pincode'))
 <x-admin.layout title="Serviceable PIN codes" :breadcrumbs="['Delivery' => null, 'PIN codes' => null]">
     <x-admin.card title="Serviceable PIN codes">
-        <x-slot:sub>
-            Business rule 2: FLOREX delivers only to the PIN codes on this list. A customer
-            whose PIN is not here, or is switched off, cannot check out at all &mdash; so this
-            list is the delivery footprint.
-        </x-slot:sub>
     </x-admin.card>
 
     <form method="POST" action="{{ route('admin.delivery.pincodes.store') }}" class="theme-form">

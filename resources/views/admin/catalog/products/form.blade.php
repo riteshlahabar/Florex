@@ -23,11 +23,6 @@
         @endif
 
         <x-admin.card :title="$heading">
-            <x-slot:sub>
-                A product carries the description and the photos. The <strong>price lives on the
-                variant</strong> &mdash; until this product has one active variant, the shop shows
-                it as unavailable rather than as free.
-            </x-slot:sub>
 
             <div class="row g-3">
                 <x-admin.field :form="$form" name="name" label="Name" :required="true">
@@ -67,6 +62,26 @@
                               aria-describedby="care_instructions-error">{{ $form->old('care_instructions', $product?->care_instructions) }}</textarea>
                 </x-admin.field>
 
+                @php($chosen = collect($form->old('colours', $editing ? $product->colours->pluck('id')->all() : []))->map('intval')->all())
+                <x-admin.field :form="$form" name="colours.*" id="colours" label="Colour" col="col-12">
+                    {{--
+                        Always submitted, so ticking none is a real choice: an absent
+                        field is read by ProductRequest::colourIds() as "leave them alone".
+                    --}}
+                    <input type="hidden" name="colours[]" value="">
+                    <div id="colours" class="d-flex flex-wrap align-items-center gap-3">
+                        @foreach ($colours as $colour)
+                            <div class="form-check m-0">
+                                <input class="form-check-input checkbox-primary" id="colour-{{ $colour->id }}" type="checkbox"
+                                       name="colours[]" value="{{ $colour->id }}" @checked(in_array($colour->id, $chosen, true))>
+                                <label class="form-check-label text-nowrap" for="colour-{{ $colour->id }}">
+                                    <span class="d-inline-block rounded border align-middle me-1" style="width:14px;height:14px;background:{{ $colour->hex }}"></span>{{ $colour->name }}@unless($colour->is_active)<span class="f-light"> (off the filter)</span>@endunless
+                                </label>
+                            </div>
+                        @endforeach
+                    </div>
+                </x-admin.field>
+
                 <x-admin.field :form="$form" name="description" label="Full description" col="col-12">
                     <textarea id="description" class="form-control" name="description" rows="4"
                               aria-describedby="description-error">{{ $form->old('description', $product?->description) }}</textarea>
@@ -98,29 +113,6 @@
             </x-admin.card>
         @endunless
 
-        <x-admin.card title="Colours" sub="What the shop's colour filter matches this product on.">
-            @php($chosen = collect($form->old('colours', $editing ? $product->colours->pluck('id')->all() : []))->map('intval')->all())
-            {{--
-                Always submitted, even when nothing is ticked: the empty hidden
-                value makes "no colours" a real choice. Without it an untouched
-                product would arrive with the field absent, which
-                ProductRequest::colourIds() reads as "leave them alone" - so
-                clearing every colour would be impossible.
-            --}}
-            <input type="hidden" name="colours[]" value="">
-            @foreach ($colours as $colour)
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input checkbox-primary" id="colour-{{ $colour->id }}" type="checkbox"
-                           name="colours[]" value="{{ $colour->id }}"
-                           @checked(in_array($colour->id, $chosen, true))>
-                    <label class="form-check-label" for="colour-{{ $colour->id }}">
-                        <span class="d-inline-block rounded border align-middle me-1" style="width:14px;height:14px;background:{{ $colour->hex }}"></span>
-                        {{ $colour->name }}@unless($colour->is_active)<span class="f-light"> (off the filter)</span>@endunless
-                    </label>
-                </div>
-            @endforeach
-            @if ($form->hasError('colours.*'))<div class="invalid-feedback d-block" id="colours-error" role="alert">{{ $form->errors()->first('colours.*') }}</div>@endif
-        </x-admin.card>
 
         @include('admin.catalog.products.variants')
 

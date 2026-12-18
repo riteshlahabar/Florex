@@ -8,29 +8,28 @@ use App\Http\Controllers\Controller;
 use Florex\Catalog\Actions\DeleteCategoryAction;
 use Florex\Catalog\Actions\SaveCategoryAction;
 use Florex\Catalog\Http\Requests\Admin\CategoryRequest;
+use Florex\Catalog\Imports\CategoryImporter;
 use Florex\Catalog\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
- * Top-level categories - the shop navigation. Sub-categories are edited by
- * SubCategoryController, and an id of one is a 404 here (the `category` route
- * binding in CatalogServiceProvider).
+ * Categories - the shop navigation. One flat level.
  *
  * The form asks only for a name, a sort order, an image and whether it is live.
  * Description and SEO text keep whatever they already hold.
  *
  * Permanent delete only when nothing depends on the category (products,
- * sub-categories, offers, homepage sections); otherwise the admin is told why
+ * offers, homepage sections); otherwise the admin is told why
  * and can switch it off instead.
  *
  * The image is uploaded on this form - there is no central library.
  */
 final class CategoryController extends Controller
 {
-    public function index(): View
+    public function index(CategoryImporter $importer): View
     {
-        return view('admin.catalog.categories.index');
+        return view('admin.catalog.categories.index', ['importHeadings' => $importer->headings()]);
     }
 
     public function create(): View

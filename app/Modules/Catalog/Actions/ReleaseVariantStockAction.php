@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Actions;
 
-use Florex\Catalog\Models\ProductVariant;
+use Florex\Catalog\Repositories\ProductVariantRepository;
 
 /**
  * Gives back the stock an unconfirmed order was holding (rejected, cancelled
@@ -12,16 +12,14 @@ use Florex\Catalog\Models\ProductVariant;
  */
 class ReleaseVariantStockAction
 {
+    public function __construct(private readonly ProductVariantRepository $variants) {}
+
     /**
      * @param  array<int, int>  $quantities  variant id => quantity
      */
     public function handle(array $quantities): void
     {
-        $variants = ProductVariant::query()
-            ->whereKey(array_keys($quantities))
-            ->orderBy('id')
-            ->lockForUpdate()
-            ->get();
+        $variants = $this->variants->lockForUpdate(array_keys($quantities));
 
         foreach ($variants as $variant) {
             $variant->reserved_stock = max(0, (int) $variant->reserved_stock - (int) ($quantities[$variant->getKey()] ?? 0));

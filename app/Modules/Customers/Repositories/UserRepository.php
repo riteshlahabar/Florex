@@ -42,6 +42,16 @@ class UserRepository
         $user->update($attributes);
     }
 
+    /**
+     * The profile photo path, or null to clear it. Written with forceFill
+     * because `avatar` is deliberately not mass assignable: only the avatar
+     * Actions, with a path ImageStore produced, may set it.
+     */
+    public function setAvatar(User $user, ?string $path): void
+    {
+        $user->forceFill(['avatar' => $path])->save();
+    }
+
     public function touchLastLogin(User $user): void
     {
         $user->update(['last_login_at' => Carbon::now()]);

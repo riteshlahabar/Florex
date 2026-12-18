@@ -7,6 +7,7 @@ namespace Florex\Catalog\Actions;
 use App\Support\Images\ImageStore;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
+use Florex\Catalog\Repositories\Admin\ProductVariantImageRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -25,6 +26,7 @@ class DeleteProductAction
     public function __construct(
         private readonly ProductAdminRepository $products,
         private readonly ImageStore $images,
+        private readonly ProductVariantImageRepository $variantPhotos,
     ) {}
 
     /**
@@ -43,7 +45,7 @@ class DeleteProductAction
 
         $files = [
             ...$product->allImages()->pluck('path')->all(),
-            ...$product->variants()->whereNotNull('image')->pluck('image')->all(),
+            ...$this->variantPhotos->pathsForProduct($product->id),
         ];
 
         DB::transaction(function () use ($product): void {

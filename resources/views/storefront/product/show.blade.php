@@ -2,7 +2,9 @@
 @php
     $images = $product->images;
     $activeVariants = $product->variants->where('is_active', true);
-    $displayVariant = app(\Florex\Catalog\Actions\GetDisplayPriceAction::class)->displayVariant($product);
+    $anyInStock = $activeVariants->contains(fn ($v): bool => $v->isInStock());
+    // The option ticked on load (old input after a refused add, else the quoted one): the gallery opens on its photos.
+    $chosenVariant = $activeVariants->firstWhere('id', (int) old('variant_id', $displayVariant?->id)) ?? $displayVariant;
 @endphp
 
 <x-layouts.storefront :title="$product->meta_title ?? $product->name" :meta-description="$product->meta_description">
@@ -25,7 +27,7 @@
     <section class="inner-wrap">
         <div class="container">
             <div class="product-detail">
-                <x-product.gallery :product="$product" />
+                <x-product.gallery :product="$product" :variant="$chosenVariant" />
 
                 <div class="detail-info">
                     <span class="tag">{{ mb_strtoupper($product->category->name) }}</span>
@@ -49,11 +51,8 @@
                     </div>
 
                     {{-- Each option's headline, rendered here so the script only swaps markup and does no price maths. --}}
-                    @foreach ($activeVariants as $variant)
-                        @php
-                            $variantPrice = \Florex\Catalog\Data\DisplayPrice::forVariant($variant);
-                        @endphp
-                        <template data-price-for="{{ $variant->id }}">
+                    @foreach ($variantPrices as $variantId => $variantPrice)
+                        <template data-price-for="{{ $variantId }}">
                             <x-product.price :paise="$variantPrice->price" :mrp-paise="$variantPrice->mrp"
                                 :discount-percent="$variantPrice->discountPercent" class="price-display" />
                         </template>
@@ -62,7 +61,7 @@
                     {{--
                      | Add to cart. The variant choice lives inside this form
                      | because choosing a variant *is* choosing a price. The
-                     | pre-selected option is GetDisplayPriceAction's display
+                     | pre-selected option is GetDisplayVariantAction's
                      | variant - the one the headline price quotes - so the price
                      | read is the price in the cart if nothing changes. Its
                      | submit button sits in the buy-actions row further down
@@ -74,10 +73,6 @@
                      | says "Currently unavailable".
                      --}}
                     @if ($displayVariant !== null)
-                        @php
-                            $inStock = fn ($v): bool => (int) $v->stock - (int) $v->reserved_stock > 0;
-                            $anyInStock = $activeVariants->contains(fn ($v): bool => $inStock($v));
-                        @endphp
                         @unless ($anyInStock)
                             <p class="stock-badge out" role="status">Out of Stock</p>
                         @endunless
@@ -91,14 +86,14 @@
                                     <div class="variant-options">
                                         @foreach ($activeVariants as $variant)
                                             <label class="variant-card">
-                                                <input type="radio" name="variant_id" value="{{ $variant->id }}" @disabled(! $inStock($variant))
+                                                <input type="radio" name="variant_id" value="{{ $variant->id }}" @disabled(! $variant->isInStock())
                                                     @checked((int) old('variant_id', $displayVariant->id) === $variant->id)>
-                                                @if ($photo = $variant->image ?: $images->first()?->path)
+                                                @if ($photo = $variant->images->first()?->path ?? $images->first()?->path)
                                                     <img src="{{ asset($photo) }}" alt="">
                                                 @endif
                                                 <span>{{ $variant->name }}</span>
                                                 <b>{{ $variant->price_paise->format() }}</b>
-                                                @unless ($inStock($variant))<small class="stock-badge out">Out of stock</small>@endunless
+                                                @unless ($variant->isInStock())<small class="stock-badge out">Out of stock</small>@endunless
                                             </label>
                                         @endforeach
                                     </div>

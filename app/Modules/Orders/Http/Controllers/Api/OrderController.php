@@ -6,18 +6,17 @@ namespace Florex\Orders\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
-use Florex\Cart\Actions\ClearCartAction;
 use Florex\Cart\Actions\GetCartAction;
 use Florex\Cart\Models\Cart;
 use Florex\Customers\Models\User;
 use Florex\Orders\Actions\CustomerCancelOrderAction;
+use Florex\Orders\Actions\FinalizeCheckoutAction;
 use Florex\Orders\Actions\GetOrderTrackingAction;
 use Florex\Orders\Actions\ListCustomerOrdersAction;
-use Florex\Orders\Actions\PlaceOrderAction;
 use Florex\Orders\Actions\QuoteOrderAction;
 use Florex\Orders\Data\PlaceOrderData;
-use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Http\Requests\CancelOrderRequest;
+use Florex\Orders\Http\Requests\ListOrdersRequest;
 use Florex\Orders\Http\Requests\PlaceOrderRequest;
 use Florex\Orders\Http\Requests\QuoteOrderRequest;
 use Florex\Orders\Http\Resources\OrderQuoteResource;
@@ -69,13 +68,14 @@ final class OrderController extends Controller
      * Creates the order in `awaiting_confirmation` with payment `pending`. It
      * is not a sale yet: a COD order waits for an admin, an online one for its
      * server-verified payment (rules 3 and 5). A method that is not available
-     * is refused on `payment_method` before anything is held.
+     * is refused on `payment_method` before anything is held. The cart is
+     * emptied for every placed order (FinalizeCheckoutAction).
      */
-    public function store(PlaceOrderRequest $request, PlaceOrderAction $placeOrder, GetCartAction $getCart, ClearCartAction $clearCart): JsonResponse
+    public function store(PlaceOrderRequest $request, FinalizeCheckoutAction $finalizeCheckout, GetCartAction $getCart): JsonResponse
     {
         $cart = $this->cart($request, $getCart);
 
-        $order = $placeOrder->handle($cart, new PlaceOrderData(
+        $order = $finalizeCheckout->handle($cart, new PlaceOrderData(
             userId: $this->callerId($request),
             cartId: $cart->id,
             deliveryDate: $request->deliveryDate(),
@@ -99,29 +99,20 @@ final class OrderController extends Controller
             state: $request->state(),
         ));
 
-        // A COD order is final once placed, so the cart is emptied. An online
-        // order keeps the cart until its payment is verified, as before.
-        if ($order->payment_method === PaymentMethod::Cod) {
-            $clearCart->handle($cart);
-        }
-
         return ApiResponse::created(
             new OrderResource($order->load(['items', 'slot', 'coupon'])),
         );
     }
 
     /**
-     * GET /orders
+     * GET /orders?status=active|past&q=FX10015
+     *
+     * Both filters are optional and combine; the list is always the caller's.
      */
-    public function index(Request $request, ListCustomerOrdersAction $listOrders): JsonResponse
+    public function index(ListOrdersRequest $request, ListCustomerOrdersAction $listOrders): JsonResponse
     {
-        $perPage = min(
-            (int) config('api.pagination.max_per_page', 60),
-            max(1, (int) $request->integer('per_page', 10)),
-        );
-
         return ApiResponse::paginated(
-            $listOrders->handle($this->callerId($request), $perPage),
+            $listOrders->handle($this->callerId($request), $request->perPage(), $request->status(), $request->search()),
             OrderSummaryResource::class,
         );
     }

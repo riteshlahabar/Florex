@@ -1,12 +1,12 @@
 {{--
     One product.
 
-    The price comes from GetDisplayPriceAction - the single definition of which
-    variant a product quotes. A local "first variant" lookup here would be a
-    third implementation of a rule the project has already had to deduplicate
-    once, and the panel's number is the one staff would believe.
+    The price comes from GetDisplayPriceAction (through x-product.display-price)
+    - the single definition of which variant a product quotes. A local "first
+    variant" lookup here would be a third implementation of a rule the project
+    has already had to deduplicate once, and the panel's number is the one
+    staff would believe.
 --}}
-@php($price = app(\Florex\Catalog\Actions\GetDisplayPriceAction::class)->handle($row))
 
 <tr wire:key="product-{{ $row->id }}">
     <td>
@@ -16,17 +16,9 @@
         @endif
     </td>
     <td><code>{{ $row->sku }}</code></td>
-    <td>{{ $row->category?->fullName() ?? '—' }}</td>
+    <td>{{ $row->category?->name ?? '—' }}</td>
     <td class="text-end">
-        @if ($price === null)
-            {{-- Unbuyable, and the shop says nothing about it. --}}
-            <span class="badge badge-light-warning">No live price</span>
-        @else
-            {{ $price->price->format() }}
-            @if ($price->hasDiscount())
-                <br><small class="f-light">{{ $price->mrp->format() }} &middot; {{ $price->discountPercent }}% off</small>
-            @endif
-        @endif
+        <x-product.display-price :product="$row" layout="admin" />
     </td>
     <td class="text-end">
         @if ($row->rating_count > 0)

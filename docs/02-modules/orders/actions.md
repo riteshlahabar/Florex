@@ -21,7 +21,9 @@ own coupon Actions; there is no second set of coupon rules. `PlaceOrderAction` r
 ## `PlaceOrderAction`
 
 The most important Action in the codebase. It first refuses a payment method that is not
-available (`Support\PaymentMethods`), so nothing is held for an order nobody can pay. Then,
+available (`Support\PaymentMethods`), so nothing is held for an order nobody can pay, and a
+customer already holding `orders.max_open_per_customer` unsettled orders (`Support\OpenOrderLimit`,
+`TOO_MANY_OPEN_ORDERS`). Then,
 inside one `DB::transaction()`:
 
 1. **Re-check PIN serviceability** (rule 2) via `Delivery`
@@ -41,6 +43,15 @@ change and a coupon can expire.
 
 Throws `PinNotServiceableException`, `DateNotEligibleException`, `SlotUnavailableException`
 or `CouponInvalidException` - each mapping to a stable API error code.
+
+## `FinalizeCheckoutAction`
+
+Checkout's last step for web and app alike: `PlaceOrderAction`, then `Cart\ClearCartAction`.
+The cart is emptied for **every** placed order, COD or online (decided 18-12-2026; the API
+used to keep it for online orders). A failed online payment is retried against the same order
+inside the payment window, nothing empties the cart after a payment is verified, and a kept
+cart invites a second order holding the same stock and slot. A refused placement throws
+first, so the cart is kept. `CheckoutController` and `Api\OrderController` both call it.
 
 ## `ConfirmOrderAction`
 
@@ -79,6 +90,9 @@ Admin-only fulfilment moves: `confirmed` to `processing` to `packed` to `dispatc
 
 ## `MarkOrderPaidAction` / `MarkPaymentFailedAction`
 
+Kept although only tests call `MarkPaymentFailedAction` today: the Razorpay webhook's
+"payment failed" event (`Payments\HandleWebhookAction`) needs it.
+
 A verified payment sets payment `paid` and confirms the order automatically
 (`pending_payment` -> `confirmed`, stock deducted, system actor). A failed attempt sets
 payment `failed` only; the order stays `pending_payment` for a retry. Neither revives an
@@ -96,9 +110,26 @@ Returns the order plus its `order_status_history` timeline, user-scoped.
 
 ## `ListCustomerOrdersAction`
 
-Paginated, **user-scoped**, newest first.
+Paginated, **user-scoped**, newest first. Optional `OrderListStatus` (active / past, from
+`OrderStatus::activeValues()`) and an order-number search (`LikeSearch`), which combine.
+Queries live in `CustomerOrderListRepository`, which eager-loads items, slot and status
+history.
 
 ## `GenerateOrderNumberAction`
 
 `FX` plus sequential, allocated inside the placement transaction so failed attempts leave
 no gaps.
+
+## Reads offered to other modules
+
+- `CountAwaitingConfirmationAction` - orders waiting on an admin (rule 5); the dashboard and
+  sidebar badge.
+- `SummariseSalesAction` - `{count, total_paise}` of sales placed in a window; the dashboard.
+- `CountCustomerOrdersAction` - `{total, in_progress}` for one customer; the account overview.
+
+## Admin order buttons
+
+`Http\Controllers\Admin\OrderActionController` validates through
+`Http\Requests\Admin\{CancelOrderRequest, DeclineCancellationRequest, CashRefundRequest,
+LatePaymentRefundRequest}`. `CashRefundRequest::amount()` reads rupees as `Money`,
+`refundedOn()` reads the date input as an IST day.
