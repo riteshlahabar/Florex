@@ -128,3 +128,9 @@
 
 /* Owner: no white wash over the hero banner; the image shows as uploaded. */
 .hero-image:before{display:none}
+
+/* Owner: the banner button stays at one fixed spot near the bottom on every
+   slide, whatever the length of the title and subtitle. Left is left auto,
+   so it keeps the text's left edge at every breakpoint. */
+.hero-copy .primary-btn{position:absolute;bottom:64px}
+@media(max-width:600px){.hero-copy .primary-btn{bottom:52px}}
