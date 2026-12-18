@@ -103,7 +103,10 @@ unrelated keys and cause a thundering herd.
   posted order) then the new uploads; at most `MAX` = 10, checked before any file is stored;
   removed files go through `ImageStore::deleteIfUnused` after the commit. Each kept banner gets its
   posted title / subtitle / cta_text / cta_link (`BannerAdminRepository::update`), each upload the
-  text posted with it (`new_banner_text[n]` with the n-th file). A picked product or category is
+  text posted with it (`new_banner_text[n]` with the n-th file). Each banner's optional phone image
+  comes in `BannerMobileImages`: a new file replaces a kept banner's (the old one deleted through
+  `ImageStore::deleteIfUnused` after the commit), a removal clears it, otherwise it stays; a new
+  upload can bring its own. A picked product or category is
   resolved to `/product/{slug}` or `/category/{slug}` by `Catalog\Actions\CatalogLinkAction`, which
   also reads a saved link back to its product or category for the form (`BannerFormCards`).
 - `DeleteHomeSectionAction` - deletes the section and its banners, then each banner and config

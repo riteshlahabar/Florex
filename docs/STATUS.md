@@ -1937,3 +1937,17 @@ Before going live: the migrate line above, `npm run build`, deploy `public/build
   is re-run, or the admin edits the template).
 - [x] Tests: `NewOrdersDashboardTest` (11) replaces `ConfirmationQueueTest`; queue/reject tests
   moved to the dashboard and cancel. Full suite green (1360 tests, 7 skipped). No SCSS change.
+
+### Mobile image per banner on the banner slider form (18-12-2026) - not deployed
+- [x] Each banner card (saved and new) has "Mobile image (optional)": small preview, file input,
+  hint "Portrait, best at 800 × 1000 px", and "Remove mobile image" on a saved one. Posted inside
+  the card (`banner_text[id][mobile_image|remove_mobile_image]`, `new_banner_text[n][mobile_image]`),
+  validated like the desktop image (`ImageStore::rules`, `HomeSectionBannerMobileRules`); a mobile
+  image on a new card with no banner image is refused. After a refused save each card asks
+  "Please choose this mobile image again." (`mobile_photos_again` flash).
+- [x] Saved by `SyncSectionBannersAction` (`BannerMobileImages`): store, replace (old file deleted
+  through ImageStore after commit) or remove, banner order kept. Storefront `<source>` and API
+  `mobile_image` (full URL, desktop image when none) were already in place - unchanged.
+  No schema change, no build needed; deploy `public/admin/js/home-banners.js`, `home-banner-cards.js`.
+- [x] Tests: `HomeSectionBannerMobileTest` (6). Checked in the browser on local QA (uploaded, shown
+  at phone width, removed again).

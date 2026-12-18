@@ -54,7 +54,7 @@ final class BannerFormCards
     public static function blank(): array
     {
         return ['title' => '', 'subtitle' => '', 'cta_text' => '', 'link_to' => CatalogLinkAction::PRODUCT,
-            'product_id' => '', 'product_label' => '', 'category_id' => '', 'category_label' => '', 'cta_link' => ''];
+            'product_id' => '', 'product_label' => '', 'category_id' => '', 'category_label' => '', 'cta_link' => '', 'remove_mobile_image' => ''];
     }
 
     /**

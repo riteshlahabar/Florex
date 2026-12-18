@@ -71,14 +71,17 @@
             return;
         }
         if (target.type === 'file') {
-            fitNewFiles(target);
+            // A card's own mobile image is not a new banner.
+            if (target.name === 'banner_files[]') {
+                fitNewFiles(target);
+            }
 
             return;
         }
         if (!target.matches('[data-banner-keep]')) {
             return;
         }
-        const chosen = box.querySelector('input[type="file"]').files.length;
+        const chosen = box.querySelector('input[type="file"][name="banner_files[]"]').files.length;
         if (target.checked && keptCount(box) + chosen > maxOf(box)) {
             target.checked = false;
             message(box, 'A banner slider can have at most ' + maxOf(box) + ' banners. Remove one first to keep this one.');

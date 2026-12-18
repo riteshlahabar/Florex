@@ -64,7 +64,7 @@ class SaveHomeSectionAction
             $saved = $this->sections->save($section, $attributes);
 
             if ($saved->type === HomeSectionType::HeroSlider) {
-                $this->banners->handle($saved, $children->keepBannerIds, $children->bannerUploads, $children->bannerTexts, $children->newBannerTexts);
+                $this->banners->handle($saved, $children->keepBannerIds, $children->bannerUploads, $children->bannerTexts, $children->newBannerTexts, $children->bannerMobiles);
             }
 
             if ($saved->type === HomeSectionType::FaqList && $children->faqs !== null) {

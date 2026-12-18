@@ -7,7 +7,8 @@
  * cards with a photo are numbered in page order and the files follow them.
  * After a refused save the cards come back without photos ("choose again");
  * the next files chosen fill them in order, so the typed text stays with its
- * banner. image-upload.js draws the previews into the hidden strip and
+ * banner; each card's mobile image input is inside the card, so it is
+ * renumbered with it. image-upload.js draws the previews into the hidden strip and
  * announces them; this takes them over instead of new-photos.js.
  */
 (function () {
@@ -165,6 +166,14 @@
         syncFiles(box);
         renumber(box);
         control.hidden ? card.querySelector('[data-banner-move]:not([hidden])')?.focus() : control.focus();
+    });
+
+    // A card's mobile image chosen (again): its "choose again" note has done its job.
+    document.addEventListener('change', function (event) {
+        const input = event.target;
+        if (input instanceof HTMLInputElement && input.type === 'file' && /\[mobile_image\]$/.test(input.name) && input.files.length > 0) {
+            input.parentElement.querySelector('[data-photo-again]')?.remove();
+        }
     });
 
     document.querySelectorAll('[data-home-banners]').forEach(renumber);

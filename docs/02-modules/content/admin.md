@@ -69,6 +69,16 @@ text and asks for its photo, and the next files chosen fill those cards in order
 A picked product or category is stored as its page path in `banners.cta_link`, so the storefront
 and the API are unchanged.
 
+**Mobile image per banner (18-12-2026):** each card, saved or new, has **Mobile image (optional)** -
+a small preview of the current one, a file input, the hint "Portrait, best at 800 × 1000 px" and,
+on a saved banner with one, **Remove mobile image**. Posted in the card (`banner_text[id][mobile_image]`,
+`banner_text[id][remove_mobile_image]`, `new_banner_text[n][mobile_image]` with the n-th file),
+validated like the desktop image (`HomeSectionBannerMobileRules`, `ImageStore::rules`, per-field
+messages); a mobile image on a new card without its banner image is refused. After a refused save
+each card that had one shows "Please choose this mobile image again." (`mobile_photos_again`).
+View `home/banner-mobile-field.blade.php`. Phones (≤ 767 px) get it through the slider's `<source>`;
+the API's `mobile_image` falls back to the desktop image.
+
 **Product carousel (18-12-2026):** the SKU box is gone. "Products shown" (featured, newest, on
 offer, hand-picked, from categories), then a searchable Categories dropdown and a searchable
 Products dropdown listing the chosen categories' products (all when none), chips in the order

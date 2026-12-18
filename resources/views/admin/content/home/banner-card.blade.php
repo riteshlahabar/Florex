@@ -1,7 +1,8 @@
 {{--
     One banner of the banner slider form: its photo with move earlier / later
     and remove, and its own title, subtitle and button (text + where it goes:
-    a product, a category or another page). A saved banner posts
+    a product, a category or another page), and its optional mobile image
+    (banner-mobile-field). A saved banner posts
     `banner_text[id][...]` and keeps its `banners[]` checkbox; a new one posts
     `new_banner_text[n][...]` with the n-th chosen file (home-banner-cards.js
     numbers them). Validated by HomeSectionBannerTextRules.
@@ -84,6 +85,7 @@
                     <input id="{{ $id }}-cta_link" class="form-control" name="{{ $name('cta_link') }}" value="{{ $values['cta_link'] }}" maxlength="255" placeholder="/shop"
                            aria-invalid="{{ $invalid('cta_link') }}" aria-describedby="{{ $id }}-cta_link-error">
                 </x-admin.field>
+                @include('admin.content.home.banner-mobile-field')
             </div>
         </div>
     </div>

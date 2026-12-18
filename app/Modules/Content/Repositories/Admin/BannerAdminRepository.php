@@ -25,21 +25,22 @@ class BannerAdminRepository
     /**
      * @param  array<string, string|null>  $text  title, subtitle, cta_text, cta_link
      */
-    public function add(HomeSection $section, string $path, int $order, array $text = []): Banner
+    public function add(HomeSection $section, string $path, int $order, array $text = [], ?string $mobilePath = null): Banner
     {
         return Banner::query()->create([
-            ...self::onlyText($text), 'home_section_id' => $section->id, 'image' => $path, 'sort_order' => $order,
+            ...self::onlyText($text), 'home_section_id' => $section->id, 'image' => $path, 'mobile_image' => $mobilePath, 'sort_order' => $order,
         ]);
     }
 
     /**
-     * Its place, and its text when given (null leaves the text as it is).
+     * Its place and phone image, and its text when given (null leaves the
+     * text as it is).
      *
      * @param  array<string, string|null>|null  $text
      */
-    public function update(Banner $banner, int $order, ?array $text): void
+    public function update(Banner $banner, int $order, ?array $text, ?string $mobilePath): void
     {
-        $banner->fill([...($text === null ? [] : self::onlyText($text)), 'sort_order' => $order]);
+        $banner->fill([...($text === null ? [] : self::onlyText($text)), 'mobile_image' => $mobilePath, 'sort_order' => $order]);
 
         if ($banner->isDirty()) {
             $banner->save();
