@@ -1969,3 +1969,76 @@ level of categories.
   any page, API answer or price sort for anyone not approved; cart, coupon, checkout and orders check
   again on their own. Existing customers stay approved. Migrations `2026_12_24_110000`, `110100`.
   Suite: 1391 tests, 1384 passed, 0 failed, 7 skipped.
+
+Checked on 24-12-2026: the whole scope document against the code (read only, nothing run). Everything
+below is what was missing. Numbers in brackets are the document's sections.
+
+**In progress**
+- [~] **3. Remove COD** from website, admin, API and app (branch `remove-cod` in both projects). Old
+  COD orders stay readable.
+- [ ] **4. Razorpay code** (11): create payment, verify the signature, webhook, retry / Pay now, refunds,
+  reconciliation, on website and app. Owner, 24-12-2026: bypass payment for now with `RAZORPAY_BYPASS`
+  in `.env`; orders are marked paid with no charge and recorded as test. Must be off before real
+  customers. Real keys come later.
+
+**App, needed before the new server goes live** (3, 17)
+- [ ] 5. WhatsApp login and full sign-up in the app. It still sends `email`, so nobody can sign in
+  against the new API, and saving the profile fails with no message.
+- [ ] 6. Approval in the app: status screen, prices and buying hidden until approved, no old prices left
+  after sign-out, guest cart sends to sign-in.
+
+**Bugs and gaps found on the way**
+- [ ] 7. Website sort: 4 of 6 options do nothing (settings say `price_asc`, the code expects `price-low`),
+  and unapproved customers still see the price sorts.
+- [ ] 8. Staff alerts have no recipient: `notifications.admin_alert_emails` is empty and its settings
+  group is hidden, so no screen can fill it.
+- [ ] 9. Hidden settings (hidden on 18-12-2026): notice days, booking window, delivery charge, free delivery,
+  payment hold, minimum order, cancellation cut-off, default SEO. Owner to confirm showing them again.
+- [ ] 10. Content editor lands on a dashboard they may not open (likely 403). Menus screen has no link.
+
+**Admin and operations**
+- [ ] 11. Delivery staff (13): records, assign / reassign orders, group by date, slot, PIN; proof (recipient,
+  time, remarks); failed delivery, reattempt, reschedule.
+- [ ] 12. Order work (12): Quality Check, Delivery Assigned, Completed, Delivery Failed statuses; internal
+  notes; packing slip print; date range, slot and PIN filters; show who made each change.
+- [ ] 13. Payments screen (11, 16): transactions, filters, refunds.
+- [ ] 14. Inventory (5): stock movements with reason and user (received, damaged, written off, adjusted),
+  low / out-of-stock list, low-stock label.
+- [ ] 15. Reports (18): sales, orders, customers, products, inventory, payments, coupons, delivery, with
+  dates and export. Only list exports exist.
+- [ ] 16. Admin users and roles (2): a screen to add users and set roles (command line only today); Catalogue,
+  Support, Finance and Delivery manager roles.
+- [ ] 17. Audit log (2.2): price, stock, settings, role and block / unblock changes are not recorded.
+- [ ] 18. Dashboard (16.1): pending approvals, stock alerts, pending refunds, awaiting packing / delivery,
+  total orders, average order value.
+
+**Catalogue and booking**
+- [ ] 19. Product (4): minimum quantity and increment, variety / grade / flower type, stem and box units,
+  stems per pack, seasonal / popular / best-selling labels, duplicate, archive, scheduling, SEO and
+  slug fields. Search by category and colour. Price filter on the website.
+- [ ] 20. Booking (6): order cut-off time, delivery weekdays, notice in hours, product lead time, products
+  available only on some dates, closing one slot for one date.
+- [ ] 21. Coupons (10): limit to products, categories or customer groups; Draft; combining with offers.
+
+**Website, messages and SEO**
+- [ ] 22. Product questions and answers, report a review or comment (14).
+- [ ] 23. Messages (15): payment success / failed, processing, refund, cancellation alert, new paid order alert,
+  campaigns, marketing consent on the website.
+- [ ] 24. SEO (19): sitemap, robots sitemap line, canonical, structured data, social tags, GA4 with events.
+- [ ] 25. Smaller website items (8, 9): wishlist to cart, social links in the footer, category SEO text, offers
+  coupon banner.
+
+**App, the rest** (17)
+- [ ] 26. Push (Firebase), deep links, update prompt, policy pages link, price filter, intro screens.
+- [ ] 27. Release: Android signing key, iOS team and entitlements, account deletion (store rule).
+
+**Server** (21)
+- [ ] 28. Backup script and restore steps, error monitoring.
+
+**Optional in the document, not built:** review photos, recently viewed, share, repeat order, newsletter,
+quantity pricing, delivery zones, delivery-person login, photo / OTP proof, PDF reports.
+
+**Owner to decide** (28): inventory method; delivery slots, cut-off and days; cancellation and refund rules;
+who may review (buyers only or all approved); delivery proof type; policy page texts.
+
+Not gaps, owner's decisions: no passwords, one level of categories, no maximum-discount cap on coupons.

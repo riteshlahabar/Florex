@@ -1,5 +1,8 @@
 # Start here - handover from 17-12-2026
 
+> **24-12-2026:** this handover is old. Current pending work is in [STATUS.md](STATUS.md), section
+> "Scope document work (24-12-2026)". COD is being removed, so ignore the COD points below.
+
 Work stopped for the day at the owner's request. **Nothing is committed, pushed or deployed**:
 all of it is uncommitted in two working trees, `florexlaravel` and `customer_florex_app`.
 Details of finished work are in [STATUS.md](STATUS.md), section 17-12-2026.
