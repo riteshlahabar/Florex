@@ -16,6 +16,7 @@ class VariantUnitStorefrontTest extends CheckoutTestCase
 {
     public function test_the_product_page_headline_tiles_and_swap_templates_show_the_unit(): void
     {
+        $this->signIn();
         $product = Product::factory()->create(['is_active' => true]);
         $bundle = ProductVariant::factory()->for($product)->create(['unit' => 'bundle', 'price_paise' => 50000, 'sort_order' => 1]);
         $kg = ProductVariant::factory()->for($product)->create(['sku' => 'FLO-LOOSE-001', 'unit' => 'kg', 'price_paise' => 35000, 'is_default' => false, 'sort_order' => 2]);
@@ -31,6 +32,7 @@ class VariantUnitStorefrontTest extends CheckoutTestCase
 
     public function test_a_product_card_shows_the_unit(): void
     {
+        $this->signIn();
         $product = Product::factory()->create(['is_active' => true]);
         ProductVariant::factory()->for($product)->create(['unit' => 'dozen', 'price_paise' => 50000]);
 
@@ -41,7 +43,7 @@ class VariantUnitStorefrontTest extends CheckoutTestCase
 
     public function test_cart_and_checkout_lines_count_in_the_unit(): void
     {
-        $cart = $this->guestCartWith(quantity: 2, pricePaise: 50000);
+        $cart = $this->signedInCartWith(quantity: 2, pricePaise: 50000);
         $cart->items()->firstOrFail()->variant->update(['unit' => VariantUnit::Bundle]);
 
         $this->get(route('cart'))

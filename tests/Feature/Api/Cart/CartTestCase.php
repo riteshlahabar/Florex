@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\Cart;
 
-use Florex\Cart\Http\Support\CartResolver;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
+use Florex\Customers\Models\User;
 use Tests\Feature\Api\ApiTestCase;
 
 /**
@@ -20,6 +20,8 @@ use Tests\Feature\Api\ApiTestCase;
  */
 abstract class CartTestCase extends ApiTestCase
 {
+    protected User $customer;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -29,6 +31,10 @@ abstract class CartTestCase extends ApiTestCase
             'delivery.min_lead_days' => '1',
             'delivery.max_advance_days' => '30',
         ]);
+
+        // The cart is for approved customers, so every call here is signed in.
+        [$this->customer, $token] = $this->customerWithToken();
+        $this->withToken($token);
     }
 
     /**
@@ -41,25 +47,20 @@ abstract class CartTestCase extends ApiTestCase
         return ProductVariant::factory()->for($product)->create(['price_paise' => $pricePaise]);
     }
 
-    /**
-     * Adds a line as a guest and returns the issued cart token.
-     */
-    protected function guestCartWith(ProductVariant $variant, int $quantity = 1): string
+    protected function addToCart(ProductVariant $variant, int $quantity = 1): void
     {
-        return (string) $this->postJson($this->url('cart/items'), [
+        $this->postJson($this->url('cart/items'), [
             'variant_id' => $variant->id,
             'quantity' => $quantity,
-        ])->assertCreated()->json('meta.cart_token');
+        ])->assertCreated();
     }
 
     /**
-     * The id of the first line in the cart that token names.
+     * The id of the first line in the signed-in customer's cart.
      */
-    protected function firstItemId(string $token): int
+    protected function firstItemId(): int
     {
-        return (int) $this->withHeader(CartResolver::HEADER, $token)
-            ->getJson($this->url('cart'))
-            ->json('data.items.0.id');
+        return (int) $this->getJson($this->url('cart'))->json('data.items.0.id');
     }
 
     /**

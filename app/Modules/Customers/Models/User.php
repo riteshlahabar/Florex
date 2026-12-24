@@ -7,6 +7,7 @@ namespace Florex\Customers\Models;
 use Florex\Cart\Models\Wishlist;
 use Florex\Catalog\Models\Review;
 use Florex\Customers\Database\Factories\UserFactory;
+use Florex\Customers\Enums\ApprovalStatus;
 use Florex\Customers\Enums\CustomerType;
 use Florex\Orders\Models\Order;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -25,8 +26,8 @@ use Laravel\Sanctum\HasApiTokens;
  * email address is a contact. The number an order is delivered to lives on the
  * order itself.
  *
- * is_active is deliberately not mass assignable: only an admin may disable a
- * customer, and never a sign-in. Nor is avatar: only the avatar Actions set
+ * is_active, approval_status and approval_note are deliberately not mass
+ * assignable: only an admin may disable or approve a customer, never a sign-in. Nor is avatar: only the avatar Actions set
  * it, with a path ImageStore produced, never a value from request data.
  */
 #[Fillable(['email', 'name', 'phone', 'customer_type', 'business_name', 'gstin', 'last_login_at'])]
@@ -43,6 +44,7 @@ class User extends Authenticatable
     {
         return [
             'is_active' => 'boolean',
+            'approval_status' => ApprovalStatus::class,
             'customer_type' => CustomerType::class,
             'last_login_at' => 'datetime',
         ];
@@ -52,6 +54,12 @@ class User extends Authenticatable
     public function addresses(): HasMany
     {
         return $this->hasMany(Address::class);
+    }
+
+    /** @return HasMany<CustomerApproval, $this> */
+    public function approvals(): HasMany
+    {
+        return $this->hasMany(CustomerApproval::class);
     }
 
     /** @return HasMany<DeviceToken, $this> */

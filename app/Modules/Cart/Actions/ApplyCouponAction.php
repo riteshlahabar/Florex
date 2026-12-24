@@ -6,6 +6,8 @@ namespace Florex\Cart\Actions;
 
 use Florex\Cart\Models\Cart;
 use Florex\Cart\Repositories\CartRepository;
+use Florex\Customers\Exceptions\ApprovalRequiredException;
+use Florex\Customers\Support\PriceAccess;
 use Florex\Offers\Actions\ValidateCouponAction;
 use Florex\Offers\Data\CouponEvaluation;
 use Florex\Offers\Exceptions\CouponInvalidException;
@@ -20,13 +22,17 @@ class ApplyCouponAction
         private readonly CartRepository $carts,
         private readonly ValidateCouponAction $validateCoupon,
         private readonly CalculateCartTotalsAction $calculateTotals,
+        private readonly PriceAccess $access,
     ) {}
 
     /**
+     * @throws ApprovalRequiredException
      * @throws CouponInvalidException
      */
     public function handle(Cart $cart, string $code): CouponEvaluation
     {
+        $this->access->assertCanBuy($cart->user_id);
+
         $subtotal = $this->calculateTotals->handle($cart)->subtotal;
 
         $evaluation = $this->validateCoupon->handle($code, $subtotal, $cart->user_id);

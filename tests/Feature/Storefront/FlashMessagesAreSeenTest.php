@@ -49,6 +49,7 @@ class FlashMessagesAreSeenTest extends StorefrontTestCase
 
     public function test_adding_to_the_cart_tells_the_customer_it_worked(): void
     {
+        $this->signIn();
         $variant = ProductVariant::factory()->for(Product::factory())->create();
 
         $this->followingRedirects()
@@ -61,8 +62,7 @@ class FlashMessagesAreSeenTest extends StorefrontTestCase
     {
         $item = $this->myCartLine();
 
-        $this->withSession(['florex.cart_token' => 'my-token'])
-            ->followingRedirects()
+        $this->followingRedirects()
             ->delete(route('cart.destroy', $item->id))
             ->assertOk()
             ->assertSee('Item removed.');
@@ -242,7 +242,7 @@ class FlashMessagesAreSeenTest extends StorefrontTestCase
 
     private function myCartLine(): CartItem
     {
-        $cart = Cart::factory()->guest()->create(['session_token' => 'my-token']);
+        $cart = Cart::factory()->create(['user_id' => $this->signIn()->id]);
 
         return CartItem::factory()->create([
             'cart_id' => $cart->id,

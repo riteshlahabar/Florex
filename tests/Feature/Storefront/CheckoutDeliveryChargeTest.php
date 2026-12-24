@@ -27,13 +27,13 @@ use Florex\Delivery\Models\ServicePincode;
 class CheckoutDeliveryChargeTest extends CheckoutTestCase
 {
     /**
-     * A guest has chosen no destination, so there is no delivery charge to
+     * This customer has chosen no destination, so there is no delivery charge to
      * quote yet and the total is the subtotal. That is the honest answer
      * rather than a guess, and the page tells them to add an address.
      */
-    public function test_a_guest_is_quoted_no_delivery_charge_because_no_destination_is_known(): void
+    public function test_a_customer_without_an_address_is_quoted_no_delivery_charge_because_no_destination_is_known(): void
     {
-        $this->guestCartWith(quantity: 1, pricePaise: 79500);
+        $this->signedInCartWith(quantity: 1, pricePaise: 79500);
 
         $this->get(route('checkout'))
             ->assertOk()

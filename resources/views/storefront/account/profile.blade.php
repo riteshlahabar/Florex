@@ -1,5 +1,7 @@
 <x-account.shell title="Account Details" active="profile"
     intro="Keep your personal information up to date.">
+    <x-account.approval-notice :customer="$customer" />
+
     <section class="account-panel">
         <div class="account-panel-head">
             <h3>Personal information</h3>
@@ -28,6 +30,11 @@
                     <input class="form-control" value="{{ $customer->phone }}" disabled>
                     <small class="field-help">Your mobile number identifies your FLOREX account.</small>
                 </div>
+
+                @if ($customer->approval_status === \Florex\Customers\Enums\ApprovalStatus::InfoRequested)
+                    <x-auth.business-fields :type="$customer->customer_type?->value" :business-name="$customer->business_name"
+                        :gstin="$customer->gstin" wrap="account-field" />
+                @endif
 
                 <div class="account-field full">
                     <button type="submit" class="account-btn">Save changes</button>

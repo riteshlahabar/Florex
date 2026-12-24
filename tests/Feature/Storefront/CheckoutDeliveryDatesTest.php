@@ -31,7 +31,7 @@ class CheckoutDeliveryDatesTest extends CheckoutTestCase
 {
     public function test_the_earliest_date_offered_respects_the_minimum_lead_time(): void
     {
-        $this->guestCartWith();
+        $this->signedInCartWith();
 
         $tomorrow = (string) Dates::date(Dates::today()->addDay());
         $earliest = (string) Dates::date(Dates::today()->addDays(2));
@@ -45,7 +45,7 @@ class CheckoutDeliveryDatesTest extends CheckoutTestCase
 
     public function test_the_latest_date_offered_respects_the_advance_window(): void
     {
-        $this->guestCartWith();
+        $this->signedInCartWith();
 
         $latest = (string) Dates::date(Dates::today()->addDays(10));
         $beyond = (string) Dates::date(Dates::today()->addDays(11));
@@ -58,7 +58,7 @@ class CheckoutDeliveryDatesTest extends CheckoutTestCase
 
     public function test_a_blackout_date_is_not_offered(): void
     {
-        $this->guestCartWith();
+        $this->signedInCartWith();
 
         $blackedOut = Dates::today()->addDays(3);
 
@@ -91,7 +91,7 @@ class CheckoutDeliveryDatesTest extends CheckoutTestCase
         // wants it gone.
         DeliverySlot::query()->update(['is_active' => false]);
 
-        $this->guestCartWith();
+        $this->signedInCartWith();
 
         $this->get(route('checkout'))
             ->assertOk()
@@ -106,7 +106,7 @@ class CheckoutDeliveryDatesTest extends CheckoutTestCase
      */
     public function test_an_active_slot_means_dates_are_offered(): void
     {
-        $this->guestCartWith();
+        $this->signedInCartWith();
 
         $this->get(route('checkout'))
             ->assertOk()

@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Required from routes/admin.php inside the authenticated `admin.` group.
-| Reading needs customers.view; the two writes - disabling an account and
-| moving a message along - need customers.manage.
+| Reading needs customers.view; the writes - approving or disabling an account
+| and moving a message along - need customers.manage.
 |
 */
 
@@ -28,6 +28,7 @@ Route::prefix('customers')->name('customers.')->group(function (): void {
     });
 
     Route::middleware('admin.can:customers.manage')->group(function (): void {
+        Route::post('{customer}/approval', [CustomerController::class, 'approval'])->whereNumber('customer')->name('approval');
         Route::post('{customer}/toggle', [CustomerController::class, 'toggle'])->whereNumber('customer')->name('toggle');
         Route::patch('messages/{message}', [ContactSubmissionController::class, 'update'])
             ->whereNumber('message')->name('messages.update');

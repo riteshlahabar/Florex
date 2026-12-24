@@ -4,6 +4,8 @@
 
 <x-account.shell title="My Account" active="dashboard" :dashboard="true"
     intro="Your personal space to manage orders, addresses and favourite flowers.">
+    <x-account.approval-notice :customer="$customer" />
+
     <div class="account-welcome">
         <div>
             <span class="welcome-kicker">YOUR FLOREX ACCOUNT</span>

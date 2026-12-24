@@ -17,6 +17,11 @@
                         &middot; last sign-in {{ \App\Support\Dates::dateTime($customer->last_login_at) ?? 'never' }}
                     </span>
                 </p>
+                <p class="mt-3 mb-0">
+                    {{ $customer->customer_type?->label() }}
+                    @if ($customer->business_name) &middot; {{ $customer->business_name }} @endif
+                    @if ($customer->gstin) <br>GSTIN <code>{{ $customer->gstin }}</code> @endif
+                </p>
 
                 @if (auth('admin')->user()?->can('customers.manage'))
                     <form novalidate method="POST" action="{{ route('admin.customers.toggle', $customer) }}" class="mt-4">
@@ -29,6 +34,11 @@
                         @endif
                     </form>
                 @endif
+            </x-admin.card>
+
+            <x-admin.card title="Approval">
+                <x-slot:sub><span class="badge {{ $customer->approval_status->badge() }}">{{ $customer->approval_status->label() }}</span></x-slot:sub>
+                @include('admin.customers.approval')
             </x-admin.card>
 
             <x-admin.card title="Saved addresses">

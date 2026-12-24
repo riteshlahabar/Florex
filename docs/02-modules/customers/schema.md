@@ -76,3 +76,11 @@ row is the only record that a code was asked for at all.
   and deliberately no accessor that could put the code back into a view or a log.
 - `Address` - belongs to user.
 - `DeviceToken` - belongs to user.
+
+## Approval (D21)
+
+`users.approval_status`: `pending` (default) | `info_requested` | `approved` | `rejected` | `suspended`.
+`users.approval_note`: the last message staff wrote to the customer. Neither is mass assignable.
+
+`customer_approvals`: `user_id`, `admin_user_id` (null = the customer answered a request), `from_status`,
+`to_status`, `note`, timestamps. One row per change.

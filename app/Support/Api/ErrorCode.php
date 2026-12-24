@@ -36,7 +36,7 @@ final class ErrorCode
 
     public const string SERVICE_UNAVAILABLE = 'SERVICE_UNAVAILABLE';
 
-    // Auth path (see docs/03-api/authentication.md). FLOREX emails the code
+    // Auth path (see docs/03-api/authentication.md). FLOREX sends the code
     // itself, so these are its own failures and not a provider's.
     public const string OTP_INVALID = 'OTP_INVALID';
 
@@ -56,6 +56,9 @@ final class ErrorCode
 
     // Sign-up with an email that is on another account. The code stays live.
     public const string EMAIL_IN_USE = 'EMAIL_IN_USE';
+
+    // Prices, the cart and ordering need a customer FLOREX has approved.
+    public const string APPROVAL_REQUIRED = 'APPROVAL_REQUIRED';
 
     // Delivery - business rules 1, 2 and 4.
     public const string PIN_NOT_SERVICEABLE = 'PIN_NOT_SERVICEABLE';
@@ -108,6 +111,15 @@ final class ErrorCode
      */
     public const array CONFLICT_CODES = [
         self::PRICE_CHANGED,
+    ];
+
+    /**
+     * Codes that mean "this account may not do that", answered 403.
+     *
+     * @var list<string>
+     */
+    public const array FORBIDDEN_CODES = [
+        self::APPROVAL_REQUIRED,
     ];
 
     private function __construct() {}

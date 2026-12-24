@@ -10,13 +10,12 @@ use Illuminate\Support\Facades\Route;
 /*
 | Cart and wishlist.
 |
-| The cart works signed in OR as a guest: an authenticated caller's cart is
-| found by user id, a guest's by the `X-Cart-Token` header, which the API issues
-| on the first cart call. The wishlist is authenticated only - it is a list a
-| customer returns to, so it needs an account to return to.
+| The cart is for approved customers only - every answer carries prices. A cart
+| an older app built as a guest (`X-Cart-Token`) is still merged after sign-in.
+| The wishlist needs an account to return to.
 */
 
-Route::prefix('cart')->name('api.v1.cart.')->group(function (): void {
+Route::middleware(['auth:sanctum', 'customer.approved'])->prefix('cart')->name('api.v1.cart.')->group(function (): void {
     Route::get('/', [CartController::class, 'show'])->name('show');
     Route::delete('/', [CartController::class, 'clear'])->name('clear');
 
@@ -40,9 +39,7 @@ Route::prefix('cart')->name('api.v1.cart.')->group(function (): void {
     Route::delete('coupon', [CartCouponController::class, 'destroy'])->name('coupon.destroy');
 
     // Called straight after sign-in, so it needs the new token.
-    Route::post('merge', [CartController::class, 'merge'])
-        ->middleware('auth:sanctum')
-        ->name('merge');
+    Route::post('merge', [CartController::class, 'merge'])->name('merge');
 });
 
 Route::middleware('auth:sanctum')->prefix('wishlist')->name('api.v1.wishlist.')->group(function (): void {

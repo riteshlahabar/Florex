@@ -18,7 +18,6 @@
                 @foreach ($wishlist as $entry)
                     @php
                         $product = $entry->product;
-                        $variant = $product?->variants->firstWhere('is_default', true) ?? $product?->variants->first();
                         $image = $product?->images->first();
                     @endphp
                     <article class="wish-card">
@@ -26,13 +25,8 @@
                             <img src="{{ asset($image->path) }}" alt="{{ $image->alt ?: $product->name }}">
                         @endif
                         <h4>{{ $product?->name }}</h4>
-                        @if ($variant)
-                            <p>
-                                {{ $variant->price_paise->format() }} <span class="price-unit">/ {{ \Florex\Catalog\Enums\VariantUnit::of($variant->unit)->label() }}</span>
-                                @if ($variant->mrp_paise && $variant->mrp_paise->paise > $variant->price_paise->paise)
-                                    <del style="color:#aa9ba3;font-weight:400">{{ $variant->mrp_paise->format() }}</del>
-                                @endif
-                            </p>
+                        @if ($product)
+                            <x-product.display-price :product="$product" />
                         @endif
                         <a class="account-btn" href="{{ route('product', $product?->slug) }}">View product</a>
                         <form method="post" action="{{ route('account.wishlist.destroy', $entry->product_id) }}" class="inline-form">

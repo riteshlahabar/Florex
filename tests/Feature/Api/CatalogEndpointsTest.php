@@ -19,6 +19,14 @@ use Illuminate\Support\Facades\DB;
  */
 class CatalogEndpointsTest extends ApiTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Prices are for approved customers; PriceVisibilityTest covers everyone else.
+        $this->withToken($this->customerWithToken()[1]);
+    }
+
     public function test_the_shop_returns_cards_with_the_variant_price_and_pagination_meta(): void
     {
         $product = Product::factory()->create(['name' => 'Red Rose Bouquet']);

@@ -29,7 +29,15 @@ enum NotificationEvent: string
     case ReviewRequest = 'review.request';
     case OfferCampaign = 'offer.campaign';
 
+    case AccountRegistered = 'account.registered';
+    case AccountApproved = 'account.approved';
+    case AccountRejected = 'account.rejected';
+    case AccountInfoRequested = 'account.info_requested';
+    case AccountSuspended = 'account.suspended';
+    case AccountReactivated = 'account.reactivated';
+
     // Admin alerts.
+    case AdminCustomerPending = 'admin.customer.pending';
     case AdminOrderAwaitingConfirmation = 'admin.order.awaiting_confirmation';
     case AdminPaymentReceived = 'admin.payment.received';
     case AdminSlotNearCapacity = 'admin.slot.near_capacity';
@@ -98,6 +106,18 @@ enum NotificationEvent: string
                 NotificationChannel::WhatsApp,
             ],
 
+            self::AccountRegistered,
+            self::AccountApproved,
+            self::AccountRejected,
+            self::AccountInfoRequested,
+            self::AccountSuspended,
+            self::AccountReactivated => [
+                NotificationChannel::Database,
+                NotificationChannel::Fcm,
+                NotificationChannel::Mail,
+                NotificationChannel::WhatsApp,
+            ],
+
             self::ReviewRequest => [
                 NotificationChannel::Database,
                 NotificationChannel::Fcm,
@@ -110,6 +130,7 @@ enum NotificationEvent: string
 
             // Admin alerts go to the operations inbox. There is no admin device
             // or in-app centre, so mail is the only channel.
+            self::AdminCustomerPending,
             self::AdminOrderAwaitingConfirmation,
             self::AdminPaymentReceived,
             self::AdminSlotNearCapacity,

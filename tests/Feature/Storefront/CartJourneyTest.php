@@ -41,9 +41,10 @@ class CartJourneyTest extends StorefrontTestCase
         // Nashik PIN codes, which checkout needs for rules 1 and 2. Creating
         // them again collides on the unique pincode.
         $this->seedStorefront();
+        $this->signIn();
     }
 
-    public function test_a_guest_can_add_a_flower_to_the_cart_from_the_product_page(): void
+    public function test_a_customer_can_add_a_flower_to_the_cart_from_the_product_page(): void
     {
         $product = $this->sellableProduct();
 
@@ -202,6 +203,7 @@ class CartJourneyTest extends StorefrontTestCase
      */
     public function test_a_guest_is_offered_sign_in_instead_of_a_wishlist_form(): void
     {
+        auth()->logout();
         $product = $this->sellableProduct();
 
         $page = $this->get(route('product', $product->slug))->assertOk();

@@ -6,6 +6,7 @@ namespace Florex\Customers\Repositories\Admin;
 
 use App\Support\Admin\SimpleTableSource;
 use App\Support\Admin\TableQuery;
+use Florex\Customers\Enums\ApprovalStatus;
 use Florex\Customers\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -25,12 +26,21 @@ class CustomerAdminRepository extends SimpleTableSource
 
     protected function searchColumns(): array
     {
-        return ['name', 'email', 'phone'];
+        return ['name', 'email', 'phone', 'business_name'];
     }
 
     protected function defaultOrder(Builder $builder): void
     {
         $builder->latest('id');
+    }
+
+    protected function applyFilters(Builder $builder, TableQuery $query): void
+    {
+        $approval = ApprovalStatus::tryFrom((string) $query->filter('approval'));
+
+        if ($approval !== null) {
+            $builder->where('approval_status', $approval);
+        }
     }
 
     protected function forTable(TableQuery $query): Builder
@@ -48,6 +58,7 @@ class CustomerAdminRepository extends SimpleTableSource
     {
         return $user->load([
             'orders' => fn ($orders) => $orders->latest('placed_at')->limit(20),
+            'approvals' => fn ($approvals) => $approvals->with('adminUser')->latest('id')->limit(20),
             'addresses' => fn ($addresses) => $addresses->orderByDesc('is_default')->orderBy('id'),
         ])->loadCount('orders');
     }

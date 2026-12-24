@@ -30,6 +30,8 @@ final class ProductResource extends JsonResource
     public function toArray(Request $request): array
     {
         $display = $this->displayPrice($this->resource);
+        // Null for anyone but an approved customer.
+        $quoted = $this->pricesVisible() ? $display : null;
 
         return [
             'id' => $this->id,
@@ -71,10 +73,10 @@ final class ProductResource extends JsonResource
                 'colours',
                 fn () => ColourResource::collection($this->colours)->resolve($request),
             ),
-            'price_from' => $display?->price->toArray(),
-            'mrp' => $display?->mrp?->toArray(),
+            'price_from' => $quoted?->price->toArray(),
+            'mrp' => $quoted?->mrp?->toArray(),
             // Floored, from GetDisplayPriceAction - never computed here.
-            'discount_percent' => $display?->discountPercent ?? 0,
+            'discount_percent' => $quoted?->discountPercent ?? 0,
             // The unit of the variant price_from is for; each variant carries its own.
             ...VariantUnit::of($display?->variant->unit)->toApi(),
             // Prices above are before tax; the rate is the product's own (default 0).

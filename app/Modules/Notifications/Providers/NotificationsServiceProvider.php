@@ -8,6 +8,8 @@ use App\Support\Modules\ModuleServiceProvider;
 use Florex\Catalog\Events\ReviewSubmitted;
 use Florex\Catalog\Events\VariantStockLow;
 use Florex\Content\Events\ContactFormSubmitted;
+use Florex\Customers\Events\CustomerApprovalChanged;
+use Florex\Customers\Events\CustomerRegistered;
 use Florex\Delivery\Events\SlotNearCapacity;
 use Florex\Notifications\Channels\ChannelRegistry;
 use Florex\Notifications\Channels\DatabaseChannel;
@@ -24,6 +26,8 @@ use Florex\Notifications\Listeners\NotifyAdminContactSubmitted;
 use Florex\Notifications\Listeners\NotifyAdminReviewPending;
 use Florex\Notifications\Listeners\NotifyAdminSlotNearCapacity;
 use Florex\Notifications\Listeners\NotifyAdminStockLow;
+use Florex\Notifications\Listeners\NotifyCustomerApprovalChanged;
+use Florex\Notifications\Listeners\NotifyCustomerRegistered;
 use Florex\Notifications\Listeners\NotifyOrderAwaitingConfirmation;
 use Florex\Notifications\Listeners\NotifyOrderCancelled;
 use Florex\Notifications\Listeners\NotifyOrderConfirmed;
@@ -102,6 +106,8 @@ class NotificationsServiceProvider extends ModuleServiceProvider
     private function registerListeners(): void
     {
         Event::listen(OrderAwaitingConfirmation::class, NotifyOrderAwaitingConfirmation::class);
+        Event::listen(CustomerRegistered::class, NotifyCustomerRegistered::class);
+        Event::listen(CustomerApprovalChanged::class, NotifyCustomerApprovalChanged::class);
         Event::listen(ReviewSubmitted::class, NotifyAdminReviewPending::class);
         Event::listen(ContactFormSubmitted::class, NotifyAdminContactSubmitted::class);
         Event::listen(SlotNearCapacity::class, NotifyAdminSlotNearCapacity::class);

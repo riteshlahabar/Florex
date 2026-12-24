@@ -25,7 +25,7 @@ class CheckoutPageTest extends CheckoutTestCase
 {
     public function test_the_page_renders_the_cart_lines_and_the_recalculated_totals(): void
     {
-        $this->guestCartWith(quantity: 2, pricePaise: 79500);
+        $this->signedInCartWith(quantity: 2, pricePaise: 79500);
 
         $this->get(route('checkout'))
             ->assertOk()
@@ -43,7 +43,7 @@ class CheckoutPageTest extends CheckoutTestCase
      */
     public function test_the_page_carries_the_three_notices_the_rules_require(): void
     {
-        $this->guestCartWith();
+        $this->signedInCartWith();
 
         $this->get(route('checkout'))
             ->assertOk()
@@ -60,7 +60,7 @@ class CheckoutPageTest extends CheckoutTestCase
     public function test_cod_is_offered_and_online_payment_waits_for_razorpay_keys(): void
     {
         config(['services.razorpay.key_id' => null, 'services.razorpay.key_secret' => null]);
-        $this->guestCartWith();
+        $this->signedInCartWith();
 
         $this->get(route('checkout'))
             ->assertOk()
@@ -69,9 +69,9 @@ class CheckoutPageTest extends CheckoutTestCase
             ->assertSee('Not available yet');
     }
 
-    public function test_a_guest_is_told_to_add_an_address_rather_than_shown_an_empty_list(): void
+    public function test_a_customer_without_an_address_is_told_to_add_an_address_rather_than_shown_an_empty_list(): void
     {
-        $this->guestCartWith();
+        $this->signedInCartWith();
 
         $this->get(route('checkout'))
             ->assertOk()
@@ -107,20 +107,20 @@ class CheckoutPageTest extends CheckoutTestCase
      */
     public function test_an_empty_cart_redirects_to_the_cart(): void
     {
+        $this->signIn();
         $this->get(route('checkout'))->assertRedirect(route('cart'));
     }
 
     /**
      * A cart belonging to another visitor must not furnish this page. The
-     * guest cart is keyed by an opaque session token, so a visitor arriving
-     * with no token of their own gets an empty cart and the redirect.
+     * cart is found by the signed-in customer, so they get their own empty one
+     * and the redirect.
      */
-    public function test_another_visitors_cart_does_not_reach_this_page(): void
+    public function test_another_customers_cart_does_not_reach_this_page(): void
     {
-        $theirs = Cart::factory()->guest()->create(['session_token' => 'their-token']);
-        $this->lineOn($theirs, 1, 79500);
+        $this->cartFor(User::factory()->create());
+        $this->signIn();
 
-        // No token in this visitor's session.
         $this->get(route('checkout'))->assertRedirect(route('cart'));
     }
 }

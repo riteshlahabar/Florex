@@ -8,6 +8,8 @@ use App\Support\Money;
 use App\Support\Pricing\ChargeRules;
 use Florex\Cart\Models\Cart;
 use Florex\Content\Repositories\SettingsRepository;
+use Florex\Customers\Exceptions\ApprovalRequiredException;
+use Florex\Customers\Support\PriceAccess;
 use Florex\Offers\Actions\ValidateCouponAction;
 use Florex\Orders\Data\OrderQuote;
 use Florex\Orders\Data\PricedLine;
@@ -35,13 +37,18 @@ class PriceOrderAction
         private readonly RepriceCartAction $repriceCart,
         private readonly ValidateCouponAction $validateCoupon,
         private readonly SettingsRepository $settings,
+        private readonly PriceAccess $access,
     ) {}
 
     /**
+     * @throws ApprovalRequiredException
      * @throws MinimumOrderNotMetException
      */
     public function handle(Cart $cart, Money $pinDeliveryCharge, ?string $couponCode, ?int $userId): OrderQuote
     {
+        // Quote and placement both pass here, so neither trusts the route's check.
+        $this->access->assertCanBuy($userId);
+
         $lines = $this->repriceCart->handle($cart);
         $subtotal = array_reduce($lines, fn (Money $carry, PricedLine $line): Money => $carry->plus($line->lineTotal()), Money::zero());
 

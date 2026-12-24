@@ -8,6 +8,7 @@ use Florex\Cart\Models\Cart;
 use Florex\Cart\Models\CartItem;
 use Florex\Cart\Repositories\CartRepository;
 use Florex\Catalog\Exceptions\OutOfStockException;
+use Florex\Customers\Support\PriceAccess;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
@@ -16,10 +17,15 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  */
 class UpdateCartItemAction
 {
-    public function __construct(private readonly CartRepository $carts) {}
+    public function __construct(
+        private readonly CartRepository $carts,
+        private readonly PriceAccess $access,
+    ) {}
 
     public function handle(Cart $cart, int $cartItemId, int $quantity): CartItem
     {
+        $this->access->assertCanBuy($cart->user_id);
+
         $item = $this->ownedItem($cart, $cartItemId);
         $quantity = max(1, $quantity);
         $variant = $item->variant;

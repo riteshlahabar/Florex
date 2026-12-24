@@ -16,6 +16,7 @@ class ProductPagePhotosTest extends StorefrontTestCase
 {
     public function test_the_short_description_and_variant_photos_are_shown(): void
     {
+        $this->signIn();
         $product = $this->productWith(['main_desktop' => 'images/t/main.webp']);
         $cake = $this->variant($product, 'With cake', 'images/t/cake.webp');
         $this->variant($product, 'Plain', null);

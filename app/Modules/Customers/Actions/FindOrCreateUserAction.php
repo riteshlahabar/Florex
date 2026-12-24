@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Customers\Actions;
 
 use Florex\Customers\Data\SignUpDetails;
+use Florex\Customers\Events\CustomerRegistered;
 use Florex\Customers\Exceptions\AccountNotFoundException;
 use Florex\Customers\Exceptions\CustomerDisabledException;
 use Florex\Customers\Exceptions\EmailInUseException;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * The customer behind a verified mobile number, created if FLOREX has not seen
- * it before. Used by CompleteSignInAction (decision D20).
+ * it before. A new one waits for approval (`approval_status`). Used by CompleteSignInAction (decision D20).
  *
  * The number must be the one VerifyPhoneOtpAction returned, never a field from
  * the request body - a number nobody proved they own is a sign-in as anyone.
@@ -47,11 +48,15 @@ class FindOrCreateUserAction
                     throw EmailInUseException::make();
                 }
 
-                return $this->users->create([
+                $customer = $this->users->create([
                     ...$details->toArray(),
                     'phone' => $phone,
                     'last_login_at' => now(),
                 ]);
+
+                event(new CustomerRegistered($customer));
+
+                return $customer;
             }
 
             if (! $user->is_active) {

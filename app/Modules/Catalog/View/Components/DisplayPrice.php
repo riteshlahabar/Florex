@@ -7,6 +7,7 @@ namespace Florex\Catalog\View\Components;
 use Florex\Catalog\Actions\GetDisplayPriceAction;
 use Florex\Catalog\Data\DisplayPrice as DisplayPriceData;
 use Florex\Catalog\Models\Product;
+use Florex\Customers\Support\PriceAccess;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -29,12 +30,17 @@ class DisplayPrice extends Component
 
     public ?DisplayPriceData $display;
 
+    /** Staff always see prices; on the storefront only an approved customer does. */
+    public bool $pricesVisible;
+
     public function __construct(
         GetDisplayPriceAction $displayPrice,
+        PriceAccess $access,
         public Product $product,
         public string $layout = 'headline',
     ) {
         $this->display = $displayPrice->handle($product);
+        $this->pricesVisible = $layout === 'admin' || $access->visible();
     }
 
     public function render(): View

@@ -7,6 +7,7 @@ namespace Florex\Catalog\Http\Resources\Concerns;
 use Florex\Catalog\Actions\GetDisplayPriceAction;
 use Florex\Catalog\Data\DisplayPrice;
 use Florex\Catalog\Models\Product;
+use Florex\Customers\Support\PriceAccess;
 
 /**
  * Pricing for a Resource, computed nowhere near a Resource.
@@ -34,6 +35,15 @@ trait PresentsProductPricing
     protected function displayPrice(Product $product): ?DisplayPrice
     {
         return app(GetDisplayPriceAction::class)->handle($product);
+    }
+
+    /**
+     * False for anyone but an approved customer. Every price, MRP and discount
+     * field in a Resource must ask this first and send null (or 0) instead.
+     */
+    protected function pricesVisible(): bool
+    {
+        return app(PriceAccess::class)->visible();
     }
 
     /**

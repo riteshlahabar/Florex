@@ -83,6 +83,22 @@ final readonly class ProductFilters
         );
     }
 
+    /**
+     * For anyone who may not see prices: a price sort or a price range would
+     * tell them what each product costs.
+     */
+    public function withoutPrices(): self
+    {
+        return new self(
+            $this->sort->sortsByPrice() ? ProductSort::Featured : $this->sort,
+            $this->categoryId,
+            $this->colourIds,
+            $this->availableOnly,
+            $this->search,
+            perPage: $this->perPage,
+        );
+    }
+
     public function hasColourFilter(): bool
     {
         return $this->colourIds !== [];

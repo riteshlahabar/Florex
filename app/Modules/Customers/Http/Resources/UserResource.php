@@ -33,6 +33,11 @@ final class UserResource extends JsonResource
             'customer_type' => $this->customer_type?->value,
             'business_name' => $this->business_name,
             'gstin' => $this->gstin,
+            // pending | info_requested | approved | rejected | suspended. Prices
+            // and ordering are open only while it is `approved`.
+            'approval_status' => $this->approval_status?->value,
+            'approval_message' => $this->approval_status?->customerMessage(),
+            'approval_note' => $this->approval_note,
             // Absolute, so the app can load it as is; null shows the initials.
             'avatar_url' => $this->avatar === null ? null : asset($this->avatar),
             'joined_on' => Dates::date($this->created_at),

@@ -32,6 +32,7 @@ class ProfileController
             $request->user(),
             (string) $request->validated('name'),
             (string) $request->validated('email'),
+            $request->details(),
         );
 
         return redirect()

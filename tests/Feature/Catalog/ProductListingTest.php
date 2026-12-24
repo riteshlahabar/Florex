@@ -11,6 +11,7 @@ use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Colour;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
+use Florex\Customers\Models\User;
 use Tests\Feature\DomainTestCase;
 
 /**
@@ -26,6 +27,7 @@ class ProductListingTest extends DomainTestCase
     {
         parent::setUp();
 
+        $this->actingAs(User::factory()->create());
         $this->action = app(ListProductsAction::class);
     }
 

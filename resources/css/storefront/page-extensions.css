@@ -134,3 +134,8 @@
    so it keeps the text's left edge at every breakpoint. */
 .hero-copy .primary-btn{position:absolute;bottom:64px}
 @media(max-width:600px){.hero-copy .primary-btn{bottom:52px}}
+
+/* Prices are for approved customers: the line and the notice that stand in for them. */
+.price-closed{margin:8px 0;color:var(--muted);font-size:var(--fs-sm);font-weight:600}
+.price-hidden a,.approval-notice a{color:var(--wine);font-weight:700}
+.approval-notice{margin-bottom:22px}

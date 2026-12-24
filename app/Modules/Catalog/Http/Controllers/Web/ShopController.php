@@ -9,7 +9,9 @@ use Florex\Catalog\Actions\ListCategoriesWithCountsAction;
 use Florex\Catalog\Actions\ListColoursAction;
 use Florex\Catalog\Actions\ListProductsAction;
 use Florex\Catalog\Data\ProductFilters;
+use Florex\Catalog\Enums\ProductSort;
 use Florex\Content\Repositories\SettingsRepository;
+use Florex\Customers\Support\PriceAccess;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -38,6 +40,7 @@ class ShopController
         private readonly ListColoursAction $listColours,
         private readonly ListCategoriesWithCountsAction $listCategoriesWithCounts,
         private readonly SettingsRepository $settings,
+        private readonly PriceAccess $access,
     ) {}
 
     public function index(Request $request): View
@@ -96,6 +99,20 @@ class ShopController
     }
 
     /**
+     * Sorting by price is offered only to a customer who may see prices.
+     *
+     * @return array<string, string>
+     */
+    private function sortOptions(): array
+    {
+        $options = $this->settings->json('shop.sort_options');
+
+        return $this->access->visible()
+            ? $options
+            : array_filter($options, fn (string $sort): bool => ! ProductSort::fromRequest($sort)->sortsByPrice(), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
      * Filter options shared by all three screens.
      *
      * @return array<string, mixed>
@@ -105,7 +122,7 @@ class ShopController
         return [
             'filterCategories' => $this->listCategoriesWithCounts->handle(),
             'filterColours' => $this->listColours->handle(),
-            'sortOptions' => $this->settings->json('shop.sort_options'),
+            'sortOptions' => $this->sortOptions(),
             'intro' => null,
             'activeCategory' => null,
         ];

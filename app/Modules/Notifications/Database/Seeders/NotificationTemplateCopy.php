@@ -24,7 +24,7 @@ final class NotificationTemplateCopy
      */
     public static function all(): array
     {
-        return [...self::orders(), ...self::delivery(), ...self::admin()];
+        return [...self::orders(), ...self::delivery(), ...AccountTemplateCopy::all(), ...self::admin()];
     }
 
     /**

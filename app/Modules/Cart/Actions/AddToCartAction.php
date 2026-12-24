@@ -10,6 +10,8 @@ use Florex\Cart\Models\CartItem;
 use Florex\Cart\Repositories\CartRepository;
 use Florex\Catalog\Exceptions\OutOfStockException;
 use Florex\Catalog\Repositories\ProductVariantRepository;
+use Florex\Customers\Exceptions\ApprovalRequiredException;
+use Florex\Customers\Support\PriceAccess;
 
 /**
  * Adding the same variant again increments the quantity rather than creating a
@@ -20,14 +22,18 @@ class AddToCartAction
     public function __construct(
         private readonly CartRepository $carts,
         private readonly ProductVariantRepository $variants,
+        private readonly PriceAccess $access,
     ) {}
 
     /**
+     * @throws ApprovalRequiredException
      * @throws VariantUnavailableException
      * @throws OutOfStockException
      */
     public function handle(Cart $cart, int $variantId, int $quantity = 1): CartItem
     {
+        $this->access->assertCanBuy($cart->user_id);
+
         $quantity = max(1, $quantity);
         $variant = $this->variants->findSellable($variantId);
 

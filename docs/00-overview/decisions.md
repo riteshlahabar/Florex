@@ -314,3 +314,20 @@ D4's email code. No passwords. Sign-up also asks for email, customer type, busin
 email can. `email_otps` became `phone_otps`. Sign-in depends on the WhatsApp service being up.
 
 **Known gap:** a customer from before the change who never saved a number cannot sign in.
+
+## D21 - Admin approves a customer before prices and buying (24-12-2026)
+
+**Decided (owner):** a new account waits for approval. Only an approved customer sees prices or can
+use the cart, coupons, checkout and orders. Guests browse without prices.
+
+**How:** `users.approval_status` + `customer_approvals` (history). `Florex\Customers\Support\PriceAccess`
+is the one definition; Resources, `DisplayPrice`, `ListProductsAction`, the `customer.approved`
+middleware and the cart, coupon and order-pricing Actions all ask it. Customers from before the
+change were set to approved.
+
+**Consequence:** there is no guest cart any more; one built by an older app is merged after sign-in.
+
+## D22 - Prepaid only, no cash on delivery (24-12-2026)
+
+**Decided (owner):** every order is paid in full online through Razorpay. Replaces the COD half of
+business rule 3.

@@ -43,3 +43,9 @@ phone numbers are included; the export is permission-gated.
   Sanctum token, so the customer is signed out at their next request.
 - Not yet: total spent, date-range / has-orders filters, reviews and devices on the
   detail page.
+
+## Approval (24-12-2026)
+
+The list has an Approval column and filter. The customer page has an **Approval** card: a message box,
+the buttons the current status allows, and the history. `POST admin/customers/{customer}/approval`,
+ability `customers.manage`. A message is required when asking for information.

@@ -73,7 +73,6 @@ class RouteSmokeTest extends StorefrontTestCase
             '/product/'.$this->seededProductSlug(),
             '/offers',
             '/offers/'.$this->seededOfferSlug(),
-            '/cart',
             '/faq',
             '/contact',
         ];
@@ -107,12 +106,16 @@ class RouteSmokeTest extends StorefrontTestCase
 
     public function test_checkout_redirects_to_the_cart_when_there_is_nothing_to_check_out(): void
     {
+        $this->signIn();
+        $this->get('/cart')->assertOk();
         $this->get('/checkout')->assertRedirect(route('cart'));
     }
 
     public function test_the_whole_account_area_sends_a_guest_to_sign_in(): void
     {
         $guarded = [
+            '/cart',
+            '/checkout',
             '/account',
             '/account/profile',
             '/account/addresses',

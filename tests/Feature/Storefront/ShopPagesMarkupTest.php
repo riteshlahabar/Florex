@@ -44,6 +44,7 @@ class ShopPagesMarkupTest extends StorefrontTestCase
 
     public function test_search_uses_the_prototype_results_grid(): void
     {
+        $this->signIn();
         $product = Product::factory()->create(['name' => 'Zz Sunburst Gerbera']);
         ProductVariant::factory()->pricedAt(39900)->create(['product_id' => $product->id]);
 

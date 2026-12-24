@@ -5,6 +5,7 @@
     <td class="text-end">{{ $row->orders_count }}</td>
     <td>{{ \App\Support\Dates::dateTime($row->orders_max_placed_at) ?? '—' }}</td>
     <td>{{ \App\Support\Dates::date($row->created_at) }}</td>
+    <td><span class="badge {{ $row->approval_status->badge() }}">{{ $row->approval_status->label() }}</span></td>
     <td>
         <span class="badge {{ $row->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">
             {{ $row->is_active ? 'Active' : 'Disabled' }}

@@ -4,6 +4,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Support\Api\ApiExceptionRenderer;
 use App\Support\Exceptions\DomainRuleException;
 use Florex\Admin\Http\Middleware\EnsureAdminCan;
+use Florex\Customers\Http\Middleware\EnsureCustomerApproved;
 use Florex\Customers\Http\Middleware\LogOutDisabledCustomer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -62,6 +63,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Florex\Admin\Enums\AdminAbility and routes/admin.php.
         $middleware->alias([
             'admin.can' => EnsureAdminCan::class,
+            // After `auth`: prices, cart and checkout are for approved customers.
+            'customer.approved' => EnsureCustomerApproved::class,
         ]);
 
         /*

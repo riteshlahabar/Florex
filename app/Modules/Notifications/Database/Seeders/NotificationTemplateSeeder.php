@@ -43,6 +43,22 @@ class NotificationTemplateSeeder extends Seeder
     }
 
     /**
+     * For a shop already set up: adds the messages it does not have yet and
+     * leaves the ones the admin may have reworded or switched off alone.
+     */
+    public function addMissing(): void
+    {
+        foreach (NotificationTemplateCopy::all() as $eventValue => $copy) {
+            foreach (NotificationEvent::from($eventValue)->defaultChannels() as $channel) {
+                NotificationTemplate::query()->firstOrCreate(
+                    ['event' => $eventValue, 'channel' => $channel->value],
+                    ['subject' => $this->subject($copy, $channel), 'body' => $copy['body'], 'is_active' => true],
+                );
+            }
+        }
+    }
+
+    /**
      * SMS and WhatsApp carry no subject - the body is the whole message, and a 160-
      * character budget has no room for a repeated title.
      *

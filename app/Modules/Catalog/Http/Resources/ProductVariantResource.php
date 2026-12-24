@@ -6,6 +6,7 @@ namespace Florex\Catalog\Http\Resources;
 
 use Florex\Catalog\Data\DisplayPrice;
 use Florex\Catalog\Enums\VariantUnit;
+use Florex\Catalog\Http\Resources\Concerns\PresentsProductPricing;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Catalog\Models\ProductVariantImage;
 use Illuminate\Http\Request;
@@ -21,22 +22,27 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ProductVariantResource extends JsonResource
 {
+    use PresentsProductPricing;
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $visible = $this->pricesVisible();
+
         return [
             'id' => $this->id,
             'name' => $this->name,
             'sku' => $this->sku,
             // What one unit is - price and stock count one: "₹500 / bundle".
             ...VariantUnit::of($this->unit)->toApi(),
-            'price' => $this->price_paise?->toArray(),
-            'mrp' => $this->mrp_paise?->toArray(),
+            // Null for anyone but an approved customer.
+            'price' => $visible ? $this->price_paise?->toArray() : null,
+            'mrp' => $visible ? $this->mrp_paise?->toArray() : null,
             // Through the DTO, so a variant row and the product headline derive
             // the percentage the same way - floored, never rounded up.
-            'discount_percent' => DisplayPrice::forVariant($this->resource)->discountPercent,
+            'discount_percent' => $visible ? DisplayPrice::forVariant($this->resource)->discountPercent : 0,
             'is_default' => (bool) $this->is_default,
             // Added: stock still free to sell (stock minus other orders' holds).
             'available_stock' => $this->availableStock(),

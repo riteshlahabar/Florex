@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Catalog\Http\Controllers\Web;
 
 use Florex\Catalog\Actions\GetProductDetailAction;
+use Florex\Customers\Support\PriceAccess;
 use Florex\Delivery\Actions\CheckServiceabilityAction;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class ProductController
         Request $request,
         GetProductDetailAction $getProduct,
         CheckServiceabilityAction $checkServiceability,
+        PriceAccess $access,
     ): View {
         $detail = $getProduct->handle($slug);
 
@@ -40,11 +42,16 @@ class ProductController
          */
         $pincode = trim((string) $request->query('pincode', ''));
 
+        $canBuy = $access->visible();
+
         return view('storefront.product.show', [
             'detail' => $detail,
             'product' => $detail->product,
             'displayVariant' => $detail->displayVariant,
-            'variantPrices' => $detail->variantPrices,
+            // Prices and buying are for approved customers; everyone else is told why.
+            'canBuy' => $canBuy,
+            'customer' => $access->customer(),
+            'variantPrices' => $canBuy ? $detail->variantPrices : [],
             'serviceability' => $pincode === '' ? null : $checkServiceability->handle($pincode),
         ]);
     }

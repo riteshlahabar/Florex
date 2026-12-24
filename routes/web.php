@@ -62,18 +62,19 @@ Route::get('/offers/{slug}', [OfferController::class, 'show'])->name('offer');
 
 // -------------------------------------------------------------- order journey
 
-Route::controller(CartController::class)->group(function (): void {
+// Approved customers only: every screen here shows prices.
+Route::controller(CartController::class)->middleware(['auth', 'customer.approved'])->group(function (): void {
     Route::get('/cart', 'index')->name('cart');
     Route::post('/cart', 'store')->name('cart.store');
     Route::patch('/cart/{item}', 'update')->name('cart.update');
     Route::delete('/cart/{item}', 'destroy')->name('cart.destroy');
 });
 
-Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
-Route::post('/checkout', [CheckoutController::class, 'store'])->middleware(['auth', 'throttle:checkout'])->name('checkout.store');
+Route::get('/checkout', [CheckoutController::class, 'index'])->middleware(['auth', 'customer.approved'])->name('checkout');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware(['auth', 'customer.approved', 'throttle:checkout'])->name('checkout.store');
 // Throttled like the API's: an unlimited coupon field is a way to enumerate live codes.
-Route::post('/checkout/coupon', [CheckoutCouponController::class, 'store'])->middleware('throttle:coupon')->name('checkout.coupon.store');
-Route::post('/checkout/coupon/remove', [CheckoutCouponController::class, 'destroy'])->name('checkout.coupon.destroy');
+Route::post('/checkout/coupon', [CheckoutCouponController::class, 'store'])->middleware(['auth', 'customer.approved', 'throttle:coupon'])->name('checkout.coupon.store');
+Route::post('/checkout/coupon/remove', [CheckoutCouponController::class, 'destroy'])->middleware(['auth', 'customer.approved'])->name('checkout.coupon.destroy');
 
 Route::get('/order/{orderNumber}/success', [OrderController::class, 'success'])
     ->middleware('auth')
@@ -82,11 +83,11 @@ Route::get('/order/{orderNumber}/success', [OrderController::class, 'success'])
 // --------------------------------------------------------------------- auth
 
 /*
- | One flow serves sign-in and sign-up: verify the email address, then collect
- | a name if the customer is new. There are no passwords - the email address is
- | the identifier and the code FLOREX emails to it is the only proof of
+ | One flow serves sign-in and sign-up: verify the mobile number, then collect
+ | the details if the customer is new. There are no passwords - the number is
+ | the identifier and the code FLOREX sends to it on WhatsApp is the only proof of
  | ownership. The prototype's email-and-password screens are deliberately not
- | carried over. See docs/00-overview/decisions.md D4.
+ | carried over. See docs/00-overview/decisions.md D20.
  */
 Route::middleware('guest')->controller(LoginController::class)->group(function (): void {
     Route::get('/login', 'create')->name('login');
@@ -95,13 +96,13 @@ Route::middleware('guest')->controller(LoginController::class)->group(function (
     Route::get('/login/verify', 'verify')->name('login.verify');
     Route::post('/login/verify', 'confirm')->middleware('throttle:auth')->name('login.confirm');
 
-    // Another code for the same address. Throttled like the first one, and the
-    // per-address cooldown inside the Action refuses it again on top.
+    // Another code for the same number. Throttled like the first one, and the
+    // per-number cooldown inside the Action refuses it again on top.
     Route::post('/login/resend', 'resend')->middleware('throttle:auth')->name('login.resend');
 
 });
 
-// Sign-up: name and email, then the same code screen as login.
+// Sign-up: the customer's details, then the same code screen as login.
 Route::middleware('guest')->controller(RegisterController::class)->group(function (): void {
     Route::get('/register', 'create')->name('register');
     Route::post('/register', 'store')->middleware('throttle:auth')->name('register.store');

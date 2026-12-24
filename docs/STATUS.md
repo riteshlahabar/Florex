@@ -1964,3 +1964,8 @@ level of categories.
   Fixed: a code that could not be sent started the resend wait. Suite: 1377 tests, 1370 passed,
   0 failed, 7 skipped. Not tested with a real WhatsApp number. The app still signs in by email
   until its own change lands.
+- [x] **2. Customer approval and hidden prices (D21).** Approve, reject, ask for information, suspend,
+  reactivate, with history and messages to the customer; admin alert for each new sign-up. No price in
+  any page, API answer or price sort for anyone not approved; cart, coupon, checkout and orders check
+  again on their own. Existing customers stay approved. Migrations `2026_12_24_110000`, `110100`.
+  Suite: 1391 tests, 1384 passed, 0 failed, 7 skipped.

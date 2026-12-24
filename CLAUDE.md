@@ -66,6 +66,7 @@ The API serves the same dynamic content, so the Flutter home screen is admin-dri
 |---|---|
 | Auth | **Mobile number + one-time code on WhatsApp** (D20), issued by FLOREX, on web *and* app → exchanged for a **Sanctum** token |
 | Passwords | None. The mobile number is the unique identifier; email is required as a contact |
+| Approval | An admin approves a customer before prices and buying (D21). Ask `Customers\Support\PriceAccess`; never send a price without it |
 | Payments | **Razorpay** — server-side signature verification + webhook |
 | Admin UI | **Cuba Blade template. No Filament.** Livewire tables, not Cuba's DataTables |
 | Admin roles | Four fixed roles as an enum (`Admin\Enums\AdminRole`) with abilities. **No `spatie/laravel-permission`** |
@@ -177,9 +178,9 @@ Scan changed code for:
 Project-specific musts:
 
 - **Sign-in codes**: stored as a hash, single use, with a per-number cooldown and an
-  attempt cap. The address a session is issued for is the one the *verified* code was
+  attempt cap. The number a session is issued for is the one the *verified* code was
   issued against — never a field from the request body. Sending a code answers the same
-  way whether or not the address has an account.
+  way whether or not the number has an account.
 - **Mail credentials** live in the `settings` table, edited in the admin panel. The
   password is a `password` setting: encrypted at rest, never rendered back into a form
   or an export.

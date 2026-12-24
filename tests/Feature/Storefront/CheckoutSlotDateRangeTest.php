@@ -22,7 +22,7 @@ class CheckoutSlotDateRangeTest extends CheckoutTestCase
             'available_from' => Dates::today()->addDays(4)->format('Y-m-d'),
             'available_until' => Dates::today()->addDays(6)->format('Y-m-d'),
         ]);
-        $this->guestCartWith();
+        $this->signedInCartWith();
 
         $this->get(route('checkout'))
             ->assertOk()
@@ -34,7 +34,7 @@ class CheckoutSlotDateRangeTest extends CheckoutTestCase
 
     public function test_a_ranged_slot_is_listed_only_inside_its_range(): void
     {
-        $this->guestCartWith();
+        $this->signedInCartWith();
         $festival = Dates::today()->addDays(5);
         DeliverySlot::factory()->create([
             'label' => 'Zz Festival',

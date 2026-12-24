@@ -8,6 +8,7 @@ use Florex\Catalog\Data\ProductFilters;
 use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Repositories\ProductRepository;
+use Florex\Customers\Support\PriceAccess;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
@@ -16,13 +17,20 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
  */
 class ListProductsAction
 {
-    public function __construct(private readonly ProductRepository $products) {}
+    public function __construct(
+        private readonly ProductRepository $products,
+        private readonly PriceAccess $access,
+    ) {}
 
     /**
      * @return LengthAwarePaginator<int, Product>
      */
     public function handle(ProductFilters $filters, ?Category $category = null): LengthAwarePaginator
     {
+        if (! $this->access->visible()) {
+            $filters = $filters->withoutPrices();
+        }
+
         return $this->products->paginateFiltered($filters, $category?->id);
     }
 }

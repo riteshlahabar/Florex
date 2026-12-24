@@ -40,6 +40,7 @@ class ProductPageVariantSkuTest extends StorefrontTestCase
 
     public function test_the_pin_check_reloads_on_the_chosen_variant(): void
     {
+        $this->signIn();
         $html = (string) $this->get(route('product', ['slug' => $this->product->slug, 'pincode' => '422001', 'variant' => $this->large->id]))
             ->assertOk()->getContent();
 

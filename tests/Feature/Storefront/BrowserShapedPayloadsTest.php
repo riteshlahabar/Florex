@@ -129,6 +129,7 @@ class BrowserShapedPayloadsTest extends StorefrontTestCase
 
     public function test_a_string_quantity_and_variant_id_add_to_the_cart_as_integers(): void
     {
+        $this->signIn();
         $variant = ProductVariant::factory()->for(Product::factory())->create();
 
         $this->post(route('cart.store'), [
@@ -146,8 +147,7 @@ class BrowserShapedPayloadsTest extends StorefrontTestCase
     {
         $item = $this->myCartLine();
 
-        $this->withSession(['florex.cart_token' => 'my-token'])
-            ->patch(route('cart.update', $item->id), ['quantity' => '7'])
+        $this->patch(route('cart.update', $item->id), ['quantity' => '7'])
             ->assertRedirect(route('cart'));
 
         $this->assertSame(7, $item->fresh()->quantity);
@@ -174,14 +174,14 @@ class BrowserShapedPayloadsTest extends StorefrontTestCase
      */
     public function test_adding_the_same_variant_twice_with_string_quantities_adds_rather_than_concatenates(): void
     {
+        $this->signIn();
         $variant = ProductVariant::factory()->for(Product::factory())->create();
 
         foreach (['2', '3'] as $quantity) {
-            $this->withSession(['florex.cart_token' => 'my-token'])
-                ->post(route('cart.store'), [
-                    'variant_id' => (string) $variant->id,
-                    'quantity' => $quantity,
-                ])->assertRedirect(route('cart'));
+            $this->post(route('cart.store'), [
+                'variant_id' => (string) $variant->id,
+                'quantity' => $quantity,
+            ])->assertRedirect(route('cart'));
         }
 
         $this->assertSame(1, CartItem::query()->count(), 'The same variant should be one line.');
@@ -211,7 +211,7 @@ class BrowserShapedPayloadsTest extends StorefrontTestCase
 
     private function myCartLine(): CartItem
     {
-        $cart = Cart::factory()->guest()->create(['session_token' => 'my-token']);
+        $cart = Cart::factory()->create(['user_id' => $this->signIn()->id]);
 
         return CartItem::factory()->create([
             'cart_id' => $cart->id,

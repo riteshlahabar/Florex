@@ -147,3 +147,14 @@ over - a code entry screen is designed in the FLOREX visual language instead.
 
 Catalogue browsing, PIN checking and cart building work **unauthenticated**. A customer
 signs in only at checkout, and the guest cart is merged at that point.
+
+## Approval
+
+A signed-in customer may still be waiting for approval. `GET /me` carries `approval_status`,
+`approval_message` and `approval_note`. Until it is `approved`:
+
+- every price, `mrp` is `null` and `discount_percent` is `0`; a price sort or price range is ignored
+- `/cart*`, `/orders/quote` and `POST /orders` answer `403 APPROVAL_REQUIRED` (a guest gets 401)
+
+While it is `info_requested`, `PATCH /me` also needs `customer_type`, `business_name` (for a business)
+and takes `gstin`.

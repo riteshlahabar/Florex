@@ -51,9 +51,13 @@
                     @endif
 
                     {{-- Same variant the shop grid quoted, so the price does not change on arrival. --}}
-                    <div data-variant-price>
-                        <x-product.display-price :product="$product" class="price-display" />
-                    </div>
+                    @if ($canBuy || $displayVariant === null)
+                        <div data-variant-price>
+                            <x-product.display-price :product="$product" class="price-display" />
+                        </div>
+                    @else
+                        <x-product.price-closed :customer="$customer" />
+                    @endif
 
                     {{-- Each option's headline, rendered here so the script only swaps markup and does no price maths. --}}
                     @foreach ($variantPrices as $variantId => $variantPrice)
@@ -80,10 +84,10 @@
                      | the form is not rendered - display-price above already
                      | says "Currently unavailable".
                      --}}
-                    @if ($displayVariant !== null)
-                        @unless ($anyInStock)
-                            <p class="stock-badge out" role="status">Out of Stock</p>
-                        @endunless
+                    @if ($displayVariant !== null && ! $anyInStock)
+                        <p class="stock-badge out" role="status">Out of Stock</p>
+                    @endif
+                    @if ($displayVariant !== null && $canBuy)
                         <form method="post" action="{{ route('cart.store') }}" class="add-to-cart" id="add-to-cart">
                             @csrf
                             <x-form.error-summary title="Please check your selection" />
@@ -184,9 +188,11 @@
                          --}}
                         <div class="product-buy-actions">
                             <livewire:storefront.wishlist-toggle :product-id="$product->id" />
-                            <button type="submit" form="add-to-cart" class="btn-primary" @disabled(! $anyInStock)>
-                                {{ $anyInStock ? 'ADD TO CART' : 'OUT OF STOCK' }}
-                            </button>
+                            @if ($canBuy)
+                                <button type="submit" form="add-to-cart" class="btn-primary" @disabled(! $anyInStock)>
+                                    {{ $anyInStock ? 'ADD TO CART' : 'OUT OF STOCK' }}
+                                </button>
+                            @endif
                         </div>
                     @endif
                 </div>

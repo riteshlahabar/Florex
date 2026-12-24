@@ -143,7 +143,7 @@ class ContentEndpointsTest extends ApiTestCase
             'is_active' => true,
         ]);
 
-        $response = $this->getJson($this->url('content/home'))->assertOk();
+        $response = $this->withToken($this->customerWithToken()[1])->getJson($this->url('content/home'))->assertOk();
 
         // The carousel arrives with its products already resolved - the client
         // does not read config and fetch them itself.

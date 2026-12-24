@@ -76,12 +76,11 @@ abstract class CheckoutTestCase extends StorefrontTestCase
     /**
      * A guest cart, plus the session token the controller resolves it from.
      */
-    protected function guestCartWith(int $quantity = 1, int $pricePaise = 79500): Cart
+    protected function signedInCartWith(int $quantity = 1, int $pricePaise = 79500): Cart
     {
-        $cart = Cart::factory()->guest()->create(['session_token' => 'my-token']);
+        $cart = Cart::factory()->create(['user_id' => $this->signIn()->id]);
 
         $this->lineOn($cart, $quantity, $pricePaise);
-        $this->withSession(['florex.cart_token' => 'my-token']);
 
         return $cart;
     }

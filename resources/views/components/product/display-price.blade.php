@@ -12,10 +12,12 @@
  |
  | Null means no active variant: the product still appears, with no price,
  | matching the API's `price: null, is_available: false`. A missing price must
- | never render as free.
+ | never render as free. Only an approved customer is shown a price.
  --}}
 @if ($display === null)
     <p class="product-unavailable">Currently unavailable</p>
+@elseif (! $pricesVisible)
+    <p class="price-closed">{{ auth()->check() ? 'Price shown after approval' : 'Sign in to see price' }}</p>
 @else
     <x-product.price
         :paise="$display->price"

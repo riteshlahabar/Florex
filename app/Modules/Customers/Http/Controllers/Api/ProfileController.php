@@ -44,6 +44,7 @@ final class ProfileController extends Controller
             user: $user,
             name: (string) $request->validated('name'),
             email: (string) $request->validated('email'),
+            details: $request->details(),
         );
 
         return ApiResponse::data(new UserResource($updated));

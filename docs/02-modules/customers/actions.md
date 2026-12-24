@@ -90,3 +90,17 @@ checkout resolves the chosen address through it.
 
 The account dashboard counts, through `Orders\CountCustomerOrdersAction` and
 `Cart\CountWishlistItemsAction` rather than their repositories.
+
+## `ChangeCustomerApprovalAction`
+
+Staff's decision, under a row lock. Allowed steps are `ApprovalStatus::staffChoices()`; any other throws
+`IllegalApprovalChangeException`. Suspending signs the customer out everywhere
+(`EndCustomerSessionsAction`). Fires `CustomerApprovalChanged`, which notifies the customer.
+
+`UpdateProfileAction` also takes the business details while the status is `info_requested`; saving
+sends the account back to `pending` and alerts FLOREX.
+
+## `Support\PriceAccess`
+
+`visible()`: may this request see prices (website session or app token)? `assertCanBuy($userId)`: reads
+the database and throws `APPROVAL_REQUIRED`. Any new place that shows a price or sells must use it.

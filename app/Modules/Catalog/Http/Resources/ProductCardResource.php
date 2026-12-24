@@ -31,6 +31,8 @@ final class ProductCardResource extends JsonResource
     public function toArray(Request $request): array
     {
         $display = $this->displayPrice($this->resource);
+        // Null for anyone but an approved customer.
+        $quoted = $this->pricesVisible() ? $display : null;
 
         return [
             'id' => $this->id,
@@ -45,11 +47,11 @@ final class ProductCardResource extends JsonResource
                 'name' => $this->category?->name,
                 'slug' => $this->category?->slug,
             ]),
-            'price' => $display?->price->toArray(),
-            'mrp' => $display?->mrp?->toArray(),
+            'price' => $quoted?->price->toArray(),
+            'mrp' => $quoted?->mrp?->toArray(),
             // Floored, from GetDisplayPriceAction - a 19.8% saving must never
             // be advertised as 20%, and this Resource must never compute it.
-            'discount_percent' => $display?->discountPercent ?? 0,
+            'discount_percent' => $quoted?->discountPercent ?? 0,
             // The unit of the variant the price is for: "₹500 / bundle".
             ...VariantUnit::of($display?->variant->unit)->toApi(),
             'rating' => [

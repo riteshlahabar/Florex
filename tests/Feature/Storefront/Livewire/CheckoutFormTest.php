@@ -43,7 +43,7 @@ class CheckoutFormTest extends CheckoutTestCase
 
     public function test_without_js_the_get_round_trip_renders_the_slots(): void
     {
-        $this->guestCartWith();
+        $this->signedInCartWith();
         $iso = Dates::today()->addDays(3)->format('Y-m-d');
         DeliverySlot::factory()->withCapacity(5)->create(['label' => 'Zz Morning']);
 

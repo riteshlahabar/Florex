@@ -133,6 +133,8 @@ class FormValidationMessagesTest extends StorefrontTestCase
 
     public function test_adding_to_the_cart_answers_per_field(): void
     {
+        $this->signIn();
+
         $this->post(route('cart.store'), ['variant_id' => ''])
             ->assertSessionHasErrors([
                 'variant_id' => 'Please choose an option before adding to the cart.',
@@ -144,6 +146,7 @@ class FormValidationMessagesTest extends StorefrontTestCase
 
     public function test_an_unreasonable_cart_quantity_is_refused_with_its_own_message(): void
     {
+        $this->signIn();
         $variant = ProductVariant::factory()->create();
 
         $this->post(route('cart.store'), ['variant_id' => $variant->id, 'quantity' => 0])
@@ -159,12 +162,10 @@ class FormValidationMessagesTest extends StorefrontTestCase
     {
         $item = $this->myCartLine();
 
-        $this->withSession(['florex.cart_token' => 'my-token'])
-            ->patch(route('cart.update', $item->id), ['quantity' => ''])
+        $this->patch(route('cart.update', $item->id), ['quantity' => ''])
             ->assertSessionHasErrors(['quantity' => 'Enter a quantity.']);
 
-        $this->withSession(['florex.cart_token' => 'my-token'])
-            ->patch(route('cart.update', $item->id), ['quantity' => 0])
+        $this->patch(route('cart.update', $item->id), ['quantity' => 0])
             ->assertSessionHasErrors(['quantity' => 'Choose at least one, or remove the item.']);
     }
 
@@ -296,7 +297,7 @@ class FormValidationMessagesTest extends StorefrontTestCase
 
     private function myCartLine(): CartItem
     {
-        $cart = Cart::factory()->guest()->create(['session_token' => 'my-token']);
+        $cart = Cart::factory()->create(['user_id' => $this->signIn()->id]);
 
         return CartItem::factory()->create([
             'cart_id' => $cart->id,
