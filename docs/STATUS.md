@@ -1978,10 +1978,10 @@ below is what was missing. Numbers in brackets are the document's sections.
   Old COD orders still open. New orders on the dashboard and its email now work for paid orders. Migration
   `2026_12_24_180000`. Backend 1383 tests, 0 failed; app 389 passed. Before deploying: switch COD off on the
   live site and wait 30 minutes, or COD orders waiting for approval stay stuck holding stock and a slot.
-- [~] **4. Razorpay code** (branch `razorpay` in both projects). Backend and website done (`965a720`): create, verify,
-  webhook, Pay now, refunds, reconciliation; 1432 tests, 0 failed; never run against the real Razorpay.
+- [~] **4. Razorpay code** (merged into local `scope-dec-2026` in both projects, not pushed). Backend and website done (`965a720`, `7b1fad2`): create, verify,
+  webhook, Pay now, refunds, reconciliation; 1437 tests, 0 failed; never run against the real Razorpay.
   Bypass (D23): `RAZORPAY_BYPASS=true` in `.env` marks orders paid as test, no money taken; ignored with a live
-  key; must be `false` for real customers. App: payment flow in progress; the Razorpay window waits for the
+  key; must be `false` for real customers. App flow done (`62aead3`, 430 tests); the Razorpay window waits for the
   owner's yes to the `razorpay_flutter` package. Real keys needed for the final test. Known limits: a payment
   on a cancelled order must be refunded in Razorpay's dashboard; test orders count in the sales figures.
 
@@ -2049,7 +2049,7 @@ Not gaps, owner's decisions: no passwords, one level of categories, no maximum-d
 
 Browser test of the `razorpay` branch, 24-12-2026 (`florex_qa`, bypass on, desktop and 390 px): checkout, COD
 refused on web and API, no keys, wrong key, admin, unapproved customer, console and CSP all pass. Five
-wording fixes in progress. Also found:
+wording fixes done (migration `2026_12_24_190000`), not rechecked in a browser. Also found:
 - [ ] The Mark Processing popup says the customer is told, but no message is sent (part of point 23).
 - [ ] This PC's PHP has no CA file (`curl.cainfo` in `C:\php83\php.ini`), so it cannot reach Razorpay. Set it
   before trying test keys here.
