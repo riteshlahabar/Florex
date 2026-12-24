@@ -134,8 +134,8 @@ class OrderListTest extends AdminTestCase
         $order = $this->queuedOrder();
         $admin = $this->admin();
 
-        // Rejection is now only the automatic one (COD not approved in time);
-        // the Action is what stores the reason either way.
+        // No screen rejects an order any more; older rejected orders keep the
+        // reason the Action stored.
         app(RejectOrderAction::class)->handle($order, null, 'Roses sold out at market.');
 
         // The customer was told this, so staff must be able to see what was

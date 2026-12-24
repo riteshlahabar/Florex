@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * The admin landing screen: orders awaiting confirmation (the number that
+ * The admin landing screen: new paid orders to start (the number that
  * matters, rule 5), sales today and over 30 days, the next three delivery
  * days by slot, and what is waiting in reviews and messages.
  */

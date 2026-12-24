@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Admin;
 
 use Florex\Admin\Enums\AdminRole;
-use Florex\Admin\Models\AdminUser;
-use Florex\Orders\Actions\RejectUnapprovedCodOrdersAction;
+use Florex\Orders\Actions\MarkOrderPaidAction;
 use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentMethod;
@@ -14,10 +13,10 @@ use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
 
 /**
- * Business rule 5 on the dashboard (owner, 18-12-2026): a new order is decided
- * on the dashboard's New orders card - Confirm order or Cancel order - and
- * leaves the card once decided. Every order stays on All orders. The old
- * confirmation queue and its Reject are gone; saying no is cancelling.
+ * Business rule 5 on the dashboard: the New orders card lists the paid orders
+ * nobody has started. Its payment confirms an order, so staff mark it
+ * processing or cancel it, and it leaves the card. Every order stays on All
+ * orders. The old confirmation queue and its Reject are gone.
  */
 class NewOrdersDashboardTest extends AdminTestCase
 {
@@ -33,27 +32,59 @@ class NewOrdersDashboardTest extends AdminTestCase
         $this->assertSame(OrderStatus::AwaitingConfirmation, $order->fresh()?->status);
     }
 
-    public function test_the_dashboard_lists_new_orders_newest_first_with_both_decisions(): void
+    public function test_the_dashboard_lists_paid_orders_newest_first_with_both_decisions(): void
     {
         $older = $this->queuedOrder();
         $older->forceFill(['placed_at' => now()->subHour()])->save();
-        $newer = $this->codOrder();
-        $confirmed = Order::factory()->confirmed()->create();
+        $newer = $this->paidOrder();
+        $started = Order::factory()->create(['status' => OrderStatus::Processing, 'payment_status' => PaymentStatus::Paid]);
 
         $this->actingAs($this->admin(), 'admin')
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('New orders')
             ->assertSeeInOrder([$newer->order_number, $older->order_number])
-            ->assertDontSee($confirmed->order_number)
+            ->assertDontSee($started->order_number)
             ->assertSee('data-bs-target="#order-confirm-modal"', false)
             ->assertSee('data-bs-target="#order-cancel-modal"', false)
-            ->assertSee('data-order-key="'.$newer->id.'"', false)
+            ->assertSeeInOrder(['data-bs-target="#order-advance-modal"', 'data-order-key="'.$newer->order_number.'"', 'data-to="processing"'], false)
+            ->assertSee('id="order-advance-modal"', false)
             ->assertSee('id="order-confirm-modal"', false)
             ->assertSee('id="order-cancel-modal"', false)
-            ->assertSee('Cash on delivery')
-            ->assertSee(route('admin.orders.index', ['filters' => ['status' => 'awaiting_confirmation']]), false)
-            ->assertViewHas('awaitingConfirmation', 2);
+            ->assertDontSee('Cash')
+            ->assertSee(route('admin.orders.index', ['filters' => ['status' => 'confirmed']]), false)
+            ->assertViewHas('newOrdersCount', 2);
+    }
+
+    public function test_a_verified_payment_puts_the_order_on_the_card_until_it_is_started(): void
+    {
+        $order = $this->paidOrder();
+        $admin = $this->admin();
+        $row = 'data-order-number="'.$order->order_number.'"';
+
+        $this->assertSame(OrderStatus::Confirmed, $order->status);
+        $this->actingAs($admin, 'admin')->get(route('admin.dashboard'))->assertSee($row, false)
+            ->assertSee('1 new paid order');
+
+        $this->actingAs($admin, 'admin')
+            ->from(route('admin.dashboard'))
+            ->post(route('admin.orders.advance', $order->order_number), ['to' => 'processing'])
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(OrderStatus::Processing, $order->fresh()?->status);
+        $this->actingAs($admin, 'admin')->get(route('admin.dashboard'))->assertDontSee($row, false)->assertSee('No new orders');
+    }
+
+    public function test_an_old_unpaid_cod_order_is_not_a_new_order_and_cannot_be_confirmed(): void
+    {
+        $cod = Order::factory()->create(['payment_method' => PaymentMethod::Cod]);
+        $admin = $this->admin();
+
+        $this->actingAs($admin, 'admin')->get(route('admin.dashboard'))->assertOk()->assertDontSee($cod->order_number);
+        $this->actingAs($admin, 'admin')->post(route('admin.orders.confirm', $cod->id))->assertSessionHasErrors();
+
+        $this->assertSame(OrderStatus::AwaitingConfirmation, $cod->fresh()?->status);
     }
 
     public function test_an_unpaid_online_order_is_not_listed(): void
@@ -67,7 +98,7 @@ class NewOrdersDashboardTest extends AdminTestCase
             ->assertSee('No new orders');
     }
 
-    public function test_confirming_removes_it_from_the_dashboard_and_all_orders_shows_it_confirmed(): void
+    public function test_confirming_an_order_paid_before_payments_confirmed_orders(): void
     {
         $order = $this->queuedOrder();
         $admin = $this->admin();
@@ -85,7 +116,10 @@ class NewOrdersDashboardTest extends AdminTestCase
         $entry = $order->statusHistory()->where('to_status', OrderStatus::Confirmed->value)->sole();
         $this->assertSame(OrderActorType::Admin, $entry->changed_by_type);
 
-        $this->actingAs($admin, 'admin')->get(route('admin.dashboard'))->assertDontSee('data-order-number="'.$order->order_number.'"', false);
+        // Still to be started, so it stays on the card - to start now, not to confirm.
+        $this->actingAs($admin, 'admin')->get(route('admin.dashboard'))
+            ->assertSee('data-order-number="'.$order->order_number.'"', false)
+            ->assertDontSee('data-bs-target="#order-confirm-modal"', false);
         $this->actingAs($admin, 'admin')->get(route('admin.orders.index'))->assertSee($order->order_number)->assertSee('Confirmed');
     }
 
@@ -103,7 +137,7 @@ class NewOrdersDashboardTest extends AdminTestCase
 
     public function test_cancelling_needs_a_reason_then_removes_it_from_the_dashboard(): void
     {
-        $order = $this->codOrder();
+        $order = $this->paidOrder();
         $admin = $this->admin();
 
         $this->actingAs($admin, 'admin')
@@ -111,7 +145,7 @@ class NewOrdersDashboardTest extends AdminTestCase
             ->post(route('admin.orders.cancel', $order->order_number), ['reason' => ''])
             ->assertRedirect(route('admin.dashboard'))
             ->assertSessionHasErrors('reason');
-        $this->assertSame(OrderStatus::AwaitingConfirmation, $order->fresh()?->status);
+        $this->assertSame(OrderStatus::Confirmed, $order->fresh()?->status);
 
         $this->actingAs($admin, 'admin')
             ->from(route('admin.dashboard'))
@@ -170,28 +204,9 @@ class NewOrdersDashboardTest extends AdminTestCase
         $this->assertSame(OrderStatus::AwaitingConfirmation, $order->fresh()?->status);
     }
 
-    public function test_an_unapproved_cod_order_is_still_auto_rejected_and_leaves_the_card(): void
+    /** Placed online and paid: the payment confirmed it. */
+    private function paidOrder(): Order
     {
-        $order = $this->codOrder();
-        $order->forceFill(['placed_at' => now()->subHours(2)])->save();
-
-        $this->assertSame(1, app(RejectUnapprovedCodOrdersAction::class)->handle());
-        $this->assertSame(OrderStatus::Rejected, $order->fresh()?->status);
-
-        $this->actingAs(AdminUser::factory()->superAdmin()->create(), 'admin')
-            ->get(route('admin.dashboard'))
-            ->assertDontSee($order->order_number);
-    }
-
-    private function codOrder(): Order
-    {
-        $order = $this->queuedOrder();
-        $order->forceFill([
-            'payment_method' => PaymentMethod::Cod,
-            'payment_status' => PaymentStatus::Pending,
-            'placed_at' => now(),
-        ])->save();
-
-        return $order;
+        return app(MarkOrderPaidAction::class)->handle(Order::factory()->create());
     }
 }

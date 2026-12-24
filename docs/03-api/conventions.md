@@ -114,8 +114,7 @@ reused once shipped; a new failure gets a new code. Switch on these, never on `m
 | `ILLEGAL_STATUS_TRANSITION` | 422 | The order is not in a state that allows this |
 | `ORDER_NOT_CANCELLABLE` | 422 | Past the cancellation cutoff, or already progressed |
 | `ONLINE_PAYMENT_UNAVAILABLE` | 422 | Razorpay is not enabled (`RAZORPAY_ENABLED`) or not configured; on `payment_method` |
-| `TOO_MANY_OPEN_ORDERS` | 422 | The customer already holds `orders.max_open_per_customer` (default 3) orders awaiting payment or approval - pay for or cancel one first |
-| `COD_UNAVAILABLE` | 422 | Cash on delivery is switched off; on `payment_method` |
+| `TOO_MANY_OPEN_ORDERS` | 422 | The customer already holds `orders.max_open_per_customer` (default 3) orders awaiting payment - pay for one or let it expire first |
 | `PAYMENT_VERIFICATION_FAILED` | 422 | The Razorpay signature did not verify |
 | `WEBHOOK_SIGNATURE_INVALID` | 422 | The webhook signature did not verify |
 

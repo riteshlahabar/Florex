@@ -47,7 +47,7 @@ or `CouponInvalidException` - each mapping to a stable API error code.
 ## `FinalizeCheckoutAction`
 
 Checkout's last step for web and app alike: `PlaceOrderAction`, then `Cart\ClearCartAction`.
-The cart is emptied for **every** placed order, COD or online (decided 18-12-2026; the API
+The cart is emptied for **every** placed order (decided 18-12-2026; the API
 used to keep it for online orders). A failed online payment is retried against the same order
 inside the payment window, nothing empties the cart after a payment is verified, and a kept
 cart invites a second order holding the same stock and slot. A refused placement throws
@@ -55,9 +55,12 @@ first, so the cart is kept. `CheckoutController` and `Api\OrderController` both 
 
 ## `ConfirmOrderAction`
 
-**Rule 5.** Admin-only. `awaiting_confirmation` to `confirmed`.
-Records `confirmed_by` and `confirmed_at`, writes history, raises `OrderConfirmed` so
-`Notifications` can tell the customer and schedule the day-before reminder.
+**Rule 5.** `awaiting_confirmation` to `confirmed`. Reached from a verified payment
+(`MarkOrderPaidAction`, system actor), or by an admin for a paid order still waiting from before
+payments confirmed orders. Never for an unpaid order.
+Records `confirmed_by` (null for a payment) and `confirmed_at`, writes history, raises
+`OrderConfirmed` so `Notifications` can tell the customer, schedule the day-before reminder and
+alert staff to the paid order.
 
 Also the **one place variant stock comes down**: in the same transaction it calls
 `Catalog\Actions\DeductVariantStockAction` with a `variantId => quantity` map built from
@@ -69,8 +72,8 @@ refused transition rolls the deduction back with everything else.
 ## `RejectOrderAction`
 
 **Rule 5.** No longer an admin button (owner, 18-12-2026: saying no is `CancelOrderAction`).
-Used only by `RejectUnapprovedCodOrdersAction` - a COD order not approved within
-`orders.cod_approval_minutes` - with its fixed reason. In one transaction:
+Nothing calls it since COD and its automatic rejection were removed (D22); `rejected` stays
+as the status of older orders. In one transaction:
 issues a **refund** via `Payments`, **releases the slot**, records reason and actor,
 writes history, raises `OrderRejected`.
 
@@ -124,14 +127,12 @@ no gaps.
 
 ## Reads offered to other modules
 
-- `CountAwaitingConfirmationAction` - orders waiting on an admin (rule 5); the dashboard and
-  sidebar badge.
+- `CountNewOrdersAction` - paid orders nobody has started yet (`Order::scopeNewPaid`); the
+  dashboard and sidebar badge.
 - `SummariseSalesAction` - `{count, total_paise}` of sales placed in a window; the dashboard.
 - `CountCustomerOrdersAction` - `{total, in_progress}` for one customer; the account overview.
 
 ## Admin order buttons
 
 `Http\Controllers\Admin\OrderActionController` validates through
-`Http\Requests\Admin\{CancelOrderRequest, DeclineCancellationRequest, CashRefundRequest,
-LatePaymentRefundRequest}`. `CashRefundRequest::amount()` reads rupees as `Money`,
-`refundedOn()` reads the date input as an IST day.
+`Http\Requests\Admin\{CancelOrderRequest, DeclineCancellationRequest, LatePaymentRefundRequest}`.

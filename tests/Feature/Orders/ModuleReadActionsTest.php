@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Orders;
 
-use App\Support\Money;
 use Florex\Admin\Actions\RecordAdminLoginAction;
 use Florex\Admin\Models\AdminUser;
 use Florex\Cart\Actions\CountWishlistItemsAction;
@@ -13,13 +12,10 @@ use Florex\Catalog\Models\Product;
 use Florex\Customers\Actions\FindCustomerAddressAction;
 use Florex\Customers\Models\Address;
 use Florex\Customers\Models\User;
-use Florex\Orders\Actions\CountAwaitingConfirmationAction;
 use Florex\Orders\Actions\CountCustomerOrdersAction;
+use Florex\Orders\Actions\CountNewOrdersAction;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Models\Order;
-use Florex\Payments\Actions\RecordCashPaymentAction;
-use Florex\Payments\Enums\PaymentStatus;
-use Florex\Payments\Models\Payment;
 use Tests\Feature\DomainTestCase;
 
 /**
@@ -60,26 +56,14 @@ class ModuleReadActionsTest extends DomainTestCase
         $this->assertSame(1, app(CountWishlistItemsAction::class)->handle($customer->id));
     }
 
-    public function test_the_admin_queue_counts_only_cod_orders_awaiting_a_decision(): void
+    public function test_new_orders_counts_only_paid_orders_not_started(): void
     {
-        Order::factory()->create(); // unpaid online: not an admin's to accept
-        Order::factory()->create(['payment_method' => PaymentMethod::Cod]);
+        Order::factory()->create(); // unpaid: waiting for its payment
+        Order::factory()->create(['payment_method' => PaymentMethod::Cod]); // from before COD was removed
+        Order::factory()->delivered()->create();
+        Order::factory()->confirmed()->create();
 
-        $this->assertSame(1, app(CountAwaitingConfirmationAction::class)->handle());
-    }
-
-    public function test_collected_cash_is_written_as_a_captured_cash_payment(): void
-    {
-        $order = Order::factory()->create(['payment_method' => PaymentMethod::Cod]);
-
-        $payment = app(RecordCashPaymentAction::class)->handle((int) $order->id, Money::fromPaise(84500), 7);
-        $payment->refresh();
-
-        $this->assertSame(Payment::METHOD_CASH, $payment->method);
-        $this->assertSame(PaymentStatus::Captured, $payment->status);
-        $this->assertSame(84500, $payment->amount_paise->paise);
-        $this->assertSame(['recorded_by_admin_id' => 7], $payment->raw_payload);
-        $this->assertNotNull($payment->verified_at);
+        $this->assertSame(1, app(CountNewOrdersAction::class)->handle());
     }
 
     public function test_a_sign_in_is_stamped_on_the_admin(): void

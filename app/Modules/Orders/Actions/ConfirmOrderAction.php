@@ -19,10 +19,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Turns an order into a confirmed sale and takes its stock.
  *
- * Two paths reach it, both from awaiting_confirmation: an admin accepting a
- * COD order, and a verified Razorpay payment confirming its order
- * automatically (MarkOrderPaidAction, as the system actor). Only now may
- * customer-facing copy call the order confirmed.
+ * Two paths reach it, both from awaiting_confirmation: a verified Razorpay
+ * payment confirming its order automatically (MarkOrderPaidAction, as the
+ * system actor), and an admin accepting an order paid before that was
+ * automatic. Only now may customer-facing copy call the order confirmed.
  */
 class ConfirmOrderAction
 {
@@ -42,11 +42,10 @@ class ConfirmOrderAction
         ?string $note = null,
         array $extraAttributes = [],
     ): Order {
-        // An admin accepts COD orders (and paid online orders from before the
-        // automatic confirmation); an unpaid online order is never theirs to
-        // accept - its payment confirms it. The payment path is online only.
+        // An unpaid order is never an admin's to accept - its payment confirms
+        // it. The payment path itself is only for a Razorpay order.
         $allowed = $order->status === OrderStatus::AwaitingConfirmation && ($adminId !== null
-            ? $order->payment_method === PaymentMethod::Cod || $order->payment_status === PaymentStatus::Paid
+            ? $order->payment_status === PaymentStatus::Paid
             : $order->payment_method === PaymentMethod::Razorpay);
 
         if (! $allowed) {

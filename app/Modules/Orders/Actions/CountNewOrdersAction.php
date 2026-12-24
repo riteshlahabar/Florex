@@ -7,15 +7,15 @@ namespace Florex\Orders\Actions;
 use Florex\Orders\Repositories\OrderRepository;
 
 /**
- * How many orders are waiting on an admin's decision (rule 5). Read by the
- * admin dashboard and the sidebar badge.
+ * How many paid orders are waiting for FLOREX to start on them (rule 5). Read
+ * by the admin dashboard and the sidebar badge.
  */
-class CountAwaitingConfirmationAction
+class CountNewOrdersAction
 {
     public function __construct(private readonly OrderRepository $orders) {}
 
     public function handle(): int
     {
-        return $this->orders->awaitingConfirmationCount();
+        return $this->orders->newPaidCount();
     }
 }

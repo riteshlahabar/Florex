@@ -9,10 +9,9 @@ use Florex\Orders\Repositories\OrderRepository;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * The dashboard's New orders card (rule 5): the newest orders an admin may
- * confirm or cancel - cash on delivery, or online and already paid, the same
- * rule as ConfirmOrderAction. An unpaid online order waits for its payment and
- * is never listed. The rest are one click away on the filtered All orders list.
+ * The dashboard's New orders card (rule 5): the newest paid orders nobody has
+ * started yet. An unpaid order waits for its payment and is never listed. The
+ * rest are one click away on the filtered All orders list.
  */
 class ListNewOrdersAction
 {
@@ -25,6 +24,6 @@ class ListNewOrdersAction
      */
     public function handle(int $limit = self::LIMIT): Collection
     {
-        return $this->orders->newestAwaitingAdminDecision($limit);
+        return $this->orders->newestNewPaid($limit);
     }
 }

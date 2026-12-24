@@ -63,7 +63,7 @@ class CheckoutSlotDateRangeTest extends CheckoutTestCase
             'available_until' => null,
         ]);
 
-        $response = $this->from(route('checkout'))->placeCod($address)->assertRedirect(route('checkout'));
+        $response = $this->from(route('checkout'))->placeOrder($address)->assertRedirect(route('checkout'));
 
         $response->assertSessionHasErrors();
         $this->assertStringContainsString('is not available on', implode(' ', session('errors')->all()));

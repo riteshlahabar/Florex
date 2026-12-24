@@ -59,11 +59,9 @@ failed to land.
 - The webhook route is exempt from CSRF but **not** from signature verification
 - A payment is paid only when `verified_at` is set by one of these Actions
 
-## Cash on delivery (built)
+## Old cash payments
 
-Called by `Orders`, inside its transaction, so Orders never touches the Payments repositories:
-
-- `RecordCashPaymentAction` - writes collected COD cash as a captured `cash` payment.
-- `FindPendingRefundAction` - the newest pending refund on an order.
-- `CompleteCashRefundAction` - marks a cash refund processed (amount, date, admin, note) and
-  the payment refunded when the whole amount went back; returns whether it was full.
+Cash on delivery was removed on 24-12-2026 (D22). `payments` and `refunds` rows with method `cash`
+stay and are shown on the order page; nothing writes a cash payment any more. Cancelling an old
+order whose cash was collected still records a pending refund with method `cash`, so it is never
+sent to Razorpay.

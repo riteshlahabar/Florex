@@ -14,8 +14,8 @@ namespace Florex\Payments\Support;
  *   payment path that cannot be completed.
  * - the key id and secret.
  *
- * Until both hold, checkout offers cash on delivery only - an online order
- * that can never be paid would just expire after holding stock.
+ * Until both hold no order can be placed - one that can never be paid would
+ * just expire after holding stock.
  */
 final class RazorpayConfig
 {

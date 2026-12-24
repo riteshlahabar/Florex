@@ -27,19 +27,19 @@ Delivery is limited to **admin-configured Nashik PIN codes**.
 
 Prototype wording: *"Delivery is limited to FLOREX configured Nashik PIN codes."*
 
-## 3. Razorpay or cash on delivery
+## 3. Prepaid online only, through Razorpay
 
-Changed 13-12-2026; it was prepaid only. Payment methods: **UPI, Credit/Debit Card, Net
-Banking** via **Razorpay**, and **cash on delivery**.
+Changed 24-12-2026 (D22): there is no cash on delivery. Payment methods: **UPI,
+Credit/Debit Card, Net Banking**, all via **Razorpay**.
 
-- Online payment is offered only while the Razorpay keys are configured, cash on delivery
-  only while `checkout.cod_enabled` is on. `PlaceOrderAction` refuses anything else.
-- A COD order waits for an admin and is paid only when the cash is recorded as collected.
+- Online payment is offered only while Razorpay is enabled and its keys are configured.
+  Without it no order can be placed: `PlaceOrderAction` refuses.
+- `payment_method=cod` is a validation error on web and API.
+- Orders placed as COD before the change stay in the database and still open, labelled
+  "Cash on delivery". Nothing can create, approve or collect one any more.
 - The server creates the Razorpay order and **verifies the payment signature**.
 - A **webhook** is mandatory: mobile clients frequently die mid-payment.
 - A client-reported "payment success" is never trusted.
-
-Customer copy must never call a cash order paid before the cash is collected.
 
 ## 4. Date and time slot, capacity-limited
 
@@ -60,10 +60,12 @@ Three slots in the prototype, but slots are **admin-defined** (label, window, ca
 
 **This is the rule most easily missed.** Checkout is not the end of the funnel.
 
-- A placed, paid order enters **`awaiting_confirmation`** - it is not a confirmed sale.
-- An admin reviews it on the dashboard's **New orders** card and either confirms or cancels it (with a reason). An unapproved COD order is auto-rejected.
-- **Rejection triggers a refund** via Razorpay and notifies the customer.
-- Customer-facing copy must never imply the order is confirmed before an admin confirms.
+- A placed order enters **`awaiting_confirmation`** with payment pending - it is not a confirmed sale.
+- Its verified payment confirms it; unpaid, it expires after `orders.payment_window_minutes`.
+- Staff see every paid order on the dashboard's **New orders** card, get an email alert for it, and
+  either start it or cancel it (with a reason).
+- **Cancelling a paid order asks for a refund** via Razorpay and notifies the customer.
+- Customer-facing copy must never imply the order is confirmed before its payment is verified.
 
 Prototype wording: *"Final stock and date availability are confirmed by FLOREX before
 order acceptance."*

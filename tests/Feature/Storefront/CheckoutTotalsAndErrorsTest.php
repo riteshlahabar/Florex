@@ -23,7 +23,7 @@ class CheckoutTotalsAndErrorsTest extends CheckoutTestCase
             ->assertSee('data-total-paise="84500"', false)
             ->assertSeeInOrder(['value="'.$far->id.'"', 'data-delivery="₹70"', 'data-total="₹865"', 'data-total-paise="86500"'], false);
 
-        $this->placeCod($far, 86500)->assertSessionHasNoErrors();
+        $this->placeOrder($far, 86500)->assertSessionHasNoErrors();
         $this->assertSame(86500, Order::query()->sole()->total_paise->paise);
     }
 
@@ -32,7 +32,7 @@ class CheckoutTotalsAndErrorsTest extends CheckoutTestCase
         [, $far] = $this->twoAddresses();
 
         // Without JavaScript the first attempt still carries the default address's total.
-        $this->from(route('checkout'))->placeCod($far, 84500)
+        $this->from(route('checkout'))->placeOrder($far, 84500)
             ->assertRedirect(route('checkout'));
         $this->assertSame(0, Order::query()->count());
 
@@ -44,7 +44,7 @@ class CheckoutTotalsAndErrorsTest extends CheckoutTestCase
             ->assertSee('name="delivery_date" form="place-order" value="'.$this->deliveryDate().'"', false)
             ->assertSee('value="'.$this->slotId().'" selected', false);
 
-        $this->placeCod($far, 86500)->assertSessionHasNoErrors();
+        $this->placeOrder($far, 86500)->assertSessionHasNoErrors();
         $this->assertSame(1, Order::query()->count());
     }
 

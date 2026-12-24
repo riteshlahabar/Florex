@@ -12,7 +12,7 @@ use Florex\Orders\Models\Order;
 /**
  * Checkout's last step for both clients: place the order, then empty the cart.
  *
- * The cart is emptied for **every** placed order, cash or online. Its goods
+ * The cart is emptied for **every** placed order. Its goods
  * now live on the order as snapshots, with their stock and slot held there:
  *
  * - an online payment that fails is retried against the same order inside

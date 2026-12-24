@@ -47,17 +47,19 @@ Inline address fields (see [customers/api.md](../customers/api.md#address-fields
 `district` and `state` are optional here), `delivery_date` (`dd-mm-yyyy`), `delivery_slot_id`,
 `special_instructions`, `coupon_code`, `expected_total_paise`, `payment_method`.
 
-`payment_method` is `razorpay` or `cod`, one of the `payment_methods` the quote returned
-(`[{ value, label }]`, only what is available now). Left out it means `razorpay`, which is
-what apps built before COD send; without Razorpay keys they get `ONLINE_PAYMENT_UNAVAILABLE`.
+`payment_method` is `razorpay`, the only method (D22): the quote's `payment_methods` is
+`[{ "value": "razorpay", "label": "Online (Razorpay)" }]`, or `[]` while Razorpay is not set up.
+Left out it means `razorpay`. Without Razorpay both get `ONLINE_PAYMENT_UNAVAILABLE`. Anything
+else, `cod` included, is a `VALIDATION_FAILED` 422 on `payment_method`.
 
 ## `POST /orders` response
 
 The created order, `awaiting_confirmation` with payment `pending` - **it is not a sale yet**.
-A COD order waits for an admin. The Razorpay payload an online order needs is not built yet.
+It waits for its payment (`is_awaiting_payment`). The Razorpay payload it needs is not built yet.
 
 Orders carry `payment_method`, `payment_method_label`, `payment_status` and
-`payment_status_label`. Show the labels: an unpaid COD order reads "Pay cash on delivery".
+`payment_status_label`. Show the labels. Orders placed as COD before 24-12-2026 are still returned,
+with `payment_method` `cod` and the label "Cash on delivery"; unpaid, they read "Pay cash on delivery".
 
 ## Cancelling
 
@@ -81,7 +83,6 @@ returned `status` to know which happened.
 | `PRICE_CHANGED` | 409 | A variant price changed; the response carries new totals |
 | `CART_EMPTY` | 422 | |
 | `ONLINE_PAYMENT_UNAVAILABLE` | 422 | Razorpay is not configured |
-| `COD_UNAVAILABLE` | 422 | `checkout.cod_enabled` is off |
 | `TOO_MANY_OPEN_ORDERS` | 422 | `orders.max_open_per_customer` (default 3, 0 = off) unsettled orders already held |
 | `RATE_LIMITED` | 429 | More than 5 placements a minute (`throttle:checkout`, per customer, web and app) |
 | `ORDER_NOT_CANCELLABLE` | 422 | Past the cancellation cutoff |

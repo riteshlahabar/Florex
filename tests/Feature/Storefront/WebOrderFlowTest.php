@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Storefront;
 
-use Florex\Admin\Models\AdminUser;
 use Florex\Cart\Models\Cart;
 use Florex\Customers\Models\Address;
 use Florex\Customers\Models\User;
 use Florex\Delivery\Models\DeliverySlot;
+use Florex\Orders\Actions\MarkOrderPaidAction;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
+use Florex\Payments\Models\Payment;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The website's order journey: checkout page -> Place order (COD) -> order
- * page -> admin approval in the confirmation queue -> customer cancels.
+ * The website's order journey: checkout page -> Place order -> order page ->
+ * the payment confirms it -> customer cancels.
  * Refusals (stock, minimum order, online payment not configured) come back to
  * checkout with their message.
  */
@@ -32,7 +33,7 @@ class WebOrderFlowTest extends CheckoutTestCase
         }
     }
 
-    public function test_a_customer_places_a_cod_order_from_the_website_and_an_admin_approves_it(): void
+    public function test_a_customer_places_an_order_from_the_website_and_its_payment_confirms_it(): void
     {
         [$customer, $cart, $address] = $this->readyToOrder();
 
@@ -43,7 +44,7 @@ class WebOrderFlowTest extends CheckoutTestCase
         $order = Order::query()->sole();
         $response->assertRedirect(route('order.success', $order->order_number));
         $this->assertSame(OrderStatus::AwaitingConfirmation, $order->status);
-        $this->assertSame(PaymentMethod::Cod, $order->payment_method);
+        $this->assertSame(PaymentMethod::Razorpay, $order->payment_method);
         $this->assertSame(PaymentStatus::Pending, $order->payment_status);
         $this->assertSame('Nashik', $order->city);
         // The order took the cart's line; the cart is emptied.
@@ -52,23 +53,41 @@ class WebOrderFlowTest extends CheckoutTestCase
 
         $this->get(route('account.orders.show', $order->order_number))->assertOk()->assertSee($order->order_number);
 
-        $admin = AdminUser::factory()->manager()->create();
-        $this->actingAs($admin, 'admin')
-            ->post(route('admin.orders.confirm', $order->id))
-            ->assertSessionHasNoErrors();
+        Payment::factory()->verified()->create(['order_id' => $order->id, 'amount_paise' => 84500]);
+        app(MarkOrderPaidAction::class)->handle($order);
         $this->assertSame(OrderStatus::Confirmed, $order->refresh()->status);
 
         $this->actingAs($customer)
             ->post(route('account.orders.cancel', $order->order_number))
             ->assertRedirect(route('account.orders.show', $order->order_number));
         $this->assertSame(OrderStatus::Cancelled, $order->refresh()->status);
-        // COD, never paid: nothing to refund.
-        $this->assertSame(PaymentStatus::Pending, $order->payment_status);
+        // Asked for, not yet returned.
+        $this->assertSame(PaymentStatus::RefundPending, $order->payment_status);
+    }
+
+    public function test_cod_is_refused_on_its_own_field(): void
+    {
+        [, , $address] = $this->readyToOrder();
+
+        $this->from(route('checkout'))
+            ->post(route('checkout.store'), [...$this->payload($address, 84500), 'payment_method' => 'cod'])
+            ->assertRedirect(route('checkout'))
+            ->assertSessionHasErrors(['payment_method' => 'Orders are paid online. Please choose online payment.']);
+
+        $this->assertSame(0, Order::query()->count());
+    }
+
+    public function test_an_old_cod_order_still_opens_on_the_account_page(): void
+    {
+        $order = Order::factory()->create(['user_id' => $this->signIn()->id, 'payment_method' => PaymentMethod::Cod]);
+
+        $this->get(route('account.orders.show', $order->order_number))->assertOk()->assertSee($order->order_number);
+        $this->get(route('account.orders.index'))->assertOk()->assertSee($order->order_number);
     }
 
     public function test_online_payment_is_refused_until_razorpay_is_configured(): void
     {
-        config(['services.razorpay.key_id' => null, 'services.razorpay.key_secret' => null]);
+        $this->setRazorpay(false);
         [, , $address] = $this->readyToOrder();
 
         $this->from(route('checkout'))
@@ -124,7 +143,7 @@ class WebOrderFlowTest extends CheckoutTestCase
             'address_id' => $address->id,
             'delivery_date' => now('Asia/Kolkata')->addDays(3)->format('Y-m-d'),
             'slot_id' => DeliverySlot::query()->firstOrFail()->id,
-            'payment_method' => 'cod',
+            'payment_method' => 'razorpay',
             'expected_total_paise' => $total,
         ];
     }

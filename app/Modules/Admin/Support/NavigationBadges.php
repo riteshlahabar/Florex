@@ -6,7 +6,7 @@ namespace Florex\Admin\Support;
 
 use Florex\Catalog\Actions\CountPendingReviewsAction;
 use Florex\Content\Actions\CountNewEnquiriesAction;
-use Florex\Orders\Actions\CountAwaitingConfirmationAction;
+use Florex\Orders\Actions\CountNewOrdersAction;
 
 /**
  * The numbers on the sidebar.
@@ -29,7 +29,7 @@ class NavigationBadges
     private array $counted = [];
 
     public function __construct(
-        private readonly CountAwaitingConfirmationAction $awaitingConfirmation,
+        private readonly CountNewOrdersAction $newOrders,
         private readonly CountPendingReviewsAction $pendingReviews,
         private readonly CountNewEnquiriesAction $newEnquiries,
     ) {}
@@ -42,7 +42,7 @@ class NavigationBadges
 
         $count = match ($key) {
             // Rule 5's new orders. The one number in the panel someone must act on.
-            'orders.awaiting_confirmation' => $this->awaitingConfirmation->handle(),
+            'orders.new' => $this->newOrders->handle(),
             'reviews.pending' => $this->pendingReviews->handle(),
             'enquiries.new' => $this->newEnquiries->handle(),
             default => null,

@@ -1,8 +1,8 @@
 # Razorpay Integration
 
-Business rule 3: online payment is **verified server-side** - UPI, card and net banking. Until
-the keys are set it is not offered, and placement refuses it. Cash on delivery does not
-touch Razorpay.
+Business rule 3: every order is paid online and the payment is **verified server-side** - UPI,
+card and net banking. There is no other payment method (D22), so until Razorpay is enabled and the
+keys are set no order can be placed.
 
 ## Package
 

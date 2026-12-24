@@ -176,7 +176,7 @@ class ContentSettingsSeeder extends Seeder
             ['shop.help_card_text', 'Contact the FLOREX team for assistance with flower selection and advance booking.', 'shop', SettingType::Text],
             ['shop.search_placeholder', 'Search flowers, bouquets, garlands...', 'shop', SettingType::String],
             ['checkout.notice_text', 'Advance booking only. Same-day / instant delivery is not available. Delivery is limited to FLOREX configured Nashik PIN codes.', 'checkout', SettingType::Text],
-            ['checkout.prepaid_notice', 'Pay online, or choose cash on delivery - cash orders are confirmed by FLOREX first.', 'checkout', SettingType::Text],
+            ['checkout.prepaid_notice', 'Online prepaid orders only. Cash on Delivery is not available.', 'checkout', SettingType::Text],
             ['checkout.confirmation_notice', 'Final stock and date availability are confirmed by FLOREX before order acceptance.', 'checkout', SettingType::Text],
             ['checkout.payment_methods', (string) json_encode([
                 'upi' => 'UPI',
@@ -186,10 +186,8 @@ class ContentSettingsSeeder extends Seeder
             ['cart.expiry_days', '30', 'cart', SettingType::Integer],
             ['orders.cancellation_cutoff_hours', '24', 'orders', SettingType::Integer],
             ['orders.payment_window_minutes', '15', 'orders', SettingType::Integer],
-            ['orders.cod_approval_minutes', '30', 'orders', SettingType::Integer],
             ['orders.minimum_order_paise', '0', 'orders', SettingType::Integer],
             ['orders.max_open_per_customer', '3', 'orders', SettingType::Integer],
-            ['checkout.cod_enabled', '1', 'checkout', SettingType::Boolean],
         ];
     }
 

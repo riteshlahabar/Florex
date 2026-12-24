@@ -26,7 +26,7 @@ DATE_NOT_ELIGIBLE    -> clear the date, refetch /delivery/dates
 SLOT_UNAVAILABLE     -> refetch /delivery/slots, prompt a new choice
 COUPON_*             -> show on the coupon field with the server message
 PRICE_CHANGED        -> show the new total, require fresh confirmation
-COD_UNAVAILABLE, ONLINE_PAYMENT_UNAVAILABLE -> re-quote, show the methods left
+ONLINE_PAYMENT_UNAVAILABLE -> no order can be placed now, show the message
 TOO_MANY_OPEN_ORDERS -> show the message, link to the orders list
 ```
 

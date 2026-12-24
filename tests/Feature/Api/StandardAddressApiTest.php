@@ -80,7 +80,7 @@ class StandardAddressApiTest extends OrderTestCase
         [$user, $token] = $this->customerWithCart(79500);
         Address::query()->create([...$this->oldAddress(), 'user_id' => $user->id, 'city' => 'Ozar', 'district' => 'Dindori', 'state' => 'Maharashtra']);
 
-        $this->asCustomer($token, 'POST', 'orders', $this->orderPayload(84500, ['full_address' => '12 Rose Villa, College Road', 'payment_method' => 'cod']))
+        $this->asCustomer($token, 'POST', 'orders', $this->orderPayload(84500, ['full_address' => '12 Rose Villa, College Road']))
             ->assertCreated()
             ->assertJsonPath('data.recipient.city', 'Ozar')
             ->assertJsonPath('data.recipient.district', 'Dindori');

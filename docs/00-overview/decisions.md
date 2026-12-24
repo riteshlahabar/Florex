@@ -331,3 +331,11 @@ change were set to approved.
 
 **Decided (owner):** every order is paid in full online through Razorpay. Replaces the COD half of
 business rule 3.
+
+**How:** `PaymentMethod::offered()` is Razorpay only, so `cod` fails validation on web and API. The
+`checkout.cod_enabled` and `orders.cod_approval_minutes` settings, the automatic rejection, cash
+collection and cash refunds are gone. `PaymentMethod::Cod` and `Payment::METHOD_CASH` stay only so
+old orders can be read.
+
+**Consequence:** a verified payment confirms an order with nobody watching, so the New orders card
+lists paid orders not yet started and staff get the `admin.payment.received` email.

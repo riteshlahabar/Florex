@@ -167,7 +167,7 @@ class OrderListFilterTest extends OrderTestCase
             'order_number' => $number,
             'status' => $status,
             'payment_status' => PaymentStatus::Paid,
-            'payment_method' => PaymentMethod::Cod,
+            'payment_method' => PaymentMethod::Razorpay,
             'delivery_slot_id' => $this->slot->id,
         ]);
 

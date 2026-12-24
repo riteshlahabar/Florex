@@ -11,10 +11,9 @@ use Florex\Orders\Models\Order;
 
 /**
  * An online order placed but not yet paid. Its order status is
- * awaiting_confirmation like a COD order's, but it is waiting for the
- * customer's payment, not for FLOREX - so customers see the "awaiting payment"
- * wording, admins cannot accept it, and the customer cannot cancel it (it
- * simply expires).
+ * awaiting_confirmation, but it is waiting for the customer's payment, not for
+ * FLOREX - so customers see the "awaiting payment" wording, admins cannot
+ * accept it, and the customer cannot cancel it (it simply expires).
  */
 final class OrderAwaitsPayment
 {

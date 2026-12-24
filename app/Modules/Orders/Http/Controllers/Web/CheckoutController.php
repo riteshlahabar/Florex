@@ -21,7 +21,6 @@ use Florex\Orders\Actions\CheckoutTotalsAction;
 use Florex\Orders\Actions\FinalizeCheckoutAction;
 use Florex\Orders\Data\PlaceOrderData;
 use Florex\Orders\Enums\PaymentMethod;
-use Florex\Orders\Exceptions\CodUnavailableException;
 use Florex\Orders\Exceptions\OnlinePaymentUnavailableException;
 use Florex\Orders\Exceptions\PriceChangedException;
 use Florex\Orders\Http\Requests\Web\PlaceWebOrderRequest;
@@ -109,10 +108,9 @@ class CheckoutController
     /**
      * POST /checkout - places the order from a saved address.
      *
-     * Cash on delivery goes to FLOREX for approval; online payment is offered
-     * only once Razorpay keys are configured. Every rule (PIN, slot, stock,
-     * prices, minimum order, coupon) is re-checked in PlaceOrderAction, and a
-     * refusal comes back to this page with its message.
+     * Online payment is offered only once Razorpay is configured. Every rule
+     * (PIN, slot, stock, prices, minimum order, coupon) is re-checked in
+     * PlaceOrderAction, and a refusal comes back to this page with its message.
      */
     public function store(
         PlaceWebOrderRequest $request,
@@ -188,7 +186,6 @@ class CheckoutController
             $refused instanceof PinNotServiceableException => 'address_id',
             $refused instanceof DateNotEligibleException => 'delivery_date',
             $refused instanceof SlotUnavailableException => 'slot_id',
-            $refused instanceof CodUnavailableException,
             $refused instanceof OnlinePaymentUnavailableException => 'payment_method',
             $refused instanceof CouponInvalidException => 'coupon_code',
             $refused instanceof PriceChangedException => 'expected_total_paise',
@@ -201,7 +198,7 @@ class CheckoutController
      */
     private function paymentMethods(PaymentMethods $methods): array
     {
-        return collect(PaymentMethod::cases())->mapWithKeys(fn (PaymentMethod $method): array => [
+        return collect(PaymentMethod::offered())->mapWithKeys(fn (PaymentMethod $method): array => [
             $method->value => ['label' => $method->label(), 'available' => $methods->isAvailable($method)],
         ])->all();
     }

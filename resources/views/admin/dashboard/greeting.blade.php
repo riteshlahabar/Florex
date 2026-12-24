@@ -17,14 +17,14 @@
         <div>
             <span class="badge florex-greeting-date">{{ \App\Support\Dates::date(\App\Support\Dates::today()) }} &middot; {{ now('Asia/Kolkata')->format('l') }}</span>
             <h3 class="mt-3 mb-2 text-white">{{ $greeting }}, {{ $firstName }}</h3>
-            @isset($awaitingConfirmation)
-                @if ($awaitingConfirmation > 0)
+            @isset($newOrdersCount)
+                @if ($newOrdersCount > 0)
                     <p class="mb-0 text-white opacity-75">
-                        {{ $awaitingConfirmation }} new {{ \Illuminate\Support\Str::plural('order', $awaitingConfirmation) }}
-                        {{ $awaitingConfirmation === 1 ? 'is' : 'are' }} waiting for you to confirm or cancel.
+                        {{ $newOrdersCount }} new paid {{ \Illuminate\Support\Str::plural('order', $newOrdersCount) }}
+                        {{ $newOrdersCount === 1 ? 'is' : 'are' }} waiting for you to start.
                     </p>
                 @else
-                    <p class="mb-0 text-white opacity-75">Every new order has been confirmed or cancelled. Nothing is waiting on you.</p>
+                    <p class="mb-0 text-white opacity-75">Every paid order has been started or cancelled. Nothing is waiting on you.</p>
                 @endif
             @else
                 <p class="mb-0 text-white opacity-75">Here is what is happening at {{ setting('brand.name') ?: 'FLOREX' }} today.</p>
@@ -32,7 +32,7 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2 mt-4">
-            @isset($awaitingConfirmation)
+            @isset($newOrdersCount)
                 <a href="#new-orders" class="btn florex-greeting-btn">
                     <i data-feather="check-square"></i> New orders
                 </a>

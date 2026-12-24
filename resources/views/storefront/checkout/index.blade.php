@@ -10,9 +10,9 @@
  |
  | Every control belongs to the one #place-order form (HTML `form=` attribute),
  | because the delivery-schedule step is a Livewire component with its own
- | markup. Cash on delivery places the order for FLOREX to approve; online
- | payment is offered once the Razorpay keys are configured. Every rule is
- | re-checked by PlaceOrderAction, and a refusal returns here with its message.
+ | markup. Online payment is the only method, open once Razorpay is configured.
+ | Every rule is re-checked by PlaceOrderAction, and a refusal returns here with
+ | its message.
  --}}
 <x-layouts.storefront title="Checkout">
     <section class="inner-hero">

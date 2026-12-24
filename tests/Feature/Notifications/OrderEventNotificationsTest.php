@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Notifications;
 
+use Florex\Admin\Models\AdminUser;
 use Florex\Notifications\Enums\NotificationEvent;
+use Florex\Notifications\Models\NotificationLog;
 use Florex\Notifications\Models\ScheduledNotification;
+use Florex\Orders\Actions\ConfirmOrderAction;
+use Florex\Orders\Actions\MarkOrderPaidAction;
 use Florex\Orders\Enums\OrderStatus;
-use Florex\Orders\Events\OrderAwaitingConfirmation;
 use Florex\Orders\Events\OrderCancelled;
 use Florex\Orders\Events\OrderConfirmed;
 use Florex\Orders\Events\OrderRejected;
@@ -20,43 +23,38 @@ use Illuminate\Support\Facades\Event;
  *
  * Two of these are the business case for the whole module:
  *
- * - **Rule 5 acceptance.** A paid order is not a sale until a human at FLOREX
- *   accepts it, so the customer has to be told it was *received* and then told
- *   again when it is confirmed or rejected.
- * - **The new-order alert.** An unattended new order is a paying customer
- *   waiting, and until this alert existed nothing told anyone an order was
- *   there except opening the admin page.
+ * - **Rule 5 acceptance.** The customer is told when the order is confirmed.
+ * - **The paid-order alert.** A payment confirms its order with nobody at
+ *   FLOREX watching, so staff are emailed that there is one to start.
  */
 class OrderEventNotificationsTest extends NotificationTestCase
 {
-    public function test_an_order_awaiting_confirmation_tells_the_customer_it_was_received(): void
-    {
-        $this->seedTemplates();
-        $order = Order::factory()->awaitingConfirmation()->create();
-
-        Event::dispatch(new OrderAwaitingConfirmation($order));
-
-        $row = $order->user->notifications()->sole();
-
-        // "Received", never "confirmed" - rule 5 means it is not a sale yet.
-        $this->assertSame(NotificationEvent::OrderPlaced->value, $row->data['event']);
-        $this->assertStringNotContainsStringIgnoringCase('confirmed', $row->data['title']);
-    }
-
-    public function test_an_order_awaiting_confirmation_alerts_operations(): void
+    public function test_a_verified_payment_alerts_operations_once(): void
     {
         $this->seedTemplates();
         $this->configureAlertRecipients('queue@florex.test');
+        $order = Order::factory()->create();
 
+        // The client return and the webhook can both report the payment.
+        app(MarkOrderPaidAction::class)->handle($order);
+        app(MarkOrderPaidAction::class)->handle($order);
+
+        $this->assertSame(1, NotificationLog::query()
+            ->where('event', NotificationEvent::AdminPaymentReceived->value)
+            ->where('order_id', $order->id)
+            ->whereNull('notifiable_id')
+            ->count());
+    }
+
+    public function test_an_order_an_admin_confirmed_raises_no_alert(): void
+    {
+        $this->seedTemplates();
+        $this->configureAlertRecipients('queue@florex.test');
         $order = Order::factory()->awaitingConfirmation()->create();
 
-        Event::dispatch(new OrderAwaitingConfirmation($order));
+        app(ConfirmOrderAction::class)->handle($order, AdminUser::factory()->manager()->create()->id);
 
-        $this->assertDatabaseHas('notification_logs', [
-            'event' => NotificationEvent::AdminOrderAwaitingConfirmation->value,
-            'order_id' => $order->id,
-            'notifiable_id' => null,
-        ]);
+        $this->assertDatabaseMissing('notification_logs', ['event' => NotificationEvent::AdminPaymentReceived->value]);
     }
 
     public function test_confirming_an_order_notifies_and_schedules_the_reminder(): void

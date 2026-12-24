@@ -43,6 +43,8 @@ abstract class CheckoutTestCase extends StorefrontTestCase
             ]),
         ]);
 
+        $this->setRazorpay(true);
+
         // Without an active slot there are no selectable dates at all, which
         // is a different page - see CheckoutDeliveryDatesTest.
         DeliverySlot::factory()->withCapacity(10)->create();
@@ -107,7 +109,7 @@ abstract class CheckoutTestCase extends StorefrontTestCase
     }
 
     /** The whole form, as the browser posts it. */
-    protected function placeCod(Address $address, int $total = 84500): TestResponse
+    protected function placeOrder(Address $address, int $total = 84500): TestResponse
     {
         return $this->post(route('checkout.store'), $this->checkoutPayload($address, $total));
     }
@@ -119,9 +121,19 @@ abstract class CheckoutTestCase extends StorefrontTestCase
             'address_id' => $address->id,
             'delivery_date' => $this->deliveryDate(),
             'slot_id' => $this->slotId(),
-            'payment_method' => 'cod',
+            'payment_method' => 'razorpay',
             'expected_total_paise' => $total,
         ];
+    }
+
+    /** Online payment, the only method, is open only while Razorpay is set up. */
+    protected function setRazorpay(bool $open): void
+    {
+        config([
+            'services.razorpay.enabled' => true,
+            'services.razorpay.key_id' => $open ? 'rzp_test_fake' : null,
+            'services.razorpay.key_secret' => $open ? 'fake-secret' : null,
+        ]);
     }
 
     protected function deliveryDate(): string

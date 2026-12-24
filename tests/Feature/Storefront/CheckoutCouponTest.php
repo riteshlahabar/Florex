@@ -9,6 +9,7 @@ use Florex\Customers\Models\Address;
 use Florex\Customers\Models\User;
 use Florex\Offers\Models\Coupon;
 use Florex\Offers\Models\CouponRedemption;
+use Florex\Orders\Actions\MarkOrderPaidAction;
 use Florex\Orders\Models\Order;
 use Illuminate\Testing\TestResponse;
 
@@ -45,7 +46,7 @@ class CheckoutCouponTest extends CheckoutTestCase
             ->assertSee('name="expected_total_paise" value="76550"', false);
         $this->get(route('cart'))->assertOk()->assertSee('FLOWER10')->assertDontSee('Apply at checkout');
 
-        $this->placeCod($this->address, 76550)->assertSessionHasNoErrors();
+        $this->placeOrder($this->address, 76550)->assertSessionHasNoErrors();
 
         $order = Order::query()->sole();
         $this->assertSame([$coupon->id, 7950, 76550], [$order->coupon_id, $order->discount_paise->paise, $order->total_paise->paise]);
@@ -54,6 +55,7 @@ class CheckoutCouponTest extends CheckoutTestCase
         // Used once: refused for the next cart, until the order is cancelled.
         $this->lineOn($this->cart->refresh(), 1, 79500);
         $this->apply('FLOWER10')->assertSessionHasErrors(['coupon_code' => 'You have already used this coupon.']);
+        app(MarkOrderPaidAction::class)->handle($order);
         $this->post(route('account.orders.cancel', $order->order_number));
         $this->apply('FLOWER10')->assertSessionHasNoErrors();
     }
@@ -95,7 +97,7 @@ class CheckoutCouponTest extends CheckoutTestCase
                 ->assertSee('value="'.$this->slotId().'" selected', false)
                 ->assertSee('value="Ring twice"', false);
             $this->assertMatchesRegularExpression('/name="address_id"[^>]*value="'.$office->id.'"\s+checked/', (string) $page->getContent());
-            $this->assertMatchesRegularExpression('/name="payment_method"[^>]*value="cod"\s+checked/', (string) $page->getContent());
+            $this->assertMatchesRegularExpression('/name="payment_method"[^>]*value="razorpay"\s+checked/', (string) $page->getContent());
         }
 
         $this->assertNull($this->cart->refresh()->coupon_id);
@@ -107,7 +109,7 @@ class CheckoutCouponTest extends CheckoutTestCase
         $this->apply('FLOWER10');
         $coupon->update(['ends_at' => now()->subMinute()]);
 
-        $this->from(route('checkout'))->placeCod($this->address, 76550)->assertRedirect(route('checkout'));
+        $this->from(route('checkout'))->placeOrder($this->address, 76550)->assertRedirect(route('checkout'));
         $this->get(route('checkout'))->assertOk()->assertSee('This coupon has expired.')->assertSee('Remove');
         $this->assertSame(0, Order::query()->count());
     }
@@ -132,7 +134,7 @@ class CheckoutCouponTest extends CheckoutTestCase
             $this->get(route('checkout'))->assertOk()->assertSee('name="expected_total_paise" value="'.$total.'"', false);
         }
 
-        $this->placeCod($this->address, 80128)->assertSessionHasNoErrors();
+        $this->placeOrder($this->address, 80128)->assertSessionHasNoErrors();
         $this->assertSame(80128, Order::query()->sole()->total_paise->paise);
     }
 

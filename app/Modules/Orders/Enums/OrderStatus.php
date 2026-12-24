@@ -9,9 +9,8 @@ namespace Florex\Orders\Enums;
  * moves independently: an order is never "pending payment", "paid", "payment
  * failed" or "refunded" here.
  *
- * Every new order starts awaiting_confirmation. An online (Razorpay) order is
- * confirmed by its verified payment and expires if it is not paid in time; a
- * COD order is confirmed by an admin and is rejected if not approved in time.
+ * Every new order starts awaiting_confirmation, is confirmed by its verified
+ * payment and expires if it is not paid in time.
  *
  * Status history keeps the values it was written with, including retired ones
  * (pending_payment, paid, preparing, out_for_delivery, payment_failed,

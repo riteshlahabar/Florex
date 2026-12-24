@@ -66,10 +66,10 @@ final class OrderController extends Controller
      * POST /orders
      *
      * Creates the order in `awaiting_confirmation` with payment `pending`. It
-     * is not a sale yet: a COD order waits for an admin, an online one for its
-     * server-verified payment (rules 3 and 5). A method that is not available
-     * is refused on `payment_method` before anything is held. The cart is
-     * emptied for every placed order (FinalizeCheckoutAction).
+     * is not a sale yet: it waits for its server-verified payment (rules 3 and
+     * 5). While Razorpay is not available the order is refused on
+     * `payment_method` before anything is held. The cart is emptied for every
+     * placed order (FinalizeCheckoutAction).
      */
     public function store(PlaceOrderRequest $request, FinalizeCheckoutAction $finalizeCheckout, GetCartAction $getCart): JsonResponse
     {

@@ -98,8 +98,8 @@ class OrderRepository
 
     /**
      * Orders still holding stock and a slot place without being settled:
-     * awaiting confirmation with payment pending (an unapproved COD order or an
-     * unpaid online one). Capped per customer at placement.
+     * awaiting confirmation with payment pending. Capped per customer at
+     * placement.
      */
     public function countOpenUnpaidForUser(int $userId): int
     {
@@ -111,23 +111,23 @@ class OrderRepository
     }
 
     /**
-     * How many customers are waiting on a human (rule 5).
+     * How many paid orders nobody has started yet (rule 5).
      */
-    public function awaitingConfirmationCount(): int
+    public function newPaidCount(): int
     {
-        return Order::query()->awaitingAdminDecision()->count();
+        return Order::query()->newPaid()->count();
     }
 
     /**
-     * The newest orders waiting on a human (rule 5), for the dashboard's New
-     * orders card: COD, or online and already paid. Never an unpaid online order.
+     * The newest paid orders nobody has started yet (rule 5), for the
+     * dashboard's New orders card. Never an unpaid order.
      *
      * @return Collection<int, Order>
      */
-    public function newestAwaitingAdminDecision(int $limit): Collection
+    public function newestNewPaid(int $limit): Collection
     {
         return Order::query()
-            ->awaitingAdminDecision()
+            ->newPaid()
             ->with(['items', 'slot'])
             ->orderByDesc('placed_at')
             ->orderByDesc('id')
@@ -138,24 +138,6 @@ class OrderRepository
     public function lockForUpdate(int $orderId): ?Order
     {
         return Order::query()->whereKey($orderId)->lockForUpdate()->first();
-    }
-
-    /**
-     * COD orders still waiting for an admin, placed before the cutoff. Ids
-     * only; the Action locks and re-checks each one.
-     *
-     * @return array<int, int>
-     */
-    public function unapprovedCodOrderIdsPlacedBefore(DateTimeInterface $cutoff): array
-    {
-        return Order::query()
-            ->where('status', OrderStatus::AwaitingConfirmation)
-            ->where('payment_method', PaymentMethod::Cod)
-            ->where('placed_at', '<=', $cutoff)
-            ->orderBy('id')
-            ->pluck('id')
-            ->map(fn (mixed $id): int => (int) $id)
-            ->all();
     }
 
     /**
