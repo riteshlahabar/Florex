@@ -2046,3 +2046,11 @@ quantity pricing, delivery zones, delivery-person login, photo / OTP proof, PDF 
 who may review (buyers only or all approved); delivery proof type; policy page texts.
 
 Not gaps, owner's decisions: no passwords, one level of categories, no maximum-discount cap on coupons.
+
+Browser test of the `razorpay` branch, 24-12-2026 (`florex_qa`, bypass on, desktop and 390 px): checkout, COD
+refused on web and API, no keys, wrong key, admin, unapproved customer, console and CSP all pass. Five
+wording fixes in progress. Also found:
+- [ ] The Mark Processing popup says the customer is told, but no message is sent (part of point 23).
+- [ ] This PC's PHP has no CA file (`curl.cainfo` in `C:\php83\php.ini`), so it cannot reach Razorpay. Set it
+  before trying test keys here.
+- [ ] Not tested: real payment, webhook, refund, the 15-minute expiry, a real phone.
