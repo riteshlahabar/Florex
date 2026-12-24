@@ -91,7 +91,8 @@ payloads carry an `action` object for deep-linking from a cold start.
 ## Order state wording
 
 Use the `status_label` the API returns, not a locally mapped string. The label for
-`awaiting_confirmation` must never read as confirmed - business rule 5.
+`awaiting_confirmation` must never read as confirmed - business rule 5. An online order that was
+never paid reads "Awaiting payment" for it, in the timeline too.
 
 The payment is worded the same way: show `payment_status_label` and
 `payment_method_label`, never `payment_status` or `payment_method`.

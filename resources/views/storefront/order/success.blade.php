@@ -7,6 +7,7 @@
  | or rejects, and a rejection triggers a refund. That is business rule 5, so
  | the prototype's "Your order is confirmed!" heading is deliberately not
  | carried over, and every word about what happens next is an admin setting.
+ | That setting is shown only until the order is confirmed.
  |
  | $paymentPrompt is set for an order that is not a paid, running one: the page
  | then asks for the payment, or says how the order ended, and thanks nobody.
@@ -38,7 +39,9 @@
                     {{ \Florex\Orders\Support\OrderAwaitsPayment::label($order) }}
                 </h2>
                 @if ($paymentPrompt === null)
-                    <p class="success-text">{{ setting('checkout.confirmation_notice') }}</p>
+                    @if ($order->status === \Florex\Orders\Enums\OrderStatus::AwaitingConfirmation)
+                        <p class="success-text">{{ setting('checkout.confirmation_notice') }}</p>
+                    @endif
                 @else
                     <p class="success-text">{{ $paymentPrompt['text'] }}</p>
                     @if ($paymentPrompt['payable'])

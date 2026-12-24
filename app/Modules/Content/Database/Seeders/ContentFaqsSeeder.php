@@ -68,7 +68,7 @@ class ContentFaqsSeeder extends Seeder
             [
                 'Payment',
                 'Which payment methods can I use?',
-                'Checkout accepts online prepaid payments - UPI, credit or debit card and net banking. Cash on Delivery is not offered.',
+                'Checkout accepts online prepaid payments only - UPI, credit or debit card and net banking.',
             ],
             [
                 'Payment',

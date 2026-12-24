@@ -7,6 +7,7 @@ namespace Tests\Feature\Storefront;
 use Florex\Admin\Models\AdminUser;
 use Florex\Customers\Models\Address;
 use Florex\Customers\Models\User;
+use Florex\Orders\Actions\ExpireUnpaidOrdersAction;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
@@ -116,12 +117,46 @@ class PayOnWebsiteTest extends CheckoutTestCase
             ->assertOk()
             ->assertSee('No money was taken for this order')
             ->assertDontSee('PAY NOW');
+        $this->get(route('account.orders.show', $order->order_number))
+            ->assertOk()
+            ->assertSee('<span>Payment</span><b>Paid</b>', false)
+            ->assertSee('No money was taken for this order');
+
+        // The refund of a test payment completes at once, and is said so.
+        $this->followingRedirects()
+            ->post(route('account.orders.cancel', $order->order_number))
+            ->assertOk()
+            ->assertSee('Your order has been cancelled.')
+            ->assertDontSee('Your refund is pending')
+            ->assertSee('<span>Payment</span><b>Refunded</b>', false);
 
         $this->actingAs(AdminUser::factory()->manager()->create(), 'admin')
             ->get(route('admin.orders.show', $order->order_number))
             ->assertOk()
             ->assertSee('Test payment - no money taken')
             ->assertDontSee('Online payment</strong>', false);
+    }
+
+    public function test_the_timeline_of_an_order_never_paid_does_not_say_it_waits_for_florex(): void
+    {
+        $florex = 'Order received - awaiting FLOREX confirmation';
+        [$order] = $this->place();
+        $page = route('account.orders.show', $order->order_number);
+
+        $this->get($page)->assertOk()
+            ->assertSee('<strong>Awaiting payment</strong>', false)
+            ->assertSee('<span>Payment</span><b>Payment pending</b>', false)
+            ->assertDontSee($florex)
+            ->assertDontSee('Test mode');
+
+        $this->travel(16)->minutes();
+        app(ExpireUnpaidOrdersAction::class)->handle();
+        $this->get($page)->assertSee('<strong>Awaiting payment</strong>', false)->assertDontSee($florex);
+
+        // The history itself keeps the status, and a paid order its wording.
+        $this->assertSame('awaiting_confirmation', $order->statusHistory()->oldest('id')->first()->to_status);
+        $order->forceFill(['status' => OrderStatus::Confirmed, 'payment_status' => PaymentStatus::Paid])->save();
+        $this->get($page)->assertSee($florex)->assertDontSee('<strong>Awaiting payment</strong>', false);
     }
 
     public function test_the_admin_payment_box_lists_only_money_received(): void

@@ -16,7 +16,7 @@
     </td>
     <td class="text-end">{{ $row->total_paise->format() }}</td>
     <td>
-        <span class="badge {{ OrderBadge::status($row->status) }}">{{ \Florex\Orders\Http\Livewire\Admin\OrdersTable::label($row->status) }}</span>
+        <span class="badge {{ OrderBadge::status($row->status) }}">{{ \Florex\Orders\Support\OrderAwaitsPayment::label($row) }}</span>
         @if ($row->status === OrderStatus::Expired && $row->payment_status === PaymentStatus::Paid)
             <br><span class="badge badge-light-danger">Late payment - review</span>
         @endif

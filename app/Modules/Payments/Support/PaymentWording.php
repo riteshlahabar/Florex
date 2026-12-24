@@ -25,10 +25,10 @@ class PaymentWording
      * @var array<string, string>
      */
     private const array CLOSED = [
-        'Online prepaid orders only. Cash on Delivery is not available.' => self::NOT_OPEN,
+        'Online prepaid orders only.' => self::NOT_OPEN,
         'Secure prepaid checkout' => 'Secure checkout',
         'Online payment only' => 'Payment options coming soon',
-        'Checkout accepts online prepaid payments - UPI, credit or debit card and net banking. Cash on Delivery is not offered.' => self::NOT_OPEN,
+        'Checkout accepts online prepaid payments only - UPI, credit or debit card and net banking.' => self::NOT_OPEN,
         'Choose a product, add it to your cart, enter your delivery details, select an available future delivery date and time slot, then continue to online prepaid payment.' => 'Choose a product, add it to your cart, enter your delivery details, then select an available future delivery date and time slot.',
     ];
 

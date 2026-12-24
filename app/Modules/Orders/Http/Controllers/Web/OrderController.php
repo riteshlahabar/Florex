@@ -47,6 +47,7 @@ class OrderController
         CustomerCancellationRule $cancellation,
         GetOwnReviewStatusesAction $ownReviews,
         OrderPaymentPrompt $paymentPrompt,
+        DescribeOrderPaymentAction $describePayment,
     ): View {
         $tracking = $getTracking->handle($orderNumber, $request->user()->id);
         $order = $tracking['order'];
@@ -63,6 +64,7 @@ class OrderController
             'tracking' => $tracking,
             'canCancel' => $cancellation->allows($order),
             'paymentPrompt' => $paymentPrompt->for($order),
+            'hasTestPayment' => $describePayment->hasTestPayment($order),
             'reviewed' => $reviewed,
         ]);
     }

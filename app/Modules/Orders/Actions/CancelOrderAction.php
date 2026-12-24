@@ -45,7 +45,7 @@ class CancelOrderAction
             $this->customerRule->assert($order);
         }
 
-        return DB::transaction(function () use ($order, $cancelledBy, $reason, $byAdmin): Order {
+        $cancelled = DB::transaction(function () use ($order, $cancelledBy, $reason, $byAdmin): Order {
             $refund = $this->issueRefund->handle($order->id, $reason ?? 'Order cancelled.');
 
             $this->releaseHolds->handle($order, $order->status);
@@ -70,5 +70,9 @@ class CancelOrderAction
 
             return $order;
         });
+
+        // The refund goes out after the commit and may be completed by now: a
+        // test payment's is, when the queue runs at once.
+        return $cancelled->refresh();
     }
 }

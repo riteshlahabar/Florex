@@ -87,7 +87,8 @@ class Order extends Model
     /** @return HasMany<OrderStatusHistory, $this> */
     public function statusHistory(): HasMany
     {
-        return $this->hasMany(OrderStatusHistory::class);
+        // Each step knows its order without a query: its wording needs it.
+        return $this->hasMany(OrderStatusHistory::class)->chaperone('order');
     }
 
     /** @return HasMany<Payment, $this> */

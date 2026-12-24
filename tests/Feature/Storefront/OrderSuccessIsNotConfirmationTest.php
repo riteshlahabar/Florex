@@ -172,7 +172,9 @@ class OrderSuccessIsNotConfirmationTest extends StorefrontTestCase
 
         $this->get(route('order.success', $order->order_number))
             ->assertOk()
-            ->assertSee(self::CONFIRMED_LABEL);
+            ->assertSee(self::CONFIRMED_LABEL)
+            // "FLOREX still has to confirm" would contradict it.
+            ->assertDontSee(self::NOTICE);
     }
 
     /**

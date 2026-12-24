@@ -38,9 +38,11 @@ final class OrderActionController extends Controller
             return back()->withErrors(['reason' => $e->getMessage()]);
         }
 
-        return back()->with('status', $cancelled->payment_status === PaymentStatus::RefundPending
-            ? "Order {$orderNumber} cancelled. The refund is pending."
-            : "Order {$orderNumber} cancelled.");
+        return back()->with('status', match ($cancelled->payment_status) {
+            PaymentStatus::RefundPending => "Order {$orderNumber} cancelled. The refund is pending.",
+            PaymentStatus::Refunded => "Order {$orderNumber} cancelled. The payment is refunded.",
+            default => "Order {$orderNumber} cancelled.",
+        });
     }
 
     public function declineCancellation(DeclineCancellationRequest $request, string $orderNumber, DeclineCancellationAction $decline): RedirectResponse

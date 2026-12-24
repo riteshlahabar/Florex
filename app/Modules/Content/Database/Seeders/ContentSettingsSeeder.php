@@ -176,7 +176,7 @@ class ContentSettingsSeeder extends Seeder
             ['shop.help_card_text', 'Contact the FLOREX team for assistance with flower selection and advance booking.', 'shop', SettingType::Text],
             ['shop.search_placeholder', 'Search flowers, bouquets, garlands...', 'shop', SettingType::String],
             ['checkout.notice_text', 'Advance booking only. Same-day / instant delivery is not available. Delivery is limited to FLOREX configured Nashik PIN codes.', 'checkout', SettingType::Text],
-            ['checkout.prepaid_notice', 'Online prepaid orders only. Cash on Delivery is not available.', 'checkout', SettingType::Text],
+            ['checkout.prepaid_notice', 'Online prepaid orders only.', 'checkout', SettingType::Text],
             ['checkout.confirmation_notice', 'Final stock and date availability are confirmed by FLOREX before order acceptance.', 'checkout', SettingType::Text],
             ['checkout.payment_methods', (string) json_encode([
                 'upi' => 'UPI',

@@ -6,7 +6,7 @@ namespace Florex\Orders\Http\Resources;
 
 use App\Support\Dates;
 use Florex\Orders\Models\OrderStatusHistory;
-use Florex\Orders\Support\OrderStatusLabel;
+use Florex\Orders\Support\OrderAwaitsPayment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,7 +27,7 @@ final class OrderTimelineEntryResource extends JsonResource
     {
         return [
             'status' => $this->to_status,
-            'status_label' => OrderStatusLabel::for($this->to_status),
+            'status_label' => OrderAwaitsPayment::stepLabel($this->resource),
             'note' => $this->note,
             'at' => Dates::dateTime($this->created_at),
             'at_iso' => $this->created_at?->toAtomString(),

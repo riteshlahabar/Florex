@@ -98,7 +98,8 @@ confirmation rather than silently charging a different amount.
 ## Status wording
 
 The API returns both a machine `status` and an admin-managed `status_label`. The label for
-`awaiting_confirmation` must never read as confirmed - business rule 5.
+`awaiting_confirmation` must never read as confirmed - business rule 5. For an online order that was
+never paid it reads "Awaiting payment", also in the timeline (`OrderAwaitsPayment`).
 
 ## Security
 

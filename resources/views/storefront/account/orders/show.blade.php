@@ -40,7 +40,7 @@
                 <div class="timeline-step">
                     <span class="timeline-dot">✓</span>
                     <div>
-                        <strong>{{ \Florex\Orders\Support\OrderStatusLabel::for($entry->to_status) }}</strong>
+                        <strong>{{ \Florex\Orders\Support\OrderAwaitsPayment::stepLabel($entry) }}</strong>
                         <small>{{ \App\Support\Dates::dateTime($entry->created_at) }}@if ($entry->note) &middot; {{ $entry->note }}@endif</small>
                     </div>
                 </div>
@@ -85,6 +85,10 @@
             <div class="order-sum"><span>Tax</span><b>{{ $order->tax_paise->format() }}</b></div>
         @endif
         <div class="order-sum total"><b>Total</b><b>{{ $order->total_paise->format() }}</b></div>
+        <div class="order-sum"><span>Payment</span><b>{{ \Florex\Orders\Support\OrderPaymentLabel::for($order) }}</b></div>
+        @if ($hasTestPayment)
+            <p class="notice" role="note"><b>Test mode.</b> No money was taken for this order.</p>
+        @endif
     </section>
 
     <section class="account-panel">

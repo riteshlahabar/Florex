@@ -13,6 +13,7 @@ use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\Admin\OrderAdminRepository;
+use Florex\Orders\Support\OrderAwaitsPayment;
 use Florex\Orders\Support\OrderStatusLabel;
 
 /**
@@ -122,7 +123,7 @@ class OrdersTable extends DataTable
             $row->discount_paise->rupees(),
             $row->delivery_charge_paise->rupees(),
             $row->total_paise->rupees(),
-            self::label($row->status),
+            OrderAwaitsPayment::label($row),
             $row->payment_status->label(),
             $row->payment_method->label(),
         ];

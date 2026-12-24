@@ -14,6 +14,7 @@ use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\IllegalStatusTransitionException;
 use Florex\Orders\Models\Order;
+use Florex\Payments\Actions\RecordTestPaymentAction;
 use Florex\Payments\Enums\RefundStatus;
 use Florex\Payments\Models\Payment;
 use Florex\Payments\Models\Refund;
@@ -89,6 +90,17 @@ class PaymentDecisionsTest extends DomainTestCase
         }
 
         $this->assertSame(84500, Refund::query()->sole()->amount_paise->paise);
+    }
+
+    public function test_cancelling_a_test_paid_order_says_it_is_already_refunded(): void
+    {
+        config(['services.razorpay.bypass' => true]);
+        $order = Order::factory()->create();
+        app(RecordTestPaymentAction::class)->handle($order);
+
+        $this->actingAs($this->admin, 'admin')->post(route('admin.orders.cancel', $order->order_number), ['reason' => 'Trial order'])
+            ->assertSessionHas('status', "Order {$order->order_number} cancelled. The payment is refunded.");
+        $this->assertSame(PaymentStatus::Refunded, $order->refresh()->payment_status);
     }
 
     public function test_cash_collected_on_an_old_cod_order_is_never_refunded_through_razorpay(): void
