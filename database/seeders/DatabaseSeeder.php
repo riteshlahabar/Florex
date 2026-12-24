@@ -14,6 +14,7 @@ use Florex\Delivery\Database\Seeders\DeliverySeeder;
 use Florex\Notifications\Database\Seeders\MailSettingsSeeder;
 use Florex\Notifications\Database\Seeders\NotificationSettingsSeeder;
 use Florex\Notifications\Database\Seeders\NotificationTemplateSeeder;
+use Florex\Notifications\Database\Seeders\WhatsAppSettingsSeeder;
 use Florex\Offers\Database\Seeders\OffersSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -47,6 +48,7 @@ class DatabaseSeeder extends Seeder
             // MailSettingsSeeder comes with them - it is the transport they all
             // send on, seeded empty on `log` until the owner fills it in.
             MailSettingsSeeder::class,
+            WhatsAppSettingsSeeder::class,
             NotificationSettingsSeeder::class,
             NotificationTemplateSeeder::class,
         ]);

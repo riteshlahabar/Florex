@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Support;
 
+use Florex\Customers\Data\SignUpDetails;
 use Florex\Customers\Enums\SignInMode;
 use Illuminate\Contracts\Session\Session;
 
 /**
- * The web sign-in in progress, held in the session between "enter your email"
- * and "enter your code".
+ * The web sign-in in progress, held in the session between "enter your mobile
+ * number" and "enter your code".
  *
- * The address lives here and never in a form field: a code only proves
- * anything against the address it was sent to, and a field would let anyone
- * post somebody else's address beside a code of their own.
+ * The number lives here and never in a form field: a code only proves anything
+ * against the number it was sent to, and a field would let anyone post somebody
+ * else's number beside a code of their own.
  */
 final class PendingSignIn
 {
@@ -21,21 +22,21 @@ final class PendingSignIn
 
     public function __construct(private readonly Session $session) {}
 
-    public function start(string $email, SignInMode $mode, ?string $name = null): void
+    public function start(string $phone, SignInMode $mode, ?SignUpDetails $details = null): void
     {
         $this->session->put(self::KEY, [
-            'email' => $email,
+            'phone' => $phone,
             'mode' => $mode->value,
-            'name' => $name,
-            'ask_name' => false,
+            'details' => $details?->toArray(),
+            'ask_details' => false,
         ]);
     }
 
-    public function email(): ?string
+    public function phone(): ?string
     {
-        $email = $this->session->get(self::KEY.'.email');
+        $phone = $this->session->get(self::KEY.'.phone');
 
-        return is_string($email) && $email !== '' ? $email : null;
+        return is_string($phone) && $phone !== '' ? $phone : null;
     }
 
     public function mode(): SignInMode
@@ -43,25 +44,25 @@ final class PendingSignIn
         return SignInMode::tryFrom((string) $this->session->get(self::KEY.'.mode')) ?? SignInMode::Login;
     }
 
-    public function name(): ?string
+    public function details(): ?SignUpDetails
     {
-        $name = $this->session->get(self::KEY.'.name');
+        $details = $this->session->get(self::KEY.'.details');
 
-        return is_string($name) && $name !== '' ? $name : null;
+        return is_array($details) ? SignUpDetails::fromInput($details) : null;
     }
 
     /**
-     * A login found no account: the code screen now asks for a name, and the
-     * same code signs up.
+     * A login found no account, or the email given is already taken: the code
+     * screen now shows the sign-up fields, and the same code signs up.
      */
-    public function askForName(): void
+    public function askForDetails(): void
     {
-        $this->session->put(self::KEY.'.ask_name', true);
+        $this->session->put(self::KEY.'.ask_details', true);
     }
 
-    public function asksForName(): bool
+    public function asksForDetails(): bool
     {
-        return (bool) $this->session->get(self::KEY.'.ask_name', false);
+        return (bool) $this->session->get(self::KEY.'.ask_details', false);
     }
 
     public function clear(): void

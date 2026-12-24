@@ -4,12 +4,12 @@ All routes require a Sanctum token unless stated. Prefix `/api/v1`.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/auth/otp/send` | **Public.** Email a one-time code to an address. See [authentication.md](../../03-api/authentication.md) |
+| `POST` | `/auth/otp/send` | **Public.** Send a one-time code on WhatsApp. See [authentication.md](../../03-api/authentication.md) |
 | `POST` | `/auth/otp/verify` | **Public.** Exchange a verified code for a Sanctum token |
 | `POST` | `/auth/logout` | Revoke the current token |
 | `POST` | `/auth/refresh` | Rotate the token |
 | `GET` | `/me` | Current user profile |
-| `PATCH` | `/me` | Update name and optional contact number. The email address is the identity and is **not** editable |
+| `PATCH` | `/me` | Update name and email. The mobile number is the identity and is **not** editable |
 | `POST` | `/me/avatar` | Upload or replace the profile photo. Multipart, field `photo`: JPG, PNG or WebP, under 2 MB. Returns the user resource. Throttled `avatar` (10 / min per customer) |
 | `DELETE` | `/me/avatar` | Remove the profile photo. Returns the user resource. Not an error when there is none |
 | `GET` | `/addresses` | List the user addresses |

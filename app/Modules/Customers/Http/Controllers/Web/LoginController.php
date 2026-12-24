@@ -6,18 +6,19 @@ namespace Florex\Customers\Http\Controllers\Web;
 
 use Florex\Cart\Actions\MergeGuestCartAction;
 use Florex\Customers\Actions\CompleteSignInAction;
-use Florex\Customers\Actions\SendEmailOtpAction;
+use Florex\Customers\Actions\SendPhoneOtpAction;
 use Florex\Customers\Enums\SignInMode;
 use Florex\Customers\Exceptions\AccountNotFoundException;
 use Florex\Customers\Exceptions\CustomerDisabledException;
+use Florex\Customers\Exceptions\EmailInUseException;
 use Florex\Customers\Exceptions\OtpAttemptsExceededException;
 use Florex\Customers\Exceptions\OtpDeliveryFailedException;
 use Florex\Customers\Exceptions\OtpExpiredException;
 use Florex\Customers\Exceptions\OtpInvalidException;
 use Florex\Customers\Exceptions\OtpThrottledException;
-use Florex\Customers\Http\Requests\Web\SendOtpRequest;
+use Florex\Customers\Http\Requests\SendPhoneOtpRequest;
 use Florex\Customers\Http\Requests\Web\VerifyOtpRequest;
-use Florex\Customers\Repositories\EmailOtpRepository;
+use Florex\Customers\Repositories\PhoneOtpRepository;
 use Florex\Customers\Support\OtpPolicy;
 use Florex\Customers\Support\PendingSignIn;
 use Illuminate\Contracts\View\View;
@@ -26,14 +27,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Email login, and the code screen that finishes both login and sign-up.
+ * Mobile-number login, and the code screen that finishes both login and sign-up.
  *
- * Login asks for the email, then the code - nothing else. Sign-up starts in
- * RegisterController (name and email) and finishes on the same code screen.
- * A login for an address with no account does not dead-end: the code screen
- * asks for a name and the same code creates the account.
+ * Login asks for the number, then the code - nothing else. Sign-up starts in
+ * RegisterController and finishes on the same code screen. A login for a
+ * number with no account does not dead-end: the code screen asks for the
+ * sign-up details and the same code creates the account.
  *
- * FLOREX issues and checks the code itself; the address is held by
+ * FLOREX issues and checks the code itself; the number is held by
  * PendingSignIn in the session, never in a form field. The same Actions back
  * the API, so web and app cannot diverge on how a code is issued or checked.
  */
@@ -45,63 +46,64 @@ class LoginController
     }
 
     /**
-     * The address step: send the code, then move to the verify screen.
+     * The number step: send the code, then move to the verify screen.
      */
-    public function store(SendOtpRequest $request, SendEmailOtpAction $sendOtp): RedirectResponse
+    public function store(SendPhoneOtpRequest $request, SendPhoneOtpAction $sendOtp): RedirectResponse
     {
-        $email = $request->emailAddress();
+        $phone = $request->phoneNumber();
 
         try {
-            $sendOtp->handle($email, $request->ip());
+            $sendOtp->handle($phone, $request->ip());
         } catch (OtpThrottledException|OtpDeliveryFailedException $e) {
-            return back()->withInput()->withErrors(['email' => $e->getMessage()]);
+            return back()->withInput()->withErrors(['phone' => $e->getMessage()]);
         }
 
-        (new PendingSignIn($request->session()))->start($email, SignInMode::Login);
+        (new PendingSignIn($request->session()))->start($phone, SignInMode::Login);
 
         return redirect()->route('login.verify');
     }
 
-    public function verify(Request $request, EmailOtpRepository $otps, OtpPolicy $policy): View|RedirectResponse
+    public function verify(Request $request, PhoneOtpRepository $otps, OtpPolicy $policy): View|RedirectResponse
     {
         $pending = new PendingSignIn($request->session());
-        $email = $pending->email();
+        $phone = $pending->phone();
 
-        // Landing here without having given an address is a flow restart.
-        if ($email === null) {
+        // Landing here without having given a number is a flow restart.
+        if ($phone === null) {
             return redirect()->route('login');
         }
 
         return view('storefront.auth.verify', [
-            'email' => $email,
+            'phone' => $phone,
             'isSignup' => $pending->mode() === SignInMode::Signup,
-            'askName' => $pending->asksForName(),
+            'askDetails' => $pending->asksForDetails(),
+            'details' => $pending->details(),
             'codeLength' => $policy->codeLength(),
             'expiresInMinutes' => $policy->ttlMinutes(),
             // Read from the code's own row, so the page cannot offer a resend
             // the Action is about to refuse.
-            'resendIn' => $otps->latestFor($email)?->cooldownRemaining($policy->resendSeconds()) ?? 0,
+            'resendIn' => $otps->latestFor($phone)?->cooldownRemaining($policy->resendSeconds()) ?? 0,
         ]);
     }
 
     /**
-     * Another code for the same address, from the verify screen.
+     * Another code for the same number, from the verify screen.
      */
-    public function resend(Request $request, SendEmailOtpAction $sendOtp): RedirectResponse
+    public function resend(Request $request, SendPhoneOtpAction $sendOtp): RedirectResponse
     {
-        $email = (new PendingSignIn($request->session()))->email();
+        $phone = (new PendingSignIn($request->session()))->phone();
 
-        if ($email === null) {
+        if ($phone === null) {
             return redirect()->route('login');
         }
 
         try {
-            $sendOtp->handle($email, $request->ip());
+            $sendOtp->handle($phone, $request->ip());
         } catch (OtpThrottledException|OtpDeliveryFailedException $e) {
             return back()->withErrors(['code' => $e->getMessage()]);
         }
 
-        return back()->with('status', 'A new code is on its way to '.$email.'.');
+        return back()->with('status', 'A new code is on its way to '.$phone.'.');
     }
 
     public function confirm(
@@ -110,25 +112,24 @@ class LoginController
         MergeGuestCartAction $mergeGuestCart,
     ): RedirectResponse {
         $pending = new PendingSignIn($request->session());
-        $email = $pending->email();
+        $phone = $pending->phone();
 
-        if ($email === null) {
+        if ($phone === null) {
             return redirect()->route('login');
         }
 
-        // A name typed on the code screen turns a login with no account into
-        // a sign-up; otherwise the mode is the one the customer started with.
-        $typedName = $pending->asksForName() ? $request->customerName() : null;
-        $mode = $typedName !== null ? SignInMode::Signup : $pending->mode();
+        // Details typed on the code screen turn a login with no account into a
+        // sign-up; otherwise they are the ones the sign-up form took, if any.
+        $details = $request->signUpDetails() ?? $pending->details();
 
         try {
-            $user = $completeSignIn->handle($email, $request->code(), $mode, $typedName ?? $pending->name());
-        } catch (AccountNotFoundException $e) {
-            $pending->askForName();
+            $user = $completeSignIn->handle($phone, $request->code(), $details);
+        } catch (AccountNotFoundException|EmailInUseException $e) {
+            $pending->askForDetails();
 
-            return back()->withInput($request->only('code'))->withErrors(['name' => $e->getMessage()]);
+            return back()->withInput()->withErrors([$e->field() => $e->getMessage()]);
         } catch (OtpInvalidException|OtpExpiredException|OtpAttemptsExceededException|CustomerDisabledException $e) {
-            return back()->withErrors(['code' => $e->getMessage()]);
+            return back()->withInput($request->except('code'))->withErrors(['code' => $e->getMessage()]);
         }
 
         Auth::login($user, remember: true);

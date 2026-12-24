@@ -10,10 +10,6 @@ use Florex\Notifications\Enums\NotificationChannel;
 
 /**
  * One delivery channel.
- *
- * WhatsApp is out of scope. Adding it later is one more case on
- * NotificationChannel and one more class implementing this interface - nothing
- * in SendNotificationAction changes.
  */
 interface NotificationChannelDriver
 {

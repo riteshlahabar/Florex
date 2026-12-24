@@ -26,9 +26,9 @@ final class OtpPolicy
 
     public const string MAX_ATTEMPTS = 'otp.max_attempts';
 
-    public const string EMAIL_SUBJECT = 'otp.email_subject';
+    public const string MESSAGE = 'otp.message';
 
-    public const string EMAIL_BODY = 'otp.email_body';
+    public const string DEFAULT_MESSAGE = '{code} is your FLOREX sign-in code. It is valid for {minutes} minutes. Do not share it with anyone.';
 
     public const string GROUP = 'otp';
 
@@ -46,7 +46,7 @@ final class OtpPolicy
 
     /**
      * How long a customer waits before a new code can be sent to the same
-     * address. Stops the form being used to post email at somebody.
+     * number. Stops the form being used to message somebody else.
      */
     public function resendSeconds(): int
     {
@@ -58,31 +58,19 @@ final class OtpPolicy
         return $this->bounded(self::MAX_ATTEMPTS, default: 5, min: 1, max: 10);
     }
 
-    public function emailSubject(): string
-    {
-        $subject = (string) $this->settings->get(self::EMAIL_SUBJECT);
-
-        return trim($subject) !== '' ? $subject : 'Your FLOREX sign-in code';
-    }
-
     /**
-     * The body with its placeholders filled. Plain text: the mail is one
-     * sentence and a number, and a code is easier to read without decoration.
+     * The WhatsApp message with its placeholders filled.
      */
-    public function emailBody(string $code): string
+    public function message(string $code): string
     {
-        $body = (string) $this->settings->get(self::EMAIL_BODY);
+        $message = (string) $this->settings->get(self::MESSAGE);
 
-        if (trim($body) === '') {
-            $body = "Your FLOREX sign-in code is {code}.\n\n"
-                .'It is valid for {minutes} minutes. If you did not ask to sign in, you can ignore this email.';
+        // A message edited down to no code would lock every customer out.
+        if (! str_contains($message, '{code}')) {
+            $message = self::DEFAULT_MESSAGE;
         }
 
-        return str_replace(
-            ['{code}', '{minutes}'],
-            [$code, (string) $this->ttlMinutes()],
-            $body,
-        );
+        return str_replace(['{code}', '{minutes}'], [$code, (string) $this->ttlMinutes()], $message);
     }
 
     private function bounded(string $key, int $default, int $min, int $max): int

@@ -1,25 +1,25 @@
 # Authentication
 
-**An email one-time code on both web and app**, exchanged for a Sanctum token. No
-passwords anywhere. FLOREX issues and emails the code itself. See
-[D4](../00-overview/decisions.md).
+**A one-time code sent on WhatsApp, on both web and app**, exchanged for a Sanctum token. No
+passwords anywhere. FLOREX issues and checks the code itself. See
+[D20](../00-overview/decisions.md).
 
 ## Flow
 
 ```
-1. Client collects the email address
-2. POST /api/v1/auth/otp/send  -> FLOREX generates a code, stores its HASH, emails it
+1. Client collects the mobile number
+2. POST /api/v1/auth/otp/send  -> FLOREX generates a code, stores its HASH, sends it on WhatsApp
 3. Customer reads the code and types it
-4. POST /api/v1/auth/otp/verify with { email, code, mode, name? }
-5. VerifyEmailOtpAction checks the code against the row issued for THAT address
-6. The Action RETURNS the verified address; that return value is the identity
+4. POST /api/v1/auth/otp/verify with { phone, code, mode, sign-up fields? }
+5. VerifyPhoneOtpAction checks the code against the row issued for THAT number
+6. The Action RETURNS the verified number; that return value is the identity
 7. CompleteSignInAction finds the customer (login) or finds/creates them (signup)
 8. Laravel issues a Sanctum token
 9. All later calls use the Sanctum token
 ```
 
-The address in the request body is only ever used to *find* the code row. What
-identifies the customer is the address `VerifyEmailOtpAction` returns. A controller that
+The number in the request body is only ever used to *find* the code row. What
+identifies the customer is the number `VerifyPhoneOtpAction` returns. A controller that
 passed the request field straight into `FindOrCreateUserAction` would be a sign-in as
 anyone, for anyone.
 
@@ -27,21 +27,21 @@ anyone, for anyone.
 
 | Guard | Where | Why |
 |---|---|---|
-| Stored as a hash (`Hash::make`) | `email_otps.code_hash` | A database dump hands over no live session |
-| Constant-time compare (`Hash::check`) | `VerifyEmailOtpAction` | A wrong code cannot be narrowed by timing |
-| Single use (`consumed_at`) | `VerifyEmailOtpAction` | A code read off a screenshot is spent |
-| One live code per address | `retireOutstanding()` on issue | Two valid codes is two chances for a shoulder-surfer |
+| Stored as a hash (`Hash::make`) | `phone_otps.code_hash` | A database dump hands over no live session |
+| Constant-time compare (`Hash::check`) | `VerifyPhoneOtpAction` | A wrong code cannot be narrowed by timing |
+| Single use (`consumed_at`) | `VerifyPhoneOtpAction` | A code read off a screenshot is spent |
+| One live code per number | `retireOutstanding()` on issue | Two valid codes is two chances for a shoulder-surfer |
 | Attempt cap (default 5) | `attempts` column | 10^6 guesses is minutes of scripting, otherwise |
-| Per-address cooldown (default 60s) | `SendEmailOtpAction` | Stops the form being used to post email at somebody |
-| Per-IP throttle (8/min) | `throttle:auth` | The outer guard, for an attacker with many addresses |
-| `random_int` digits | `SendEmailOtpAction` | A credential must not come from a predictable source |
-| Identical answer for any address | `sendOtp` | Sign-in is not an account-enumeration oracle |
+| Per-number cooldown (default 60s) | `SendPhoneOtpAction` | Stops the form being used to message somebody else |
+| Per-IP throttle (8/min) | `throttle:auth` | The outer guard, for an attacker with many numbers |
+| `random_int` digits | `SendPhoneOtpAction` | A credential must not come from a predictable source |
+| Identical answer for any number | `sendOtp` | Sign-in is not an account-enumeration oracle |
 
 The code never appears in a response, a log line or a database column.
 
 ## `POST /auth/otp/send`
 
-Request: `{ "email": "asha@example.com" }`
+Request: `{ "phone": "9876543210" }` (`+91` and a leading `0` are accepted)`
 
 Response `200`:
 
@@ -49,42 +49,43 @@ Response `200`:
 { "data": { "resend_in": 60, "expires_in_minutes": 10, "code_length": 6 } }
 ```
 
-The same body whether or not the address has an account - a first-time customer is
+The same body whether or not the number has an account - a first-time customer is
 signed up by this same flow.
 
 Refusals: `OTP_THROTTLED` (carries `error.retry_after` in seconds), `OTP_SEND_FAILED`
-when the mail server would not take it, `VALIDATION_FAILED` on the address.
+when WhatsApp would not take it, `VALIDATION_FAILED` on the number.
 
 ## `POST /auth/otp/verify`
 
-Request: `{ "email": "...", "code": "123456", "mode": "login" | "signup" }`, plus `name`
-(required for `signup`, ignored for `login`). Handled by `CompleteSignInAction`.
+Request: `{ "phone": "...", "code": "123456", "mode": "login" | "signup" }`, plus for `signup`
+`name`, `email`, `customer_type` (`individual` / `business`), `business_name` (required for a
+business) and `gstin` (optional). They are ignored for `login`. Handled by `CompleteSignInAction`.
 
 - **login** needs an existing account. With none it answers `ACCOUNT_NOT_FOUND` (422,
   `errors.name`) - only after the code was checked, so it tells nothing to someone who
-  does not own the mailbox - and **the code stays live**: the client asks for a name and
-  verifies the same code again as `signup`.
-- **signup** creates the account from `name`, or signs in an address that already has one
-  (its name is kept - the customer may have corrected it).
+  does not own the number - and **the code stays live**: the client asks for the sign-up
+  fields and verifies the same code again as `signup`.
+- **signup** creates the account, or signs in a number that already has one (its record is
+  kept). An email on another account answers `EMAIL_IN_USE` and leaves the code live.
 
 The code is consumed only once a customer is returned.
 
 Response `201`: the Sanctum token, its expiry in both shapes, and the user.
 
 Refusals: `OTP_INVALID` (wrong code, no live code, or a code issued for another
-address), `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `CUSTOMER_DISABLED`, `ACCOUNT_NOT_FOUND`.
+number), `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `CUSTOMER_DISABLED`, `ACCOUNT_NOT_FOUND`, `EMAIL_IN_USE`.
 
 ## Identity
 
-The **email address** is the account (`users.email`, unique, required). `users.phone` is
-nullable and is a contact number, not a credential; the number an order is delivered to
-lives on the order itself. Addresses are lower-cased and trimmed before any lookup
-(`Florex\Customers\Support\EmailAddress`), so `Asha@Gmail.com` cannot become a second
-account.
+The **mobile number** is the account (`users.phone`, unique, 10 digits). `MobileNumber::normalise()`
+runs before any lookup, so `+91 98765 43210` cannot become a second account. `users.email` is
+unique and required, as a contact.
 
-`PATCH /me` edits the name and the contact number. It does **not** accept the email
-address: moving an account to a new inbox means proving ownership of that inbox, which
-a profile form cannot do.
+`PATCH /me` edits the name and the email. It does **not** accept the number: moving an account
+to a new number means proving ownership of it, which a profile form cannot do.
+
+Customers from before 24-12-2026 sign in with the number saved on their account. One who never
+saved a number cannot sign in, and signing up again with the same email is refused.
 
 ## Admin-tunable rules
 
@@ -96,8 +97,7 @@ The `otp` settings group, edited in the panel:
 | `otp.ttl_minutes` | 10 | 1-60 |
 | `otp.resend_seconds` | 60 | 15-600 |
 | `otp.max_attempts` | 5 | 1-10 |
-| `otp.email_subject` | Your FLOREX sign-in code | - |
-| `otp.email_body` | copy with `{code}` and `{minutes}` | - |
+| `otp.message` | copy with `{code}` and `{minutes}` | must keep `{code}` |
 
 `OtpPolicy` clamps every value on read, so a row edited straight in the database cannot
 produce a three-digit code or a code that lives for a day. The validation rules in
@@ -112,8 +112,7 @@ The code is sent **synchronously**, not queued: a customer is sitting on the ver
 screen waiting for it, and a queue with no worker running - the normal state of a shared
 host - would leave them waiting with nothing in the log to say why.
 
-The mailbox comes from the `mail` settings group, not `.env`. See
-[mail.md](../06-integrations/mail.md).
+It goes through [WhatsApp](../06-integrations/whatsapp.md).
 
 ## Token lifecycle
 
@@ -127,11 +126,11 @@ would be valid forever. So:
 
 ## Web
 
-The Blade storefront is two screens - address, then code - and uses the **same** Actions
+The Blade storefront is two screens - mobile number, then code - and uses the **same** Actions
 as the API, so web and app cannot diverge on how a code is issued, how many guesses it
 survives, or whether a disabled account may sign in.
 
-The address is held in the session between the screens (`florex.otp_email`) and is never
+The number is held in the session between the screens (`PendingSignIn`) and is never
 a form field on the second one. `POST /login/resend` asks for another code; the button
 starts disabled from the server's own cooldown figure and the Action refuses an early
 resend regardless, so a customer with no JavaScript is never locked out and one who
@@ -142,9 +141,7 @@ over - a code entry screen is designed in the FLOREX visual language instead.
 
 ## Local development
 
-`MAIL_MAILER=log` (the seeded default) writes the email, code and all, to
-`storage/logs/laravel.log`. No SMTP server, no third-party project and no real inbox is
-needed to walk the whole flow.
+`AUTH_TEST_SIGN_IN_CODE=123456` in `.env` signs in on `local` with nothing sent.
 
 ## Guest access
 

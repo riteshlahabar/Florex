@@ -7,46 +7,46 @@ namespace Florex\Customers\Actions;
 use Florex\Customers\Exceptions\OtpAttemptsExceededException;
 use Florex\Customers\Exceptions\OtpExpiredException;
 use Florex\Customers\Exceptions\OtpInvalidException;
-use Florex\Customers\Models\EmailOtp;
-use Florex\Customers\Repositories\EmailOtpRepository;
-use Florex\Customers\Support\EmailAddress;
+use Florex\Customers\Models\PhoneOtp;
+use Florex\Customers\Repositories\PhoneOtpRepository;
+use Florex\Customers\Support\MobileNumber;
 use Florex\Customers\Support\OtpPolicy;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Checks a code against the one that was emailed, and returns the address it
+ * Checks a code against the one that was sent on WhatsApp, and returns the number it
  * proves ownership of.
  *
- * The returned address is the only thing a caller may treat as identity. A
- * controller must never pass the address straight from the request body into
+ * The returned number is the only thing a caller may treat as identity. A
+ * controller must never pass the number straight from the request body into
  * FindOrCreateUserAction - that would be a sign-in as anyone, for anyone.
  *
  * Three refusals, deliberately distinct, because the customer's next move
  * differs: wrong code (read it again), expired (ask for a new one), out of
  * attempts (that code is dead). What is NOT distinguished is "no code was ever
- * sent to this address" - that answers a question nobody signing in should be
+ * sent to this number" - that answers a question nobody signing in should be
  * able to ask.
  */
-class VerifyEmailOtpAction
+class VerifyPhoneOtpAction
 {
     public function __construct(
-        private readonly EmailOtpRepository $otps,
+        private readonly PhoneOtpRepository $otps,
         private readonly OtpPolicy $policy,
     ) {}
 
     /**
-     * @return string the verified email address
+     * @return string the verified mobile number
      *
      * @throws OtpInvalidException|OtpExpiredException|OtpAttemptsExceededException
      */
-    public function handle(string $email, string $code): string
+    public function handle(string $phone, string $code): string
     {
-        $otp = $this->check($email, $code);
+        $otp = $this->check($phone, $code);
 
         // Single use. The next verify with the same code finds it consumed.
         $this->consume($otp);
 
-        return $otp->email;
+        return $otp->phone;
     }
 
     /**
@@ -57,10 +57,10 @@ class VerifyEmailOtpAction
      *
      * @throws OtpInvalidException|OtpExpiredException|OtpAttemptsExceededException
      */
-    public function check(string $email, string $code): EmailOtp
+    public function check(string $phone, string $code): PhoneOtp
     {
-        $email = EmailAddress::normalise($email);
-        $otp = $this->otps->latestFor($email);
+        $phone = MobileNumber::normalise($phone);
+        $otp = $this->otps->latestFor($phone);
 
         if ($otp === null || $otp->isConsumed()) {
             throw OtpInvalidException::make();
@@ -105,7 +105,7 @@ class VerifyEmailOtpAction
      *
      * @throws OtpInvalidException when another request consumed it first
      */
-    public function consume(EmailOtp $otp): void
+    public function consume(PhoneOtp $otp): void
     {
         if (! $this->otps->consume($otp)) {
             throw OtpInvalidException::make();

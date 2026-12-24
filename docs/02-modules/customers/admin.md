@@ -22,9 +22,9 @@ Filters: active/inactive, registered date range, has orders.
 
 ## Not available in admin
 
-- Creating a customer manually - identity comes only from a verified email address
+- Creating a customer manually - identity comes only from a verified mobile number
 - Viewing or resetting a password - there are none
-- Editing the email address - that is the identity, and changing it would need a code sent to the new address
+- Editing the mobile number - that is the identity, and changing it would need a code sent to the new number
 
 ## Export
 

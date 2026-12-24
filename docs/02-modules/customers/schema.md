@@ -20,7 +20,7 @@ backfilled to `customer<id>@no-email.invalid` rather than deleted - an account w
 against it must not disappear because the identity column changed, and such an account
 cannot sign in until an admin sets a real address, which is correct.
 
-## `email_otps`
+## `phone_otps`
 
 The whole of authentication. See [authentication.md](../../03-api/authentication.md).
 
@@ -71,7 +71,7 @@ row is the only record that a code was asked for at all.
 
 - `User` - relationships to addresses, orders, reviews, device tokens, wishlist. Casts
   only. **No query scopes containing business rules.**
-- `EmailOtp` - no relationship to `User` by design (a code can precede the account).
+- `PhoneOtp` - no relationship to `User` by design (a code can precede the account).
   Offers `isExpired()`, `isConsumed()`, `hasAttemptsLeft()` and `cooldownRemaining()`,
   and deliberately no accessor that could put the code back into a view or a log.
 - `Address` - belongs to user.

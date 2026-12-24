@@ -43,13 +43,13 @@ class NotificationTemplateSeeder extends Seeder
     }
 
     /**
-     * SMS carries no subject - the body is the whole message, and a 160-
+     * SMS and WhatsApp carry no subject - the body is the whole message, and a 160-
      * character budget has no room for a repeated title.
      *
      * @param  array{subject: string, body: string}  $copy
      */
     private function subject(array $copy, NotificationChannel $channel): ?string
     {
-        return $channel === NotificationChannel::Sms ? null : $copy['subject'];
+        return in_array($channel, [NotificationChannel::Sms, NotificationChannel::WhatsApp], true) ? null : $copy['subject'];
     }
 }

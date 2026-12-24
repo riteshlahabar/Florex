@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature\Security;
 
 use Florex\Customers\Actions\CompleteSignInAction;
-use Florex\Customers\Actions\VerifyEmailOtpAction;
-use Florex\Customers\Enums\SignInMode;
+use Florex\Customers\Actions\VerifyPhoneOtpAction;
+use Florex\Customers\Data\SignUpDetails;
 use Florex\Customers\Exceptions\OtpAttemptsExceededException;
 use Florex\Customers\Exceptions\OtpInvalidException;
-use Florex\Customers\Models\EmailOtp;
-use Florex\Customers\Repositories\EmailOtpRepository;
+use Florex\Customers\Models\PhoneOtp;
+use Florex\Customers\Repositories\PhoneOtpRepository;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Tests\Feature\DomainTestCase;
@@ -25,7 +25,7 @@ use Tests\Feature\DomainTestCase;
  */
 class SignInCodeAttemptRaceTest extends DomainTestCase
 {
-    private const EMAIL = 'asha@example.com';
+    private const PHONE = '9876543210';
 
     private const CODE = '123456';
 
@@ -36,9 +36,9 @@ class SignInCodeAttemptRaceTest extends DomainTestCase
         $this->setSettings(['otp.max_attempts' => '3']);
     }
 
-    private function issue(int $attempts = 0): EmailOtp
+    private function issue(int $attempts = 0): PhoneOtp
     {
-        $otp = app(EmailOtpRepository::class)->issue(self::EMAIL, Hash::make(self::CODE), Carbon::now()->addMinutes(10), null);
+        $otp = app(PhoneOtpRepository::class)->issue(self::PHONE, Hash::make(self::CODE), Carbon::now()->addMinutes(10), null);
         $otp->forceFill(['attempts' => $attempts])->save();
 
         return $otp->refresh();
@@ -49,12 +49,12 @@ class SignInCodeAttemptRaceTest extends DomainTestCase
         $this->issue(attempts: 2);
 
         // Both requests read the row while one attempt was left.
-        $first = app(EmailOtpRepository::class)->latestFor(self::EMAIL);
-        $second = app(EmailOtpRepository::class)->latestFor(self::EMAIL);
+        $first = app(PhoneOtpRepository::class)->latestFor(self::PHONE);
+        $second = app(PhoneOtpRepository::class)->latestFor(self::PHONE);
 
-        $this->assertTrue(app(EmailOtpRepository::class)->claimAttempt($first, 3));
-        $this->assertFalse(app(EmailOtpRepository::class)->claimAttempt($second, 3));
-        $this->assertSame(3, EmailOtp::query()->value('attempts'));
+        $this->assertTrue(app(PhoneOtpRepository::class)->claimAttempt($first, 3));
+        $this->assertFalse(app(PhoneOtpRepository::class)->claimAttempt($second, 3));
+        $this->assertSame(3, PhoneOtp::query()->value('attempts'));
     }
 
     public function test_every_try_is_counted_before_the_code_is_compared(): void
@@ -62,17 +62,17 @@ class SignInCodeAttemptRaceTest extends DomainTestCase
         $this->issue();
 
         try {
-            app(VerifyEmailOtpAction::class)->handle(self::EMAIL, '000000');
+            app(VerifyPhoneOtpAction::class)->handle(self::PHONE, '000000');
             $this->fail('A wrong code was accepted.');
         } catch (OtpInvalidException) {
             // expected
         }
 
-        $this->assertSame(1, EmailOtp::query()->value('attempts'));
+        $this->assertSame(1, PhoneOtp::query()->value('attempts'));
 
         // The right code on a try within the cap still works.
-        $this->assertSame(self::EMAIL, app(VerifyEmailOtpAction::class)->handle(self::EMAIL, self::CODE));
-        $this->assertSame(2, EmailOtp::query()->value('attempts'));
+        $this->assertSame(self::PHONE, app(VerifyPhoneOtpAction::class)->handle(self::PHONE, self::CODE));
+        $this->assertSame(2, PhoneOtp::query()->value('attempts'));
     }
 
     public function test_a_code_out_of_attempts_is_refused_even_when_correct(): void
@@ -81,7 +81,7 @@ class SignInCodeAttemptRaceTest extends DomainTestCase
 
         $this->expectException(OtpAttemptsExceededException::class);
 
-        app(VerifyEmailOtpAction::class)->handle(self::EMAIL, self::CODE);
+        app(VerifyPhoneOtpAction::class)->handle(self::PHONE, self::CODE);
     }
 
     public function test_a_code_consumed_by_a_racing_request_cannot_be_consumed_again(): void
@@ -89,22 +89,22 @@ class SignInCodeAttemptRaceTest extends DomainTestCase
         $this->issue();
 
         // Both requests passed check() before either consumed the code.
-        $first = app(VerifyEmailOtpAction::class)->check(self::EMAIL, self::CODE);
-        $second = app(VerifyEmailOtpAction::class)->check(self::EMAIL, self::CODE);
+        $first = app(VerifyPhoneOtpAction::class)->check(self::PHONE, self::CODE);
+        $second = app(VerifyPhoneOtpAction::class)->check(self::PHONE, self::CODE);
 
-        app(VerifyEmailOtpAction::class)->consume($first);
+        app(VerifyPhoneOtpAction::class)->consume($first);
 
         $this->expectException(OtpInvalidException::class);
-        app(VerifyEmailOtpAction::class)->consume($second);
+        app(VerifyPhoneOtpAction::class)->consume($second);
     }
 
     public function test_sign_in_with_a_used_code_is_refused(): void
     {
         $this->issue();
 
-        app(CompleteSignInAction::class)->handle(self::EMAIL, self::CODE, SignInMode::Signup, 'Asha');
+        app(CompleteSignInAction::class)->handle(self::PHONE, self::CODE, new SignUpDetails('Asha', 'asha@example.com'));
 
         $this->expectException(OtpInvalidException::class);
-        app(CompleteSignInAction::class)->handle(self::EMAIL, self::CODE, SignInMode::Signup, 'Asha');
+        app(CompleteSignInAction::class)->handle(self::PHONE, self::CODE, new SignUpDetails('Asha', 'asha@example.com'));
     }
 }

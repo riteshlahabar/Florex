@@ -13,6 +13,7 @@ use Florex\Content\Imports\MenuItemImporter;
 use Florex\Content\Imports\PageImporter;
 use Florex\Content\Imports\SettingImporter;
 use Florex\Content\Support\SettingLabels;
+use Florex\Notifications\Http\Controllers\Admin\WhatsAppController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -83,6 +84,9 @@ Route::prefix('content/settings')->name('content.settings.')->middleware('admin.
 
     // Before the {group} routes: a literal path must not be read as a group.
     Route::post('test-mail', [SettingsController::class, 'testMail'])->name('test-mail');
+
+    Route::get('whatsapp/status', [WhatsAppController::class, 'status'])->name('whatsapp.status');
+    Route::post('whatsapp/disconnect', [WhatsAppController::class, 'disconnect'])->name('whatsapp.disconnect');
 
     // A group in SettingLabels::HIDDEN matches neither route, so its URL is a 404.
     $group = SettingLabels::visibleGroupPattern();

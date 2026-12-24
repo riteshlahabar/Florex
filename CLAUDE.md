@@ -64,12 +64,12 @@ The API serves the same dynamic content, so the Flutter home screen is admin-dri
 
 | Area | Decision |
 |---|---|
-| Auth | **Email one-time code**, issued and emailed by FLOREX, on web *and* app → exchanged for a **Sanctum** token |
-| Passwords | None. The email address is the unique identifier; phone is optional and is a delivery contact |
+| Auth | **Mobile number + one-time code on WhatsApp** (D20), issued by FLOREX, on web *and* app → exchanged for a **Sanctum** token |
+| Passwords | None. The mobile number is the unique identifier; email is required as a contact |
 | Payments | **Razorpay** — server-side signature verification + webhook |
 | Admin UI | **Cuba Blade template. No Filament.** Livewire tables, not Cuba's DataTables |
 | Admin roles | Four fixed roles as an enum (`Admin\Enums\AdminRole`) with abilities. **No `spatie/laravel-permission`** |
-| Notifications | FCM push + email + SMS. WhatsApp required (owner, 13-12-2026) - driver not built yet |
+| Notifications | FCM push + email + SMS. WhatsApp through the owner's `whatsapp_web` service, see `docs/06-integrations/whatsapp.md` |
 | Images | No central media library: each module uploads its own images via `App\Support\Images\ImageStore` |
 | Build order | Engine first: schema → API → storefront → admin |
 | Database | MySQL `florex` |
@@ -176,7 +176,7 @@ Scan changed code for:
 
 Project-specific musts:
 
-- **Sign-in codes**: stored as a hash, single use, with a per-address cooldown and an
+- **Sign-in codes**: stored as a hash, single use, with a per-number cooldown and an
   attempt cap. The address a session is issued for is the one the *verified* code was
   issued against — never a field from the request body. Sending a code answers the same
   way whether or not the address has an account.

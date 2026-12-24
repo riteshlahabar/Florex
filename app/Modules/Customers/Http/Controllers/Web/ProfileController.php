@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Florex\Customers\Http\Controllers\Web;
 
 use Florex\Customers\Actions\UpdateProfileAction;
-use Florex\Customers\Http\Requests\Web\UpdateProfileRequest;
+use Florex\Customers\Http\Requests\UpdateProfileRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 /**
  * The customer's own profile.
  *
- * The email address is not editable: it is the account's identity and is only
+ * The mobile number is not editable: it is the account's identity and is only
  * ever established by a verified one-time code. Acting on the authenticated
  * user rather than on an id from the request is what keeps this free of IDOR.
  */
@@ -30,8 +30,8 @@ class ProfileController
     {
         $updateProfile->handle(
             $request->user(),
-            $request->customerName(),
-            $request->phoneNumber(),
+            (string) $request->validated('name'),
+            (string) $request->validated('email'),
         );
 
         return redirect()

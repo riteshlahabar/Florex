@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Customers;
 
-use Florex\Customers\Actions\SendEmailOtpAction;
-use Florex\Customers\Actions\VerifyEmailOtpAction;
+use Florex\Customers\Actions\SendPhoneOtpAction;
+use Florex\Customers\Actions\VerifyPhoneOtpAction;
 use Florex\Customers\Database\Seeders\OtpSettingsSeeder;
 use Florex\Customers\Support\SignInCodeFactory;
-use Illuminate\Support\Facades\Mail;
+use Florex\Notifications\Contracts\WhatsAppSender;
 use Tests\Feature\DomainTestCase;
+use Tests\Support\FakeWhatsApp;
 
 /**
  * The pinned testing sign-in code (`AUTH_TEST_SIGN_IN_CODE`).
@@ -86,18 +87,18 @@ class PinnedSignInCodeTest extends DomainTestCase
         $this->assertMatchesRegularExpression('/^\d{6}$/', app(SignInCodeFactory::class)->make());
     }
 
-    public function test_no_email_is_sent_and_the_pin_signs_in_while_a_code_is_pinned(): void
+    public function test_nothing_is_sent_and_the_pin_signs_in_while_a_code_is_pinned(): void
     {
         $this->onADeveloperMachine();
         config([SignInCodeFactory::CONFIG_KEY => '123456']);
-        Mail::fake();
+        $this->app->instance(WhatsAppSender::class, $whatsApp = new FakeWhatsApp);
 
-        app(SendEmailOtpAction::class)->handle('tester@example.com');
+        app(SendPhoneOtpAction::class)->handle('9876543210');
 
-        Mail::assertNothingSent();
+        $this->assertSame([], $whatsApp->sent);
         $this->assertSame(
-            'tester@example.com',
-            app(VerifyEmailOtpAction::class)->handle('tester@example.com', '123456'),
+            '9876543210',
+            app(VerifyPhoneOtpAction::class)->handle('9876543210', '123456'),
         );
     }
 

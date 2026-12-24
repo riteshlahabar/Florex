@@ -4,21 +4,22 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Http\Requests\Web;
 
+use Florex\Customers\Data\SignUpDetails;
+use Florex\Customers\Http\Requests\SendPhoneOtpRequest;
+use Florex\Customers\Support\SignUpFields;
+
 /**
- * The sign-up step: a name and an email address. The address is checked for
- * shape only - ownership is proved by the emailed code.
+ * The website's sign-up form: the customer's details and the mobile number the
+ * code goes to.
  */
-class SignUpRequest extends SendOtpRequest
+class SignUpRequest extends SendPhoneOtpRequest
 {
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'min:2', 'max:120'],
-            ...parent::rules(),
-        ];
+        return [...SignUpFields::rules(), ...parent::rules()];
     }
 
     /**
@@ -26,16 +27,11 @@ class SignUpRequest extends SendOtpRequest
      */
     public function messages(): array
     {
-        return [
-            'name.required' => 'Please enter your name.',
-            'name.min' => 'Please enter your full name.',
-            'name.max' => 'Your name cannot be longer than 120 characters.',
-            ...parent::messages(),
-        ];
+        return [...SignUpFields::messages(), ...parent::messages()];
     }
 
-    public function customerName(): string
+    public function signUpDetails(): SignUpDetails
     {
-        return trim((string) $this->validated('name'));
+        return SignUpDetails::fromInput($this->validated());
     }
 }

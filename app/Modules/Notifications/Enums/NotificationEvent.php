@@ -79,6 +79,7 @@ enum NotificationEvent: string
                 NotificationChannel::Fcm,
                 NotificationChannel::Mail,
                 NotificationChannel::Sms,
+                NotificationChannel::WhatsApp,
             ],
 
             self::PaymentSuccess,
@@ -94,6 +95,7 @@ enum NotificationEvent: string
                 NotificationChannel::Database,
                 NotificationChannel::Fcm,
                 NotificationChannel::Sms,
+                NotificationChannel::WhatsApp,
             ],
 
             self::ReviewRequest => [

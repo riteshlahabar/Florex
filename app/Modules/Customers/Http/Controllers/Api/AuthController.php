@@ -8,10 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Support\Api\ApiResponse;
 use Florex\Customers\Actions\CompleteSignInAction;
 use Florex\Customers\Actions\DeregisterDeviceTokenAction;
-use Florex\Customers\Actions\SendEmailOtpAction;
+use Florex\Customers\Actions\SendPhoneOtpAction;
 use Florex\Customers\Http\Requests\LogoutRequest;
-use Florex\Customers\Http\Requests\SendEmailOtpRequest;
-use Florex\Customers\Http\Requests\VerifyEmailOtpRequest;
+use Florex\Customers\Http\Requests\SendPhoneOtpRequest;
+use Florex\Customers\Http\Requests\VerifyPhoneOtpRequest;
 use Florex\Customers\Http\Resources\SessionResource;
 use Florex\Customers\Models\User;
 use Florex\Customers\Services\AccessTokenIssuer;
@@ -22,11 +22,11 @@ use Illuminate\Support\Carbon;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
- * Email one-time code exchanged for a Sanctum token. No passwords anywhere.
+ * WhatsApp one-time code exchanged for a Sanctum token. No passwords anywhere.
  *
- * Two steps: ask for a code, then verify it. The address the session is issued
+ * Two steps: ask for a code, then verify it. The number the session is issued
  * for is the one the *verified* code was issued against - the request body's
- * address is only ever used to find that code. See
+ * number is only ever used to find that code. See
  * docs/03-api/authentication.md.
  */
 final class AuthController extends Controller
@@ -38,16 +38,16 @@ final class AuthController extends Controller
     /**
      * POST /auth/otp/send
      *
-     * Answers the same way whether or not the address has an account: a
-     * different answer would tell a caller which addresses are customers, and
+     * Answers the same way whether or not the number has an account: a
+     * different answer would tell a caller which numbers are customers, and
      * a first-time customer is signed up by this same flow anyway.
      */
     public function sendOtp(
-        SendEmailOtpRequest $request,
-        SendEmailOtpAction $sendOtp,
+        SendPhoneOtpRequest $request,
+        SendPhoneOtpAction $sendOtp,
         OtpPolicy $policy,
     ): JsonResponse {
-        $resendIn = $sendOtp->handle($request->emailAddress(), $request->ip());
+        $resendIn = $sendOtp->handle($request->phoneNumber(), $request->ip());
 
         return ApiResponse::data([
             'resend_in' => $resendIn,
@@ -59,18 +59,17 @@ final class AuthController extends Controller
     /**
      * POST /auth/otp/verify
      *
-     * `mode` is login or signup. The session is issued for the address the
+     * `mode` is login or signup. The session is issued for the number the
      * *verified* code was issued against, never the request field. A login for
-     * an address with no account answers ACCOUNT_NOT_FOUND and leaves the code
-     * live, so the app asks for a name and retries as a sign-up.
+     * a number with no account answers ACCOUNT_NOT_FOUND and leaves the code
+     * live, so the app asks for the sign-up details and retries as a sign-up.
      */
-    public function verifyOtp(VerifyEmailOtpRequest $request, CompleteSignInAction $completeSignIn): JsonResponse
+    public function verifyOtp(VerifyPhoneOtpRequest $request, CompleteSignInAction $completeSignIn): JsonResponse
     {
         $user = $completeSignIn->handle(
-            email: $request->emailAddress(),
+            phone: $request->phoneNumber(),
             code: $request->code(),
-            mode: $request->mode(),
-            name: $request->customerName(),
+            details: $request->signUpDetails(),
         );
 
         return ApiResponse::created($this->session($user));

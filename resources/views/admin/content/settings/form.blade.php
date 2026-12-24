@@ -19,6 +19,10 @@
         </x-admin.card>
     @endif
 
+    @if ($group === 'whatsapp')
+        @include('admin.content.settings.whatsapp-card')
+    @endif
+
     <form novalidate method="POST" action="{{ route('admin.content.settings.update', $group) }}" class="theme-form" enctype="multipart/form-data">
         @csrf
         @method('PATCH')

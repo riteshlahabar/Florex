@@ -8,12 +8,11 @@ use App\Support\Api\ErrorCode;
 use App\Support\Exceptions\DomainRuleException;
 
 /**
- * The code was issued but the email could not be handed to the mail server.
+ * The code was issued but WhatsApp did not take the message.
  *
- * Almost always the mail settings: a wrong SMTP host, a refused password, a
- * blocked port on a new server. The customer is told plainly that FLOREX could
- * not send it - not "check your inbox" for an email that does not exist - and
- * the transport's own error goes to the log for whoever fixes the settings.
+ * Almost always the number is not connected (Settings > WhatsApp) or its
+ * service is down. The customer is told plainly that FLOREX could not send it,
+ * and the service's own error goes to the log for whoever fixes the settings.
  */
 class OtpDeliveryFailedException extends DomainRuleException
 {
@@ -29,6 +28,6 @@ class OtpDeliveryFailedException extends DomainRuleException
 
     public function field(): ?string
     {
-        return 'email';
+        return 'phone';
     }
 }

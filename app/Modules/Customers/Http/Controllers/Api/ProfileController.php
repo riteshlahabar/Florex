@@ -43,7 +43,7 @@ final class ProfileController extends Controller
         $updated = $updateProfile->handle(
             user: $user,
             name: (string) $request->validated('name'),
-            phone: $request->phoneNumber(),
+            email: (string) $request->validated('email'),
         );
 
         return ApiResponse::data(new UserResource($updated));

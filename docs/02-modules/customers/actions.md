@@ -1,8 +1,8 @@
 # Customers - Actions
 
-## `SendEmailOtpAction`
+## `SendPhoneOtpAction`
 
-Issues and emails a one-time code. Half of authentication - see
+Issues a one-time code and sends it on WhatsApp. Half of authentication - see
 [authentication.md](../../03-api/authentication.md) for the full threat model.
 
 - Normalises the address, then refuses if a code was sent to it inside the cooldown
@@ -17,11 +17,11 @@ Issues and emails a one-time code. Half of authentication - see
   was FLOREX's
 - Returns the seconds until another code may be asked for
 
-## `VerifyEmailOtpAction`
+## `VerifyPhoneOtpAction`
 
 - Reads the newest row for the address; missing or consumed is `OtpInvalidException`
 - Then expiry (`OtpExpiredException`), then claims one attempt atomically before comparing
-  (`EmailOtpRepository::claimAttempt`, a conditional UPDATE - parallel requests cannot share the
+  (`PhoneOtpRepository::claimAttempt`, a conditional UPDATE - parallel requests cannot share the
   last attempt); none left is
   (`OtpAttemptsExceededException`)
 - Compares with `Hash::check` (constant time); a wrong code
@@ -32,9 +32,9 @@ Issues and emails a one-time code. Half of authentication - see
 
 ## `FindOrCreateUserAction`
 
-Called by the auth controller **with the address `VerifyEmailOtpAction` returned**.
+Called by the auth controller **with the address `VerifyPhoneOtpAction` returned**.
 
-- Finds a user by `email`, else creates one
+- Finds a user by `phone`, else creates one
 - Updates `last_login_at`
 - Fills the name only when the account has none, so the sign-in screen's optional name
   field cannot overwrite a name the customer corrected in their account

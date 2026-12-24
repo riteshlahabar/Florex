@@ -133,11 +133,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Pinned Sign-In Code (testing before email is set up)
+    | Pinned Sign-In Code (testing before WhatsApp is set up)
     |--------------------------------------------------------------------------
     |
     | Set AUTH_TEST_SIGN_IN_CODE to a fixed code (e.g. 123456) so a tester can
-    | sign in on web and app with no email sent. It must be exactly as many
+    | sign in on web and app with no message sent. It must be exactly as many
     | digits as the otp.code_length setting. It is honoured only when APP_ENV is
     | local, development, dev or staging - never in production and never in
     | the test suite (see SignInCodeFactory).

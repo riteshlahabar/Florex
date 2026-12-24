@@ -50,9 +50,12 @@ final class ErrorCode
 
     public const string CUSTOMER_DISABLED = 'CUSTOMER_DISABLED';
 
-    // Login (not sign-up) with a verified code for an address that has no
-    // account. The code stays live, so the client asks for a name and signs up.
+    // Login (not sign-up) with a verified code for a number that has no
+    // account. The code stays live, so the client asks for the sign-up details.
     public const string ACCOUNT_NOT_FOUND = 'ACCOUNT_NOT_FOUND';
+
+    // Sign-up with an email that is on another account. The code stays live.
+    public const string EMAIL_IN_USE = 'EMAIL_IN_USE';
 
     // Delivery - business rules 1, 2 and 4.
     public const string PIN_NOT_SERVICEABLE = 'PIN_NOT_SERVICEABLE';

@@ -8,16 +8,14 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Makes the sign-in code a customer is emailed.
+ * Makes the sign-in code a customer is sent.
  *
- * Normally that is digits from a cryptographic source. While real email is not
+ * Normally that is digits from a cryptographic source. While WhatsApp is not
  * set up yet, a fixed code may be pinned instead (`AUTH_TEST_SIGN_IN_CODE=123456`)
- * so web and app can be signed in to without any mail being sent.
+ * so web and app can be signed in to without any message being sent.
  *
- * - The pin works in every environment except `testing`, a server included.
- *   It is a key to every account - whoever knows it signs in as any address -
- *   so it MUST be blanked before real customers use the shop. A warning is
- *   logged each time it is used outside `local`.
+ * - The pin works only in local, development and staging. It is a key to every
+ *   account - whoever knows it signs in as any number - so production ignores it.
  * - The automated suite runs in `testing` and always gets real random codes:
  *   a pinned one would make "the previous code stopped working" untestable,
  *   because every code would be the same string.

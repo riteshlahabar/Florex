@@ -14,9 +14,12 @@ use Florex\Notifications\Channels\DatabaseChannel;
 use Florex\Notifications\Channels\FcmChannel;
 use Florex\Notifications\Channels\MailChannel;
 use Florex\Notifications\Channels\SmsChannel;
+use Florex\Notifications\Channels\WhatsAppChannel;
 use Florex\Notifications\Console\DispatchDueNotificationsCommand;
 use Florex\Notifications\Contracts\PushSender;
 use Florex\Notifications\Contracts\SmsGateway;
+use Florex\Notifications\Contracts\WhatsAppLink;
+use Florex\Notifications\Contracts\WhatsAppSender;
 use Florex\Notifications\Listeners\NotifyAdminContactSubmitted;
 use Florex\Notifications\Listeners\NotifyAdminReviewPending;
 use Florex\Notifications\Listeners\NotifyAdminSlotNearCapacity;
@@ -30,6 +33,7 @@ use Florex\Notifications\Repositories\PushTokenRepository;
 use Florex\Notifications\Services\FirebasePushSender;
 use Florex\Notifications\Services\LogPushSender;
 use Florex\Notifications\Services\LogSmsGateway;
+use Florex\Notifications\Services\WhatsAppWebService;
 use Florex\Orders\Events\OrderAwaitingConfirmation;
 use Florex\Orders\Events\OrderCancelled;
 use Florex\Orders\Events\OrderConfirmed;
@@ -46,12 +50,15 @@ class NotificationsServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->singleton(SmsGateway::class, LogSmsGateway::class);
+        $this->app->bind(WhatsAppSender::class, WhatsAppWebService::class);
+        $this->app->bind(WhatsAppLink::class, WhatsAppWebService::class);
         $this->app->singleton(PushSender::class, fn () => $this->pushSender());
         $this->app->singleton(ChannelRegistry::class, fn () => new ChannelRegistry([
             $this->app->make(DatabaseChannel::class),
             $this->app->make(FcmChannel::class),
             $this->app->make(MailChannel::class),
             $this->app->make(SmsChannel::class),
+            $this->app->make(WhatsAppChannel::class),
         ]));
     }
 

@@ -15,14 +15,14 @@ use Florex\Notifications\Models\NotificationPreference;
 use Florex\Orders\Models\Order;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\InteractsWithWhatsAppOtp;
 
 /**
  * Reaching the customer across channels, and what happens when one cannot be
  * reached.
  *
  * The tests that matter are the isolation ones. A FLOREX customer may have no
- * contact number and no registered handset - the email address is the identity,
- * so both are optional - and a notification about money they have already paid
+ * registered handset, and one from before mobile sign-in no number - and a notification about money they have already paid
  * still has to reach them on whatever is left.
  *
  * `QUEUE_CONNECTION=sync` under test, so the per-channel jobs run inline and
@@ -30,8 +30,11 @@ use Illuminate\Support\Facades\Queue;
  */
 class ChannelDeliveryTest extends NotificationTestCase
 {
+    use InteractsWithWhatsAppOtp;
+
     public function test_an_order_confirmation_reaches_every_seeded_channel(): void
     {
+        $this->fakeWhatsApp();
         $this->seedTemplates();
         $order = Order::factory()->for($this->reachableCustomer(), 'user')->create();
 

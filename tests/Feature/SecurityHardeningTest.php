@@ -36,10 +36,10 @@ class SecurityHardeningTest extends TestCase
         Mail::fake();
 
         for ($i = 0; $i < 8; $i++) {
-            $this->post(route('login.store'), ['email' => "caller{$i}@example.com"]);
+            $this->post(route('login.store'), ['phone' => "900000000{$i}"]);
         }
 
-        $this->post(route('login.store'), ['email' => 'caller9@example.com'])->assertStatus(429);
+        $this->post(route('login.store'), ['phone' => '9000000009'])->assertStatus(429);
     }
 
     public function test_admin_ability_checks_rerun_on_livewire_updates(): void

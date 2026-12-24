@@ -7,6 +7,7 @@ namespace Florex\Customers\Models;
 use Florex\Cart\Models\Wishlist;
 use Florex\Catalog\Models\Review;
 use Florex\Customers\Database\Factories\UserFactory;
+use Florex\Customers\Enums\CustomerType;
 use Florex\Orders\Models\Order;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -19,16 +20,16 @@ use Laravel\Sanctum\HasApiTokens;
 /**
  * A FLOREX customer.
  *
- * The email address is the identity: there is no password, and the only proof
- * of ownership is a one-time code emailed to that address (decision D4). The
- * phone number is optional and is a delivery contact, not a credential - the
- * number an order is delivered to lives on the order itself.
+ * The mobile number is the identity: there is no password, and the only proof
+ * of ownership is a one-time code sent to it on WhatsApp (decision D20). The
+ * email address is a contact. The number an order is delivered to lives on the
+ * order itself.
  *
  * is_active is deliberately not mass assignable: only an admin may disable a
  * customer, and never a sign-in. Nor is avatar: only the avatar Actions set
  * it, with a path ImageStore produced, never a value from request data.
  */
-#[Fillable(['email', 'name', 'phone', 'last_login_at'])]
+#[Fillable(['email', 'name', 'phone', 'customer_type', 'business_name', 'gstin', 'last_login_at'])]
 #[UseFactory(UserFactory::class)]
 class User extends Authenticatable
 {
@@ -42,6 +43,7 @@ class User extends Authenticatable
     {
         return [
             'is_active' => 'boolean',
+            'customer_type' => CustomerType::class,
             'last_login_at' => 'datetime',
         ];
     }

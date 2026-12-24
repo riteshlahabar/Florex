@@ -150,7 +150,7 @@ class FlashMessagesAreSeenTest extends StorefrontTestCase
         $this->signIn();
 
         $this->followingRedirects()
-            ->patch(route('account.profile.update'), ['name' => 'Asha Kulkarni'])
+            ->patch(route('account.profile.update'), ['name' => 'Asha Kulkarni', 'email' => 'asha@example.com'])
             ->assertOk()
             ->assertSee('Your profile has been updated.');
     }

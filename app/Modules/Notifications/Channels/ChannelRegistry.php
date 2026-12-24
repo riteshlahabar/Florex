@@ -12,7 +12,7 @@ use RuntimeException;
  * Resolves a channel enum to its driver.
  *
  * Drivers are registered by the module's ServiceProvider and looked up here, so
- * adding WhatsApp later is one enum case, one driver and one registration -
+ * adding a channel is one enum case, one driver and one registration -
  * nothing in the send path, the job or any listener changes.
  */
 class ChannelRegistry

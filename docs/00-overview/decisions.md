@@ -41,7 +41,7 @@ marketplace.
 **Consequence:** No vendor ownership columns on products or orders. Avoids a schema that
 would be painful to retrofit, but would also be wasted work if built speculatively.
 
-## D4 - Authentication: an email one-time code, issued by FLOREX
+## D4 - Authentication: an email one-time code, issued by FLOREX - SUPERSEDED by D20
 
 **Decided (revised 08-12-2026):** FLOREX generates a numeric one-time code, emails it,
 and exchanges a verified code for a Sanctum token - on web **and** app. The **email
@@ -303,3 +303,14 @@ dropping the two legacy columns (an installed app may still send them).
 
 **Compatibility:** the API does not require `district`, `city` or `state`; it fills them in
 from the PIN. The website and the new app form require them.
+
+## D20 - Sign-in by mobile number, code on WhatsApp (24-12-2026)
+
+**Decided (owner):** customers sign in with a mobile number and a one-time code sent on WhatsApp
+through the owner's `whatsapp_web` service, connected by a QR code in the admin panel. Replaces
+D4's email code. No passwords. Sign-up also asks for email, customer type, business name and GSTIN.
+
+**Consequence:** `users.phone` is the identity and can no longer be edited in the profile; the
+email can. `email_otps` became `phone_otps`. Sign-in depends on the WhatsApp service being up.
+
+**Known gap:** a customer from before the change who never saved a number cannot sign in.

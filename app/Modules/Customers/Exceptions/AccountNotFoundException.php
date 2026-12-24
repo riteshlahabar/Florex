@@ -8,17 +8,17 @@ use App\Support\Api\ErrorCode;
 use App\Support\Exceptions\DomainRuleException;
 
 /**
- * Login was chosen, the code was right, and no customer uses that address.
+ * Login was chosen, the code was right, and no customer uses that number.
  *
  * Only ever thrown after the code has been checked, so it tells nothing to
- * someone who does not own the mailbox. The code is not used up: the client
- * asks for a name and signs up with the same code.
+ * someone who does not own the number. The code is not used up: the client
+ * asks for the sign-up details and signs up with the same code.
  */
 class AccountNotFoundException extends DomainRuleException
 {
     public static function make(): self
     {
-        return new self('There is no FLOREX account for this email yet. Enter your name to create one.');
+        return new self('There is no FLOREX account for this number yet. Fill in your details to create one.');
     }
 
     public function errorCode(): string

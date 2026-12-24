@@ -8,11 +8,11 @@ use App\Support\Api\ErrorCode;
 use App\Support\Exceptions\DomainRuleException;
 
 /**
- * A code was sent to this address moments ago.
+ * A code was sent to this number moments ago.
  *
- * The cooldown protects the address, not the server: without it the sign-in
- * form is a button anyone can press to post email at somebody else, from
- * FLOREX's own mailbox and reputation.
+ * The cooldown protects the number, not the server: without it the sign-in
+ * form is a button anyone can press to message somebody else, from FLOREX's
+ * own WhatsApp number.
  *
  * The wait is carried in seconds so the form can show a countdown instead of
  * an instruction to try again at some unspecified point.
@@ -41,7 +41,7 @@ class OtpThrottledException extends DomainRuleException
 
     public function field(): ?string
     {
-        return 'email';
+        return 'phone';
     }
 
     /**

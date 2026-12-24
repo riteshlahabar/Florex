@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Http\Requests\Web;
 
+use Florex\Customers\Data\SignUpDetails;
 use Florex\Customers\Support\OtpPolicy;
+use Florex\Customers\Support\PendingSignIn;
+use Florex\Customers\Support\SignUpFields;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The verification step.
+ * The website's code screen.
  *
- * Only the code and an optional name are accepted. The address is read from
- * the session the previous step wrote, not from a form field - a field would
- * let anyone post somebody else's address next to a code they had been
- * emailed themselves.
+ * The mobile number is read from the session the previous step wrote, not from
+ * a form field - a field would let anyone post somebody else's number next to a
+ * code they had been sent themselves. The sign-up fields are accepted only when
+ * the screen is showing them.
  */
 class VerifyOtpRequest extends FormRequest
 {
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
@@ -27,7 +30,7 @@ class VerifyOtpRequest extends FormRequest
 
         return [
             'code' => ['required', 'string', 'digits:'.$length],
-            'name' => ['nullable', 'string', 'max:120'],
+            ...($this->asksForDetails() ? SignUpFields::rules() : []),
         ];
     }
 
@@ -37,21 +40,24 @@ class VerifyOtpRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'code.required' => 'Enter the code we emailed you.',
+            'code.required' => 'Enter the code we sent on WhatsApp.',
             'code.digits' => 'The code is :digits digits.',
-            'name.max' => 'Your name cannot be longer than 120 characters.',
+            ...SignUpFields::messages(),
         ];
     }
 
     public function code(): string
     {
-        return (string) $this->validated()['code'];
+        return (string) $this->validated('code');
     }
 
-    public function customerName(): ?string
+    public function signUpDetails(): ?SignUpDetails
     {
-        $name = trim((string) ($this->validated()['name'] ?? ''));
+        return $this->asksForDetails() ? SignUpDetails::fromInput($this->validated()) : null;
+    }
 
-        return $name === '' ? null : $name;
+    private function asksForDetails(): bool
+    {
+        return (new PendingSignIn($this->session()))->asksForDetails();
     }
 }

@@ -7,8 +7,8 @@ and their mobile device tokens for push notifications.
 
 ## Responsibility
 
-- Users keyed by **email address**, created on first successful code verification
-- Issuing, emailing and verifying the one-time sign-in code (`email_otps`)
+- Users keyed by **mobile number**, created on first successful code verification
+- Issuing, sending and verifying the one-time sign-in code (`phone_otps`)
 - Saved addresses with a default
 - FCM device token registry
 
@@ -22,9 +22,9 @@ and their mobile device tokens for push notifications.
 
 ## Key rule
 
-**No passwords.** The email address is the unique identifier, the phone number is
+**No passwords.** The mobile number is the unique identifier, the phone number is
 optional and is a delivery contact, and there is no password column. A user record is
-created by `FindOrCreateUserAction` from the address that `VerifyEmailOtpAction`
+created by `FindOrCreateUserAction` from the address that `VerifyPhoneOtpAction`
 returned - never from a request field. See [D4](../../00-overview/decisions.md) and
 [authentication.md](../../03-api/authentication.md).
 

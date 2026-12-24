@@ -4,7 +4,7 @@ Single source of truth for progress. **Update this file whenever a task changes 
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` completed · `[!]` blocked
 
-Last updated: **18-12-2026**
+Last updated: **24-12-2026**
 
 ---
 
@@ -1951,3 +1951,16 @@ Before going live: the migrate line above, `npm run build`, deploy `public/build
   No schema change, no build needed; deploy `public/admin/js/home-banners.js`, `home-banner-cards.js`.
 - [x] Tests: `HomeSectionBannerMobileTest` (6). Checked in the browser on local QA (uploaded, shown
   at phone width, removed again).
+
+## Scope document work (24-12-2026) - branch `scope-dec-2026`, not pushed, not deployed
+
+Building what `FLOREX_Detailed_Functional_Technical_Scope.docx` asks for and the project lacked.
+Owner's decisions: customer approval yes; prepaid Razorpay only, no COD; WhatsApp OTP login; one
+level of categories.
+
+- [x] **1. WhatsApp login (D20).** Mobile number + code on WhatsApp, on web and API; sign-up asks
+  name, email, customer type, business name, GSTIN. Settings > WhatsApp has the service address,
+  API key and QR code. Order updates also go on WhatsApp. Migrations `2026_12_24_100000`, `100100`.
+  Fixed: a code that could not be sent started the resend wait. Suite: 1377 tests, 1370 passed,
+  0 failed, 7 skipped. Not tested with a real WhatsApp number. The app still signs in by email
+  until its own change lands.

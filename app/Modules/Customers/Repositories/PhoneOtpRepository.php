@@ -4,30 +4,30 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Repositories;
 
-use Florex\Customers\Models\EmailOtp;
+use Florex\Customers\Models\PhoneOtp;
 use Illuminate\Support\Carbon;
 
 /**
- * Queries over the emailed sign-in codes.
+ * Queries over the sign-in codes.
  *
- * Only ever the newest row for one address: a resend consumes whatever came
+ * Only ever the newest row for one number: a resend consumes whatever came
  * before it, so "the newest row" and "the code that is live" are the same
  * thing - and that keeps verification from having to pick between candidates.
  */
-class EmailOtpRepository
+class PhoneOtpRepository
 {
-    public function latestFor(string $email): ?EmailOtp
+    public function latestFor(string $phone): ?PhoneOtp
     {
-        return EmailOtp::query()
-            ->where('email', $email)
+        return PhoneOtp::query()
+            ->where('phone', $phone)
             ->orderByDesc('id')
             ->first();
     }
 
-    public function issue(string $email, string $codeHash, Carbon $expiresAt, ?string $ip): EmailOtp
+    public function issue(string $phone, string $codeHash, Carbon $expiresAt, ?string $ip): PhoneOtp
     {
-        return EmailOtp::query()->create([
-            'email' => $email,
+        return PhoneOtp::query()->create([
+            'phone' => $phone,
             'code_hash' => $codeHash,
             'expires_at' => $expiresAt,
             'ip' => $ip,
@@ -35,18 +35,26 @@ class EmailOtpRepository
     }
 
     /**
-     * Retires every live code for an address.
+     * Retires every live code for a number.
      *
-     * Called before a new one is issued, so the code in the older email stops
+     * Called before a new one is issued, so the code in the older message stops
      * working the moment a customer asks for another - two valid codes for one
      * address is two chances for whoever is reading over their shoulder.
      */
-    public function retireOutstanding(string $email): void
+    public function retireOutstanding(string $phone): void
     {
-        EmailOtp::query()
-            ->where('email', $email)
+        PhoneOtp::query()
+            ->where('phone', $phone)
             ->whereNull('consumed_at')
             ->update(['consumed_at' => Carbon::now()]);
+    }
+
+    /**
+     * Forgets a code that never reached the customer, so it starts no cooldown.
+     */
+    public function discard(PhoneOtp $otp): void
+    {
+        $otp->delete();
     }
 
     /**
@@ -57,9 +65,9 @@ class EmailOtpRepository
      * all N past the cap and turn it into N guesses. Returns false when the
      * code is out of attempts or already used.
      */
-    public function claimAttempt(EmailOtp $otp, int $maxAttempts): bool
+    public function claimAttempt(PhoneOtp $otp, int $maxAttempts): bool
     {
-        $claimed = EmailOtp::query()
+        $claimed = PhoneOtp::query()
             ->whereKey($otp->getKey())
             ->whereNull('consumed_at')
             ->where('attempts', '<', $maxAttempts)
@@ -72,9 +80,9 @@ class EmailOtpRepository
      * Uses the code up. Only one caller can win: the update is conditional on
      * the code still being live, and false means someone else got there first.
      */
-    public function consume(EmailOtp $otp): bool
+    public function consume(PhoneOtp $otp): bool
     {
-        $consumed = EmailOtp::query()
+        $consumed = PhoneOtp::query()
             ->whereKey($otp->getKey())
             ->whereNull('consumed_at')
             ->update(['consumed_at' => Carbon::now()]);

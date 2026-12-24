@@ -1,19 +1,19 @@
 {{--
- | Sign-up, in the prototype's register markup: name and email address, then
- | the same code screen as login. No password field anywhere.
+ | Sign-up, in the prototype's register markup: the customer's details and
+ | mobile number, then the same code screen as login. No password anywhere.
  --}}
 <x-auth.shell title="Create an account" hero-title="Create Account"
     hero-text="Join FLOREX and pre-book fresh flowers for every occasion."
     kicker="JOIN FLOREX" heading="Create your account"
-    lead="Tell us your name and email address. We will email you a one-time code.">
+    lead="Fill in your details. We will send you a one-time code on WhatsApp.">
     <form method="post" action="{{ route('register.store') }}" class="auth-form">
         @csrf
 
-        <x-form.input name="name" label="Your name" autocomplete="name" maxlength="120" required
-            placeholder="Your full name" wrap="auth-field" />
+        <x-form.input name="phone" label="Mobile number" type="tel" inputmode="numeric" autocomplete="tel-national"
+            maxlength="16" required placeholder="10-digit mobile number"
+            help="Use the number you have WhatsApp on." wrap="auth-field" />
 
-        <x-form.input name="email" label="Email address" type="email" inputmode="email" autocomplete="email"
-            maxlength="255" required placeholder="you@example.com" wrap="auth-field" />
+        <x-auth.sign-up-fields />
 
         <button type="submit" class="auth-submit">SEND CODE &nbsp; &rarr;</button>
     </form>

@@ -81,6 +81,7 @@ class SettingsRequest extends FormRequest
             'settings.*.string' => 'This must be text.',
             'settings.*.email' => 'Enter a valid email address.',
             'settings.*.digits' => 'A PIN code is exactly 6 digits.',
+            'settings.*.url' => 'Enter a full web address, starting with https://.',
             'settings.*.in' => 'Choose one of the listed options.',
             ...ImageStore::messages('setting_files.*', 'The image'),
         ];

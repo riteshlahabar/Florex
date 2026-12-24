@@ -10,13 +10,18 @@ use Illuminate\Support\Carbon;
 class UserRepository
 {
     /**
-     * The customer behind an address. Callers pass a normalised address -
-     * see Florex\Customers\Support\EmailAddress - because the column is the
-     * account's identity and a capital letter must not miss the row.
+     * The customer behind a mobile number. Callers pass a normalised one - see
+     * Florex\Customers\Support\MobileNumber - because the column is the
+     * account's identity and a "+91" must not miss the row.
      */
-    public function findByEmail(string $email): ?User
+    public function findByPhone(string $phone): ?User
     {
-        return User::query()->where('email', $email)->first();
+        return User::query()->where('phone', $phone)->first();
+    }
+
+    public function emailExists(string $email): bool
+    {
+        return User::query()->where('email', $email)->exists();
     }
 
     /**

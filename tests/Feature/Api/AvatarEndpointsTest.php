@@ -152,7 +152,7 @@ class AvatarEndpointsTest extends ApiTestCase
     {
         [$user, $token] = $this->customerWithToken();
 
-        $this->asCustomer($token, 'PATCH', 'me', ['name' => 'Asha Kulkarni', 'avatar' => 'uploads/evil.php'])
+        $this->asCustomer($token, 'PATCH', 'me', ['name' => 'Asha Kulkarni', 'email' => 'asha@example.com', 'avatar' => 'uploads/evil.php'])
             ->assertOk();
 
         $this->assertNull($user->refresh()->avatar);

@@ -143,21 +143,21 @@ class RouteSmokeTest extends StorefrontTestCase
 
     public function test_the_sign_in_screens_render_for_a_guest(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Sign in with your email address')->assertSee(route('register'));
+        $this->get('/login')->assertOk()->assertSee('Sign in with your mobile number')->assertSee(route('register'));
 
         $this->get('/register')->assertOk()->assertSee('Create your account')->assertSee('name="name"', false);
     }
 
-    public function test_the_verify_screen_restarts_the_flow_without_an_address(): void
+    public function test_the_verify_screen_restarts_the_flow_without_a_number(): void
     {
-        // Landing on step two without having given an address is not a usable
-        // screen - there is no address to check a code against.
+        // Landing on step two without having given a number is not a usable
+        // screen - there is no number to check a code against.
         $this->get('/login/verify')->assertRedirect(route('login'));
 
-        $this->withSession(['florex.pending_sign_in' => ['email' => 'asha@example.com', 'mode' => 'login', 'name' => null, 'ask_name' => false]])
+        $this->withSession(['florex.pending_sign_in' => ['phone' => '9876543210', 'mode' => 'login', 'details' => null, 'ask_details' => false]])
             ->get('/login/verify')
             ->assertOk()
-            ->assertSee('asha@example.com');
+            ->assertSee('9876543210');
     }
 
     public function test_a_signed_in_customer_is_sent_away_from_the_sign_in_screens(): void

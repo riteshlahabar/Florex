@@ -4,39 +4,52 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Actions;
 
+use Florex\Customers\Data\SignUpDetails;
+use Florex\Customers\Exceptions\AccountNotFoundException;
 use Florex\Customers\Exceptions\CustomerDisabledException;
+use Florex\Customers\Exceptions\EmailInUseException;
 use Florex\Customers\Models\User;
 use Florex\Customers\Repositories\UserRepository;
-use Florex\Customers\Support\EmailAddress;
+use Florex\Customers\Support\MobileNumber;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The customer behind a verified email address, created if FLOREX has not seen
- * it before. Used by CompleteSignInAction for sign-ups (decision D4).
+ * The customer behind a verified mobile number, created if FLOREX has not seen
+ * it before. Used by CompleteSignInAction (decision D20).
  *
- * The address must be the one VerifyEmailOtpAction returned, never a field from
- * the request body - an address nobody proved they own is a sign-in as anyone.
+ * The number must be the one VerifyPhoneOtpAction returned, never a field from
+ * the request body - a number nobody proved they own is a sign-in as anyone.
  */
 class FindOrCreateUserAction
 {
     public function __construct(private readonly UserRepository $users) {}
 
     /**
-     * @param  string  $email  an address a verified code proved ownership of
+     * @param  string  $phone  a number a verified code proved ownership of
+     * @param  SignUpDetails|null  $details  needed only for a new customer; a
+     *                                       returning one keeps their own record
      *
-     * @throws CustomerDisabledException
+     * @throws AccountNotFoundException|CustomerDisabledException|EmailInUseException
      */
-    public function handle(string $email, ?string $name = null): User
+    public function handle(string $phone, ?SignUpDetails $details = null): User
     {
-        $email = EmailAddress::normalise($email);
+        $phone = MobileNumber::normalise($phone);
 
-        return DB::transaction(function () use ($email, $name): User {
-            $user = $this->users->findByEmail($email);
+        return DB::transaction(function () use ($phone, $details): User {
+            $user = $this->users->findByPhone($phone);
 
             if ($user === null) {
+                if ($details === null) {
+                    throw AccountNotFoundException::make();
+                }
+
+                if ($this->users->emailExists($details->email)) {
+                    throw EmailInUseException::make();
+                }
+
                 return $this->users->create([
-                    'email' => $email,
-                    'name' => $name ?? '',
+                    ...$details->toArray(),
+                    'phone' => $phone,
                     'last_login_at' => now(),
                 ]);
             }
@@ -45,19 +58,7 @@ class FindOrCreateUserAction
                 throw CustomerDisabledException::make();
             }
 
-            /*
-             | A returning customer's name is not overwritten from the form.
-             | They may have corrected it in their account, and the sign-in
-             | sign-up form's name field would quietly undo that. It is only
-             | filled in when the account has never had one.
-             */
-            $attributes = ['last_login_at' => now()];
-
-            if (trim((string) $user->name) === '' && $name !== null) {
-                $attributes['name'] = $name;
-            }
-
-            $this->users->update($user, $attributes);
+            $this->users->update($user, ['last_login_at' => now()]);
 
             return $user->refresh();
         });

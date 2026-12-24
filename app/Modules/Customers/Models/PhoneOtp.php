@@ -9,13 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * One emailed sign-in code.
+ * One sign-in code.
  *
  * `code_hash` holds a hash, never the digits - see the migration. The model
  * deliberately offers no accessor that could put the code back into a view, a
  * log line or an API response.
  *
- * @property string $email
+ * @property string $phone
  * @property string $code_hash
  * @property Carbon $expires_at
  * @property int $attempts
@@ -23,8 +23,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $ip
  * @property Carbon|null $created_at
  */
-#[Fillable(['email', 'code_hash', 'expires_at', 'ip'])]
-class EmailOtp extends Model
+#[Fillable(['phone', 'code_hash', 'expires_at', 'ip'])]
+class PhoneOtp extends Model
 {
     /**
      * @return array<string, string>
@@ -54,7 +54,7 @@ class EmailOtp extends Model
     }
 
     /**
-     * Seconds until another code may be sent to this address, given the
+     * Seconds until another code may be sent to this number, given the
      * configured cooldown. Zero once the wait is over.
      *
      * Rounded up: with 0.4 seconds left this must not answer "0", or the form

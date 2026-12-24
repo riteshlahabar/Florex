@@ -7,9 +7,9 @@ namespace Tests\Feature\Api;
 use App\Support\Money;
 use Florex\Delivery\Exceptions\SlotUnavailableException;
 use Florex\Orders\Exceptions\PriceChangedException;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use RuntimeException;
+use Tests\Support\InteractsWithWhatsAppOtp;
 
 /**
  * The envelope itself.
@@ -20,6 +20,8 @@ use RuntimeException;
  */
 class ErrorEnvelopeTest extends ApiTestCase
 {
+    use InteractsWithWhatsAppOtp;
+
     public function test_an_unknown_endpoint_answers_in_the_error_envelope(): void
     {
         $this->getJson($this->url('does/not/exist'))
@@ -89,20 +91,20 @@ class ErrorEnvelopeTest extends ApiTestCase
 
     public function test_the_sign_in_endpoint_is_throttled(): void
     {
-        Mail::fake();
+        $this->fakeWhatsApp();
 
         /*
-         | A different address each time, on purpose: the per-address cooldown
+         | A different number each time, on purpose: the per-number cooldown
          | would otherwise refuse the second call with OTP_THROTTLED and this
          | test would never reach the per-IP limiter it is about.
          */
         for ($attempt = 1; $attempt <= 8; $attempt++) {
-            $this->postJson($this->url('auth/otp/send'), ['email' => "caller{$attempt}@example.com"])
+            $this->postJson($this->url('auth/otp/send'), ['phone' => "900000000{$attempt}"])
                 ->assertOk();
         }
 
         // The limit is 8 a minute by IP; the ninth attempt must be refused.
-        $this->postJson($this->url('auth/otp/send'), ['email' => 'caller9@example.com'])
+        $this->postJson($this->url('auth/otp/send'), ['phone' => '9000000009'])
             ->assertStatus(429)
             ->assertJsonPath('error.code', 'RATE_LIMITED')
             ->assertHeader('Retry-After');

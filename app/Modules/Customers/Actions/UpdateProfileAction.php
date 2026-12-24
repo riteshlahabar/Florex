@@ -8,20 +8,19 @@ use Florex\Customers\Models\User;
 use Florex\Customers\Repositories\UserRepository;
 
 /**
- * Name and optional contact number only.
+ * Name and email address only.
  *
- * The email address is the identity (decision D4). Changing it would mean
- * proving ownership of the new address with a code sent to it, so it is
- * deliberately not editable here - a profile form that could move an account
- * to any address is an account takeover with extra steps.
+ * The mobile number is the identity (decision D20). Changing it would mean
+ * proving ownership of the new number with a code sent to it, so it is
+ * deliberately not editable here.
  */
 class UpdateProfileAction
 {
     public function __construct(private readonly UserRepository $users) {}
 
-    public function handle(User $user, string $name, ?string $phone = null): User
+    public function handle(User $user, string $name, string $email): User
     {
-        $this->users->update($user, ['name' => $name, 'phone' => $phone]);
+        $this->users->update($user, ['name' => $name, 'email' => mb_strtolower(trim($email))]);
 
         return $user->refresh();
     }

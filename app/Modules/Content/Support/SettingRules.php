@@ -54,6 +54,8 @@ final class SettingRules
         'contact.phone' => ['nullable', 'regex:'.self::PHONE],
         'contact.whatsapp' => ['nullable', 'regex:'.self::PHONE],
 
+        'whatsapp.service_url' => ['nullable', 'url:http,https', 'max:255'],
+
         // A code shorter than 4 digits is guessable; longer than 8 is a chore
         // to type off a phone screen.
         'otp.code_length' => ['nullable', 'integer', 'min:4', 'max:8'],

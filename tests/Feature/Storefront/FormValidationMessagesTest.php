@@ -80,51 +80,53 @@ class FormValidationMessagesTest extends StorefrontTestCase
     {
         $this->signIn();
 
-        $this->patch(route('account.profile.update'), ['name' => '', 'phone' => '1234567890'])
+        $this->patch(route('account.profile.update'), ['name' => '', 'email' => 'nope'])
             ->assertSessionHasErrors([
                 'name' => 'Please enter your name.',
-                'phone' => 'Enter a valid 10-digit Indian mobile number.',
+                'email' => 'Enter a valid email address, like you@example.com.',
             ]);
     }
 
-    public function test_a_number_already_in_use_is_refused_but_the_customers_own_is_not(): void
+    public function test_an_email_already_in_use_is_refused_but_the_customers_own_is_not(): void
     {
-        User::factory()->create(['phone' => '9822001100']);
-        $customer = $this->signIn(['phone' => '9822009900']);
+        User::factory()->create(['email' => 'taken@florex.example']);
+        $customer = $this->signIn(['email' => 'mine@florex.example']);
 
         $this->patch(route('account.profile.update'), [
             'name' => 'Asha Kulkarni',
-            'phone' => '9822001100',
-        ])->assertSessionHasErrors(['phone' => 'That mobile number is already on another account.']);
+            'email' => 'Taken@florex.example',
+        ])->assertSessionHasErrors(['email' => 'That email address is already on another account.']);
 
         // The unique rule ignores the customer's own row, so re-saving an
         // unchanged profile must not fail.
         $this->patch(route('account.profile.update'), [
             'name' => 'Asha Kulkarni',
-            'phone' => $customer->phone,
+            'email' => $customer->email,
         ])->assertSessionHasNoErrors();
     }
 
-    public function test_the_email_address_cannot_be_changed_from_the_profile_form(): void
+    public function test_the_mobile_number_cannot_be_changed_from_the_profile_form(): void
     {
-        $customer = $this->signIn(['email' => 'mine@florex.example']);
+        $customer = $this->signIn(['phone' => '9822009900']);
 
-        // The identity is not a form field: a posted address is ignored, not
-        // applied, so a profile form cannot move an account to any inbox.
+        // The identity is not a form field: a posted number is ignored, not
+        // applied, so a profile form cannot move an account to any phone.
         $this->patch(route('account.profile.update'), [
             'name' => 'Asha Kulkarni',
-            'email' => 'someone.else@florex.example',
+            'email' => 'new@florex.example',
+            'phone' => '9822001100',
         ])->assertSessionHasNoErrors();
 
-        $this->assertSame('mine@florex.example', $customer->fresh()->email);
+        $this->assertSame('9822009900', $customer->fresh()->phone);
+        $this->assertSame('new@florex.example', $customer->fresh()->email);
     }
 
     public function test_an_over_long_name_is_refused_with_its_own_message(): void
     {
         $this->signIn();
 
-        $this->patch(route('account.profile.update'), ['name' => str_repeat('a', 121)])
-            ->assertSessionHasErrors(['name' => 'Your name cannot be longer than 120 characters.']);
+        $this->patch(route('account.profile.update'), ['name' => str_repeat('a', 101)])
+            ->assertSessionHasErrors(['name' => 'Please keep your name under 100 characters.']);
     }
 
     // -------------------------------------------------------------------- cart
@@ -181,31 +183,35 @@ class FormValidationMessagesTest extends StorefrontTestCase
 
     // -------------------------------------------------------------------- auth
 
-    public function test_the_address_step_answers_per_field(): void
+    public function test_the_number_step_answers_per_field(): void
     {
-        $this->post(route('login.store'), ['email' => ''])
-            ->assertSessionHasErrors(['email' => 'Please enter your email address.']);
+        $this->post(route('login.store'), ['phone' => ''])
+            ->assertSessionHasErrors(['phone' => 'Please enter your mobile number.']);
 
-        $this->post(route('login.store'), ['email' => 'not-an-address'])
-            ->assertSessionHasErrors(['email' => 'Enter a valid email address, like you@example.com.']);
+        $this->post(route('login.store'), ['phone' => '12345'])
+            ->assertSessionHasErrors(['phone' => 'Enter a valid 10-digit Indian mobile number.']);
     }
 
     public function test_the_verify_step_answers_per_field(): void
     {
         // The code's length is a setting, so the message carries the figure.
         $this->seed(OtpSettingsSeeder::class);
-        $this->withSession(['florex.pending_sign_in' => ['email' => 'asha@example.com', 'mode' => 'login', 'name' => null, 'ask_name' => false]]);
+        $this->withSession(['florex.pending_sign_in' => ['phone' => '9876543210', 'mode' => 'login', 'details' => null, 'ask_details' => false]]);
 
         $this->post(route('login.confirm'), ['code' => ''])
-            ->assertSessionHasErrors(['code' => 'Enter the code we emailed you.']);
+            ->assertSessionHasErrors(['code' => 'Enter the code we sent on WhatsApp.']);
 
         $this->post(route('login.confirm'), ['code' => '12'])
             ->assertSessionHasErrors(['code' => 'The code is 6 digits.']);
 
-        $this->post(route('login.confirm'), [
-            'code' => '123456',
-            'name' => str_repeat('a', 121),
-        ])->assertSessionHasErrors(['name' => 'Your name cannot be longer than 120 characters.']);
+        $this->withSession(['florex.pending_sign_in.ask_details' => true]);
+
+        $this->post(route('login.confirm'), ['code' => '123456', 'customer_type' => 'business'])
+            ->assertSessionHasErrors([
+                'name' => 'Please enter your name.',
+                'email' => 'Please enter your email address.',
+                'business_name' => 'Please enter your business name.',
+            ]);
     }
 
     // ----------------------------------------------------------------- contact

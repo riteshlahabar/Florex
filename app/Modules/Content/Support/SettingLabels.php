@@ -35,6 +35,7 @@ final class SettingLabels
         'shop' => 'Shop page',
         'social' => 'Social media',
         'topstrip' => 'Top announcement bar',
+        'whatsapp' => 'WhatsApp',
     ];
 
     /**
@@ -134,8 +135,7 @@ final class SettingLabels
         'orders.payment_window_minutes' => ['Time to pay online (minutes)', 'An online order not paid in this time expires.'],
 
         'otp.code_length' => ['Number of digits', 'Between 4 and 8.'],
-        'otp.email_body' => ['Email text', 'Keep {code} and {minutes}: they are filled in when the email is sent.'],
-        'otp.email_subject' => ['Email subject'],
+        'otp.message' => ['WhatsApp message', 'Keep {code} and {minutes}: they are filled in when the message is sent.'],
         'otp.max_attempts' => ['Wrong tries allowed', 'After this many the customer needs a new code.'],
         'otp.resend_seconds' => ['Wait before a new code (seconds)'],
         'otp.ttl_minutes' => ['Code valid for (minutes)'],
@@ -169,6 +169,9 @@ final class SettingLabels
 
         'topstrip.enabled' => ['Show the bar'],
         'topstrip.text' => ['Bar text', 'Shown across the top of every page.'],
+
+        'whatsapp.api_key' => ['API key'],
+        'whatsapp.service_url' => ['Service address', 'Where your WhatsApp service runs, such as https://wa.example.com.'],
     ];
 
     private const string STATUS_PREFIX = OrderStatusLabel::SETTING_PREFIX;
