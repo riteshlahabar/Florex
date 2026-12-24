@@ -1982,13 +1982,13 @@ below is what was missing. Numbers in brackets are the document's sections.
   webhook, Pay now, refunds, reconciliation; 1437 tests, 0 failed; never run against the real Razorpay.
   Bypass (D23): `RAZORPAY_BYPASS=true` in `.env` marks orders paid as test, no money taken; ignored with a live
   key; must be `false` for real customers. App flow done (`62aead3`, 430 tests); the Razorpay window waits for the
-  owner's yes to the `razorpay_flutter` package. Real keys needed for the final test. Known limits: a payment
+  `razorpay_flutter` package, which the owner has agreed to. Real keys needed for the final test. Known limits: a payment
   on a cancelled order must be refunded in Razorpay's dashboard; test orders count in the sales figures.
 
 **App, needed before the new server goes live** (3, 17)
-- [ ] 5. WhatsApp login and full sign-up in the app. It still sends `email`, so nobody can sign in
+- [~] 5. (Stopped part-way 24-12-2026, uncommitted in `.worktrees/app-login`, untested.) WhatsApp login and full sign-up in the app. It still sends `email`, so nobody can sign in
   against the new API, and saving the profile fails with no message.
-- [ ] 6. Approval in the app: status screen, prices and buying hidden until approved, no old prices left
+- [~] 6. (Same, part-way.) Approval in the app: status screen, prices and buying hidden until approved, no old prices left
   after sign-out, guest cart sends to sign-in.
 
 **Bugs and gaps found on the way**
