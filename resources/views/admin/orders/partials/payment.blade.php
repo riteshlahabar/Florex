@@ -17,7 +17,11 @@
     @foreach ($order->payments as $payment)
         <div class="border-top pt-2 mt-3">
             <p class="mb-1">
-                <strong>{{ $payment->method === \Florex\Payments\Models\Payment::METHOD_CASH ? 'Cash collected' : 'Online payment' }}</strong>
+                <strong>{{ match ($payment->method) {
+                    \Florex\Payments\Models\Payment::METHOD_CASH => 'Cash collected',
+                    \Florex\Payments\Models\Payment::METHOD_TEST => 'Test payment - no money taken',
+                    default => 'Online payment',
+                } }}</strong>
                 &middot; {{ $payment->amount_paise->format() }}
             </p>
             <p class="f-light small mb-0">

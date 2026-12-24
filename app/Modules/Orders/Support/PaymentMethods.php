@@ -4,27 +4,25 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Support;
 
-use Florex\Content\Repositories\SettingsRepository;
-use Florex\Orders\Actions\PlaceOrderAction;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Payments\Support\RazorpayConfig;
 
 /**
  * Which payment methods a customer can choose right now. One rule for the web
- * checkout, the app's quote and placement, so they can never disagree: online
- * payment needs RAZORPAY_ENABLED=true and the keys (see RazorpayConfig), cash
- * on delivery needs its setting on.
+ * checkout, the app's quote and placement, so they can never disagree: every
+ * order is prepaid through Razorpay (rule 3), open as RazorpayConfig decides.
  */
 class PaymentMethods
 {
-    public function __construct(private readonly SettingsRepository $settings) {}
-
     public function isAvailable(PaymentMethod $method): bool
     {
-        return match ($method) {
-            PaymentMethod::Razorpay => RazorpayConfig::isConfigured(),
-            PaymentMethod::Cod => $this->settings->boolean(PlaceOrderAction::COD_SETTING, true),
-        };
+        return $method === PaymentMethod::Razorpay && RazorpayConfig::isOpen();
+    }
+
+    /** Orders are confirmed without taking money (D23); every checkout says so. */
+    public function isTestMode(): bool
+    {
+        return RazorpayConfig::isBypassed();
     }
 
     /**
@@ -32,6 +30,6 @@ class PaymentMethods
      */
     public function available(): array
     {
-        return array_values(array_filter(PaymentMethod::cases(), $this->isAvailable(...)));
+        return array_values(array_filter(PaymentMethod::offered(), $this->isAvailable(...)));
     }
 }

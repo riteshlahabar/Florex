@@ -17,7 +17,11 @@ use Illuminate\Support\Facades\Vite;
  * - styles: 'self', 'unsafe-inline' (style="" attributes and Livewire) and
  *   Google Fonts' stylesheet host; fonts from 'self', data: and its font host;
  * - images: 'self', data:, blob: (upload previews) and any https: source;
- * - connect / form-action: 'self' only;
+ * - connect / form-action: 'self', and Razorpay as below;
+ * - Razorpay Checkout: its script host; its API host for the payment frame,
+ *   the preferences script and the form its script posts for a bank page; and
+ *   the host its script reports to. Taken from checkout.js itself on
+ *   24-12-2026 - Razorpay publishes no list for a CSP;
  * - object-src 'none', base-uri 'self', frame-ancestors 'self' - no plugins,
  *   no <base> hijack, no framing by other sites.
  *
@@ -26,18 +30,25 @@ use Illuminate\Support\Facades\Vite;
  */
 final class ContentSecurityPolicy
 {
+    private const string RAZORPAY_SCRIPT = 'https://checkout.razorpay.com';
+
+    private const string RAZORPAY_API = 'https://api.razorpay.com';
+
+    private const string RAZORPAY_REPORTS = 'https://lumberjack.razorpay.com';
+
     public static function header(): string
     {
         $dev = self::viteDevOrigins();
 
         $directives = [
             'default-src' => ["'self'"],
-            'script-src' => ["'self'", "'unsafe-inline'", "'unsafe-eval'", ...$dev['http']],
+            'script-src' => ["'self'", "'unsafe-inline'", "'unsafe-eval'", self::RAZORPAY_SCRIPT, self::RAZORPAY_API, ...$dev['http']],
             'style-src' => ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', ...$dev['http']],
             'font-src' => ["'self'", 'data:', 'https://fonts.gstatic.com', ...$dev['http']],
             'img-src' => ["'self'", 'data:', 'blob:', 'https:', ...$dev['http']],
-            'connect-src' => ["'self'", ...$dev['http'], ...$dev['ws']],
-            'form-action' => ["'self'"],
+            'connect-src' => ["'self'", self::RAZORPAY_API, self::RAZORPAY_REPORTS, ...$dev['http'], ...$dev['ws']],
+            'frame-src' => ["'self'", self::RAZORPAY_API],
+            'form-action' => ["'self'", self::RAZORPAY_API],
             'object-src' => ["'none'"],
             'base-uri' => ["'self'"],
             'frame-ancestors' => ["'self'"],

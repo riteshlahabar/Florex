@@ -18,7 +18,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * charging a figure the customer never agreed to.
  *
  * `payment_methods` (added) lists only what can be chosen right now. An empty
- * list means no order can be placed.
+ * list means no order can be placed. `payment_test_mode` is true while orders
+ * are confirmed without taking money (D23); the client must say so.
  *
  * @property-read OrderQuote $resource
  */
@@ -27,8 +28,11 @@ final class OrderQuoteResource extends JsonResource
     /**
      * @param  array<int, PaymentMethod>  $paymentMethods
      */
-    public function __construct(OrderQuote $quote, private readonly array $paymentMethods)
-    {
+    public function __construct(
+        OrderQuote $quote,
+        private readonly array $paymentMethods,
+        private readonly bool $paymentTestMode,
+    ) {
         parent::__construct($quote);
     }
 
@@ -46,6 +50,7 @@ final class OrderQuoteResource extends JsonResource
                 'value' => $method->value,
                 'label' => $method->label(),
             ], $this->paymentMethods),
+            'payment_test_mode' => $this->paymentTestMode,
         ];
     }
 }

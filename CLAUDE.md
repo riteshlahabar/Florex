@@ -27,19 +27,19 @@ them is a bug.
 2. **PIN-gated delivery.** Only admin-configured Nashik PIN codes are serviceable.
    Checked on the product page *and* re-validated at checkout. Never trust the client.
    (City / state / all-India service areas are built but paused - see decision D4b.)
-3. **Razorpay or cash on delivery.** Razorpay is verified server-side and its
-   verification confirms the order automatically. COD orders wait for an admin and
-   are paid only when cash is recorded as collected. (Changed 13-12-2026.)
+3. **Prepaid online only, through Razorpay.** No cash on delivery (D22). The payment is
+   verified server-side and its verification confirms the order automatically. Orders
+   placed as COD before 24-12-2026 stay readable; none can be placed. (Changed 24-12-2026.)
 4. **Date + time slot with capacity.** Slots are admin-defined and can sell out.
    Capacity is enforced with a locked counter row, not an optimistic count.
 5. **Stock is checked and held.** Placing an order reserves stock under row locks;
    confirmation deducts it; rejection, cancellation and expiry release it. Every order
-   starts `awaiting_confirmation` with payment `pending`: COD waits for an admin
-   (auto-rejected after `orders.cod_approval_minutes`); online waits for its payment
+   starts `awaiting_confirmation` with payment `pending`, waits for its payment
    (expires after `orders.payment_window_minutes`) and is not an admin's to accept.
+   Staff start or cancel a paid order from the dashboard's New orders card.
    Order status and payment status are separate; an order is never "refunded" until
    a refund is processed. A late online payment is flagged, never auto-confirmed or
-   auto-refunded. COD cash refunds are recorded by an admin. (Changed 13/14-12-2026.)
+   auto-refunded. (Changed 24-12-2026.)
 
 ## Storefront is fully dynamic
 

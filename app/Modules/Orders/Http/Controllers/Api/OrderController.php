@@ -13,6 +13,7 @@ use Florex\Orders\Actions\CustomerCancelOrderAction;
 use Florex\Orders\Actions\FinalizeCheckoutAction;
 use Florex\Orders\Actions\GetOrderTrackingAction;
 use Florex\Orders\Actions\ListCustomerOrdersAction;
+use Florex\Orders\Actions\PayOrderAction;
 use Florex\Orders\Actions\QuoteOrderAction;
 use Florex\Orders\Data\PlaceOrderData;
 use Florex\Orders\Http\Requests\CancelOrderRequest;
@@ -23,7 +24,9 @@ use Florex\Orders\Http\Resources\OrderQuoteResource;
 use Florex\Orders\Http\Resources\OrderResource;
 use Florex\Orders\Http\Resources\OrderSummaryResource;
 use Florex\Orders\Http\Resources\OrderTrackingResource;
+use Florex\Orders\Models\Order;
 use Florex\Orders\Support\PaymentMethods;
+use Florex\Payments\Actions\DescribeOrderPaymentAction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -59,20 +62,25 @@ final class OrderController extends Controller
             $request->couponCode(),
         );
 
-        return ApiResponse::data(new OrderQuoteResource($quote, $paymentMethods->available()));
+        return ApiResponse::data(new OrderQuoteResource($quote, $paymentMethods->available(), $paymentMethods->isTestMode()));
     }
 
     /**
      * POST /orders
      *
      * Creates the order in `awaiting_confirmation` with payment `pending`. It
-     * is not a sale yet: a COD order waits for an admin, an online one for its
-     * server-verified payment (rules 3 and 5). A method that is not available
-     * is refused on `payment_method` before anything is held. The cart is
-     * emptied for every placed order (FinalizeCheckoutAction).
+     * is not a sale yet: it waits for its server-verified payment (rules 3 and
+     * 5). While Razorpay is not available the order is refused on
+     * `payment_method` before anything is held. The cart is emptied for every
+     * placed order (FinalizeCheckoutAction). `payment` is what the app opens
+     * Razorpay with; a missing `razorpay_order_id` means Pay now later.
      */
-    public function store(PlaceOrderRequest $request, FinalizeCheckoutAction $finalizeCheckout, GetCartAction $getCart): JsonResponse
-    {
+    public function store(
+        PlaceOrderRequest $request,
+        FinalizeCheckoutAction $finalizeCheckout,
+        GetCartAction $getCart,
+        DescribeOrderPaymentAction $describePayment,
+    ): JsonResponse {
         $cart = $this->cart($request, $getCart);
 
         $order = $finalizeCheckout->handle($cart, new PlaceOrderData(
@@ -99,9 +107,24 @@ final class OrderController extends Controller
             state: $request->state(),
         ));
 
-        return ApiResponse::created(
-            new OrderResource($order->load(['items.variant.product', 'slot', 'coupon'])),
-        );
+        return ApiResponse::created($this->withPayment($order, $describePayment));
+    }
+
+    /**
+     * POST /orders/{orderNumber}/pay
+     *
+     * Pay now, or again, for an order still awaiting payment. No amount or
+     * method is taken from the client.
+     */
+    public function pay(
+        Request $request,
+        string $orderNumber,
+        PayOrderAction $payOrder,
+        DescribeOrderPaymentAction $describePayment,
+    ): JsonResponse {
+        $order = $payOrder->handle($orderNumber, $this->callerId($request));
+
+        return ApiResponse::data($this->withPayment($order, $describePayment));
     }
 
     /**
@@ -172,6 +195,19 @@ final class OrderController extends Controller
         return ApiResponse::data(
             new OrderResource($cancelled->load(['items.variant.product', 'slot', 'coupon'])),
         );
+    }
+
+    /**
+     * The order's own fields with `payment` next to them.
+     *
+     * @return array<string, mixed>
+     */
+    private function withPayment(Order $order, DescribeOrderPaymentAction $describePayment): array
+    {
+        return [
+            ...(new OrderResource($order->load(['items.variant.product', 'slot', 'coupon'])))->resolve(),
+            'payment' => $describePayment->handle($order),
+        ];
     }
 
     private function cart(Request $request, GetCartAction $getCart): Cart

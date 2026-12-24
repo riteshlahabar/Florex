@@ -48,7 +48,7 @@ workflow; the December 2026 update removed it. Remnants in the prototype
 
 ## Scope boundaries
 
-In scope: catalogue, cart, scheduled delivery, Razorpay and cash on delivery checkout, order
+In scope: catalogue, cart, scheduled delivery, prepaid Razorpay checkout, order
 confirmation workflow, customer accounts, reviews, coupons, fully admin-managed content,
 notifications, and the `/api/v1` surface for the Flutter app.
 

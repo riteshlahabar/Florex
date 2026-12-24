@@ -39,7 +39,7 @@ class DashboardTest extends AdminTestCase
             ->assertOk()
             ->assertViewHas('today', ['count' => 1, 'total_paise' => 120000])
             ->assertViewHas('last30', ['count' => 2, 'total_paise' => 170000])
-            ->assertViewHas('awaitingConfirmation', 1);
+            ->assertViewHas('newOrdersCount', 1);
     }
 
     public function test_the_outlook_flags_a_slot_running_low(): void

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\Orders;
 
-use Florex\Orders\Actions\PlaceOrderAction;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
@@ -15,71 +14,66 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Which payment methods the app is offered, what placement refuses, and how the
- * payment of a placed order reads to the customer.
+ * Every order is prepaid through Razorpay (rule 3): what the app is offered,
+ * what placement refuses, and how the payment of an order reads to the
+ * customer - including one placed as COD before that was removed.
  */
 class PaymentMethodTest extends OrderTestCase
 {
-    /**
-     * @param  array<int, string>  $expected
-     */
-    #[DataProvider('availability')]
-    public function test_the_quote_lists_only_the_methods_that_can_be_used(bool $keys, bool $cod, array $expected): void
+    public function test_the_quote_offers_razorpay_and_nothing_until_it_is_set_up(): void
     {
-        $this->setAvailable($keys, $cod);
         [, $token] = $this->customerWithCart();
 
-        $methods = $this->asCustomer($token, 'POST', 'orders/quote', $this->quotePayload())
+        $this->asCustomer($token, 'POST', 'orders/quote', $this->quotePayload())
             ->assertOk()
-            ->json('data.payment_methods');
+            ->assertJsonPath('data.payment_methods', [['value' => 'razorpay', 'label' => 'Online (Razorpay)']]);
 
-        $this->assertSame($expected, array_column($methods, 'value'));
-        foreach ($methods as $method) {
-            $this->assertSame(PaymentMethod::from($method['value'])->label(), $method['label']);
-        }
+        $this->setRazorpayKeys(null, null);
+
+        $this->asCustomer($token, 'POST', 'orders/quote', $this->quotePayload())
+            ->assertOk()
+            ->assertJsonPath('data.payment_methods', [])
+            ->assertJsonPath('data.payment_test_mode', false);
     }
 
-    /**
-     * @return array<string, array{0: bool, 1: bool, 2: array<int, string>}>
-     */
-    public static function availability(): array
+    public function test_a_placed_order_waits_for_its_payment_with_its_stock_reserved(): void
     {
-        return [
-            'both' => [true, true, ['razorpay', 'cod']],
-            'cash only' => [false, true, ['cod']],
-            'online only' => [true, false, ['razorpay']],
-            'none' => [false, false, []],
-        ];
-    }
-
-    public function test_a_cod_order_waits_for_florex_with_its_stock_reserved(): void
-    {
-        $this->setAvailable(keys: false, cod: true);
         [, $token, $variant] = $this->customerWithCart(79500, 2);
         $variant->forceFill(['stock' => 10])->save();
 
-        $number = $this->place($token, 164000, ['payment_method' => 'cod'])
+        $number = $this->place($token, 164000, ['payment_method' => 'razorpay'])
             ->assertCreated()
-            ->assertJsonPath('data.is_awaiting_confirmation', true)
-            ->assertJsonPath('data.is_awaiting_payment', false)
-            ->assertJsonPath('data.payment_method_label', 'Cash on delivery')
-            ->assertJsonPath('data.payment_status_label', 'Pay cash on delivery')
+            ->assertJsonPath('data.is_awaiting_confirmation', false)
+            ->assertJsonPath('data.is_awaiting_payment', true)
+            ->assertJsonPath('data.payment_method_label', 'Online (Razorpay)')
+            ->assertJsonPath('data.payment_status_label', 'Payment pending')
             ->json('data.order_number');
 
         $this->assertDatabaseHas('orders', [
             'order_number' => $number,
             'status' => 'awaiting_confirmation',
             'payment_status' => 'pending',
-            'payment_method' => 'cod',
+            'payment_method' => 'razorpay',
         ]);
         $this->assertSame([10, 2], [(int) $variant->refresh()->stock, (int) $variant->reserved_stock]);
-        $this->assertDatabaseCount('payments', 0);
+        // A Razorpay order to pay, not a payment.
+        $this->assertDatabaseHas('payments', ['status' => 'created', 'razorpay_payment_id' => null, 'verified_at' => null]);
+    }
+
+    public function test_an_old_cod_order_still_opens_in_the_app(): void
+    {
+        [$user, $token] = $this->customerWithToken();
+        $order = Order::factory()->create(['user_id' => $user->id, 'payment_method' => PaymentMethod::Cod]);
 
         $this->asCustomer($token, 'GET', 'orders')
             ->assertOk()
             ->assertJsonPath('data.0.payment_method', 'cod')
-            ->assertJsonPath('data.0.payment_method_label', 'Cash on delivery')
-            ->assertJsonPath('data.0.payment_status_label', 'Pay cash on delivery');
+            ->assertJsonPath('data.0.payment_method_label', 'Cash on delivery');
+        $this->asCustomer($token, 'GET', "orders/{$order->order_number}")
+            ->assertOk()
+            ->assertJsonPath('data.is_awaiting_payment', false)
+            ->assertJsonPath('data.payment_method_label', 'Cash on delivery')
+            ->assertJsonPath('data.payment_status_label', 'Pay cash on delivery');
     }
 
     /**
@@ -88,15 +82,14 @@ class PaymentMethodTest extends OrderTestCase
     #[DataProvider('onlineChoices')]
     public function test_an_online_order_is_refused_without_keys_and_holds_nothing(array $choice): void
     {
-        $this->setAvailable(keys: false, cod: true);
+        $this->setRazorpayKeys(null, null);
         [, $token, $variant] = $this->customerWithCart();
 
-        $message = $this->place($token, 84500, $choice)
+        $this->place($token, 84500, $choice)
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'ONLINE_PAYMENT_UNAVAILABLE')
-            ->json('error.errors.payment_method.0');
+            ->assertJsonPath('error.errors.payment_method.0', 'No payment method is open at the moment. Please contact FLOREX.');
 
-        $this->assertStringContainsString('Online payment is not available yet', $message);
         $this->assertNothingHeld((int) $variant->refresh()->reserved_stock);
     }
 
@@ -111,29 +104,16 @@ class PaymentMethodTest extends OrderTestCase
         ];
     }
 
-    public function test_cod_is_refused_when_switched_off(): void
+    public function test_cod_is_a_validation_error_and_holds_nothing(): void
     {
-        $this->setAvailable(keys: true, cod: false);
         [, $token, $variant] = $this->customerWithCart();
 
         $this->place($token, 84500, ['payment_method' => 'cod'])
             ->assertStatus(422)
-            ->assertJsonPath('error.code', 'COD_UNAVAILABLE')
-            ->assertJsonPath('error.errors.payment_method.0', 'Cash on delivery is not available right now. Please pay online.');
+            ->assertJsonPath('error.code', 'VALIDATION_FAILED')
+            ->assertJsonPath('error.errors.payment_method.0', 'Orders are paid online. Please choose online payment.');
 
         $this->assertNothingHeld((int) $variant->refresh()->reserved_stock);
-    }
-
-    public function test_with_no_method_open_the_refusal_never_suggests_another_one(): void
-    {
-        $this->setAvailable(keys: false, cod: false);
-        [, $token] = $this->customerWithCart();
-
-        foreach (['cod', 'razorpay'] as $method) {
-            $this->place($token, 84500, ['payment_method' => $method])
-                ->assertStatus(422)
-                ->assertJsonPath('error.message', 'No payment method is open at the moment. Please contact FLOREX.');
-        }
     }
 
     #[DataProvider('paymentWording')]
@@ -161,12 +141,6 @@ class PaymentMethodTest extends OrderTestCase
             'partly refunded' => ['razorpay', OrderStatus::Cancelled, PaymentStatus::PartiallyRefunded, 'Partially refunded'],
             'refunded' => ['razorpay', OrderStatus::Cancelled, PaymentStatus::Refunded, 'Refunded'],
         ];
-    }
-
-    private function setAvailable(bool $keys, bool $cod): void
-    {
-        $this->setRazorpayKeys($keys ? 'rzp_test_fake' : null, $keys ? 'fake-secret' : null);
-        $this->setSettings([PlaceOrderAction::COD_SETTING => $cod ? '1' : '0']);
     }
 
     /**

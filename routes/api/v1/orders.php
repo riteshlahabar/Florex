@@ -29,6 +29,11 @@ Route::middleware('auth:sanctum')->prefix('orders')->name('api.v1.orders.')->gro
         ->where('orderNumber', 'FX[0-9]+')
         ->name('tracking');
 
+    Route::post('{orderNumber}/pay', [OrderController::class, 'pay'])
+        ->middleware(['customer.approved', 'throttle:payment'])
+        ->where('orderNumber', 'FX[0-9]+')
+        ->name('pay');
+
     Route::post('{orderNumber}/cancel', [OrderController::class, 'cancel'])
         ->where('orderNumber', 'FX[0-9]+')
         ->name('cancel');

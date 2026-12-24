@@ -10,9 +10,9 @@ use Florex\Catalog\Models\Review;
 use Florex\Customers\Models\User;
 use Florex\Delivery\Models\DeliverySlot;
 use Florex\Delivery\Models\ServicePincode;
-use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Payments\Models\Payment;
+use Tests\Support\FakeRazorpay;
 
 /**
  * Write confirmations as staff actually see them.
@@ -49,6 +49,7 @@ class AdminFlashMessagesTest extends AdminTestCase
 
     public function test_cancelling_a_paid_new_order_says_the_refund_is_pending(): void
     {
+        FakeRazorpay::install();
         $order = $this->queuedOrder();
         Payment::factory()->verified()->create(['order_id' => $order->id]);
 
@@ -62,10 +63,10 @@ class AdminFlashMessagesTest extends AdminTestCase
             ->assertDontSee('cancelled and refunded');
     }
 
-    public function test_cancelling_an_unpaid_cash_order_does_not_speak_of_a_refund(): void
+    public function test_cancelling_an_unpaid_order_does_not_speak_of_a_refund(): void
     {
         $order = $this->queuedOrder();
-        $order->forceFill(['payment_method' => PaymentMethod::Cod, 'payment_status' => PaymentStatus::Pending])->save();
+        $order->forceFill(['payment_status' => PaymentStatus::Pending])->save();
 
         $this->actingAs($this->admin(), 'admin')
             ->from('/admin/dashboard')

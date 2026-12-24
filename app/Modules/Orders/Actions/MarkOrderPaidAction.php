@@ -20,7 +20,9 @@ use Illuminate\Support\Facades\DB;
  *   failed attempt does not block this - the customer may retry in the window.
  * - A payment that lands after the order expired is recorded (payment paid)
  *   but the order stays expired and is flagged for an admin, who decides on
- *   the refund. It is never confirmed and never refunded automatically.
+ *   the refund. It is never confirmed and never refunded automatically. One
+ *   that lands after an admin cancelled the unpaid order is recorded the same
+ *   way, so money FLOREX holds never reads as "no payment taken".
  *
  * Idempotent, because the client return and the webhook can both arrive: the
  * row is locked and re-read, and an order already handled is left alone.
@@ -28,6 +30,8 @@ use Illuminate\Support\Facades\DB;
 class MarkOrderPaidAction
 {
     public const LATE_PAYMENT_NOTE = 'Payment received after the order expired - needs admin review.';
+
+    public const CANCELLED_PAYMENT_NOTE = 'Payment received after the order was cancelled - needs admin review.';
 
     public function __construct(
         private readonly ConfirmOrderAction $confirm,
@@ -44,11 +48,8 @@ class MarkOrderPaidAction
                 return $locked;
             }
 
-            if ($locked->status === OrderStatus::Expired) {
-                $this->orders->update($locked, ['payment_status' => PaymentStatus::Paid]);
-                $this->history->record($locked, OrderStatus::Expired, OrderStatus::Expired, self::LATE_PAYMENT_NOTE);
-
-                return $locked->refresh();
+            if (in_array($locked->status, [OrderStatus::Expired, OrderStatus::Cancelled], true)) {
+                return $this->recordLate($locked);
             }
 
             if ($locked->status !== OrderStatus::AwaitingConfirmation) {
@@ -62,5 +63,23 @@ class MarkOrderPaidAction
                 ['payment_status' => PaymentStatus::Paid],
             );
         });
+    }
+
+    private function recordLate(Order $order): Order
+    {
+        // Already being refunded, or refunded: that is newer than this news.
+        if (! in_array($order->payment_status, [PaymentStatus::Pending, PaymentStatus::Failed], true)) {
+            return $order;
+        }
+
+        $this->orders->update($order, ['payment_status' => PaymentStatus::Paid]);
+        $this->history->record(
+            $order,
+            $order->status,
+            $order->status,
+            $order->status === OrderStatus::Expired ? self::LATE_PAYMENT_NOTE : self::CANCELLED_PAYMENT_NOTE,
+        );
+
+        return $order->refresh();
     }
 }

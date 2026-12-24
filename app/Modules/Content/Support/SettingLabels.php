@@ -81,11 +81,10 @@ final class SettingLabels
 
         'catalog.low_stock_threshold' => ['Low stock alert level', 'You are alerted when this many or fewer are left.'],
 
-        'checkout.cod_enabled' => ['Cash on delivery', 'Switch off to take online payment only.'],
         'checkout.confirmation_notice' => ['Confirmation notice', 'Shown at checkout and after an order is placed.'],
         'checkout.notice_text' => ['Booking notice', 'Shown in the cart and at checkout.'],
         'checkout.payment_methods' => ['Online payment methods', 'A list in JSON format. Change only the words on the right of each colon.'],
-        'checkout.prepaid_notice' => ['Payment notice', 'Shown in the cart and beside the payment choices. The standard text changes by itself with the payment methods you offer; your own text is shown as written.'],
+        'checkout.prepaid_notice' => ['Payment notice', 'Shown in the cart and beside the payment choices. The standard text changes by itself while online payment is not set up; your own text is shown as written.'],
 
         'contact.address' => ['Address', 'House or shop number, building and street.'],
         'contact.area' => ['Area/Locality'],
@@ -129,8 +128,7 @@ final class SettingLabels
         'notifications.reminder_hour' => ['Delivery reminder hour', 'Sent the day before delivery, in 24-hour time: 18 is 6 pm.'],
 
         'orders.cancellation_cutoff_hours' => ['Cancellation cut-off (hours)', 'How long before delivery a customer can still cancel.'],
-        'orders.cod_approval_minutes' => ['Time to approve a cash order (minutes)', 'A cash on delivery order not approved in this time is turned down automatically.'],
-        'orders.max_open_per_customer' => ['Unpaid orders allowed per customer', 'Orders waiting for payment or approval one customer can hold at once. 0 means no limit.'],
+        'orders.max_open_per_customer' => ['Unpaid orders allowed per customer', 'Orders waiting for payment one customer can hold at once. 0 means no limit.'],
         'orders.minimum_order_paise' => ['Minimum order amount (₹)', 'In rupees. 0 means no minimum.'],
         'orders.payment_window_minutes' => ['Time to pay online (minutes)', 'An online order not paid in this time expires.'],
 

@@ -36,14 +36,16 @@ go back and re-read what they were told.
 Mail only. FLOREX staff are not customers - they have no registered handset and no in-app
 centre - so mail is the only channel the matrix enables for an `admin.` event.
 
-The new-order alert matters most: rule 5 means a paid order is not a sale until a
-human accepts it, so an unattended queue is paying customers waiting.
+The paid-order alert (`admin.payment.received`) matters most: the payment confirms the order by
+itself, so the email is what tells staff there is one to start. `order.placed` and
+`admin.order.awaiting_confirmation` were raised only for COD orders and nothing sends them since
+D22; their templates and old log rows stay.
 
 **Wired today:**
 
 | Alert | Event | Listener |
 |---|---|---|
-| `admin.order.awaiting_confirmation` | `Orders\Events\OrderAwaitingConfirmation` | existing |
+| `admin.payment.received` | `Orders\Events\OrderConfirmed`, confirmed by its payment | `NotifyAdminOrderPaid` |
 | `admin.review.pending` | `Catalog\Events\ReviewSubmitted` | `NotifyAdminReviewPending` |
 | `admin.contact.submitted` | `Content\Events\ContactFormSubmitted` | `NotifyAdminContactSubmitted` |
 | `admin.slot.near_capacity` | `Delivery\Events\SlotNearCapacity` | `NotifyAdminSlotNearCapacity` |
@@ -191,8 +193,8 @@ registration; nothing in `SendNotificationAction`, the job or any listener chang
 
 | Event | Listener | Also does |
 |---|---|---|
-| `OrderAwaitingConfirmation` | `NotifyOrderAwaitingConfirmation` | raises the new-order alert |
 | `OrderConfirmed` | `NotifyOrderConfirmed` | schedules the day-before reminder |
+| `OrderConfirmed` | `NotifyAdminOrderPaid` | - (alerts staff to a paid order) |
 | `OrderRejected` | `NotifyOrderRejected` | cancels pending reminders |
 | `OrderCancelled` | `NotifyOrderCancelled` | cancels pending reminders |
 | `OrderStatusAdvanced` | `NotifyOrderStatusAdvanced` | asks for a review on delivery |

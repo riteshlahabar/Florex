@@ -10,7 +10,7 @@ use Florex\Admin\Models\AdminUser;
 use Florex\Catalog\Actions\CountPendingReviewsAction;
 use Florex\Content\Actions\CountNewEnquiriesAction;
 use Florex\Delivery\Actions\DeliveryOutlookAction;
-use Florex\Orders\Actions\CountAwaitingConfirmationAction;
+use Florex\Orders\Actions\CountNewOrdersAction;
 use Florex\Orders\Actions\ListNewOrdersAction;
 use Florex\Orders\Actions\SummariseSalesAction;
 
@@ -22,7 +22,7 @@ use Florex\Orders\Actions\SummariseSalesAction;
 final class BuildDashboardAction
 {
     public function __construct(
-        private readonly CountAwaitingConfirmationAction $awaitingConfirmation,
+        private readonly CountNewOrdersAction $newOrdersCount,
         private readonly CountPendingReviewsAction $pendingReviews,
         private readonly CountNewEnquiriesAction $newEnquiries,
         private readonly SummariseSalesAction $sales,
@@ -41,7 +41,7 @@ final class BuildDashboardAction
             $today = Dates::today();
             $now = now();
 
-            $data['awaitingConfirmation'] = $this->awaitingConfirmation->handle();
+            $data['newOrdersCount'] = $this->newOrdersCount->handle();
             $data['newOrders'] = $this->newOrders->handle();
             $data['today'] = $this->sales->handle($today->utc(), $now);
             $data['last30'] = $this->sales->handle($today->subDays(29)->utc(), $now);

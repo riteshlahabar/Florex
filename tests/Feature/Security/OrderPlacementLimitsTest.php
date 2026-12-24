@@ -37,6 +37,7 @@ class OrderPlacementLimitsTest extends DomainTestCase
         $this->slot = $this->slot(capacity: 20);
         $this->variant = ProductVariant::factory()->pricedAt(79500)->create();
         $this->serviceablePincode('422001', 5000);
+        config(['services.razorpay.enabled' => true, 'services.razorpay.key_id' => 'rzp_test_fake', 'services.razorpay.key_secret' => 'fake']);
     }
 
     public function test_a_customer_cannot_hold_more_unsettled_orders_than_the_cap(): void
@@ -102,8 +103,6 @@ class OrderPlacementLimitsTest extends DomainTestCase
 
     public function test_online_payment_needs_the_enabled_flag_as_well_as_keys(): void
     {
-        config(['services.razorpay.key_id' => 'rzp_test_fake', 'services.razorpay.key_secret' => 'fake']);
-
         config(['services.razorpay.enabled' => false]);
         $this->assertFalse(app(PaymentMethods::class)->isAvailable(PaymentMethod::Razorpay));
 
@@ -126,7 +125,6 @@ class OrderPlacementLimitsTest extends DomainTestCase
             area: 'College Road',
             landmark: null,
             fullAddress: '12 Rose Villa, College Road, Nashik',
-            paymentMethod: PaymentMethod::Cod,
         ));
     }
 }

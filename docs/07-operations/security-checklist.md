@@ -56,6 +56,7 @@ as anyone, for anyone.
 - [ ] Refund amounts taken from the recorded payment, never recalculated
 - [ ] Keys in `.env` only - not in settings, not in the database, not in client code
 - [ ] A client-reported payment success is never trusted
+- [ ] `RAZORPAY_BYPASS` is `false` wherever real customers order
 
 ## Business rules re-validated server-side
 
@@ -98,7 +99,8 @@ The client result is always advisory. `PlaceOrderAction` re-checks:
 | `SESSION_SECURE_COOKIE` | `true` | session cookie only over HTTPS |
 | `SESSION_ENCRYPT` | `true` | session payloads encrypted at rest in the `sessions` table |
 | `TRUSTED_PROXIES` | the proxy addresses, or empty | only behind a proxy; empty trusts no `X-Forwarded-*` header |
-| `RAZORPAY_ENABLED` | `false` until the Razorpay checkout is built | keys alone never offer online payment |
+| `RAZORPAY_ENABLED` | `true` once the keys are set | keys alone never offer online payment |
+| `RAZORPAY_BYPASS` | `false` | `true` confirms every order without money; ignored with a live key |
 | `FIREBASE_PROJECT_ID` | the client's project id | FCM push only; sign-in does not use it |
 | Settings > Mail | real SMTP credentials, proved with the test email | sign-in codes depend on them |
 
@@ -107,7 +109,6 @@ permissions, HSTS over HTTPS); `throttle:auth` on the web and API OTP steps; adm
 `admin.can:` checks re-run on every Livewire update (persistent middleware); exported
 cells starting with `= + - @` are prefixed so spreadsheets treat them as text
 (`SafeCell`). A Content-Security-Policy (`App\Support\Http\ContentSecurityPolicy`, 18-12-2026):
-`frame-ancestors 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`; scripts and
+`frame-ancestors 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, plus Razorpay's checkout, API and reporting hosts; scripts and
 styles still allow `'unsafe-inline'` (prototype and Cuba inline code) and scripts `'unsafe-eval'`
-(Alpine inside Livewire) - tighten with nonces once the inline code is moved into bundles. Not yet:
-the Razorpay webhook route (waits on keys; its `webhook` rate limiter already exists).
+(Alpine inside Livewire) - tighten with nonces once the inline code is moved into bundles.

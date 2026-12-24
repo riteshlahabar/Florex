@@ -8,7 +8,9 @@ use Florex\Admin\Enums\AdminRole;
 use Florex\Delivery\Models\DeliverySlot;
 use Florex\Orders\Actions\RejectOrderAction;
 use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Http\Livewire\Admin\OrdersTable;
 use Florex\Orders\Models\Order;
+use Livewire\Livewire;
 
 /**
  * The admin orders list and one order in detail.
@@ -38,6 +40,25 @@ class OrderListTest extends AdminTestCase
             ->assertSee($waiting->order_number)
             ->assertSee($confirmed->order_number)
             ->assertSee($delivered->order_number);
+    }
+
+    public function test_an_unpaid_online_order_reads_awaiting_payment_in_the_list_and_its_export(): void
+    {
+        $order = Order::factory()->create();
+        $paid = $this->queuedOrder();
+        $words = 'Order received - awaiting FLOREX confirmation';
+        $this->actingAs($this->admin(), 'admin');
+
+        $this->get('/admin/orders?q='.$order->order_number)
+            ->assertOk()
+            ->assertSee('<span class="badge badge-light-warning">Awaiting payment</span>', false)
+            ->assertDontSee('<span class="badge badge-light-warning">'.$words.'</span>', false);
+        $this->get('/admin/orders?q='.$paid->order_number)
+            ->assertOk()
+            ->assertSee('<span class="badge badge-light-warning">'.$words.'</span>', false);
+
+        $csv = base64_decode((string) data_get(Livewire::test(OrdersTable::class)->call('export', 'csv')->effects, 'download.content'));
+        $this->assertSame([1, 1], [substr_count($csv, 'Awaiting payment'), substr_count($csv, $words)]);
     }
 
     public function test_the_status_filter_is_the_admins_choice_not_a_baked_in_scope(): void
@@ -134,8 +155,8 @@ class OrderListTest extends AdminTestCase
         $order = $this->queuedOrder();
         $admin = $this->admin();
 
-        // Rejection is now only the automatic one (COD not approved in time);
-        // the Action is what stores the reason either way.
+        // No screen rejects an order any more; older rejected orders keep the
+        // reason the Action stored.
         app(RejectOrderAction::class)->handle($order, null, 'Roses sold out at market.');
 
         // The customer was told this, so staff must be able to see what was

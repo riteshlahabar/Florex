@@ -31,7 +31,7 @@ class PlaceWebOrderRequest extends FormRequest
             'address_id' => ['required', 'integer'],
             'delivery_date' => ['required', 'date_format:Y-m-d'],
             'slot_id' => ['required', 'integer'],
-            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+            'payment_method' => ['required', Rule::enum(PaymentMethod::class)->only(PaymentMethod::offered())],
             'expected_total_paise' => ['required', 'integer', 'min:0'],
             'special_instructions' => ['nullable', 'string', 'max:500'],
             // A code typed but never applied would otherwise be lost silently.
@@ -50,7 +50,7 @@ class PlaceWebOrderRequest extends FormRequest
             'delivery_date.date_format' => 'Choose a delivery date from the list.',
             'slot_id.required' => 'Choose a delivery time slot.',
             'payment_method.required' => 'Choose how you would like to pay.',
-            'payment_method.enum' => 'Choose online payment or cash on delivery.',
+            'payment_method.enum' => 'Orders are paid online. Please choose online payment.',
             'expected_total_paise.required' => 'Please check the order total and try again.',
             'coupon_code.prohibited' => 'Press Apply to use this coupon, or clear the box.',
             'special_instructions.max' => 'Please keep the note under 500 characters.',

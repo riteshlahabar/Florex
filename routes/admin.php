@@ -94,7 +94,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->name('advance');
 
             // Cancel (also approves a customer's request), decline a request,
-            // and record COD cash as collected. Money moves only through these.
+            // and refund a late payment. Money moves only through these.
             Route::post('{orderNumber}/cancel', [OrderActionController::class, 'cancel'])
                 ->middleware('admin.can:orders.confirm')
                 ->where('orderNumber', 'FX[0-9]+')
@@ -103,14 +103,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->middleware('admin.can:orders.confirm')
                 ->where('orderNumber', 'FX[0-9]+')
                 ->name('decline-cancellation');
-            Route::post('{orderNumber}/cash-collected', [OrderActionController::class, 'cashCollected'])
-                ->middleware('admin.can:orders.fulfil')
-                ->where('orderNumber', 'FX[0-9]+')
-                ->name('cash-collected');
-            Route::post('{orderNumber}/cash-refund', [OrderActionController::class, 'cashRefund'])
-                ->middleware('admin.can:orders.confirm')
-                ->where('orderNumber', 'FX[0-9]+')
-                ->name('cash-refund');
             Route::post('{orderNumber}/refund-late-payment', [OrderActionController::class, 'refundLatePayment'])
                 ->middleware('admin.can:orders.confirm')
                 ->where('orderNumber', 'FX[0-9]+')

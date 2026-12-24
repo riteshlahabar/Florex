@@ -47,8 +47,8 @@ class PlaceOrderRequest extends QuoteOrderRequest
             'state' => ['nullable', 'string', 'max:60'],
             // No stricter than saving an address, so a saved one is never refused.
             'full_address' => ['nullable', 'required_without_all:house_number,street', 'string', 'max:500'],
-            // Absent means online payment - what every app built before COD sends.
-            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
+            // Absent means online payment, the only method.
+            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)->only(PaymentMethod::offered())],
             'special_instructions' => ['nullable', 'string', 'max:500'],
 
             'expected_total_paise' => ['required', 'integer', 'min:0'],
@@ -67,7 +67,7 @@ class PlaceOrderRequest extends QuoteOrderRequest
             'recipient_phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
             'area.required' => 'Please enter the area or locality.',
             'full_address.required_without_all' => 'Please enter the address: house or flat, building and street.',
-            'payment_method.enum' => 'Choose online payment or cash on delivery.',
+            'payment_method.enum' => 'Orders are paid online. Please choose online payment.',
             'expected_total_paise.required' => 'Please review the order total and try again.',
         ];
     }

@@ -86,6 +86,7 @@ final class ApiExceptionRenderer
         $status = match (true) {
             in_array($body['code'], ErrorCode::CONFLICT_CODES, true) => Response::HTTP_CONFLICT,
             in_array($body['code'], ErrorCode::FORBIDDEN_CODES, true) => Response::HTTP_FORBIDDEN,
+            in_array($body['code'], ErrorCode::BAD_REQUEST_CODES, true) => Response::HTTP_BAD_REQUEST,
             default => Response::HTTP_UNPROCESSABLE_ENTITY,
         };
 

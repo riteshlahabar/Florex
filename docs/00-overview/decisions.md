@@ -331,3 +331,29 @@ change were set to approved.
 
 **Decided (owner):** every order is paid in full online through Razorpay. Replaces the COD half of
 business rule 3.
+
+**How:** `PaymentMethod::offered()` is Razorpay only, so `cod` fails validation on web and API. The
+`checkout.cod_enabled` and `orders.cod_approval_minutes` settings, the automatic rejection, cash
+collection and cash refunds are gone. `PaymentMethod::Cod` and `Payment::METHOD_CASH` stay only so
+old orders can be read.
+
+**Consequence:** a verified payment confirms an order with nobody watching, so the New orders card
+lists paid orders not yet started and staff get the `admin.payment.received` email.
+
+## D23 - Bypass Razorpay until its keys arrive (24-12-2026)
+
+**Decided (owner):** the Razorpay code is complete, but until the real keys arrive orders go through
+without a real payment.
+
+**How:** `RAZORPAY_BYPASS=true` in `.env` (default `false`). Right after placement the server records
+a verified payment with method `test` and reference `bypass_<order number>` and marks the order paid,
+so everything after it runs as normal. `RazorpayConfig` is the only place that decides. No request
+can turn it on, and it is ignored with a logged warning when the key is a live one.
+
+**Rejected:** faking Razorpay's answers (a second code path that looks real in the data); a switch in
+the admin panel (one wrong click would give flowers away).
+
+**Consequence:** test orders count as sales in the dashboard. Clear them, and set the key to `false`,
+before real customers order.
+
+**Also:** the integration uses Laravel's HTTP client, not the `razorpay/razorpay` package.

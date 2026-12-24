@@ -11,11 +11,12 @@ use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Http\Livewire\Admin\OrdersTable;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Support\OrderAdminMenu;
+use Florex\Payments\Models\Payment;
 use Livewire\Livewire;
 
 /**
  * The order actions live in popups: the dashboard's Confirm / Cancel, and the
- * three-dots menu on All orders and the order page (fulfilment, cancel, COD).
+ * three-dots menu on All orders and the order page (fulfilment, cancel).
  * The routes, Form Requests and Actions behind them are unchanged.
  */
 class OrderActionMenuTest extends AdminTestCase
@@ -66,22 +67,57 @@ class OrderActionMenuTest extends AdminTestCase
     public function test_all_orders_rows_have_a_view_link_and_only_the_actions_their_state_allows(): void
     {
         $confirmed = Order::factory()->confirmed()->create();
-        $cod = $this->cod(OrderStatus::Dispatched, PaymentStatus::Pending);
+        $dispatched = $this->order(OrderStatus::Dispatched, PaymentStatus::Paid);
         $delivered = Order::factory()->delivered()->create();
 
-        $table = Livewire::actingAs($this->admin(), 'admin')->test(OrdersTable::class)
+        Livewire::actingAs($this->admin(), 'admin')->test(OrdersTable::class)
             ->assertSeeHtml('aria-label="View order '.$delivered->order_number.'"')
             ->assertSeeHtml('aria-label="Actions for order '.$confirmed->order_number.'"')
-            ->assertSeeHtml('aria-label="Actions for order '.$cod->order_number.'"')
+            ->assertSeeHtml('aria-label="Actions for order '.$dispatched->order_number.'"')
             // Delivered and paid: nothing left to do, so no dots.
             ->assertDontSeeHtml('aria-label="Actions for order '.$delivered->order_number.'"');
 
         $menu = fn (Order $order): array => array_column(array_merge(...OrderAdminMenu::for($order, $this->admin())), 'label');
 
         $this->assertSame(['Mark Processing', 'Cancel this order'], $menu($confirmed));
-        $this->assertSame(['Mark Delivered', 'Cash collected'], $menu($cod));
+        $this->assertSame(['Mark Delivered'], $menu($dispatched));
         $this->assertSame([], $menu($delivered));
-        $table->assertSeeHtml('data-bs-target="#order-cash-collected-modal"');
+    }
+
+    public function test_an_old_cod_order_opens_with_its_label_and_offers_no_cash_action(): void
+    {
+        $admin = $this->admin();
+        $menu = fn (Order $order): array => array_column(array_merge(...OrderAdminMenu::for($order, $admin)), 'label');
+
+        // Still open when COD was removed: it can only be cancelled.
+        $this->assertSame(['Cancel this order'], $menu($this->cod(OrderStatus::AwaitingConfirmation, PaymentStatus::Pending)));
+        $this->assertSame([], $menu($this->cod(OrderStatus::Delivered, PaymentStatus::Pending)));
+        $this->assertSame([], $menu($this->cod(OrderStatus::Cancelled, PaymentStatus::RefundPending)));
+
+        $collected = $this->cod(OrderStatus::Delivered, PaymentStatus::Paid);
+        Payment::factory()->verified()->create(['order_id' => $collected->id, 'method' => Payment::METHOD_CASH, 'razorpay_order_id' => null]);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.orders.show', $collected->order_number))
+            ->assertOk()
+            ->assertSee('Cash on delivery')
+            ->assertSee('Cash collected');
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.orders.index'))
+            ->assertOk()
+            ->assertSee('Cash on delivery')
+            ->assertDontSee('order-cash-', false);
+    }
+
+    public function test_the_cash_routes_are_gone(): void
+    {
+        $order = $this->cod(OrderStatus::Delivered, PaymentStatus::Pending);
+
+        foreach (['cash-collected', 'cash-refund'] as $action) {
+            $this->actingAs($this->admin(), 'admin')->post("/admin/orders/{$order->order_number}/{$action}")->assertNotFound();
+        }
+
+        $this->assertSame(PaymentStatus::Pending, $order->fresh()?->payment_status);
     }
 
     public function test_the_menu_is_empty_without_the_abilities(): void
@@ -94,7 +130,7 @@ class OrderActionMenuTest extends AdminTestCase
 
     public function test_cancel_needs_a_reason_and_then_cancels(): void
     {
-        $order = $this->cod(OrderStatus::Confirmed, PaymentStatus::Pending);
+        $order = $this->order(OrderStatus::Confirmed, PaymentStatus::Paid);
         $admin = $this->admin();
         $url = route('admin.orders.cancel', $order->order_number);
 
@@ -112,24 +148,9 @@ class OrderActionMenuTest extends AdminTestCase
         $this->assertSame(OrderStatus::Cancelled, $order->fresh()?->status);
     }
 
-    public function test_cod_cash_collected_and_refund_come_from_the_menu(): void
-    {
-        $order = $this->cod(OrderStatus::Delivered, PaymentStatus::Pending);
-        $admin = $this->admin();
-
-        $this->actingAs($admin, 'admin')
-            ->post(route('admin.orders.cash-collected', $order->order_number), $this->popup('order-cash-collected-modal', $order->order_number, $order))
-            ->assertSessionHasNoErrors();
-        $this->assertSame(PaymentStatus::Paid, $order->fresh()?->payment_status);
-
-        $refundPending = $this->cod(OrderStatus::Cancelled, PaymentStatus::RefundPending);
-        $labels = array_column(array_merge(...OrderAdminMenu::for($refundPending, $admin)), 'label');
-        $this->assertSame(['Record cash refund'], $labels);
-    }
-
     public function test_the_order_page_shows_details_without_an_actions_menu(): void
     {
-        $order = $this->cod(OrderStatus::Confirmed, PaymentStatus::Pending);
+        $order = $this->order(OrderStatus::Confirmed, PaymentStatus::Paid);
 
         // The owner wants the order actions only on the All orders list.
         $this->actingAs($this->admin(), 'admin')
@@ -144,11 +165,10 @@ class OrderActionMenuTest extends AdminTestCase
 
     public function test_roles_without_the_ability_are_refused(): void
     {
-        $order = $this->cod(OrderStatus::Confirmed, PaymentStatus::Pending);
+        $order = $this->order(OrderStatus::Confirmed, PaymentStatus::Paid);
         $editor = $this->admin(AdminRole::ContentEditor);
 
         $this->actingAs($editor, 'admin')->post(route('admin.orders.cancel', $order->order_number), ['reason' => 'No.'])->assertForbidden();
-        $this->actingAs($editor, 'admin')->post(route('admin.orders.cash-collected', $order->order_number))->assertForbidden();
         $this->actingAs($editor, 'admin')->post("/admin/orders/{$order->id}/confirm")->assertForbidden();
 
         $this->assertSame(OrderStatus::Confirmed, $order->fresh()?->status);
@@ -157,7 +177,7 @@ class OrderActionMenuTest extends AdminTestCase
     public function test_payment_status_is_its_own_column_filter_and_export(): void
     {
         $paid = Order::factory()->confirmed()->create();
-        $pending = $this->cod(OrderStatus::Confirmed, PaymentStatus::Pending);
+        $pending = $this->order(OrderStatus::AwaitingConfirmation, PaymentStatus::Pending);
 
         Livewire::actingAs($this->admin(), 'admin')->test(OrdersTable::class)
             ->assertSeeInOrder(['Status', 'Payment status', 'Action'])
@@ -175,9 +195,9 @@ class OrderActionMenuTest extends AdminTestCase
         $this->assertStringContainsString('Payment pending', $csv);
     }
 
-    public function test_an_order_awaiting_confirmation_offers_confirm_and_cancel_in_the_menu(): void
+    public function test_a_paid_order_awaiting_confirmation_offers_confirm_and_cancel_in_the_menu(): void
     {
-        $order = $this->cod(OrderStatus::AwaitingConfirmation, PaymentStatus::Pending);
+        $order = $this->order(OrderStatus::AwaitingConfirmation, PaymentStatus::Paid);
 
         $this->actingAs($this->admin(), 'admin')
             ->get(route('admin.orders.index'))
@@ -197,7 +217,7 @@ class OrderActionMenuTest extends AdminTestCase
 
     public function test_a_confirmed_order_offers_the_next_fulfilment_step_not_confirm(): void
     {
-        $this->cod(OrderStatus::Confirmed, PaymentStatus::Pending);
+        $this->order(OrderStatus::Confirmed, PaymentStatus::Paid);
 
         $this->actingAs($this->admin(), 'admin')
             ->get(route('admin.orders.index'))
@@ -206,13 +226,19 @@ class OrderActionMenuTest extends AdminTestCase
             ->assertDontSee('data-bs-target="#order-confirm-modal"', false);
     }
 
-    private function cod(OrderStatus $status, PaymentStatus $payment): Order
+    private function order(OrderStatus $status, PaymentStatus $payment, PaymentMethod $method = PaymentMethod::Razorpay): Order
     {
         return Order::factory()->create([
-            'payment_method' => PaymentMethod::Cod,
+            'payment_method' => $method,
             'status' => $status,
             'payment_status' => $payment,
         ]);
+    }
+
+    /** An order placed before cash on delivery was removed. */
+    private function cod(OrderStatus $status, PaymentStatus $payment): Order
+    {
+        return $this->order($status, $payment, PaymentMethod::Cod);
     }
 
     /**

@@ -23,12 +23,12 @@ use Florex\Notifications\Contracts\SmsGateway;
 use Florex\Notifications\Contracts\WhatsAppLink;
 use Florex\Notifications\Contracts\WhatsAppSender;
 use Florex\Notifications\Listeners\NotifyAdminContactSubmitted;
+use Florex\Notifications\Listeners\NotifyAdminOrderPaid;
 use Florex\Notifications\Listeners\NotifyAdminReviewPending;
 use Florex\Notifications\Listeners\NotifyAdminSlotNearCapacity;
 use Florex\Notifications\Listeners\NotifyAdminStockLow;
 use Florex\Notifications\Listeners\NotifyCustomerApprovalChanged;
 use Florex\Notifications\Listeners\NotifyCustomerRegistered;
-use Florex\Notifications\Listeners\NotifyOrderAwaitingConfirmation;
 use Florex\Notifications\Listeners\NotifyOrderCancelled;
 use Florex\Notifications\Listeners\NotifyOrderConfirmed;
 use Florex\Notifications\Listeners\NotifyOrderRejected;
@@ -38,7 +38,6 @@ use Florex\Notifications\Services\FirebasePushSender;
 use Florex\Notifications\Services\LogPushSender;
 use Florex\Notifications\Services\LogSmsGateway;
 use Florex\Notifications\Services\WhatsAppWebService;
-use Florex\Orders\Events\OrderAwaitingConfirmation;
 use Florex\Orders\Events\OrderCancelled;
 use Florex\Orders\Events\OrderConfirmed;
 use Florex\Orders\Events\OrderRejected;
@@ -105,7 +104,6 @@ class NotificationsServiceProvider extends ModuleServiceProvider
      */
     private function registerListeners(): void
     {
-        Event::listen(OrderAwaitingConfirmation::class, NotifyOrderAwaitingConfirmation::class);
         Event::listen(CustomerRegistered::class, NotifyCustomerRegistered::class);
         Event::listen(CustomerApprovalChanged::class, NotifyCustomerApprovalChanged::class);
         Event::listen(ReviewSubmitted::class, NotifyAdminReviewPending::class);
@@ -113,6 +111,7 @@ class NotificationsServiceProvider extends ModuleServiceProvider
         Event::listen(SlotNearCapacity::class, NotifyAdminSlotNearCapacity::class);
         Event::listen(VariantStockLow::class, NotifyAdminStockLow::class);
         Event::listen(OrderConfirmed::class, NotifyOrderConfirmed::class);
+        Event::listen(OrderConfirmed::class, NotifyAdminOrderPaid::class);
         Event::listen(OrderRejected::class, NotifyOrderRejected::class);
         Event::listen(OrderCancelled::class, NotifyOrderCancelled::class);
         Event::listen(OrderStatusAdvanced::class, NotifyOrderStatusAdvanced::class);

@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Http\Controllers\Web;
 
+use App\Support\Api\ApiResponse;
 use Florex\Catalog\Actions\GetOwnReviewStatusesAction;
 use Florex\Orders\Actions\CustomerCancelOrderAction;
 use Florex\Orders\Actions\GetOrderTrackingAction;
 use Florex\Orders\Actions\ListCustomerOrdersAction;
+use Florex\Orders\Actions\PayOrderAction;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
 use Florex\Orders\Support\CustomerCancellationRule;
+use Florex\Orders\Support\OrderPaymentPrompt;
+use Florex\Payments\Actions\DescribeOrderPaymentAction;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -41,6 +46,8 @@ class OrderController
         GetOrderTrackingAction $getTracking,
         CustomerCancellationRule $cancellation,
         GetOwnReviewStatusesAction $ownReviews,
+        OrderPaymentPrompt $paymentPrompt,
+        DescribeOrderPaymentAction $describePayment,
     ): View {
         $tracking = $getTracking->handle($orderNumber, $request->user()->id);
         $order = $tracking['order'];
@@ -56,6 +63,8 @@ class OrderController
         return view('storefront.account.orders.show', [
             'tracking' => $tracking,
             'canCancel' => $cancellation->allows($order),
+            'paymentPrompt' => $paymentPrompt->for($order),
+            'hasTestPayment' => $describePayment->hasTestPayment($order),
             'reviewed' => $reviewed,
         ]);
     }
@@ -65,16 +74,40 @@ class OrderController
      *
      * It must read as received and awaiting confirmation, never as confirmed:
      * placing an order creates an awaiting_confirmation record, not a
-     * confirmed sale - business rule 5.
+     * confirmed sale - business rule 5. An order that is not paid, or ended
+     * unpaid, says that instead of thanking the customer (OrderPaymentPrompt).
      */
     public function success(
         string $orderNumber,
         Request $request,
         GetOrderTrackingAction $getTracking,
+        OrderPaymentPrompt $paymentPrompt,
+        DescribeOrderPaymentAction $describePayment,
     ): View {
+        $tracking = $getTracking->handle($orderNumber, $request->user()->id);
+
         return view('storefront.order.success', [
-            'tracking' => $getTracking->handle($orderNumber, $request->user()->id),
+            'tracking' => $tracking,
+            'paymentPrompt' => $paymentPrompt->for($tracking['order']),
+            'hasTestPayment' => $describePayment->hasTestPayment($tracking['order']),
         ]);
+    }
+
+    /**
+     * Pay now. The page's script asks for JSON and opens Razorpay with it;
+     * without the script the customer lands on the order's payment page.
+     */
+    public function pay(
+        string $orderNumber,
+        Request $request,
+        PayOrderAction $payOrder,
+        DescribeOrderPaymentAction $describePayment,
+    ): JsonResponse|RedirectResponse {
+        $order = $payOrder->handle($orderNumber, $request->user()->id);
+
+        return $request->expectsJson()
+            ? ApiResponse::data(['payment' => $describePayment->handle($order)])
+            : redirect()->route('order.success', $order->order_number);
     }
 
     public function cancel(

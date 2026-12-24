@@ -26,8 +26,11 @@ DATE_NOT_ELIGIBLE    -> clear the date, refetch /delivery/dates
 SLOT_UNAVAILABLE     -> refetch /delivery/slots, prompt a new choice
 COUPON_*             -> show on the coupon field with the server message
 PRICE_CHANGED        -> show the new total, require fresh confirmation
-COD_UNAVAILABLE, ONLINE_PAYMENT_UNAVAILABLE -> re-quote, show the methods left
+ONLINE_PAYMENT_UNAVAILABLE -> no order can be placed now, show the message
 TOO_MANY_OPEN_ORDERS -> show the message, link to the orders list
+PAYMENT_PENDING      -> "checking your payment", poll GET /payments/{orderNumber}, no Pay now
+PAYMENT_VERIFICATION_FAILED -> show the message; the order is not paid
+ORDER_ALREADY_PAID, ORDER_EXPIRED, ORDER_CANCELLED, ORDER_NOT_PAYABLE -> refetch the order, hide Pay now
 ```
 
 `errors` is keyed by field name, so inline field highlighting works the same way as the
@@ -88,7 +91,8 @@ payloads carry an `action` object for deep-linking from a cold start.
 ## Order state wording
 
 Use the `status_label` the API returns, not a locally mapped string. The label for
-`awaiting_confirmation` must never read as confirmed - business rule 5.
+`awaiting_confirmation` must never read as confirmed - business rule 5. An online order that was
+never paid reads "Awaiting payment" for it, in the timeline too.
 
 The payment is worded the same way: show `payment_status_label` and
 `payment_method_label`, never `payment_status` or `payment_method`.
@@ -96,7 +100,24 @@ The payment is worded the same way: show `payment_status_label` and
 ## Payment methods
 
 Offer only the `payment_methods` in the quote and send the chosen `value` as
-`payment_method`. An empty list means no order can be placed.
+`payment_method`. An empty list means no order can be placed. When the quote's `payment_test_mode`
+is true, say on the checkout screen that this is test mode and no money is taken.
+
+## Paying
+
+1. `POST /orders` returns the order with `payment` inside `data`. The cart is empty from here on.
+2. `payment.required` false: go to the order screen. `payment.test_mode` true: say no money was taken.
+3. `payment.required` true with a `razorpay_order_id`: open the Razorpay plugin with `key_id`,
+   `razorpay_order_id` as `order_id`, `amount_paise`, `currency`, `name` and `prefill`. Never keep a
+   key in the app.
+4. `razorpay_order_id` null: Razorpay was not reachable. Show the order with a Pay now button.
+5. Plugin success: `POST /payments/verify` with its three values. **Only the answer says the order is
+   paid**, never the plugin.
+6. Plugin error or closed: the order stays `is_awaiting_payment`. Pay now is
+   `POST /orders/{orderNumber}/pay`, which returns the same shape; use its fresh `payment` each time,
+   and check `required` again - an earlier payment may have been found.
+7. Offer Pay now while `is_awaiting_payment` is true and `expires_at` has not passed. `expires_at`
+   comes only with `payment`.
 
 ## Version gate
 

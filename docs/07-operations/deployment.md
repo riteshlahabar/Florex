@@ -37,21 +37,40 @@ php artisan storage:link
 
 | Process | How | If missing |
 |---|---|---|
-| Queue worker | supervisor, auto-restart, 2 or more processes | Notifications never send |
-| Scheduler | one cron entry, `schedule:run` every minute | **Delivery reminders silently never send** |
+| Queue worker | supervisor, auto-restart, 2 or more processes | Notifications never send, **Razorpay events are not processed and refunds never leave** |
+| Scheduler | one cron entry, `schedule:run` every minute | **Delivery reminders silently never send**, unpaid orders keep their stock, missed payments are never found |
+
+Keep `QUEUE_CONNECTION=database`. With `sync`, a refund Razorpay refuses shows staff an error page
+although the order is cancelled, and nothing tries it again.
 
 Never run the scheduler on more than one host without locking, or every reminder sends
 twice.
 
+## Razorpay keys
+
+```
+RAZORPAY_ENABLED=true
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=
+RAZORPAY_BYPASS=false
+```
+
+Until the keys arrive, a test server may run with `RAZORPAY_BYPASS=true` alone: every order is
+confirmed and **no money is taken**. It must be `false` before real customers order. After any change
+run `php artisan config:cache` and `php artisan queue:restart`.
+
+The server must reach `https://api.razorpay.com` (outbound 443).
+
 ## Webhook registration
 
-Register in the Razorpay dashboard:
+Register in the Razorpay dashboard, once in test mode and once in live mode:
 
 ```
 https://<domain>/api/v1/webhooks/razorpay
 ```
 
-Events: `payment.captured`, `payment.failed`, `refund.processed`.
+Events: `payment.captured`, `payment.failed`, `refund.processed`, `refund.failed`.
 The webhook secret must match `RAZORPAY_WEBHOOK_SECRET`.
 
 ## Mail
@@ -99,7 +118,8 @@ location ^~ /uploads/ {
 
 ## Going live checklist
 
-- [ ] `RAZORPAY_MODE=live` with live keys, and `RAZORPAY_ENABLED=true` only once the Razorpay checkout is built
+- [ ] `RAZORPAY_BYPASS=false`, live Razorpay keys (`rzp_live_`), `RAZORPAY_ENABLED=true`
+- [ ] The live webhook registered with its own secret, and one real payment and refund tried end to end ([razorpay.md](../06-integrations/razorpay.md))
 - [ ] `SESSION_SECURE_COOKIE=true` and `SESSION_ENCRYPT=true` (see security-checklist.md)
 - [ ] `TRUSTED_PROXIES` set to the proxy addresses if PHP sits behind one; empty otherwise
 - [ ] Settings > Mail filled in with real SMTP credentials and proved with the test email
@@ -119,5 +139,6 @@ worthless without the files.
 
 ## Monitoring
 
-`failed_jobs`, the admin scheduled-notifications screen as a scheduler heartbeat, and
+`failed_jobs` (a refund or Razorpay event out of tries lands there; `php artisan queue:retry all` runs
+it again safely), the admin scheduled-notifications screen as a scheduler heartbeat, and
 payments stuck in `created` as a gateway heartbeat.

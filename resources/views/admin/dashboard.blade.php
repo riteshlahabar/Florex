@@ -1,6 +1,6 @@
 {{--
     Cuba's default dashboard: a welcome banner beside the quick actions, a row
-    of `widget-1` stat cards, the New orders card (confirm or cancel, rule 5),
+    of `widget-1` stat cards, the New orders card (start or cancel, rule 5),
     then the next three delivery days as capacity
     cards. Each block appears only when the signed-in role may act on it (the
     controller leaves the others unset; the shortcuts check abilities).
@@ -18,10 +18,10 @@
     </div>
 
     <div class="row row-cols-xxl-5 row-cols-lg-3 row-cols-sm-2 row-cols-1 g-4 mb-4">
-        @isset($awaitingConfirmation)
-            {{-- Rule 5: new orders waiting on a human, decided on the card below. --}}
+        @isset($newOrdersCount)
+            {{-- Rule 5: paid orders waiting on a human, started on the card below. --}}
             <div class="col">
-                <x-admin.widget label="New orders awaiting confirmation" :value="$awaitingConfirmation"
+                <x-admin.widget label="New paid orders" :value="$newOrdersCount"
                     tone="primary" icon="c-invoice" href="#new-orders" action="Review" />
             </div>
             <div class="col">

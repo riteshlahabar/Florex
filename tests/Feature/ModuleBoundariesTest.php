@@ -25,8 +25,6 @@ class ModuleBoundariesTest extends TestCase
     public static function reachIns(): array
     {
         return [
-            'mark cash collected' => ['app/Modules/Orders/Actions/MarkCashCollectedAction.php', 'Orders'],
-            'record cash refund' => ['app/Modules/Orders/Actions/RecordCashRefundAction.php', 'Orders'],
             'dashboard' => ['app/Modules/Admin/Actions/BuildDashboardAction.php', 'Admin'],
             'sidebar badges' => ['app/Modules/Admin/Support/NavigationBadges.php', 'Admin'],
             'account overview' => ['app/Modules/Customers/Actions/BuildAccountOverviewAction.php', 'Customers'],

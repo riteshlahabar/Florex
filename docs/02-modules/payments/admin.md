@@ -1,5 +1,8 @@
 # Payments - Admin Screens
 
+**None of these screens is built.** Today the admin sees payments only in the order page's payment
+box: verified payments and their refunds, a bypass one as "Test payment - no money taken".
+
 ## Payments list
 
 Livewire table: highlighted header, server-side pagination, sortable, CSV / XLSX / XLS

@@ -62,7 +62,7 @@ class StandardAddressTest extends CheckoutTestCase
 
         $this->get(route('account.addresses'))->assertOk()->assertSee('12 Rose Villa, College Road, Nashik<br>College Road<br>422001', false);
 
-        $this->placeCod($address)->assertSessionHasNoErrors();
+        $this->placeOrder($address)->assertSessionHasNoErrors();
 
         $order = Order::query()->sole();
         $this->assertSame(['Nashik', 'Nashik', 'Maharashtra'], [$order->city, $order->district, $order->state]);
@@ -75,7 +75,7 @@ class StandardAddressTest extends CheckoutTestCase
         $customer = $this->signIn();
         $address = Address::query()->create([...$this->standard(), 'user_id' => $customer->id, 'is_default' => true]);
         $this->cartFor($customer);
-        $this->placeCod($address)->assertSessionHasNoErrors();
+        $this->placeOrder($address)->assertSessionHasNoErrors();
         $address->update(['full_address' => 'Somewhere else', 'district' => 'Pune']);
 
         $order = Order::query()->sole();

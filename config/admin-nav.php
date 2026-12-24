@@ -41,10 +41,10 @@ return [
                 'icon' => 'home',
                 'route' => 'admin.dashboard',
                 'ability' => AdminAbility::ViewOrders->value,
-                // Rule 5: new orders are confirmed or cancelled on the
-                // dashboard's New orders card, so the count of orders waiting
-                // for a decision sits on this item.
-                'badge' => 'orders.awaiting_confirmation',
+                // Rule 5: new paid orders are started or cancelled on the
+                // dashboard's New orders card, so their count sits on this
+                // item.
+                'badge' => 'orders.new',
                 'active' => ['admin.dashboard'],
             ],
         ],

@@ -7,9 +7,8 @@ namespace Tests\Feature\Api\Orders;
 use Florex\Admin\Models\AdminUser;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Orders\Actions\AdvanceOrderStatusAction;
-use Florex\Orders\Actions\ConfirmOrderAction;
 use Florex\Orders\Actions\ExpireUnpaidOrdersAction;
-use Florex\Orders\Actions\RejectUnapprovedCodOrdersAction;
+use Florex\Orders\Actions\MarkOrderPaidAction;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
@@ -17,8 +16,8 @@ use Illuminate\Support\Carbon;
 
 /**
  * The order journey through the app's API, end to end: cart, quote, placing
- * (online and COD), stock holds, admin approval, fulfilment, cancellation and
- * its request flow, COD cash, and the two time limits.
+ * and paying online, stock holds, fulfilment, cancellation and its request
+ * flow, and the payment window.
  */
 class AppOrderFlowTest extends OrderTestCase
 {
@@ -31,39 +30,30 @@ class AppOrderFlowTest extends OrderTestCase
         $this->admin = AdminUser::factory()->manager()->create();
     }
 
-    public function test_a_cod_order_is_held_for_approval_then_confirmed_fulfilled_and_paid_on_collection(): void
+    public function test_an_order_is_held_until_paid_then_confirmed_and_fulfilled(): void
     {
         [, $token, $variant] = $this->customerWithCart(79500, 2);
         $variant->forceFill(['stock' => 10])->save();
 
-        $order = $this->placeCod($token, 164000);
+        $order = $this->placeOrder($token, 164000);
 
         $this->assertSame(OrderStatus::AwaitingConfirmation, $order->status);
         $this->assertSame(PaymentStatus::Pending, $order->payment_status);
         $this->assertStock($variant, stock: 10, reserved: 2);
 
-        app(ConfirmOrderAction::class)->handle($order, $this->admin->id);
+        app(MarkOrderPaidAction::class)->handle($order);
         $this->assertStock($variant, stock: 8, reserved: 0);
-        $this->assertSame(PaymentStatus::Pending, $order->refresh()->payment_status);
+        $this->assertSame(PaymentStatus::Paid, $order->refresh()->payment_status);
 
         foreach ([OrderStatus::Processing, OrderStatus::Packed, OrderStatus::Dispatched, OrderStatus::Delivered] as $step) {
             app(AdvanceOrderStatusAction::class)->handle($order->refresh(), $step, $this->admin->id);
         }
 
-        $this->actingAs($this->admin, 'admin')
-            ->get(route('admin.orders.index'))
-            ->assertOk()
-            ->assertSee('Cash collected');
-
-        $this->actingAs($this->admin, 'admin')
-            ->post(route('admin.orders.cash-collected', $order->order_number))
-            ->assertSessionHasNoErrors();
-
         $this->asCustomer($token, 'GET', "orders/{$order->order_number}")
             ->assertOk()
             ->assertJsonPath('data.status', 'delivered')
             ->assertJsonPath('data.payment_status', 'paid')
-            ->assertJsonPath('data.payment_method', 'cod');
+            ->assertJsonPath('data.payment_method', 'razorpay');
     }
 
     public function test_an_online_order_confirms_itself_when_paid_and_expires_when_not(): void
@@ -89,27 +79,11 @@ class AppOrderFlowTest extends OrderTestCase
         $this->assertStock($variant, stock: 4, reserved: 0);
     }
 
-    public function test_an_unapproved_cod_order_is_rejected_after_thirty_minutes_and_releases_its_stock(): void
-    {
-        [, $token, $variant] = $this->customerWithCart(79500);
-        $variant->forceFill(['stock' => 3])->save();
-        $order = $this->placeCod($token, 84500);
-
-        Carbon::setTestNow(now()->addMinutes(31));
-        $this->assertSame(1, app(RejectUnapprovedCodOrdersAction::class)->handle());
-        Carbon::setTestNow();
-
-        $order->refresh();
-        $this->assertSame(OrderStatus::Rejected, $order->status);
-        $this->assertSame(PaymentStatus::Pending, $order->payment_status);
-        $this->assertStock($variant, stock: 3, reserved: 0);
-    }
-
     public function test_the_last_unit_cannot_be_sold_twice_and_out_of_stock_shows_in_the_app(): void
     {
         [, $first, $variant] = $this->customerWithCart(79500);
         $variant->forceFill(['stock' => 1])->save();
-        $this->placeCod($first, 84500);
+        $this->placeOrder($first, 84500);
 
         [, $second] = $this->customerWithToken();
         $this->asCustomer($second, 'POST', 'cart/items', ['variant_id' => $variant->id, 'quantity' => 1])
@@ -126,8 +100,8 @@ class AppOrderFlowTest extends OrderTestCase
     {
         [, $token, $variant] = $this->customerWithCart(79500);
         $variant->forceFill(['stock' => 5])->save();
-        $order = $this->placeCod($token, 84500);
-        app(ConfirmOrderAction::class)->handle($order, $this->admin->id);
+        $order = $this->placeOrder($token, 84500);
+        app(MarkOrderPaidAction::class)->handle($order);
         app(AdvanceOrderStatusAction::class)->handle($order->refresh(), OrderStatus::Processing, $this->admin->id);
 
         $this->asCustomer($token, 'POST', "orders/{$order->order_number}/cancel", ['reason' => 'Wrong date'])
@@ -141,7 +115,7 @@ class AppOrderFlowTest extends OrderTestCase
             ->assertOk()
             ->assertSee('Cancellation requested')
             ->assertSee('Wrong date')
-            ->assertSee('Cash on delivery');
+            ->assertSee('Online (Razorpay)');
 
         $this->actingAs($this->admin, 'admin')
             ->post(route('admin.orders.cancel', $order->order_number), ['reason' => 'Cancelled at your request.'])
@@ -171,7 +145,7 @@ class AppOrderFlowTest extends OrderTestCase
             ->assertJsonPath('data.tax.paise', 10000)
             ->assertJsonPath('data.total.paise', 210000);
 
-        $order = $this->placeCod($token, 210000);
+        $order = $this->placeOrder($token, 210000);
         $this->assertSame(10000, $order->tax_paise->paise);
         $this->assertSame(500, $order->items()->sole()->tax_rate_bp);
 
@@ -193,10 +167,10 @@ class AppOrderFlowTest extends OrderTestCase
             ->assertJsonPath('data.recipient.full_address', '12 Rose Villa, College Road, Nashik');
     }
 
-    private function placeCod(string $token, int $expectedTotal): Order
+    private function placeOrder(string $token, int $expectedTotal): Order
     {
         $number = $this->asCustomer($token, 'POST', 'orders', $this->orderPayload($expectedTotal, [
-            'payment_method' => 'cod',
+            'payment_method' => 'razorpay',
             'full_address' => null,
             'house_number' => '12 Rose Villa',
             'street' => 'College Road',

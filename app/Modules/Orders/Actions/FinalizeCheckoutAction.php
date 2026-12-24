@@ -8,11 +8,14 @@ use Florex\Cart\Actions\ClearCartAction;
 use Florex\Cart\Models\Cart;
 use Florex\Orders\Data\PlaceOrderData;
 use Florex\Orders\Models\Order;
+use Florex\Payments\Actions\StartOrderPaymentAction;
 
 /**
- * Checkout's last step for both clients: place the order, then empty the cart.
+ * Checkout's last step for both clients: place the order, empty the cart, then
+ * start its payment. The last happens after the order is committed, because it
+ * calls Razorpay; if that fails the order simply waits for Pay now.
  *
- * The cart is emptied for **every** placed order, cash or online. Its goods
+ * The cart is emptied for **every** placed order. Its goods
  * now live on the order as snapshots, with their stock and slot held there:
  *
  * - an online payment that fails is retried against the same order inside
@@ -31,6 +34,7 @@ class FinalizeCheckoutAction
     public function __construct(
         private readonly PlaceOrderAction $placeOrder,
         private readonly ClearCartAction $clearCart,
+        private readonly StartOrderPaymentAction $startPayment,
     ) {}
 
     public function handle(Cart $cart, PlaceOrderData $data): Order
@@ -39,6 +43,6 @@ class FinalizeCheckoutAction
 
         $this->clearCart->handle($cart);
 
-        return $order;
+        return $this->startPayment->handle($order);
     }
 }

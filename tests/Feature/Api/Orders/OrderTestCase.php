@@ -17,6 +17,7 @@ use Florex\Orders\Actions\MarkOrderPaidAction;
 use Florex\Orders\Models\Order;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Api\ApiTestCase;
+use Tests\Support\FakeRazorpay;
 
 /**
  * Shared fixture for the order tests: a serviceable PIN, a slot with capacity,
@@ -33,6 +34,8 @@ abstract class OrderTestCase extends ApiTestCase
 
     protected DeliverySlot $slot;
 
+    protected FakeRazorpay $razorpay;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -44,7 +47,7 @@ abstract class OrderTestCase extends ApiTestCase
             'orders.cancellation_cutoff_hours' => '24',
         ]);
 
-        $this->setRazorpayKeys('rzp_test_fake', 'fake-secret');
+        $this->razorpay = FakeRazorpay::install();
 
         $this->pincode = ServicePincode::factory()->create([
             'pincode' => self::PINCODE,

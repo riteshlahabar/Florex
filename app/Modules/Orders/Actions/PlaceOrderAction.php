@@ -26,8 +26,6 @@ use Florex\Orders\Data\PricedLine;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
-use Florex\Orders\Events\OrderAwaitingConfirmation;
-use Florex\Orders\Exceptions\CodUnavailableException;
 use Florex\Orders\Exceptions\MinimumOrderNotMetException;
 use Florex\Orders\Exceptions\OnlinePaymentUnavailableException;
 use Florex\Orders\Exceptions\PriceChangedException;
@@ -47,18 +45,13 @@ use Illuminate\Support\Facades\DB;
  * a slot can fill, stock can sell out, a price can change and a coupon can
  * expire.
  *
- * Every order is created awaiting_confirmation with payment pending:
- * - Razorpay: the verified payment confirms it (MarkOrderPaidAction); unpaid,
- *   it expires after the payment window.
- * - COD: an admin approves it; unapproved, it is rejected after the COD
- *   approval window.
- *
- * Both hold their slot place, coupon use and stock from this moment.
+ * Every order is created awaiting_confirmation with payment pending, and holds
+ * its slot place, coupon use and stock from this moment. The verified payment
+ * confirms it (MarkOrderPaidAction); unpaid, it expires after the payment
+ * window (ExpireUnpaidOrdersAction).
  */
 class PlaceOrderAction
 {
-    public const COD_SETTING = 'checkout.cod_enabled';
-
     public function __construct(
         private readonly ValidateDeliveryScheduleAction $validateSchedule,
         private readonly ReserveSlotAction $reserveSlot,
@@ -84,7 +77,6 @@ class PlaceOrderAction
      * @throws PriceChangedException
      * @throws OutOfStockException
      * @throws MinimumOrderNotMetException
-     * @throws CodUnavailableException
      * @throws OnlinePaymentUnavailableException
      * @throws TooManyOpenOrdersException
      */
@@ -96,7 +88,7 @@ class PlaceOrderAction
         // place, so one account may not pile them up.
         $this->openOrderLimit->assertCanPlace($data->userId);
 
-        $order = DB::transaction(function () use ($cart, $data): Order {
+        return DB::transaction(function () use ($cart, $data): Order {
             // 1-2. PIN serviceability, delivery date eligibility (rules 2 and 1).
             $schedule = $this->validateSchedule->handle(
                 $data->pincode,
@@ -135,43 +127,23 @@ class PlaceOrderAction
                 );
             }
 
-            $this->history->record(
-                $order,
-                null,
-                $order->status,
-                $data->paymentMethod === PaymentMethod::Cod
-                    ? 'Cash on delivery order placed, awaiting FLOREX approval.'
-                    : 'Order created, awaiting payment.',
-            );
+            $this->history->record($order, null, $order->status, 'Order created, awaiting payment.');
 
             return $order;
         });
-
-        // Only COD needs a human now; an online order waits for its payment.
-        if ($order->payment_method === PaymentMethod::Cod) {
-            event(new OrderAwaitingConfirmation($order));
-        }
-
-        return $order;
     }
 
     /**
      * Before anything is held: an order nobody can pay for must never take
      * stock or a delivery slot.
      *
-     * @throws CodUnavailableException
      * @throws OnlinePaymentUnavailableException
      */
     private function assertPaymentMethodAvailable(PaymentMethod $method): void
     {
-        if ($this->paymentMethods->isAvailable($method)) {
-            return;
+        if (! $this->paymentMethods->isAvailable($method)) {
+            throw OnlinePaymentUnavailableException::make();
         }
-
-        throw match ($method) {
-            PaymentMethod::Cod => CodUnavailableException::make($this->paymentMethods->isAvailable(PaymentMethod::Razorpay)),
-            PaymentMethod::Razorpay => OnlinePaymentUnavailableException::make($this->paymentMethods->isAvailable(PaymentMethod::Cod)),
-        };
     }
 
     /**

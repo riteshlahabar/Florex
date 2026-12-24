@@ -5,7 +5,18 @@
 
 <x-account.shell :title="'Order '.$order->order_number" active="orders"
     intro="Review your order items, payment summary and delivery progress."
-    error-title="This order could not be cancelled">
+    :error-title="$errors->has('order') ? 'This order could not be cancelled' : 'About your payment'">
+    {{-- Not paid yet, or ended: OrderPaymentPrompt. Pay now only while it can still be paid. --}}
+    @if ($paymentPrompt !== null)
+        <section class="account-panel">
+            <h3>{{ $paymentPrompt['title'] }}</h3>
+            <p class="account-panel-text">{{ $paymentPrompt['text'] }}</p>
+            @if ($paymentPrompt['payable'])
+                @include('storefront.order.payment')
+            @endif
+        </section>
+    @endif
+
     <section class="account-panel">
         <div class="account-panel-head">
             <h3>Order {{ $order->order_number }}</h3>
@@ -29,7 +40,7 @@
                 <div class="timeline-step">
                     <span class="timeline-dot">✓</span>
                     <div>
-                        <strong>{{ \Florex\Orders\Support\OrderStatusLabel::for($entry->to_status) }}</strong>
+                        <strong>{{ \Florex\Orders\Support\OrderAwaitsPayment::stepLabel($entry) }}</strong>
                         <small>{{ \App\Support\Dates::dateTime($entry->created_at) }}@if ($entry->note) &middot; {{ $entry->note }}@endif</small>
                     </div>
                 </div>
@@ -74,6 +85,10 @@
             <div class="order-sum"><span>Tax</span><b>{{ $order->tax_paise->format() }}</b></div>
         @endif
         <div class="order-sum total"><b>Total</b><b>{{ $order->total_paise->format() }}</b></div>
+        <div class="order-sum"><span>Payment</span><b>{{ \Florex\Orders\Support\OrderPaymentLabel::for($order) }}</b></div>
+        @if ($hasTestPayment)
+            <p class="notice" role="note"><b>Test mode.</b> No money was taken for this order.</p>
+        @endif
     </section>
 
     <section class="account-panel">

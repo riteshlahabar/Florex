@@ -11,8 +11,9 @@ use Florex\Orders\Models\Order;
 
 /**
  * An order's payment in words for the customer. "Payment pending" would read as
- * something they still have to do on a cash order, and as something still owed
- * on an order that has ended, so those two say what is true instead.
+ * something still owed on an order that has ended, and as something they still
+ * have to do on an old cash on delivery order, so those two say what is true
+ * instead.
  */
 final class OrderPaymentLabel
 {

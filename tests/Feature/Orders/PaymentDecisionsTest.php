@@ -14,17 +14,19 @@ use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\IllegalStatusTransitionException;
 use Florex\Orders\Models\Order;
+use Florex\Payments\Actions\RecordTestPaymentAction;
 use Florex\Payments\Enums\RefundStatus;
 use Florex\Payments\Models\Payment;
 use Florex\Payments\Models\Refund;
 use Tests\Feature\DomainTestCase;
+use Tests\Support\FakeRazorpay;
 
 /**
- * The owner's payment decisions of 14-12-2026:
+ * The owner's payment decisions of 14-12-2026, prepaid only since 24-12-2026:
  * - an unpaid online order is awaiting confirmation with payment pending, and
  *   is not an admin's to accept;
  * - a late Razorpay payment is flagged, never auto-confirmed or auto-refunded;
- * - collected COD cash is refunded by hand and recorded by an admin.
+ * - cancelling asks for a refund only when a payment was verified.
  */
 class PaymentDecisionsTest extends DomainTestCase
 {
@@ -35,15 +37,16 @@ class PaymentDecisionsTest extends DomainTestCase
         parent::setUp();
 
         $this->admin = AdminUser::factory()->manager()->create();
+        FakeRazorpay::install();
     }
 
     public function test_an_unpaid_online_order_is_not_a_new_order_and_cannot_be_accepted(): void
     {
         $unpaid = Order::factory()->create();
-        $cod = Order::factory()->create(['payment_method' => PaymentMethod::Cod]);
+        $paid = app(MarkOrderPaidAction::class)->handle(Order::factory()->create());
 
         $queue = app(ListNewOrdersAction::class)->handle()->pluck('id')->all();
-        $this->assertSame([$cod->id], $queue);
+        $this->assertSame([$paid->id], $queue);
 
         $this->expectException(IllegalStatusTransitionException::class);
         app(ConfirmOrderAction::class)->handle($unpaid, $this->admin->id);
@@ -70,96 +73,46 @@ class PaymentDecisionsTest extends DomainTestCase
         $this->assertSame(RefundStatus::Pending, Refund::query()->sole()->status);
     }
 
-    public function test_collected_cod_cash_is_refunded_by_hand_and_recorded(): void
-    {
-        $order = $this->deliveredCodOrder();
-
-        $this->actingAs($this->admin, 'admin')
-            ->post(route('admin.orders.cash-collected', $order->order_number))
-            ->assertSessionHasNoErrors();
-        $this->assertSame(Payment::METHOD_CASH, Payment::query()->sole()->method);
-
-        // Cash collected, then the order is cancelled (e.g. returned before processing).
-        $order->forceFill(['status' => OrderStatus::Confirmed])->save();
-        app(CancelOrderAction::class)->handle($order->refresh(), cancelledBy: $this->admin->id, reason: 'Returned', byAdmin: true);
-
-        $order->refresh();
-        $this->assertSame(PaymentStatus::RefundPending, $order->payment_status);
-        $this->assertSame('cash', Refund::query()->sole()->method);
-
-        $this->actingAs($this->admin, 'admin')
-            ->post(route('admin.orders.cash-refund', $order->order_number), [
-                'refund_amount' => '845', 'refunded_on' => now('Asia/Kolkata')->format('Y-m-d'), 'refund_note' => 'Handed over',
-            ])
-            ->assertSessionHasNoErrors();
-
-        $refund = Refund::query()->sole();
-        $this->assertSame(PaymentStatus::Refunded, $order->refresh()->payment_status);
-        $this->assertSame(RefundStatus::Processed, $refund->status);
-        $this->assertSame(84500, $refund->amount_paise->paise);
-        $this->assertSame($this->admin->id, (int) $refund->processed_by);
-        $this->assertNotNull($refund->processed_at);
-    }
-
-    public function test_part_of_the_cash_returned_reads_partially_refunded(): void
-    {
-        $order = $this->deliveredCodOrder();
-        $this->actingAs($this->admin, 'admin')->post(route('admin.orders.cash-collected', $order->order_number));
-        $order->forceFill(['status' => OrderStatus::Confirmed])->save();
-        app(CancelOrderAction::class)->handle($order->refresh(), cancelledBy: $this->admin->id, reason: 'Returned', byAdmin: true);
-
-        $this->actingAs($this->admin, 'admin')
-            ->post(route('admin.orders.cash-refund', $order->order_number), [
-                'refund_amount' => '500', 'refunded_on' => now('Asia/Kolkata')->format('Y-m-d'),
-            ])
-            ->assertSessionHasNoErrors();
-
-        $this->assertSame(PaymentStatus::PartiallyRefunded, $order->refresh()->payment_status);
-    }
-
-    public function test_cod_cash_never_collected_creates_no_refund(): void
-    {
-        $order = Order::factory()->create(['payment_method' => PaymentMethod::Cod, 'status' => OrderStatus::Confirmed]);
-
-        app(CancelOrderAction::class)->handle($order, cancelledBy: $this->admin->id, reason: 'Changed mind', byAdmin: true);
-
-        $this->assertSame(PaymentStatus::Pending, $order->refresh()->payment_status);
-        $this->assertSame(0, Refund::query()->count());
-
-        $this->actingAs($this->admin, 'admin')
-            ->post(route('admin.orders.cash-refund', $order->order_number), [
-                'refund_amount' => '845', 'refunded_on' => now('Asia/Kolkata')->format('Y-m-d'),
-            ])
-            ->assertSessionHasErrors('refund_amount');
-    }
-
     public function test_cancelling_says_the_refund_is_pending_only_when_there_is_one(): void
     {
-        foreach ([true, false] as $collected) {
-            $order = $this->deliveredCodOrder();
+        foreach ([true, false] as $paid) {
+            $order = Order::factory()->create(['total_paise' => 84500]);
             $number = $order->order_number;
 
-            if ($collected) {
-                $this->actingAs($this->admin, 'admin')->post(route('admin.orders.cash-collected', $number));
+            if ($paid) {
+                Payment::factory()->verified()->create(['order_id' => $order->id, 'amount_paise' => 84500]);
+                app(MarkOrderPaidAction::class)->handle($order);
             }
 
-            $order->refresh()->forceFill(['status' => OrderStatus::Confirmed])->save();
             $this->actingAs($this->admin, 'admin')->post(route('admin.orders.cancel', $number), ['reason' => 'Returned'])
-                ->assertSessionHas('status', $collected ? "Order {$number} cancelled. The refund is pending." : "Order {$number} cancelled.");
+                ->assertSessionHas('status', $paid ? "Order {$number} cancelled. The refund is pending." : "Order {$number} cancelled.");
+            $this->assertSame($paid ? PaymentStatus::RefundPending : PaymentStatus::Pending, $order->refresh()->payment_status);
         }
 
-        $number = Order::query()->where('payment_status', PaymentStatus::RefundPending)->sole()->order_number;
-        $this->post(route('admin.orders.cash-refund', $number), ['refund_amount' => '19.95', 'refunded_on' => now('Asia/Kolkata')->format('Y-m-d')])
-            ->assertSessionHasNoErrors();
-        $this->assertSame(1995, Refund::query()->sole()->amount_paise->paise);
+        $this->assertSame(84500, Refund::query()->sole()->amount_paise->paise);
     }
 
-    private function deliveredCodOrder(): Order
+    public function test_cancelling_a_test_paid_order_says_it_is_already_refunded(): void
     {
-        return Order::factory()->create([
-            'payment_method' => PaymentMethod::Cod,
-            'status' => OrderStatus::Delivered,
-            'total_paise' => 84500,
+        config(['services.razorpay.bypass' => true]);
+        $order = Order::factory()->create();
+        app(RecordTestPaymentAction::class)->handle($order);
+
+        $this->actingAs($this->admin, 'admin')->post(route('admin.orders.cancel', $order->order_number), ['reason' => 'Trial order'])
+            ->assertSessionHas('status', "Order {$order->order_number} cancelled. The payment is refunded.");
+        $this->assertSame(PaymentStatus::Refunded, $order->refresh()->payment_status);
+    }
+
+    public function test_cash_collected_on_an_old_cod_order_is_never_refunded_through_razorpay(): void
+    {
+        $order = Order::factory()->create([
+            'payment_method' => PaymentMethod::Cod, 'status' => OrderStatus::Confirmed, 'payment_status' => PaymentStatus::Paid,
         ]);
+        Payment::factory()->verified()->create(['order_id' => $order->id, 'method' => Payment::METHOD_CASH, 'razorpay_order_id' => null]);
+
+        app(CancelOrderAction::class)->handle($order, cancelledBy: $this->admin->id, reason: 'Returned', byAdmin: true);
+
+        $this->assertSame(PaymentStatus::RefundPending, $order->refresh()->payment_status);
+        $this->assertSame(Payment::METHOD_CASH, Refund::query()->sole()->method);
     }
 }

@@ -7,7 +7,6 @@ namespace Florex\Orders\Support;
 use Florex\Admin\Enums\AdminAbility;
 use Florex\Admin\Models\AdminUser;
 use Florex\Orders\Enums\OrderStatus;
-use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 
 /**
@@ -35,7 +34,7 @@ final class OrderAdminMenu
             $decide ? self::decision($order) : [],
             $fulfil ? self::fulfilment($order) : [],
             $decide ? self::cancellation($order) : [],
-            self::payment($order, $fulfil, $decide),
+            $decide ? self::payment($order) : [],
         ]));
     }
 
@@ -59,8 +58,8 @@ final class OrderAdminMenu
     }
 
     /**
-     * Confirm, the same decision as the dashboard's New orders card: an order awaiting
-     * confirmation that is COD or already paid online (ConfirmOrderAction's rule).
+     * Confirm: an order awaiting confirmation that is already paid (ConfirmOrderAction's
+     * rule). Only one paid before the payment itself confirmed orders is in that state.
      * Saying no is "Cancel this order" (owner's choice: no separate Reject here).
      * The confirm popup is addressed by order id, so the item carries that key.
      *
@@ -69,7 +68,7 @@ final class OrderAdminMenu
     private static function decision(object $order): array
     {
         $decidable = $order->status === OrderStatus::AwaitingConfirmation
-            && ($order->payment_method === PaymentMethod::Cod || $order->payment_status === PaymentStatus::Paid);
+            && $order->payment_status === PaymentStatus::Paid;
 
         return $decidable
             ? [self::item('Confirm order', 'order-confirm-modal', ['order-key' => (string) $order->id])]
@@ -108,29 +107,15 @@ final class OrderAdminMenu
     }
 
     /**
-     * Cash on delivery collected or refunded, and a late online payment refunded.
+     * A payment that arrived after the order expired may be refunded.
      *
      * @return array<int, MenuItem>
      */
-    private static function payment(object $order, bool $fulfil, bool $decide): array
+    private static function payment(object $order): array
     {
-        $items = [];
-        $cod = $order->payment_method === PaymentMethod::Cod;
-        $collectable = [OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::Packed, OrderStatus::Dispatched, OrderStatus::Delivered];
-
-        if ($fulfil && $cod && $order->payment_status === PaymentStatus::Pending && in_array($order->status, $collectable, true)) {
-            $items[] = self::item('Cash collected', 'order-cash-collected-modal', ['amount' => $order->total_paise->format()]);
-        }
-
-        if ($decide && $cod && $order->payment_status === PaymentStatus::RefundPending) {
-            $items[] = self::item('Record cash refund', 'order-cash-refund-modal', ['amount' => (string) $order->total_paise->rupees()]);
-        }
-
-        if ($decide && $order->status === OrderStatus::Expired && $order->payment_status === PaymentStatus::Paid) {
-            $items[] = self::item('Refund late payment', 'order-late-refund-modal', ['amount' => $order->total_paise->format()], danger: true);
-        }
-
-        return $items;
+        return $order->status === OrderStatus::Expired && $order->payment_status === PaymentStatus::Paid
+            ? [self::item('Refund late payment', 'order-late-refund-modal', ['amount' => $order->total_paise->format()], danger: true)]
+            : [];
     }
 
     /**

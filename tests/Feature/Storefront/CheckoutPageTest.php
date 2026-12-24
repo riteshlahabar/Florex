@@ -53,20 +53,27 @@ class CheckoutPageTest extends CheckoutTestCase
     }
 
     /**
-     * Two payment methods: online (Razorpay) and cash on delivery. Online is
-     * shown but not selectable until the Razorpay keys are configured; COD is
-     * an admin switch.
+     * One payment method, online (Razorpay): shown but not selectable until
+     * the Razorpay keys are configured.
      */
-    public function test_cod_is_offered_and_online_payment_waits_for_razorpay_keys(): void
+    public function test_online_payment_is_the_only_method_and_waits_for_razorpay_keys(): void
     {
-        config(['services.razorpay.key_id' => null, 'services.razorpay.key_secret' => null]);
         $this->signedInCartWith();
 
         $this->get(route('checkout'))
             ->assertOk()
-            ->assertSee('Cash on delivery')
             ->assertSee('Online (Razorpay)')
-            ->assertSee('Not available yet');
+            ->assertDontSee('Not available yet')
+            ->assertDontSee('Cash on delivery')
+            ->assertDontSee('value="cod"', false);
+
+        $this->setRazorpay(false);
+
+        $this->get(route('checkout'))
+            ->assertOk()
+            ->assertSee('Online (Razorpay)')
+            ->assertSee('Not available yet')
+            ->assertDontSee('Cash on delivery');
     }
 
     public function test_a_customer_without_an_address_is_told_to_add_an_address_rather_than_shown_an_empty_list(): void

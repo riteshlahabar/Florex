@@ -66,17 +66,16 @@ class Order extends Model
     }
 
     /**
-     * Only orders an admin can act on: COD, or already paid online. An unpaid
-     * online order is waiting for its customer, not for FLOREX.
+     * Paid orders nobody at FLOREX has started. The payment confirms an order
+     * by itself; one paid before that was automatic still awaits confirmation.
+     * An unpaid order is waiting for its customer, not for FLOREX.
      *
      * @param  Builder<Order>  $query
      */
-    public function scopeAwaitingAdminDecision(Builder $query): void
+    public function scopeNewPaid(Builder $query): void
     {
-        $query->where('status', OrderStatus::AwaitingConfirmation)
-            ->where(fn (Builder $actionable) => $actionable
-                ->where('payment_method', PaymentMethod::Cod)
-                ->orWhere('payment_status', PaymentStatus::Paid));
+        $query->whereIn('status', [OrderStatus::AwaitingConfirmation, OrderStatus::Confirmed])
+            ->where('payment_status', PaymentStatus::Paid);
     }
 
     /** @return HasMany<OrderItem, $this> */
@@ -88,7 +87,8 @@ class Order extends Model
     /** @return HasMany<OrderStatusHistory, $this> */
     public function statusHistory(): HasMany
     {
-        return $this->hasMany(OrderStatusHistory::class);
+        // Each step knows its order without a query: its wording needs it.
+        return $this->hasMany(OrderStatusHistory::class)->chaperone('order');
     }
 
     /** @return HasMany<Payment, $this> */

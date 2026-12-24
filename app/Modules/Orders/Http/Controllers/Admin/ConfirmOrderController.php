@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  * or the All orders three-dots menu. Saying no is "Cancel this order"
  * (OrderActionController::cancel); there is no separate reject.
  *
- * Whether the order may be confirmed (COD, or online and already paid) is
+ * Whether the order may be confirmed (only once it is paid) is
  * ConfirmOrderAction's decision. The controller validates, names the admin,
  * and delegates.
  */
