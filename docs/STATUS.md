@@ -1974,12 +1974,16 @@ Checked on 24-12-2026: the whole scope document against the code (read only, not
 below is what was missing. Numbers in brackets are the document's sections.
 
 **In progress**
-- [~] **3. Remove COD** from website, admin, API and app (branch `remove-cod` in both projects). Old
-  COD orders stay readable.
-- [ ] **4. Razorpay code** (11): create payment, verify the signature, webhook, retry / Pay now, refunds,
-  reconciliation, on website and app. Owner, 24-12-2026: bypass payment for now with `RAZORPAY_BYPASS`
-  in `.env`; orders are marked paid with no charge and recorded as test. Must be off before real
-  customers. Real keys come later.
+- [x] **3. COD removed** from website, admin, API and app (branch `remove-cod`, backend `591a3d7`, app `1a6edc7`).
+  Old COD orders still open. New orders on the dashboard and its email now work for paid orders. Migration
+  `2026_12_24_180000`. Backend 1383 tests, 0 failed; app 389 passed. Before deploying: switch COD off on the
+  live site and wait 30 minutes, or COD orders waiting for approval stay stuck holding stock and a slot.
+- [~] **4. Razorpay code** (branch `razorpay` in both projects). Backend and website done (`965a720`): create, verify,
+  webhook, Pay now, refunds, reconciliation; 1432 tests, 0 failed; never run against the real Razorpay.
+  Bypass (D23): `RAZORPAY_BYPASS=true` in `.env` marks orders paid as test, no money taken; ignored with a live
+  key; must be `false` for real customers. App: payment flow in progress; the Razorpay window waits for the
+  owner's yes to the `razorpay_flutter` package. Real keys needed for the final test. Known limits: a payment
+  on a cancelled order must be refunded in Razorpay's dashboard; test orders count in the sales figures.
 
 **App, needed before the new server goes live** (3, 17)
 - [ ] 5. WhatsApp login and full sign-up in the app. It still sends `email`, so nobody can sign in
