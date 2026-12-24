@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Actions;
 
-use Florex\Content\Repositories\SettingsRepository;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Repositories\OrderRepository;
+use Florex\Orders\Support\PaymentWindow;
+use Florex\Payments\Actions\ReconcileOrderPaymentAction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -19,19 +20,20 @@ use Illuminate\Support\Facades\DB;
  *
  * Safe to run repeatedly and concurrently with a late payment: each order is
  * locked and re-checked before anything changes, so an order paid a moment ago
- * is left alone and an order already expired is never released twice.
+ * is left alone and an order already expired is never released twice. Razorpay
+ * is asked about each one just before, outside the lock, so a customer who paid
+ * without FLOREX hearing of it keeps the order.
  */
 class ExpireUnpaidOrdersAction
 {
-    public const WINDOW_SETTING = 'orders.payment_window_minutes';
-
-    private const DEFAULT_WINDOW_MINUTES = 15;
+    public const WINDOW_SETTING = PaymentWindow::SETTING;
 
     public function __construct(
         private readonly OrderRepository $orders,
         private readonly TransitionOrderStatusAction $transition,
         private readonly ReleaseOrderHoldsAction $releaseHolds,
-        private readonly SettingsRepository $settings,
+        private readonly PaymentWindow $window,
+        private readonly ReconcileOrderPaymentAction $reconcilePayment,
     ) {}
 
     /**
@@ -39,11 +41,11 @@ class ExpireUnpaidOrdersAction
      */
     public function handle(): int
     {
-        $minutes = max(1, $this->settings->integer(self::WINDOW_SETTING, self::DEFAULT_WINDOW_MINUTES));
-        $cutoff = Carbon::now()->subMinutes($minutes);
+        $cutoff = Carbon::now()->subMinutes($this->window->minutes());
         $expired = 0;
 
         foreach ($this->orders->unpaidOrderIdsPlacedBefore($cutoff) as $orderId) {
+            $this->reconcilePayment->handle($orderId);
             $expired += $this->expire($orderId, $cutoff) ? 1 : 0;
         }
 

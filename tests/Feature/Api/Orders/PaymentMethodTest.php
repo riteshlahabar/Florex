@@ -32,7 +32,8 @@ class PaymentMethodTest extends OrderTestCase
 
         $this->asCustomer($token, 'POST', 'orders/quote', $this->quotePayload())
             ->assertOk()
-            ->assertJsonPath('data.payment_methods', []);
+            ->assertJsonPath('data.payment_methods', [])
+            ->assertJsonPath('data.payment_test_mode', false);
     }
 
     public function test_a_placed_order_waits_for_its_payment_with_its_stock_reserved(): void
@@ -55,7 +56,8 @@ class PaymentMethodTest extends OrderTestCase
             'payment_method' => 'razorpay',
         ]);
         $this->assertSame([10, 2], [(int) $variant->refresh()->stock, (int) $variant->reserved_stock]);
-        $this->assertDatabaseCount('payments', 0);
+        // A Razorpay order to pay, not a payment.
+        $this->assertDatabaseHas('payments', ['status' => 'created', 'razorpay_payment_id' => null, 'verified_at' => null]);
     }
 
     public function test_an_old_cod_order_still_opens_in_the_app(): void

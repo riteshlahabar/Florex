@@ -189,11 +189,18 @@ class OrderRepository
      * One order for the admin detail screen - **not** scoped to a customer,
      * unlike `findByNumberForUser`. Staff legitimately read any order; the
      * route is gated on the orders.view ability instead.
+     *
+     * Only verified payments are loaded: a Razorpay order nobody paid is not
+     * money, and the payment box must not list it as one.
      */
     public function findByNumberForAdmin(string $orderNumber): ?Order
     {
         return Order::query()
-            ->with(['items', 'slot', 'user', 'coupon', 'statusHistory', 'payments.refunds'])
+            ->with([
+                'items', 'slot', 'user', 'coupon', 'statusHistory',
+                'payments' => fn ($payments) => $payments->whereNotNull('verified_at'),
+                'payments.refunds',
+            ])
             ->where('order_number', $orderNumber)
             ->first();
     }

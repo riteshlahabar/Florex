@@ -20,6 +20,7 @@ use Florex\Payments\Enums\RefundStatus;
 use Florex\Payments\Models\Payment;
 use Florex\Payments\Models\Refund;
 use Tests\Feature\DomainTestCase;
+use Tests\Support\FakeRazorpay;
 
 /**
  * Payment is verified server-side and confirms an online order automatically;
@@ -110,6 +111,7 @@ class OrderLifecycleTest extends DomainTestCase
 
     public function test_rejecting_a_paid_order_raises_a_refund_for_the_amount_paid(): void
     {
+        FakeRazorpay::install();
         $order = Order::factory()->awaitingConfirmation()->create(['total_paise' => 123400]);
         Payment::factory()->verified()->create([
             'order_id' => $order->id,

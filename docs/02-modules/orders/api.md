@@ -9,6 +9,7 @@ Prefix `/api/v1`. All routes require a Sanctum token.
 | `GET` | `/orders` | Customer order list, paginated; `?status=active\|past`, `?q=` |
 | `GET` | `/orders/{orderNumber}` | Detail - **scoped to the authenticated user** |
 | `GET` | `/orders/{orderNumber}/tracking` | Status timeline |
+| `POST` | `/orders/{orderNumber}/pay` | Pay now, or again - see [payments/api.md](../payments/api.md) |
 | `POST` | `/orders/{orderNumber}/cancel` | Cancel, or request it once processing has started |
 
 Orders are addressed by `order_number`, not by `id` - it is the identifier the customer
@@ -55,7 +56,11 @@ else, `cod` included, is a `VALIDATION_FAILED` 422 on `payment_method`.
 ## `POST /orders` response
 
 The created order, `awaiting_confirmation` with payment `pending` - **it is not a sale yet**.
-It waits for its payment (`is_awaiting_payment`). The Razorpay payload it needs is not built yet.
+It waits for its payment (`is_awaiting_payment`), which the client opens with `data.payment`
+([payments/api.md](../payments/api.md)). With `RAZORPAY_BYPASS` on it comes back confirmed instead,
+with `payment.required` false and `payment.test_mode` true.
+
+`POST /orders/quote` also returns `payment_test_mode` (bool).
 
 Orders carry `payment_method`, `payment_method_label`, `payment_status` and
 `payment_status_label`. Show the labels. Orders placed as COD before 24-12-2026 are still returned,

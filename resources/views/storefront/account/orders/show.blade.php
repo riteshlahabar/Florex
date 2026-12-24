@@ -5,7 +5,18 @@
 
 <x-account.shell :title="'Order '.$order->order_number" active="orders"
     intro="Review your order items, payment summary and delivery progress."
-    error-title="This order could not be cancelled">
+    :error-title="$errors->has('order') ? 'This order could not be cancelled' : 'About your payment'">
+    {{-- Not paid yet, or ended: OrderPaymentPrompt. Pay now only while it can still be paid. --}}
+    @if ($paymentPrompt !== null)
+        <section class="account-panel">
+            <h3>{{ $paymentPrompt['title'] }}</h3>
+            <p class="account-panel-text">{{ $paymentPrompt['text'] }}</p>
+            @if ($paymentPrompt['payable'])
+                @include('storefront.order.payment')
+            @endif
+        </section>
+    @endif
+
     <section class="account-panel">
         <div class="account-panel-head">
             <h3>Order {{ $order->order_number }}</h3>

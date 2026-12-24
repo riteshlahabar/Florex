@@ -12,6 +12,7 @@ use Florex\Delivery\Models\DeliverySlot;
 use Florex\Delivery\Models\ServicePincode;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Payments\Models\Payment;
+use Tests\Support\FakeRazorpay;
 
 /**
  * Write confirmations as staff actually see them.
@@ -48,6 +49,7 @@ class AdminFlashMessagesTest extends AdminTestCase
 
     public function test_cancelling_a_paid_new_order_says_the_refund_is_pending(): void
     {
+        FakeRazorpay::install();
         $order = $this->queuedOrder();
         Payment::factory()->verified()->create(['order_id' => $order->id]);
 

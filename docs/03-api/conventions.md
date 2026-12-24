@@ -115,10 +115,15 @@ reused once shipped; a new failure gets a new code. Switch on these, never on `m
 | `ORDER_NOT_CANCELLABLE` | 422 | Past the cancellation cutoff, or already progressed |
 | `ONLINE_PAYMENT_UNAVAILABLE` | 422 | Razorpay is not enabled (`RAZORPAY_ENABLED`) or not configured; on `payment_method` |
 | `TOO_MANY_OPEN_ORDERS` | 422 | The customer already holds `orders.max_open_per_customer` (default 3) orders awaiting payment - pay for one or let it expire first |
-| `PAYMENT_VERIFICATION_FAILED` | 422 | The Razorpay signature did not verify |
-| `WEBHOOK_SIGNATURE_INVALID` | 422 | The webhook signature did not verify |
+| `ORDER_ALREADY_PAID` | 422 | Pay now: nothing to pay |
+| `ORDER_EXPIRED` | 422 | Pay now: the payment window is over |
+| `ORDER_CANCELLED` | 422 | Pay now: the order was cancelled or rejected |
+| `ORDER_NOT_PAYABLE` | 422 | Pay now: an old order that is not paid online |
+| `PAYMENT_VERIFICATION_FAILED` | 422 | The Razorpay signature, amount or currency is not right, or the payment failed |
+| `PAYMENT_PENDING` | 422 | A genuine payment not captured yet; wait, do not pay again |
+| `WEBHOOK_SIGNATURE_INVALID` | **400** | The webhook signature did not verify, or no webhook secret is set |
 
-`PRICE_CHANGED` is the one business-rule failure that is **not** a 422. It carries two
+`PRICE_CHANGED` is a 409 on purpose. It carries two
 extra keys so the client can show the old and the new amount side by side:
 
 ```
@@ -140,7 +145,8 @@ everyone else by IP, so one busy network cannot throttle a whole building of cus
 | `coupon` | 10 / min | `POST /coupons/validate`, `POST /cart/coupon` |
 | `contact` | 3 / 10 min | `POST /content/contact` |
 | `avatar` | 10 / min | `POST /me/avatar`, `DELETE /me/avatar` |
-| `webhook` | 120 / min | `POST /webhooks/razorpay` |
+| `payment` | 10 / min | `POST /orders/{orderNumber}/pay`, `POST /payments/verify` |
+| `webhook` | 120 / min | `POST /webhooks/razorpay`, instead of `api` |
 
 ## Where this is implemented
 

@@ -14,6 +14,7 @@ use Florex\Delivery\Models\DeliverySlot;
 use Florex\Delivery\Models\ServicePincode;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\FakeRazorpay;
 
 /**
  * Shared scaffolding for the checkout suites, following the same pattern as
@@ -26,6 +27,8 @@ use Illuminate\Testing\TestResponse;
  */
 abstract class CheckoutTestCase extends StorefrontTestCase
 {
+    protected FakeRazorpay $razorpay;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -43,7 +46,7 @@ abstract class CheckoutTestCase extends StorefrontTestCase
             ]),
         ]);
 
-        $this->setRazorpay(true);
+        $this->razorpay = FakeRazorpay::install();
 
         // Without an active slot there are no selectable dates at all, which
         // is a different page - see CheckoutDeliveryDatesTest.

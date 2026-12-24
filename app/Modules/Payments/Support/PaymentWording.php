@@ -44,7 +44,7 @@ class PaymentWording
 
     public function resolve(?string $text): ?string
     {
-        if ($text === null || RazorpayConfig::isConfigured()) {
+        if ($text === null || RazorpayConfig::isOpen()) {
             return $text;
         }
 

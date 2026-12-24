@@ -63,11 +63,17 @@ return [
 
     'razorpay' => [
         /*
-         * Online payment is offered only when this is true AND the keys are
-         * set. Leave false until the Razorpay checkout is built and tested:
-         * keys alone must not open a payment path that cannot complete.
+         * Real online payment is offered only when this is true AND the keys
+         * are set. RazorpayConfig is the only code that reads this block.
          */
         'enabled' => (bool) env('RAZORPAY_ENABLED', false),
+
+        /*
+         * Until the keys arrive (D23): orders are confirmed at once with a
+         * test payment and NO MONEY IS TAKEN. Must be false for real
+         * customers; ignored when the key is a live one.
+         */
+        'bypass' => (bool) env('RAZORPAY_BYPASS', false),
 
         'key_id' => env('RAZORPAY_KEY_ID'),
         'key_secret' => env('RAZORPAY_KEY_SECRET'),

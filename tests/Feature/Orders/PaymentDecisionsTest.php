@@ -18,6 +18,7 @@ use Florex\Payments\Enums\RefundStatus;
 use Florex\Payments\Models\Payment;
 use Florex\Payments\Models\Refund;
 use Tests\Feature\DomainTestCase;
+use Tests\Support\FakeRazorpay;
 
 /**
  * The owner's payment decisions of 14-12-2026, prepaid only since 24-12-2026:
@@ -35,6 +36,7 @@ class PaymentDecisionsTest extends DomainTestCase
         parent::setUp();
 
         $this->admin = AdminUser::factory()->manager()->create();
+        FakeRazorpay::install();
     }
 
     public function test_an_unpaid_online_order_is_not_a_new_order_and_cannot_be_accepted(): void

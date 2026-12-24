@@ -96,7 +96,19 @@ final class ErrorCode
 
     public const string ORDER_NOT_CANCELLABLE = 'ORDER_NOT_CANCELLABLE';
 
+    // Pay now refused, and why.
+    public const string ORDER_ALREADY_PAID = 'ORDER_ALREADY_PAID';
+
+    public const string ORDER_EXPIRED = 'ORDER_EXPIRED';
+
+    public const string ORDER_CANCELLED = 'ORDER_CANCELLED';
+
+    public const string ORDER_NOT_PAYABLE = 'ORDER_NOT_PAYABLE';
+
     public const string PAYMENT_VERIFICATION_FAILED = 'PAYMENT_VERIFICATION_FAILED';
+
+    // Genuine, but not captured yet or not checkable now: wait, never pay again.
+    public const string PAYMENT_PENDING = 'PAYMENT_PENDING';
 
     public const string WEBHOOK_SIGNATURE_INVALID = 'WEBHOOK_SIGNATURE_INVALID';
 
@@ -120,6 +132,16 @@ final class ErrorCode
      */
     public const array FORBIDDEN_CODES = [
         self::APPROVAL_REQUIRED,
+    ];
+
+    /**
+     * Not a customer's mistake but a request that is not what it claims to be,
+     * answered 400.
+     *
+     * @var list<string>
+     */
+    public const array BAD_REQUEST_CODES = [
+        self::WEBHOOK_SIGNATURE_INVALID,
     ];
 
     private function __construct() {}

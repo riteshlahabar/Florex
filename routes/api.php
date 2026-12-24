@@ -26,3 +26,4 @@ require __DIR__.'/api/v1/delivery.php';
 require __DIR__.'/api/v1/devices.php';
 require __DIR__.'/api/v1/notifications.php';
 require __DIR__.'/api/v1/orders.php';
+require __DIR__.'/api/v1/payments.php';

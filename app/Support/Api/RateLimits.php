@@ -59,6 +59,10 @@ final class RateLimits
         RateLimiter::for('checkout', fn (Request $request): Limit => Limit::perMinute(5)
             ->by(self::customerKey($request)));
 
+        // Pay now and payment verification: each may call Razorpay.
+        RateLimiter::for('payment', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by(self::customerKey($request)));
+
         /*
          | Admin sign-in: the only password in FLOREX, and the one credential
          | worth brute-forcing. Two limits:

@@ -110,11 +110,15 @@ Not needed to boot, but needed for the matching feature:
 FIREBASE_CREDENTIALS=storage/app/firebase/service-account.json
 FIREBASE_PROJECT_ID=
 FCM_SERVER_KEY=
+RAZORPAY_ENABLED=false
+RAZORPAY_BYPASS=false
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=
 RAZORPAY_WEBHOOK_SECRET=
 SMS_DRIVER=log
 ```
+
+To place orders without Razorpay keys set `RAZORPAY_BYPASS=true`: test payments, no money (D23).
 
 Firebase is for **FCM push only** - sign-in does not use it (D4). The mail credentials are
 deliberately absent from this list: they live in the `settings` table and are edited in

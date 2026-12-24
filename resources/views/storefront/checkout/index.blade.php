@@ -10,7 +10,8 @@
  |
  | Every control belongs to the one #place-order form (HTML `form=` attribute),
  | because the delivery-schedule step is a Livewire component with its own
- | markup. Online payment is the only method, open once Razorpay is configured.
+ | markup. Online payment is the only method, open once Razorpay is configured;
+ | it is taken on the next page, after the order is placed.
  | Every rule is re-checked by PlaceOrderAction, and a refusal returns here with
  | its message.
  --}}
@@ -103,6 +104,9 @@
                         <x-form.error name="special_instructions" />
                     </div>
 
+                    @if ($paymentTestMode)
+                        <p class="notice" role="note"><b>Test mode.</b> No payment is asked for and no money is taken.</p>
+                    @endif
                     <p class="muted checkout-hint">{{ $paymentNotice }}</p>
                 </section>
             </div>

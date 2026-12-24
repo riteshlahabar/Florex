@@ -24,6 +24,7 @@ use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Exceptions\OnlinePaymentUnavailableException;
 use Florex\Orders\Exceptions\PriceChangedException;
 use Florex\Orders\Http\Requests\Web\PlaceWebOrderRequest;
+use Florex\Orders\Support\OrderAwaitsPayment;
 use Florex\Orders\Support\PaymentMethods;
 use Florex\Payments\Support\PaymentWording;
 use Illuminate\Contracts\View\View;
@@ -102,6 +103,7 @@ class CheckoutController
             'addresses' => $addresses,
             'paymentMethods' => $this->paymentMethods($paymentMethods),
             'paymentNotice' => $paymentWording->notice(),
+            'paymentTestMode' => $paymentMethods->isTestMode(),
         ]);
     }
 
@@ -156,7 +158,9 @@ class CheckoutController
             return back()->withErrors([$this->refusedField($refused) => $refused->getMessage()])->withInput();
         }
 
-        return redirect()->route('order.success', $order->order_number);
+        // `pay_now` opens Razorpay as soon as the page loads, this once.
+        return redirect()->route('order.success', $order->order_number)
+            ->with('pay_now', OrderAwaitsPayment::check($order));
     }
 
     /**

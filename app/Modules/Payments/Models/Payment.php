@@ -29,6 +29,9 @@ class Payment extends Model
     /** Cash collected on an order placed before COD was removed. Read only. */
     public const METHOD_CASH = 'cash';
 
+    /** Recorded by RAZORPAY_BYPASS: no money was taken (D23). */
+    public const METHOD_TEST = 'test';
+
     /** @use HasFactory<PaymentFactory> */
     use HasFactory;
 
@@ -43,6 +46,11 @@ class Payment extends Model
             'raw_payload' => 'array',
             'verified_at' => 'datetime',
         ];
+    }
+
+    public function isTest(): bool
+    {
+        return $this->method === self::METHOD_TEST;
     }
 
     /** @return BelongsTo<Order, $this> */

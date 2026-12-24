@@ -10,7 +10,8 @@ content - no hardcoded copy - inside **the prototype page's own markup and class
 |---|---|---|
 | Order received | says "received, awaiting confirmation", never "confirmed" | business rule 5 |
 | Login / verify | email + code only, no password or social sign-in | locked decision D4: emailed one-time code |
-| Checkout | pay button disabled | ordering waits on the Razorpay keys |
+| Order received | asks for the payment, or says how the order ended, when it is not paid | an unpaid order is not thanked for |
+| Checkout | the payment opens on the next page, after placing | the order and its stock are held first |
 | Checkout | date/slot picker is the `CheckoutForm` Livewire component | slots must reflect live capacity |
 | Home / footer | no newsletter or blog blocks | no requirement for either |
 
@@ -141,13 +142,17 @@ under `Http/Requests/Web/` with per-field messages.
 | `POST /account/wishlist` | `account.wishlist.store` | `WishlistRequest` |
 | `DELETE /account/wishlist/{product}` | `account.wishlist.destroy` | — |
 | `POST /account/orders/{orderNumber}/cancel` | `account.orders.cancel` | — |
+| `POST /account/orders/{orderNumber}/pay` | `account.orders.pay` | — (throttled `payment`; JSON for the script, a redirect without it) |
+| `POST /payments/verify` | `payments.verify` | `VerifyPaymentRequest`, shared with the API (throttled `payment`) |
+| `POST /checkout` | `checkout.store` | `PlaceWebOrderRequest` (throttled `checkout`) |
 | `POST /product/{slug}/reviews` | `product.review.store` | `StoreReviewRequest` (extends the API's `SubmitReviewRequest`; throttled `review`) |
 | `POST /contact` | `contact.store` | `ContactRequest` (throttled `6,1`) |
 | `POST /checkout/coupon` | `checkout.coupon.store` | `CheckoutCouponRequest` (throttled `coupon`) |
 | `POST /checkout/coupon/remove` | `checkout.coupon.destroy` | — |
 
-`POST /checkout` is deliberately absent: an order must never exist without a
-server-verified payment, so placing one waits on the Razorpay keys (business rule 3).
+`POST /checkout` places an unpaid order and sends the customer to `order.success`, where
+`public/js/razorpay-checkout.js` opens Razorpay once. `OrderPaymentPrompt` words both order pages
+while an order is unpaid, expired or cancelled.
 
 ### Reserved first segments
 

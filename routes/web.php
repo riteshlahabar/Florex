@@ -22,6 +22,7 @@ use Florex\Offers\Http\Controllers\Web\OfferController;
 use Florex\Orders\Http\Controllers\Web\CheckoutController;
 use Florex\Orders\Http\Controllers\Web\CheckoutCouponController;
 use Florex\Orders\Http\Controllers\Web\OrderController;
+use Florex\Payments\Http\Controllers\Web\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -79,6 +80,11 @@ Route::post('/checkout/coupon/remove', [CheckoutCouponController::class, 'destro
 Route::get('/order/{orderNumber}/success', [OrderController::class, 'success'])
     ->middleware('auth')
     ->name('order.success');
+
+// What Razorpay Checkout gave the browser, posted by the Pay now panel.
+Route::post('/payments/verify', [PaymentController::class, 'verify'])
+    ->middleware(['auth', 'customer.approved', 'throttle:payment'])
+    ->name('payments.verify');
 
 // --------------------------------------------------------------------- auth
 
@@ -147,6 +153,9 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
         Route::get('/orders', 'index')->name('orders.index');
         Route::get('/orders/{orderNumber}', 'show')->name('orders.show');
         Route::post('/orders/{orderNumber}/cancel', 'cancel')->name('orders.cancel');
+        Route::post('/orders/{orderNumber}/pay', 'pay')
+            ->middleware(['customer.approved', 'throttle:payment'])
+            ->name('orders.pay');
     });
 });
 

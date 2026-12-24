@@ -115,6 +115,7 @@ Fields: [customers/api.md](../02-modules/customers/api.md#address-fields).
 | A | `GET` | `/orders` - `?status=active\|past`, `?q=` order-number search; see [orders/api.md](../02-modules/orders/api.md) |
 | A | `GET` | `/orders/{orderNumber}` |
 | A | `GET` | `/orders/{orderNumber}/tracking` |
+| A | `POST` | `/orders/{orderNumber}/pay` - pay now, or again |
 | A | `POST` | `/orders/{orderNumber}/cancel` |
 
 ## Payments
@@ -126,6 +127,26 @@ Fields: [customers/api.md](../02-modules/customers/api.md#address-fields).
 | P | `POST` | `/webhooks/razorpay` |
 
 The webhook is public but **signature-verified** - that is its authentication.
+
+`POST /orders` and `POST /orders/{orderNumber}/pay` return the order in `data` with `data.payment`:
+
+```
+{ "required": bool, "test_mode": bool, "gateway": "razorpay", "key_id": string|null,
+  "razorpay_order_id": string|null, "amount_paise": int, "currency": "INR",
+  "order_number": string, "name": string,
+  "prefill": { "name": string, "email": string, "contact": string }, "expires_at": string|null }
+```
+
+- `required` false: nothing left to pay (already paid, or the bypass).
+- `required` true with `razorpay_order_id` null: Razorpay could not be reached; offer Pay now.
+- `POST /payments/verify` `{ razorpay_order_id, razorpay_payment_id, razorpay_signature }` returns the
+  updated order.
+- `GET /payments/{orderNumber}` returns `order_number`, `status`, `status_label`, `payment_status`,
+  `payment_status_label`, `is_awaiting_payment`.
+- `POST /orders/quote` also returns `payment_test_mode` (bool).
+
+All need an approved customer. Fields and error codes:
+[payments/api.md](../02-modules/payments/api.md).
 
 ## Notifications and devices
 
@@ -152,7 +173,8 @@ prompt an update.
 
 ## IDOR surfaces
 
-`/addresses/{id}`, `/cart/items/{id}`, `/orders/{orderNumber}`, `/notifications/{id}`.
+`/addresses/{id}`, `/cart/items/{id}`, `/orders/{orderNumber}`, `/payments/{orderNumber}`,
+`/payments/verify` (by Razorpay order id), `/notifications/{id}`.
 
 Every one resolves through a **caller-scoped Repository method**, never a bare
 `Model::find($id)`, and returns **404** rather than 403 when not owned.

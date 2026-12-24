@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Florex\Payments\Actions;
 
+use Florex\Payments\Jobs\SendRefundJob;
+use Florex\Payments\Models\Payment;
 use Florex\Payments\Models\Refund;
 use Florex\Payments\Repositories\PaymentRepository;
 use Florex\Payments\Repositories\RefundRepository;
@@ -16,9 +18,9 @@ use Florex\Payments\Repositories\RefundRepository;
  * twice. An order with no verified payment has nothing to refund and returns
  * null rather than failing the rejection.
  *
- * The gateway call itself lands with the rest of Razorpay in phase 2; until the
- * keys arrive this records the refund as pending so no paid rejection is ever
- * silently dropped.
+ * This only records the refund as pending, inside the caller's transaction. A
+ * job queued for after the commit sends it to Razorpay, so a rolled-back
+ * cancellation refunds nobody. Cash from an old COD order is never sent.
  */
 class IssueRefundAction
 {
@@ -39,6 +41,12 @@ class IssueRefundAction
             return null;
         }
 
-        return $this->refunds->createPending($payment, $payment->amount_paise, $reason);
+        $refund = $this->refunds->createPending($payment, $payment->amount_paise, $reason);
+
+        if ($payment->method !== Payment::METHOD_CASH) {
+            SendRefundJob::dispatch($refund->id)->afterCommit();
+        }
+
+        return $refund;
     }
 }

@@ -26,7 +26,8 @@ a log entry.
 | Job | Command | Frequency | Status |
 |---|---|---|---|
 | `DispatchDueNotificationsAction` | `florex:notifications:dispatch-due` | every 5 min | **live** |
-| `ReconcilePaymentsAction` | - | hourly | pending - blocked on Razorpay keys |
+| `ExpireUnpaidOrdersAction` | `florex:orders:expire-unpaid` | every minute | **live**; asks Razorpay about each order first |
+| `ReconcilePaymentsAction` | `florex:payments:reconcile` | every 5 min; hourly with `--all` | **live**; does nothing without keys or in bypass |
 | `PruneAbandonedCartsAction` | - | daily | pending |
 | `PruneStaleDeviceTokensAction` | - | weekly | superseded, see below |
 | `RecalculateProductRatingsAction` | - | daily | pending |
@@ -52,6 +53,13 @@ growing pile of overdue rows with no `sent_at` means it has stopped.
 
 `failed_jobs` should be watched. A failed notification on an order rejection is a support
 call waiting to happen, because the customer was refunded without being told.
+
+## Payment jobs
+
+| Job | Tries | Out of tries |
+|---|---|---|
+| `SendRefundJob` | 5 over about 1.5 hours | refund stays pending; `queue:retry` sends it, never twice |
+| `ProcessWebhookEventJob` | 5 over about 20 minutes | event stays unprocessed; `queue:retry` runs it |
 
 ## Idempotency
 
