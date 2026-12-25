@@ -1,6 +1,5 @@
 @php
-    use Florex\Orders\Enums\OrderStatus;
-    use Florex\Orders\Enums\PaymentStatus;
+    use Florex\Orders\Support\LatePayment;
     use Florex\Orders\Support\OrderBadge;
 @endphp
 <tr wire:key="order-{{ $row->id }}">
@@ -17,7 +16,7 @@
     <td class="text-end">{{ $row->total_paise->format() }}</td>
     <td>
         <span class="badge {{ OrderBadge::status($row->status) }}">{{ \Florex\Orders\Support\OrderAwaitsPayment::label($row) }}</span>
-        @if ($row->status === OrderStatus::Expired && $row->payment_status === PaymentStatus::Paid)
+        @if (LatePayment::isOn($row))
             <br><span class="badge badge-light-danger">Late payment - review</span>
         @endif
     </td>

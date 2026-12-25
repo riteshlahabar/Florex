@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Payments\Models;
 
 use App\Support\Casts\MoneyCast;
+use Florex\Admin\Models\AdminUser;
 use Florex\Payments\Enums\RefundStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -32,5 +33,16 @@ class Refund extends Model
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
+    }
+
+    /**
+     * The member of staff who asked for it. Null when a customer's cancellation
+     * did, and on refunds from before 25-12-2026.
+     *
+     * @return BelongsTo<AdminUser, $this>
+     */
+    public function requestedBy(): BelongsTo
+    {
+        return $this->belongsTo(AdminUser::class, 'processed_by');
     }
 }

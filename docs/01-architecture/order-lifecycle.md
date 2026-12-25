@@ -32,7 +32,8 @@ older sections below differ, this one is right.
     in the same transaction. Back to `packed`, nobody assigned.
   - *Cancel*: gives back the slot place it holds now and the coupon, and refunds. Stock is not
     given back, as for any order already in work.
-- **Lock order:** payment, order row, slot counters (slot, then date), coupon, stock.
+- **Lock order:** payment, refund, order row, slot counters (slot, then date), coupon, stock. The stock history
+  adds a row to the last step and locks nothing.
 - **Completed** closes a delivered order. It is set by hand and sends no message. The customer may
   still review the products.
 - The scope document's Payment Pending / Failed and Refund Initiated / Refunded are payment

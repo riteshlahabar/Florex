@@ -75,6 +75,13 @@ With no photos of its own the app shows the product's `images`, as the website d
 photos are eager-loaded (`variants.images`), one query however many variants
 (`VariantImagesApiTest`).
 
+## Stock status (25-12-2026)
+
+Added next to `is_in_stock`, which is unchanged, on every product card, the product and each variant:
+`stock_status` is `in_stock`, `low_stock` or `out_of_stock`. Show "Low stock" for `low_stock`; a missing or
+unknown value means use `is_in_stock`. How many are left is not part of it. A product is `low_stock` only when
+none of its variants has plenty.
+
 ## Variant unit (18-12-2026)
 
 A variant's price and stock count one unit of it (`Catalog\Enums\VariantUnit`). Each

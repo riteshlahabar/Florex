@@ -1,49 +1,45 @@
 # Payments - Admin Screens
 
-**None of these screens is built.** Today the admin sees payments only in the order page's payment
-box: verified payments and their refunds, a bypass one as "Test payment - no money taken".
+Built 25-12-2026, **not tested**. Orders > Payments, `/admin/payments`.
+
+| What | Ability |
+|---|---|
+| Payments list, payment page, "Open payment" on the order page | `payments.view` |
+| Refund on the payment page | `payments.refund` |
+| Refund late payment on the order | `orders.confirm`, as before |
+
+Super admin, Manager and Finance manager hold both payment abilities.
 
 ## Payments list
 
-Livewire table: highlighted header, server-side pagination, sortable, CSV / XLSX / XLS
-export.
+`PaymentsTable`, read by `Repositories\Admin\PaymentAdminRepository`. A row for every payment
+started, paid or not. Export only: an imported payment would be money nobody received.
 
-Columns: order number, customer, amount, method, status, verified at, Razorpay payment id.
-Filters: status, method, date range, amount range, verified or not.
+- **Columns:** started, order (with its status), customer, Razorpay payment ID, amount, method, status
+  (and an open or failed refund), view icon.
+- **Filters:** status, method, refund (to be refunded, pending, failed, refunded), started from / to.
+- **Search:** order number, customer name or phone, Razorpay payment or order ID.
+- **Export** adds paid on, order status, "Test payment" Yes / No, Razorpay order ID, amount refunded, refund
+  status and date.
 
-The **unverified** filter is the one that matters operationally - a row with
-`verified_at` null and a Razorpay payment id present means the customer may have been
-charged without the order progressing.
+A bypass payment (D23) has the badge "Test - no money taken" in the list and a warning on its page.
 
-## Payment detail
+"To be refunded" is money FLOREX still holds for an expired, cancelled or rejected order: a late payment, or
+one whose refund failed.
 
-- Order link and customer
-- Amount, method, gateway ids
-- Verification timestamp and the signature that was verified
-- Raw gateway payload, collapsed, for reconciliation
-- Linked refunds
-- Webhook events received for this payment
+## Payment page
 
-## Refunds list
+Amount, method, dates, Razorpay IDs, the order and the customer, and every refund with who asked, when,
+amount, status, reason and Razorpay refund ID.
 
-Columns: order number, amount, reason, status, created, processed at.
-Filters: status, date range.
-
-Refunds are **created by order rejection or cancellation**, never started from this
-screen. The screen is for tracking, not initiating.
-
-## Reconciliation
-
-Scheduled `ReconcilePaymentsAction` surfaces payments stuck in `created` past the timeout,
-listed here with a re-query action.
-
-## Settings
-
-Razorpay key id, key secret and webhook secret live in `.env`, **not** in settings and
-**not** in the database. The admin screen shows only whether they are configured and which
-mode (test or live) is active.
+**Refund** is offered only when `Orders\Support\PaymentRefundRule` allows it (D26); otherwise the page says
+why not. It asks for a reason, which the customer sees in the order history, and always returns all that is
+left.
 
 ## Deliberately absent
 
-- No manual payment marking. A payment is paid only when server-side verification says so
-- No editing amounts. The recorded amount is what the gateway processed
+- No marking a payment as paid, and no editing an amount.
+- No typed refund amount: there are no partial refunds until the owner sets that policy (scope 12.3).
+- No signature and no raw Razorpay answer, on any screen or export: the queries do not read those columns.
+- No "send again" for a refund still pending: its job tries 5 times, then `php artisan queue:retry`.
+- Keys are only in `.env`; no screen shows them.

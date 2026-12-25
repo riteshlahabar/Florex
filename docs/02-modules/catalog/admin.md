@@ -86,6 +86,25 @@ variant at or below `catalog.low_stock_threshold` shows a "`n` left" pill beside
 on-sale pill, and the count drops by the quantity sold when an order is confirmed. The
 field is only applied when it is submitted, so the on-sale toggle - which posts no stock -
 cannot reset a count to zero.
+A changed count is recorded in the stock history as "Adjusted - Changed on the product form", and may not go
+below what is reserved. "Stock history" next to a variant opens its stock page.
+
+## Stock
+
+Built 25-12-2026, **not tested**. Catalogue > Stock, `/admin/catalog/stock`, ability `stock.manage`
+(Super admin, Manager, Catalogue manager, Operations).
+
+**List** (`StockTable`): product and variant, SKU, in stock, reserved, available, stock level, edit icon.
+Filters: stock level (in, low, out), category, on / off sale. Search by product, variant or SKU. Export
+only. No delete or Active switch here: a variant belongs to its product's form.
+
+**A variant's page:** the figures now; a form to add or take out stock (what happened \*, quantity \*, reason \*,
+remarks); and its history (`StockMovementsTable`) with type and date filters, search by order, reason or
+remarks, and export. The history has no Action column: a line is never edited, deleted or imported. A mistake
+is put right with "Count was too low" or "Count was too high".
+
+Orders write "Reserved for an order", "Sold", "Reservation released" and "Returned to stock" by themselves, with
+the order number and "System"; who moved the order is in the order's history.
 
 ## Reviews moderation
 

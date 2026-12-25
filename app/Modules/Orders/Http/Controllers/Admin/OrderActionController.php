@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use Florex\Admin\Models\AdminUser;
 use Florex\Orders\Actions\CancelOrderAction;
 use Florex\Orders\Actions\DeclineCancellationAction;
-use Florex\Orders\Actions\RefundLatePaymentAction;
+use Florex\Orders\Actions\RefundPaymentAction;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
 use Florex\Orders\Http\Requests\Admin\CancelOrderRequest;
@@ -16,8 +16,10 @@ use Florex\Orders\Http\Requests\Admin\DeclineCancellationRequest;
 use Florex\Orders\Http\Requests\Admin\LatePaymentRefundRequest;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\OrderRepository;
+use Florex\Orders\Support\LatePayment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -52,9 +54,17 @@ final class OrderActionController extends Controller
         return back()->with('status', 'Cancellation request declined. The order continues.');
     }
 
-    public function refundLatePayment(LatePaymentRefundRequest $request, string $orderNumber, RefundLatePaymentAction $refund): RedirectResponse
+    public function refundLatePayment(LatePaymentRefundRequest $request, string $orderNumber, RefundPaymentAction $refund): RedirectResponse
     {
-        $refund->handle($this->order($orderNumber), $this->adminId($request), $request->reason());
+        $order = $this->order($orderNumber);
+        // Only verified payments are loaded.
+        $payment = LatePayment::isOn($order) ? $order->payments->sortByDesc('id')->first() : null;
+
+        if ($payment === null) {
+            throw ValidationException::withMessages(['refund' => 'This order has no late payment to refund.']);
+        }
+
+        $refund->handle($payment, $this->adminId($request), $request->reason());
 
         return back()->with('status', 'Refund requested. It shows as refund pending until Razorpay completes it.');
     }

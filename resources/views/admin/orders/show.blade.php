@@ -1,7 +1,7 @@
 @php
     use App\Support\Dates;
     use Florex\Orders\Enums\OrderStatus;
-    use Florex\Orders\Enums\PaymentStatus;
+    use Florex\Orders\Support\LatePayment;
     use Florex\Orders\Support\OrderBadge;
     use Florex\Orders\Support\OrderStatusLabel;
 @endphp
@@ -29,9 +29,9 @@
             <strong>Cancellation requested</strong> on {{ Dates::dateTime($order->cancellation_requested_at) }}: {{ $order->cancellation_request_reason }}
         </div>
     @endif
-    @if ($order->status === OrderStatus::Expired && $order->payment_status === PaymentStatus::Paid)
+    @if (LatePayment::isOn($order))
         <div class="alert alert-light-danger txt-danger border-left-danger" role="alert">
-            <strong>Late payment - needs review.</strong> Razorpay received {{ $order->total_paise->format() }} after this order expired. Check it in Razorpay before refunding.
+            <strong>Late payment - needs review.</strong> Razorpay received {{ $order->total_paise->format() }} after this order had {{ $order->status === OrderStatus::Expired ? 'expired' : 'been cancelled' }}. Check it in Razorpay before refunding.
         </div>
     @endif
 

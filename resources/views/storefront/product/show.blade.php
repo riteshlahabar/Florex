@@ -96,6 +96,7 @@
                     @if ($displayVariant !== null && ! $anyInStock)
                         <p class="stock-badge out" role="status">Out of Stock</p>
                     @endif
+                    <x-product.low-stock :item="$product" class="stock-badge low" />
                     @if ($displayVariant !== null && $canBuy)
                         <form method="post" action="{{ route('cart.store') }}" class="add-to-cart" id="add-to-cart">
                             @csrf
@@ -115,6 +116,7 @@
                                                 <span>{{ $variant->name }}</span>
                                                 <b>{{ $variant->price_paise->format() }} <small class="price-unit">/ {{ VariantUnit::of($variant->unit)->label() }}</small></b>
                                                 @unless ($variant->isInStock())<small class="stock-badge out">Out of stock</small>@endunless
+                                                <x-product.low-stock :item="$variant" class="stock-badge low" />
                                             </label>
                                         @endforeach
                                     </div>

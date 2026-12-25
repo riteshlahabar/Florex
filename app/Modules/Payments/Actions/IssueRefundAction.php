@@ -4,49 +4,31 @@ declare(strict_types=1);
 
 namespace Florex\Payments\Actions;
 
-use Florex\Payments\Jobs\SendRefundJob;
-use Florex\Payments\Models\Payment;
 use Florex\Payments\Models\Refund;
 use Florex\Payments\Repositories\PaymentRepository;
-use Florex\Payments\Repositories\RefundRepository;
 
 /**
- * Called by Orders when a paid order is rejected or cancelled.
+ * Called by Orders when a paid order is rejected or cancelled, inside its
+ * transaction and before it locks the order.
  *
- * The amount comes from the recorded payment, never recalculated from the cart,
- * and the call is idempotent per payment so a retried rejection cannot refund
- * twice. An order with no verified payment has nothing to refund and returns
- * null rather than failing the rejection.
- *
- * This only records the refund as pending, inside the caller's transaction. A
- * job queued for after the commit sends it to Razorpay, so a rolled-back
- * cancellation refunds nobody. Cash from an old COD order is never sent.
+ * An order with no verified payment has nothing to refund and returns null
+ * rather than failing the rejection; so does one already refunded.
  */
 class IssueRefundAction
 {
     public function __construct(
         private readonly PaymentRepository $payments,
-        private readonly RefundRepository $refunds,
+        private readonly CreateRefundAction $createRefund,
     ) {}
 
-    public function handle(int $orderId, string $reason): ?Refund
+    /**
+     * @param  int|null  $adminId  the member of staff who asked; null for a customer or the system
+     */
+    public function handle(int $orderId, string $reason, ?int $adminId = null): ?Refund
     {
         $payment = $this->payments->findVerifiedForOrder($orderId);
+        $locked = $payment === null ? null : $this->payments->lockForUpdate($payment->id);
 
-        if ($payment === null) {
-            return null;
-        }
-
-        if ($this->refunds->existsForPayment($payment->id)) {
-            return null;
-        }
-
-        $refund = $this->refunds->createPending($payment, $payment->amount_paise, $reason);
-
-        if ($payment->method !== Payment::METHOD_CASH) {
-            SendRefundJob::dispatch($refund->id)->afterCommit();
-        }
-
-        return $refund;
+        return $locked === null ? null : $this->createRefund->handle($locked, $reason, $adminId);
     }
 }

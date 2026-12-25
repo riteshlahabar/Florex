@@ -32,9 +32,14 @@ A payment is paid only when `verified_at` is set. Failed attempts leave the Razo
 
 | Action | Does |
 |---|---|
-| `IssueRefundAction` | Called by `Orders` inside its transaction: a pending refund for `payments.amount_paise`, one per payment; queues `SendRefundJob` for after the commit |
+| `CreateRefundAction` | **The one place a refund starts.** Given a payment whose row the caller has locked: a pending refund of all that is left (`Support\RefundableAmount`), with who asked; queues `SendRefundJob` for after the commit. Null when nothing is left |
+| `IssueRefundAction` | Called by `Orders` when a paid order is cancelled or rejected, inside its transaction: locks the payment, then the above |
+| `Orders\RefundPaymentAction` | Staff refund one payment, from its page or "Refund late payment" on the order. Checks `PaymentRefundRule` under the locks |
 | `SendRefundAction` | Sends it with an idempotency key; completes a test payment's refund locally; skips cash |
 | `RecordRefundOutcomeAction` | Razorpay's answer or webhook. Processed is final and calls `Orders\MarkOrderRefundedAction` |
+
+**Lock order:** payment, refund, order. Whoever refunds locks the payment row first, so two requests
+cannot both find the money still there. The payment is locked by its id only, never by a search.
 
 ## Old cash payments
 

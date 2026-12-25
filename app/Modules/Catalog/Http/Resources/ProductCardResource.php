@@ -9,6 +9,7 @@ use Florex\Catalog\Http\Resources\Concerns\PresentsProductPricing;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductImage;
 use Florex\Catalog\Models\ProductVariant;
+use Florex\Catalog\Support\StockLevels;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -68,6 +69,8 @@ final class ProductCardResource extends JsonResource
                 && $this->variants->where('is_active', true)->contains(
                     fn (ProductVariant $variant): bool => $variant->isInStock(),
                 ),
+            // Added 25-12-2026: in_stock, low_stock or out_of_stock - never how many.
+            'stock_status' => app(StockLevels::class)->ofProduct($this->resource)->value,
         ];
     }
 

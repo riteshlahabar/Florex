@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Actions;
 
+use Florex\Catalog\Data\StockChange;
+use Florex\Catalog\Enums\StockMovementType;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Catalog\Repositories\ProductVariantRepository;
 
@@ -27,44 +29,48 @@ class DeductVariantStockAction
     public function __construct(
         private readonly FlagLowStockAction $flagLowStock,
         private readonly ProductVariantRepository $variants,
+        private readonly MoveStockAction $moveStock,
     ) {}
 
     /**
      * @param  array<int, int>  $quantities  variant id => quantity sold
+     * @param  string|null  $orderNumber  shown in the stock history
      */
-    public function handle(array $quantities): void
+    public function handle(array $quantities, ?string $orderNumber = null): void
     {
         if ($quantities === []) {
             return;
         }
 
         $variants = $this->variants->lockForUpdate(array_keys($quantities));
+        $changes = [];
+        $before = [];
 
         foreach ($variants as $variant) {
-            $this->deduct($variant, (int) ($quantities[$variant->getKey()] ?? 0));
+            $before[$variant->getKey()] = (int) $variant->stock;
+            $changes[] = $this->sale($variant, max(0, (int) ($quantities[$variant->getKey()] ?? 0)));
+        }
+
+        $this->moveStock->handle($changes, $orderNumber);
+
+        foreach ($variants as $variant) {
+            $this->flagLowStock->handle($variant, $before[$variant->getKey()], (int) $variant->stock);
         }
     }
 
     /**
      * Turns the order's reservation into a deduction. Floored at zero: orders
-     * are checked against available stock when placed, but an admin may lower
-     * a count afterwards, and a negative count means nothing to anyone.
+     * are checked against available stock when placed, but an old count may be
+     * lower than what was sold, and a negative count means nothing to anyone.
      */
-    private function deduct(ProductVariant $variant, int $quantity): void
+    private function sale(ProductVariant $variant, int $quantity): StockChange
     {
-        $quantity = max(0, $quantity);
-        $before = (int) $variant->stock;
-        $after = max(0, $before - $quantity);
-
-        // The order was holding these units; the hold becomes the sale.
-        $variant->reserved_stock = max(0, (int) $variant->reserved_stock - $quantity);
-        $variant->stock = $after;
-        $variant->save();
-
-        if ($after === $before) {
-            return;
-        }
-
-        $this->flagLowStock->handle($variant, $before, $after);
+        return new StockChange(
+            $variant,
+            StockMovementType::Sold,
+            stock: max(0, (int) $variant->stock - $quantity),
+            // The order was holding these units; the hold becomes the sale.
+            reserved: max(0, (int) $variant->reserved_stock - $quantity),
+        );
     }
 }
