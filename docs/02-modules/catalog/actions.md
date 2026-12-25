@@ -295,9 +295,6 @@ given, in that order, dropping unknown ids. Active and inactive rows alike.
 | `ReportContentAction` | One report per customer and item; else `AlreadyReportedException` |
 | `ResolveReportAction` | Take down or keep; closes every open report about the item |
 | `CountPendingQuestionsAction`, `CountOpenReportsAction` | Sidebar badges |
+| `ListSitemapItemsAction` | Slug and last change of every active category and product, for Content's sitemap |
 
-`Support\PublicAuthor` is the one way a customer is named beside their own words: first name and last initial.
-
-## `ListSitemapItemsAction`
-
-Slug and last change of every active category and product, for Content's sitemap.
+`Support\PublicAuthor` names a customer as first name and last initial (questions, and reviews in the API).
