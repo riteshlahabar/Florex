@@ -47,7 +47,9 @@ class SlotAdminRepository extends SimpleTableSource
 
     public function isInUse(DeliverySlot $slot): bool
     {
-        return DB::table('orders')->where('delivery_slot_id', $slot->id)->exists();
+        return DB::table('orders')->where('delivery_slot_id', $slot->id)->exists()
+            // An order rescheduled away still names it in its earlier attempt.
+            || DB::table('delivery_attempts')->where('delivery_slot_id', $slot->id)->exists();
     }
 
     public function delete(DeliverySlot $slot): void
