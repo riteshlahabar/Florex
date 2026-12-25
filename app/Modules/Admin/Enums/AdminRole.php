@@ -53,6 +53,7 @@ enum AdminRole: string
                 AdminAbility::ViewPayments,
                 AdminAbility::RefundPayments,
                 AdminAbility::ManageCatalog,
+                AdminAbility::ManageStock,
                 AdminAbility::ModerateReviews,
                 AdminAbility::ManageDelivery,
                 AdminAbility::ManageOffers,
@@ -62,12 +63,13 @@ enum AdminRole: string
                 AdminAbility::ManageEnquiries,
             ],
 
-            // Deliberately narrow: new orders, orders and the
-            // delivery calendar. No catalogue, no pricing, no settings.
+            // Deliberately narrow: new orders, orders, stock counts and the
+            // delivery calendar. No product editing, no pricing, no settings.
             self::Operations => [
                 AdminAbility::ViewOrders,
                 AdminAbility::ConfirmOrders,
                 AdminAbility::FulfilOrders,
+                AdminAbility::ManageStock,
                 AdminAbility::ManageDelivery,
             ],
 
@@ -78,6 +80,7 @@ enum AdminRole: string
             // Categories, products, images, stock and prices.
             self::CatalogueManager => [
                 AdminAbility::ManageCatalog,
+                AdminAbility::ManageStock,
             ],
 
             // Customer enquiries, and orders to read. Never decides an account.

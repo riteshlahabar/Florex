@@ -68,7 +68,7 @@ class ConfirmOrderAction
             // rejecting, cancelling or expiring one before this spends none.
             // Inside the transaction: a transition that is refused must not
             // leave the catalogue short.
-            $this->deductStock->handle(OrderQuantities::for($order));
+            $this->deductStock->handle(OrderQuantities::for($order), $order->order_number);
 
             event(new OrderConfirmed($order));
 

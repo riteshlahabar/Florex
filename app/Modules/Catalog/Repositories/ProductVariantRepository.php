@@ -62,6 +62,11 @@ class ProductVariantRepository
             ->exists();
     }
 
+    public function reservedStock(int $variantId): int
+    {
+        return (int) ProductVariant::query()->whereKey($variantId)->value('reserved_stock');
+    }
+
     /**
      * A product's active variants, for when the caller did not eager-load them.
      *

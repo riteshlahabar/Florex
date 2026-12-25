@@ -262,6 +262,25 @@ undelivered (expired, cancelled or rejected): a late payment, or one whose refun
 **Two abilities**, `payments.view` and `payments.refund`: Super admin, Manager, Finance manager. The older
 "Refund late payment" on the order stays on `orders.confirm`, so no role lost anything.
 
+## D27 - Stock history (25-12-2026)
+
+**Decided:** every change of a variant's stock or reserved stock adds a line to `stock_movements`, in the same
+transaction. `Catalog\Actions\MoveStockAction` is the only code that writes those two columns, so a line cannot
+be forgotten. Lines are never edited or deleted; a mistake is put right with another line.
+
+- **Two logs, one purpose each.** The stock history has every change, by staff and by orders. The change log
+  (D25) keeps one line for each *staff* change, old and new count, next to price changes. An order's change is only
+  in the stock history. So a staff change is in both on purpose, and counts must be added up from the
+  stock history only.
+- **Opening line.** The migration writes one for each variant that holds stock, so its lines add up to today's
+  count. No count is changed.
+- **Never below what orders hold**, on the stock page and now on the product form too. Before, the form took
+  any number.
+- **Operations may change stock** (`stock.manage`), because the scope gives them inventory (2.1). They still
+  cannot edit products.
+- **"Low stock"** is shown in admin, on the website and in the API as a label, never a number. It counts what is
+  free to sell and uses the existing alert level setting.
+
 ---
 
 ## Open items - client paperwork, not blocking
@@ -417,7 +436,7 @@ setting's type or a role's name may change later. This is why a price here is no
 
 **Not in this log, because they already have their own history with who and when:** order cancellations,
 rejections and refunds (`order_status_history`, and `refunds.processed_by` since D26), delivery assignments and attempts. Stock taken
-or returned by an order is not a staff edit; stock movements (scope point 14) record it.
+or returned by an order is not a staff edit; the stock history records it (D27).
 
 **Consequence:** `audit_logs.admin_user_id` is `restrictOnDelete`, so a person who changed anything can only
 be switched off.

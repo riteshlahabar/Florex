@@ -38,9 +38,9 @@ class ReleaseOrderHoldsAction
         $quantities = OrderQuantities::for($order);
 
         if (OrderQuantities::isHolding($statusBefore)) {
-            $this->releaseStock->handle($quantities);
+            $this->releaseStock->handle($quantities, $order->order_number);
         } elseif ($statusBefore === OrderStatus::Confirmed) {
-            $this->restock->handle($quantities);
+            $this->restock->handle($quantities, $order->order_number);
         }
     }
 }

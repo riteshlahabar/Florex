@@ -3,7 +3,7 @@
 Every screen, grouped by sidebar section. Detail lives in each module `admin.md`.
 
 > **Built today** (the sidebar in `config/admin-nav.php`): Dashboard · Orders
-> (all orders, order detail, payments; new orders are decided on the Dashboard) · Catalogue (products, categories,
+> (all orders, order detail, payments; new orders are decided on the Dashboard) · Catalogue (products, stock, categories,
 > colours, reviews) · Customers (customers, messages) · Promotions (coupons, offers) ·
 > Delivery (deliveries, delivery staff, calendar, blackout dates, PIN codes, slots) · Content (homepage, menus, pages,
 > FAQs, banners, media library, settings) · System (admin users, change log). The other screens below are the original plan
@@ -35,6 +35,7 @@ customers are waiting on a decision. (The separate confirmation queue was remove
 | Categories | [catalog](../02-modules/catalog/admin.md) |
 | Colours | catalog |
 | Products list and form | catalog |
+| Stock - levels, changes with a reason, history; export only | catalog |
 | Reviews moderation | catalog |
 
 ## Delivery
@@ -113,7 +114,7 @@ Not built: integration status showing whether mail, Razorpay, FCM and SMS are co
 |---|---|
 | Super admin | Everything, including settings and admin users |
 | Manager | Orders, catalogue, delivery, offers, content, customers |
-| Operations | Dashboard new orders, orders, delivery calendar only |
+| Operations | Dashboard new orders, orders, stock, delivery |
 | Content editor | Content and media only |
 | Catalogue manager | Categories, products, images, stock and prices |
 | Customer support | Reads orders and customers; handles messages |
@@ -128,6 +129,7 @@ Not built: integration status showing whether mail, Razorpay, FCM and SMS are co
 | `payments.view` | x | x | | | | | x | |
 | `payments.refund` | x | x | | | | | x | |
 | `catalog.manage` | x | x | | | x | | | |
+| `stock.manage` | x | x | x | | x | | | |
 | `catalog.reviews` | x | x | | | | | | |
 | `delivery.manage` | x | x | x | | | | | x |
 | `offers.manage` | x | x | | | | | | |

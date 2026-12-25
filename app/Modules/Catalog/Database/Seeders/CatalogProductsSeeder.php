@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Database\Seeders;
 
+use Florex\Catalog\Actions\MoveStockAction;
+use Florex\Catalog\Data\StockChange;
 use Florex\Catalog\Enums\ProductImageKind;
+use Florex\Catalog\Enums\StockMovementType;
 use Florex\Catalog\Models\Category;
 use Florex\Catalog\Models\Colour;
 use Florex\Catalog\Models\Product;
@@ -79,7 +82,7 @@ class CatalogProductsSeeder extends Seeder
             // A fresh install starts with sellable stock; a re-run never
             // overwrites a count an admin has since entered.
             if ($row->wasRecentlyCreated) {
-                $row->forceFill(['stock' => 50])->save();
+                app(MoveStockAction::class)->handle([new StockChange($row, StockMovementType::Opening, 50, 0, 'Starting stock')]);
             }
         }
     }

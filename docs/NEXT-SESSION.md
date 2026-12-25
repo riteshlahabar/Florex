@@ -22,8 +22,8 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 3. ~~Bugs (7 to 10)~~ done 25-12-2026.
 4. ~~Orders (12)~~ and ~~delivery staff (11)~~ built 25-12-2026, not tested.
 5. ~~Admin users and roles (16)~~ and ~~change log (17)~~ built 25-12-2026, not tested.
-6. ~~Payments screen (13)~~ built 25-12-2026, not tested. **Next:** stock history (14). What each role gets: `docs/05-admin/screens.md`, Roles.
-7. Products, booking, coupons (19 to 21).
+6. ~~Payments screen (13)~~ and ~~stock history (14)~~ built 25-12-2026, not tested. What each role gets: `docs/05-admin/screens.md`, Roles.
+7. **Next:** products, booking, coupons (19 to 21).
 8. Website questions, messages, SEO, small items (22 to 25).
 9. Dashboard and reports (18, 15).
 10. App push, deep links, release setup (26, 27), backups and monitoring (28).
@@ -124,6 +124,25 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
     "Refund late payment"; Content editor and Customer support see no payments.
   - With real test keys: one refund from this screen.
   - Tests to look at: `AdminHomeTest` and `AdminNavigationTest` (new menu item). No new tests were written for point 13.
+
+- **14, stock** (run `php artisan migrate` in maintenance mode, then `npm run build`):
+  - After migrating: no count changed, and each variant with stock has one "Opening stock" line.
+  - Change stock: each of the 5 choices; empty fields; 0, minus and text as quantity; below reserved (refused);
+    above 1,000,000 (refused). Figures, history, "By" and the change log line are right.
+  - Order: place, pay, expire, cancel before and after confirmation: one line each with the order number, and the
+    lines add up to the stock and reserved figures. An order with the same variant twice makes one line.
+  - Product form: stock changed, unchanged, on a new variant, below reserved (refused beside the field); delete
+    a never-ordered product; product sheet import changes no stock.
+  - List: level, category and on-sale filters, search, every sort ("Available" too), export in CSV, XLSX and XLS; history
+    filters and export; phone layout.
+  - "Low stock" on the shop card, product page and each option; not shown when out of stock or plenty; no
+    number anywhere; follows the alert level setting; API `stock_status` on list, search and detail.
+  - Operations sees only Stock under Catalogue and cannot open Products; Finance gets a 403.
+  - Two people changing one variant while an order for it is placed and confirmed (MySQL, not SQLite): no
+    deadlock, right totals. Time to place an order is as before.
+  - Out-of-date tests: `AdminNavigationTest::test_an_admin_sees_only_the_sections_their_role_can_reach` (Operations now
+    has a Catalogue section with Stock), `ActionColumnHeaderTest::test_every_table_ends_in_an_unexported_action_column`
+    (the history has no Action column on purpose). No new tests were written for point 14.
 
 ## Before going live
 

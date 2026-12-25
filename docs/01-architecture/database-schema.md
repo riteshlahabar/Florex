@@ -28,12 +28,16 @@ only proof of ownership. See [D4](../00-overview/decisions.md) and
 | `products` | `category_id`, `name`, `slug`, `sku`, `description`, `care_instructions`, `contains` (json), `is_featured`, `is_active`, `rating_avg`, `rating_count`, `sort_order`, SEO fields |
 | `product_images` | `product_id`, `path`, `alt`, `sort_order` |
 | `product_variants` | `product_id`, `name`, `sku`, **`price_paise`**, **`mrp_paise`**, `stock`, `is_default`, `is_active`, `sort_order` |
+| `stock_movements` | `product_variant_id`, `sku`, `type`, `stock_change`, `reserved_change`, `stock_after`, `reserved_after`, `reason`, `remarks`, `order_number`, `admin_user_id`, `created_at` - append-only |
 | `product_colour` | pivot `product_id`, `colour_id` |
 | `related_products` | pivot `product_id`, `related_product_id`, `sort_order` |
 | `reviews` | `product_id`, `user_id`, `order_id` (nullable), `rating`, `body`, `is_verified`, `status`, `approved_at`, `approved_by` |
 
 **Price lives on the variant**, never on the product. Discount percent is derived from
 `mrp_paise` and `price_paise`, never stored.
+
+Only `Catalog\Actions\MoveStockAction` writes `stock` and `reserved_stock`, with a `stock_movements` row each time
+([D27](../00-overview/decisions.md)).
 
 **`product_variants.stock` is indicative, not a gate.** Rule 5 means a paid order is not
 a sale until a human accepts it, so no query refuses an order on this column. It is

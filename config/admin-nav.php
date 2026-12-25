@@ -81,6 +81,13 @@ return [
                 'active' => ['admin.catalog.products.*'],
             ],
             [
+                'label' => 'Stock',
+                'icon' => 'board',
+                'route' => 'admin.catalog.stock.index',
+                'ability' => AdminAbility::ManageStock->value,
+                'active' => ['admin.catalog.stock.*'],
+            ],
+            [
                 'label' => 'Categories',
                 'icon' => 'layout',
                 'route' => 'admin.catalog.categories.index',

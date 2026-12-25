@@ -54,7 +54,7 @@ final class SettingLabels
 
         'cart.expiry_days' => ['Keep a cart for (days)', 'How long a cart is kept before it expires.'],
 
-        'catalog.low_stock_threshold' => ['Low stock alert level', 'You are alerted when this many or fewer are left.'],
+        'catalog.low_stock_threshold' => ['Low stock alert level', 'You are alerted when this many or fewer are left, and the shop shows "Low stock".'],
 
         'checkout.confirmation_notice' => ['Confirmation notice', 'Shown at checkout and after an order is placed.'],
         'checkout.notice_text' => ['Booking notice', 'Shown in the cart and at checkout.'],

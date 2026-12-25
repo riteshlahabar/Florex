@@ -2022,8 +2022,12 @@ below is what was missing. Numbers in brackets are the document's sections.
   money held for an expired, cancelled or rejected order, and ask again after a failed refund (D26). Test
   payments are marked. Super admin, Manager and Finance manager. Full amount only: partial refunds need
   the owner's policy. No migration.
-- [ ] 14. Inventory (5): stock movements with reason and user (received, damaged, written off, adjusted),
-  low / out-of-stock list, low-stock label.
+- [~] 14. Inventory (5), built 25-12-2026, **not tested** (branch `payments-stock`): Catalogue > Stock lists every
+  variant with stock, reserved, available and in / low / out filter; its page adds or takes out stock (received,
+  damaged, written off, correction) with reason and remarks, and shows the full history with who and which
+  order (D27). "Low stock" label in admin and on the website; the API has a new `stock_status`, not used by the app
+  yet. Super admin, Manager, Catalogue manager and Operations. Migration
+  `2026_12_25_130000_create_stock_movements_table` (run in maintenance mode). Needs `npm run build`.
 - [ ] 15. Reports (18): sales, orders, customers, products, inventory, payments, coupons, delivery, with
   dates and export. Only list exports exist.
 - [~] 16. Admin users and roles (2), built 25-12-2026, **not tested** (branch `admin-users-audit`): System > Admin

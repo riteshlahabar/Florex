@@ -23,6 +23,7 @@ enum AdminAbility: string
     // and that stays with ConfirmOrders.
     case RefundPayments = 'payments.refund';
     case ManageCatalog = 'catalog.manage';
+    case ManageStock = 'stock.manage';
     case ModerateReviews = 'catalog.reviews';
     case ManageDelivery = 'delivery.manage';
     case ManageOffers = 'offers.manage';

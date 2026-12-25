@@ -65,6 +65,23 @@ real availability is decided. What `stock` does:
 Deliberately **not** exposed in the customer API: a count the client cannot rely on
 would read as a promise FLOREX has not made.
 
+## `stock_movements` (25-12-2026)
+
+One row per change of a variant's stock, only ever added (D27). Migration
+`2026_12_25_130000_create_stock_movements_table`; it also adds an `opening` row for each variant that holds
+stock, without changing any count.
+
+| Column | Notes |
+|---|---|
+| `product_variant_id`, `sku` | no foreign key: the history outlives a deleted variant. `sku` as it was then |
+| `type` | `opening`; staff: `received`, `damaged`, `written_off`, `adjusted`; orders: `reserved`, `sold`, `released`, `restocked` |
+| `stock_change`, `reserved_change` | signed. A variant's rows add up to what it holds |
+| `stock_after`, `reserved_after` | the figures right after |
+| `reason`, `remarks` | typed by staff |
+| `order_number` | order changes only |
+| `admin_user_id` | staff changes only; restricts deleting that admin |
+| `created_at` | |
+
 ## `product_images`
 
 `product_id`, `path`, `alt`, `sort_order`. Drives the detail page gallery with thumbnail

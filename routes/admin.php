@@ -254,6 +254,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         });
 
         require __DIR__.'/admin/payments.php';
+        require __DIR__.'/admin/stock.php';
         require __DIR__.'/admin/delivery.php';
         require __DIR__.'/admin/content.php';
         require __DIR__.'/admin/offers.php';
