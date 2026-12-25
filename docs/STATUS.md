@@ -1981,8 +1981,9 @@ below is what was missing. Numbers in brackets are the document's sections.
 - [~] **4. Razorpay code** (merged into local `scope-dec-2026` in both projects, not pushed). Backend and website done (`965a720`, `7b1fad2`): create, verify,
   webhook, Pay now, refunds, reconciliation; 1437 tests, 0 failed; never run against the real Razorpay.
   Bypass (D23): `RAZORPAY_BYPASS=true` in `.env` marks orders paid as test, no money taken; ignored with a live
-  key; must be `false` for real customers. App flow done (`62aead3`, 430 tests); the Razorpay window waits for the
-  `razorpay_flutter` package, which the owner has agreed to. Real keys needed for the final test. Known limits: a payment
+  key; must be `false` for real customers. App flow done (`62aead3`) and the Razorpay window too (app `d42dcd1`,
+  `razorpay_flutter` 1.4.7, 541 tests passed, debug APK built, merged into local `scope-dec-2026`), run only against a
+  faked window. Real keys needed for the final test on a phone. Known limits: a payment
   on a cancelled order must be refunded in Razorpay's dashboard; test orders count in the sales figures.
 
 **App, needed before the new server goes live** (3, 17)
