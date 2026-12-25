@@ -9,13 +9,17 @@ The full pending list (points 4 to 28) is in [STATUS.md](STATUS.md), section "Sc
 |---|---|---|
 | `florexlaravel` | `scope-dec-2026`, pushed to `main` | WhatsApp login, customer approval, COD removed, Razorpay code with bypass, bugs 7 to 10 fixed. 1467 tests, 0 failed, 7 skipped |
 | `customer_florex_app` | `scope-dec-2026`, pushed to `main` | COD removed, payment flow, WhatsApp login and approval, Razorpay window. 541 tests passed. |
-| `.worktrees/laravel-bugs` | `test-all-pages` | Full page test of app and website, started 25-12-2026. Its `.env` uses `florex_qa` with bypass on |
+| `.worktrees/laravel-bugs` | `test-all-pages` | Full page test of app and website, **paused** until points 11 to 28 are built; no results saved. Its `.env` uses `florex_qa` with bypass on |
 
 ## Order of work (owner: "go for all points", **one agent at a time**)
 
+**Owner, 25-12-2026: build points 11 to 28 first, without testing. Test everything together afterwards.**
+While building: no test suite, no browser or phone test. Mark a built point `[~]` "built, not tested" in STATUS.md
+and add what must be checked to "To test after point 28" below. A point becomes `[x]` only after it is tested.
+
 1. ~~App login and approval (5, 6)~~ done 25-12-2026.
 2. ~~Razorpay window in the app (4)~~ done 25-12-2026; the test with real keys is still to do.
-3. ~~Bugs (7 to 10)~~ done 25-12-2026. Then, asked by the owner: test every app and website page.
+3. ~~Bugs (7 to 10)~~ done 25-12-2026.
 4. Orders (12), then delivery staff and assignment (11).
 5. Admin users and roles, change log (16, 17).
 6. Payments screen (13), stock history (14).
@@ -23,13 +27,20 @@ The full pending list (points 4 to 28) is in [STATUS.md](STATUS.md), section "Sc
 8. Website questions, messages, SEO, small items (22 to 25).
 9. Dashboard and reports (18, 15).
 10. App push, deep links, release setup (26, 27), backups and monitoring (28).
+11. Then test everything: the list below, the full test suites, and every app and website page.
 
-Each: own branch and worktree, tests, review, merge locally. **Push only after the owner has checked and said yes.**
+Each: own branch and worktree, code review, notes updated, merge locally. **Push only after the owner has checked and said yes.**
 
 Defaults told to the owner, who has not objected: real stock count; delivery proof is receiver's name, time and
 remarks; only buyers may review; hidden booking and order settings show in admin again.
 
 Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
+
+## To test after point 28
+
+- Every page of the website, admin panel and app (test started 25-12-2026, then paused).
+- Full test suites of both projects; tests that the new points make out of date must be updated.
+- Points 11 to 28: each adds its line here when it is built.
 
 ## Before going live
 
