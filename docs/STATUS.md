@@ -2050,12 +2050,20 @@ below is what was missing. Numbers in brackets are the document's sections.
 - [ ] 21. Coupons (10): limit to products, categories or customer groups; Draft; combining with offers.
 
 **Website, messages and SEO**
-- [ ] 22. Product questions and answers, report a review or comment (14).
+- [~] 22. Product questions, answers and reports (14), built 25-12-2026, **not tested** (branch `website-seo`):
+  signed-in customers ask on the product page; staff answer, publish or turn down (Catalogue > Questions: Super
+  admin, Manager, Customer support). Reviews, questions and answers can be reported once per customer; Catalogue >
+  Reported content takes down or keeps (D-22a, D-22b). Website, API, export-only lists. Left: messages about them
+  (point 23) and the app screens. Migrations `2026_12_25_140000`, `140100`, `140200`.
 - [ ] 23. Messages (15): payment success / failed, processing, refund, cancellation alert, new paid order alert,
   campaigns, marketing consent on the website.
-- [ ] 24. SEO (19): sitemap, robots sitemap line, canonical, structured data, social tags, GA4 with events.
-- [ ] 25. Smaller website items (8, 9): wishlist to cart, social links in the footer, category SEO text, offers
-  coupon banner.
+- [~] 24. SEO (19), built 25-12-2026, **not tested** (branch `website-seo`): sitemap, robots.txt, canonical, noindex
+  on private pages, structured data without any price, social tags, GA4 that loads only after the visitor accepts
+  (D-24a, D-24b). Left: the owner's measurement ID, Search Console and sharing picture
+  ([google.md](06-integrations/google.md)). Migration `2026_12_25_141000`.
+- [~] 25. Smaller website items (8, 9), built 25-12-2026, **not tested** (branch `website-seo`): wishlist to cart, social
+  links in the footer, category SEO title, description and text, Offers page coupon banner (D-25a). Migrations
+  `2026_12_25_142000`, `142100`.
 
 **App, the rest** (17)
 - [ ] 26. Push (Firebase), deep links, update prompt, policy pages link, price filter, intro screens.
