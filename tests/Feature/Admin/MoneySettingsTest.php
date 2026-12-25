@@ -19,10 +19,7 @@ class MoneySettingsTest extends AdminTestCase
 {
     private const string KEY = 'orders.minimum_order_paise';
 
-    /**
-     * Every money setting sits in a group the admin no longer shows
-     * (SettingLabels::HIDDEN), so the rupee handling is proved on a shown one.
-     */
+    /** Filed on its own: the real group's other fields are required on save. */
     private const string GROUP = 'catalog';
 
     protected function setUp(): void

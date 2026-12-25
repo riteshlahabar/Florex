@@ -53,7 +53,8 @@ Two settings do exist, in Content's `settings` table under group `notifications`
 | `notifications.reminder_hour` | `18` | Hour, **IST**, the day-before reminder sends |
 | `notifications.admin_alert_emails` | *(empty)* | Comma-separated operations recipients |
 
-`admin_alert_emails` ships empty and **must be filled in on install**, or no
+`admin_alert_emails` is edited in **Settings > Alerts and reminders** (25-12-2026); the reminder hour
+has no screen. `admin_alert_emails` ships empty and **must be filled in on install**, or no
 new-order alert is sent. It needs to be prominent on the screen rather than a
 quiet blank field: an unconfigured value means staff find out an order is waiting only by
 opening the dashboard.

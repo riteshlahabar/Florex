@@ -11,7 +11,7 @@ use Florex\Content\Database\Seeders\ContentMenusSeeder;
 use Florex\Content\Database\Seeders\ContentSettingsSeeder;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
-use Florex\Content\Support\SettingLabels;
+use Florex\Content\Support\SettingVisibility;
 use Florex\Customers\Database\Seeders\OtpSettingsSeeder;
 use Florex\Notifications\Database\Seeders\MailSettingsSeeder;
 use Florex\Notifications\Database\Seeders\NotificationSettingsSeeder;
@@ -47,11 +47,11 @@ class SettingsMenuTest extends AdminTestCase
         $this->assertNotContains('Import and export', $labels);
         $this->assertNotContains('Product reviews', $labels);
 
-        foreach (['Email account', 'Social media', 'Stock alerts', 'Top announcement bar'] as $kept) {
+        foreach (['Alerts and reminders', 'Delivery', 'Email account', 'Orders', 'Search engines', 'Social media', 'Stock alerts', 'Top announcement bar'] as $kept) {
             $this->assertContains($kept, $labels);
         }
 
-        foreach (['Cart', 'Checkout', 'Delivery', 'Orders', 'Search engines', 'Shop page', 'Alerts and reminders', 'Contact details', 'Brand', 'Error pages', 'Sign-in codes'] as $hidden) {
+        foreach (['Cart', 'Checkout', 'Shop page', 'Contact details', 'Brand', 'Error pages', 'Sign-in codes'] as $hidden) {
             $this->assertNotContains($hidden, $labels);
         }
     }
@@ -79,12 +79,12 @@ class SettingsMenuTest extends AdminTestCase
     {
         $this->actingAs($this->admin(AdminRole::SuperAdmin), 'admin');
 
-        foreach (SettingLabels::HIDDEN as $group) {
+        foreach (SettingVisibility::HIDDEN as $group) {
             $this->get("/admin/content/settings/{$group}")->assertNotFound();
             $this->patch("/admin/content/settings/{$group}", ['settings' => []])->assertNotFound();
         }
 
-        $this->assertSame(1, app(SettingsRepository::class)->integer('delivery.min_lead_days'));
+        $this->assertSame(30, app(SettingsRepository::class)->integer('cart.expiry_days'));
         $this->assertNotEmpty(app(SettingsRepository::class)->json('contact.topics'));
     }
 

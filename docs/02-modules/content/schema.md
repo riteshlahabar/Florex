@@ -13,8 +13,8 @@ Key groups and examples:
 | `topstrip` | `topstrip.enabled`, `topstrip.text` |
 | `contact` (hidden in admin) | `contact.delivery_area`, `contact.topics`. `contact.map_embed` was removed 18-12-2026 |
 | `social` | `social.facebook`, `social.instagram`, and so on |
-| `delivery` | `delivery.min_lead_days`, `delivery.max_advance_days`, `delivery.default_charge_paise` |
-| `shop` | `shop.per_page`, `shop.sort_options`, `shop.empty_state_text` |
+| `delivery` | `delivery.min_lead_days`, `delivery.max_advance_days`, `delivery.default_charge_paise`, `delivery.free_delivery_threshold_paise` |
+| `shop` | `shop.per_page`, `shop.sort_options` (`ProductSort` value => label), `shop.empty_state_text` |
 | `checkout` | `checkout.notice_text`, `checkout.payment_methods` |
 | `seo` | `seo.default_title`, `seo.default_description` |
 | `cart` | `cart.expiry_days` |

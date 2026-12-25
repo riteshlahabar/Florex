@@ -10,7 +10,7 @@ use Florex\Content\Repositories\Admin\SettingsAdminRepository;
 
 /**
  * The Settings sub-menu: one item per settings group the admin can reach (the
- * hidden groups are already left out by the repository), then the sheet for
+ * hidden ones are already left out by the repository), then the sheet for
  * import and export.
  */
 final readonly class SettingsNavChildren implements NavChildren

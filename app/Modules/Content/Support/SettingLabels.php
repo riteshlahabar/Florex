@@ -39,31 +39,6 @@ final class SettingLabels
     ];
 
     /**
-     * Groups kept out of the admin: no sidebar item, no edit screen (their
-     * URLs match no route), no row in the settings sheet. Their values and
-     * defaults still work - the code that reads them is unchanged. Take a group
-     * off this list to bring its screen back.
-     *
-     * `contact` keeps only what Company profile does not show: the contact
-     * page's delivery-area line and the contact form's topics.
-     *
-     * @var array<int, string>
-     */
-    public const array HIDDEN = [
-        'cart',
-        'checkout',
-        'contact',
-        'delivery',
-        'errors',
-        'notifications',
-        'orders',
-        'otp',
-        'reviews',
-        'seo',
-        'shop',
-    ];
-
-    /**
      * key => [label, description]. The order status texts are in STATUSES,
      * because every one of them reads the same way.
      *
@@ -100,7 +75,7 @@ final class SettingLabels
         'contact.whatsapp' => ['WhatsApp number'],
 
         'delivery.badge_text' => ['Delivery badge text', 'Shown on the shop page.'],
-        'delivery.default_charge_paise' => ['Default delivery charge (₹)', 'In rupees, such as 50 or 49.50.'],
+        'delivery.default_charge_paise' => ['Default delivery charge (₹)', 'In rupees, such as 50 or 49.50. Used for a PIN code that has no charge of its own.'],
         'delivery.earliest_delivery_text' => ['Earliest delivery text', 'Shown on the product page.'],
         'delivery.free_delivery_threshold_paise' => ['Free delivery from (₹)', 'In rupees. Orders of this amount or more are delivered free. 0 means never free.'],
         'delivery.max_advance_days' => ['Book ahead up to (days)', 'The furthest delivery date a customer can choose.'],
@@ -198,20 +173,6 @@ final class SettingLabels
         'refunded' => ['Refunded', self::OLD_ORDERS],
         'rejected' => ['Rejected', 'Shown when the order is turned down.'],
     ];
-
-    public static function isHidden(string $group): bool
-    {
-        return in_array($group, self::HIDDEN, true);
-    }
-
-    /**
-     * A route requirement matching any group name but a hidden one, so a
-     * hidden group's URL is a plain 404.
-     */
-    public static function visibleGroupPattern(): string
-    {
-        return '(?!(?:'.implode('|', self::HIDDEN).')$)[a-z_]+';
-    }
 
     public static function group(string $group): string
     {

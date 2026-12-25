@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Content\Support;
 
+use App\Support\Rules\EmailList;
 use App\Support\Rules\PublicImagePath;
 use Florex\Content\Enums\SettingType;
 use Illuminate\Validation\Rule;
@@ -24,7 +25,8 @@ final class SettingRules
 
     /**
      * Settings the shop cannot do without - the Company profile's name, how to
-     * reach the shop and where it is. Marked with an asterisk on the form.
+     * reach the shop and where it is, and the booking numbers a blank would
+     * silently replace. Marked with an asterisk on the form.
      *
      * @var array<int, string>
      */
@@ -37,6 +39,24 @@ final class SettingRules
         'contact.district',
         'contact.state',
         'contact.pincode',
+        'delivery.min_lead_days',
+        'delivery.max_advance_days',
+        'delivery.default_charge_paise',
+        'orders.payment_window_minutes',
+        'orders.cancellation_cutoff_hours',
+    ];
+
+    /**
+     * Whole numbers that only make sense inside a range: lowest, highest.
+     * Notice starts at 1 because nothing is delivered the same day (rule 1).
+     *
+     * @var array<string, array{0: int, 1: int}>
+     */
+    public const array RANGES = [
+        'delivery.min_lead_days' => [1, 365],
+        'delivery.max_advance_days' => [1, 365],
+        'orders.payment_window_minutes' => [1, 1440],
+        'orders.cancellation_cutoff_hours' => [0, 8760],
     ];
 
     /**
@@ -91,6 +111,14 @@ final class SettingRules
     {
         if ($key !== null && isset(self::KEY_RULES[$key])) {
             return self::KEY_RULES[$key];
+        }
+
+        if ($key !== null && isset(self::RANGES[$key])) {
+            return ['nullable', 'integer', 'between:'.implode(',', self::RANGES[$key])];
+        }
+
+        if ($key === 'notifications.admin_alert_emails') {
+            return ['nullable', 'string', 'max:1000', new EmailList];
         }
 
         return match ($type) {

@@ -27,7 +27,7 @@ use Illuminate\Support\Collection;
 class SettingsRequest extends FormRequest
 {
     /** Rupees as typed. Seven digits stay inside the stored paise limit. */
-    private const array RUPEES = ['nullable', 'regex:/^\d{1,7}(\.\d{1,2})?$/'];
+    private const string RUPEES = 'regex:/^\d{1,7}(\.\d{1,2})?$/';
 
     /** @var Collection<int, Setting>|null */
     private ?Collection $groupSettings = null;
@@ -51,7 +51,7 @@ class SettingsRequest extends FormRequest
 
         foreach ($this->groupSettings() as $setting) {
             $rules['settings.'.self::field($setting->key)] = SettingRules::isMoney($setting->type, $setting->key)
-                ? self::RUPEES
+                ? [SettingRules::isRequired($setting->key) ? 'required' : 'nullable', self::RUPEES]
                 : SettingRules::for($setting->type, $setting->key);
         }
 
@@ -88,8 +88,9 @@ class SettingsRequest extends FormRequest
     }
 
     /**
-     * Messages that name their field: a blank required setting, and a phone
-     * number (whose regex would otherwise read as the rupees message).
+     * Messages that name their field: a blank required setting, a number
+     * outside its range, and a phone number (whose regex would otherwise read
+     * as the rupees message).
      *
      * @return array<string, string>
      */
@@ -103,6 +104,10 @@ class SettingsRequest extends FormRequest
         foreach ($this->groupSettings() as $setting) {
             if (SettingRules::isRequired($setting->key)) {
                 $messages['settings.'.self::field($setting->key).'.required'] = SettingLabels::label($setting->key).' is required.';
+            }
+
+            if (isset(SettingRules::RANGES[$setting->key])) {
+                $messages['settings.'.self::field($setting->key).'.between'] = vsprintf('Enter a whole number from %d to %d.', SettingRules::RANGES[$setting->key]);
             }
         }
 
