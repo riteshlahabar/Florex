@@ -33,14 +33,16 @@ phone numbers are included; the export is permission-gated.
 
 ## As built (05-12-2026)
 
-- Routes in `routes/admin/customers.php`. Reading needs `customers.view`; disabling an
-  account needs the new `customers.manage` ability (Super admin, Manager).
+- Routes in `routes/admin/customers.php`. Reading needs `customers.view` (Super admin, Manager,
+  Customer support); approving or disabling an account needs `customers.manage` (Super admin, Manager);
+  moving a contact message along needs `enquiries.manage` (those two and Customer support).
 - `CustomersTable` (Livewire): name, email, phone, orders, last order, joined, status.
   Search on name/email/phone; status filter. Export only - no import, because an
   account loaded from a sheet would be an identity nobody verified.
 - Detail shows the latest 20 orders and the saved addresses.
 - `SetCustomerActiveAction` disables or re-enables. Disabling also deletes every
-  Sanctum token, so the customer is signed out at their next request.
+  Sanctum token, so the customer is signed out at their next request. This and every approval change
+  go in the change log, as "Customer 12" with no personal details.
 - Not yet: total spent, date-range / has-orders filters, reviews and devices on the
   detail page.
 

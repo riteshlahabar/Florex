@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Florex\Catalog\Actions;
 
 use App\Support\Images\ImageStore;
+use Florex\Catalog\Data\VariantFigures;
 use Florex\Catalog\Models\Product;
+use Florex\Catalog\Models\ProductVariant;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Florex\Catalog\Repositories\Admin\ProductVariantImageRepository;
+use Florex\Catalog\Repositories\ProductVariantRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -19,7 +22,8 @@ use Illuminate\Validation\ValidationException;
  * point at the variant, and a sale is a financial record: any order history
  * blocks the delete and the admin is offered deactivation instead. Reviews,
  * offers and homepage sections that name the product block it too, with the
- * reason shown. Image files go only when nothing else uses them.
+ * reason shown. Image files go only when nothing else uses them. The prices and
+ * stock that went with it are kept in the change log.
  */
 class DeleteProductAction
 {
@@ -27,6 +31,8 @@ class DeleteProductAction
         private readonly ProductAdminRepository $products,
         private readonly ImageStore $images,
         private readonly ProductVariantImageRepository $variantPhotos,
+        private readonly ProductVariantRepository $variants,
+        private readonly RecordVariantFiguresAction $recordFigures,
     ) {}
 
     /**
@@ -49,6 +55,10 @@ class DeleteProductAction
         ];
 
         DB::transaction(function () use ($product): void {
+            $this->recordFigures->handle($product, $this->variants->lockForProduct($product->id)
+                ->map(fn (ProductVariant $variant): array => [$variant, VariantFigures::of($variant), VariantFigures::none()])
+                ->all());
+
             $product->allImages()->delete();
             $product->variants()->delete();
             $product->colours()->detach();

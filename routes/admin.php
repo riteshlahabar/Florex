@@ -6,6 +6,7 @@ use Florex\Admin\Http\Controllers\AuthController;
 use Florex\Admin\Http\Controllers\DashboardController;
 use Florex\Admin\Http\Controllers\HomeController;
 use Florex\Admin\Http\Controllers\ImportController;
+use Florex\Admin\Http\Middleware\EnsureAdminSessionIsCurrent;
 use Florex\Catalog\Http\Controllers\Admin\CategoryController;
 use Florex\Catalog\Http\Controllers\Admin\ColourController;
 use Florex\Catalog\Http\Controllers\Admin\ProductController;
@@ -50,7 +51,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             ->name('login.attempt');
     });
 
-    Route::middleware('auth:admin')->group(function (): void {
+    // Switched off, or given a new password: signed out at the next click.
+    Route::middleware(['auth:admin', EnsureAdminSessionIsCurrent::class])->group(function (): void {
         Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
 
         /*
@@ -255,5 +257,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         require __DIR__.'/admin/content.php';
         require __DIR__.'/admin/offers.php';
         require __DIR__.'/admin/customers.php';
+        require __DIR__.'/admin/system.php';
     });
 });

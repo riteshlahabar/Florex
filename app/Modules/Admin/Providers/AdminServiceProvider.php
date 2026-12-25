@@ -6,7 +6,10 @@ namespace Florex\Admin\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Admin\Console\CreateAdminUserCommand;
+use Florex\Admin\Http\Livewire\Admin\AdminUsersTable;
+use Florex\Admin\Http\Livewire\Admin\AuditLogTable;
 use Florex\Admin\Http\Middleware\EnsureAdminCan;
+use Florex\Admin\Http\Middleware\EnsureAdminSessionIsCurrent;
 use Florex\Admin\Models\AdminUser;
 use Florex\Admin\Support\AdminNavigation;
 use Illuminate\Support\Facades\View;
@@ -44,7 +47,10 @@ class AdminServiceProvider extends ModuleServiceProvider
          * route's `admin.can:` check on every update, so an admin who loses the
          * ability (or is disabled) cannot keep driving a table they once opened.
          */
-        Livewire::addPersistentMiddleware([EnsureAdminCan::class]);
+        Livewire::addPersistentMiddleware([EnsureAdminSessionIsCurrent::class, EnsureAdminCan::class]);
+
+        Livewire::component('admin.system.admin-users-table', AdminUsersTable::class);
+        Livewire::component('admin.system.audit-log-table', AuditLogTable::class);
 
         /*
          * The sidebar renders on every admin screen, so it cannot be a

@@ -25,7 +25,7 @@
                     @endif
                 </p>
 
-                @if (auth('admin')->user()?->can('customers.manage'))
+                @if (auth('admin')->user()?->can('enquiries.manage'))
                     <form novalidate method="POST" action="{{ route('admin.customers.messages.update', $submission) }}" class="theme-form">
                         @csrf
                         @method('PATCH')

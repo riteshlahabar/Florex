@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Actions;
 
+use Florex\Catalog\Data\VariantFigures;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Catalog\Repositories\ProductVariantRepository;
@@ -24,6 +25,9 @@ use Illuminate\Support\Facades\DB;
  * allowed, because the display rule already falls back to the cheapest active
  * variant. Refusing it would mean an admin could not change their mind without
  * first creating a second variant.
+ *
+ * A changed price, MRP or stock goes in the change log. For the old number to be
+ * the true one, a caller changing it hands over a variant it has locked.
  */
 class SaveProductVariantAction
 {
@@ -31,6 +35,7 @@ class SaveProductVariantAction
         private readonly FlagLowStockAction $flagLowStock,
         private readonly SyncVariantPhotosAction $syncPhotos,
         private readonly ProductVariantRepository $variants,
+        private readonly RecordVariantFiguresAction $recordFigures,
     ) {}
 
     /**
@@ -46,6 +51,7 @@ class SaveProductVariantAction
         array $newPhotos = [],
     ): ProductVariant {
         return DB::transaction(function () use ($product, $variant, $attributes, $keepPhotoIds, $newPhotos): ProductVariant {
+            $before = $variant === null ? VariantFigures::none() : VariantFigures::of($variant);
             $variant ??= new ProductVariant(['product_id' => $product->id]);
 
             // Read before the fill. An admin dropping a count to its last few
@@ -57,13 +63,17 @@ class SaveProductVariantAction
             $variant->product_id = $product->id;
             $variant->save();
 
+            // Read before the refresh, which may bring in what an order took meanwhile.
+            $stockAfter = (int) $variant->stock;
+            $this->recordFigures->handle($product, [[$variant, $before, VariantFigures::of($variant)]]);
+
             if ($variant->is_default) {
                 $this->variants->clearOtherDefaults($product->id, $variant->id);
             }
 
             $variant->refresh();
 
-            $this->flagLowStock->handle($variant, $stockBefore, (int) $variant->stock);
+            $this->flagLowStock->handle($variant, $stockBefore, $stockAfter);
             $this->syncPhotos->handle($variant, $keepPhotoIds, $newPhotos);
 
             return $variant;

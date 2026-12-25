@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Florex\Admin\Enums;
 
 /**
- * The four admin roles from docs/05-admin/screens.md.
+ * The admin roles from docs/05-admin/screens.md.
  *
  * A fixed set in code rather than editable rows: FLOREX is a single-vendor shop
- * with a handful of staff, and these four were specified up front. If roles ever
+ * with a handful of staff, and these were specified up front. If roles ever
  * need to be created by an admin at runtime, this is the seam to replace -
  * `abilities()` becomes a lookup, and nothing that gates on AdminAbility
  * changes.
@@ -19,6 +19,10 @@ enum AdminRole: string
     case Manager = 'manager';
     case Operations = 'operations';
     case ContentEditor = 'content_editor';
+    case CatalogueManager = 'catalogue_manager';
+    case CustomerSupport = 'customer_support';
+    case FinanceManager = 'finance_manager';
+    case DeliveryManager = 'delivery_manager';
 
     public function label(): string
     {
@@ -27,6 +31,10 @@ enum AdminRole: string
             self::Manager => 'Manager',
             self::Operations => 'Operations',
             self::ContentEditor => 'Content editor',
+            self::CatalogueManager => 'Catalogue manager',
+            self::CustomerSupport => 'Customer support',
+            self::FinanceManager => 'Finance manager',
+            self::DeliveryManager => 'Delivery manager',
         };
     }
 
@@ -49,6 +57,7 @@ enum AdminRole: string
                 AdminAbility::ManageContent,
                 AdminAbility::ViewCustomers,
                 AdminAbility::ManageCustomers,
+                AdminAbility::ManageEnquiries,
             ],
 
             // Deliberately narrow: new orders, orders and the
@@ -63,11 +72,70 @@ enum AdminRole: string
             self::ContentEditor => [
                 AdminAbility::ManageContent,
             ],
+
+            // Categories, products, images, stock and prices.
+            self::CatalogueManager => [
+                AdminAbility::ManageCatalog,
+            ],
+
+            // Customer enquiries, and orders to read. Never decides an account.
+            self::CustomerSupport => [
+                AdminAbility::ViewOrders,
+                AdminAbility::ViewCustomers,
+                AdminAbility::ManageEnquiries,
+            ],
+
+            // Reads orders and their payments. The payments and reports screens
+            // bring their own abilities (docs/05-admin/screens.md).
+            self::FinanceManager => [
+                AdminAbility::ViewOrders,
+            ],
+
+            // Schedules, delivery staff, assignments and failed deliveries. Does
+            // not confirm, cancel or refund an order.
+            self::DeliveryManager => [
+                AdminAbility::ViewOrders,
+                AdminAbility::FulfilOrders,
+                AdminAbility::ManageDelivery,
+            ],
         };
     }
 
     public function can(AdminAbility $ability): bool
     {
         return in_array($ability, $this->abilities(), true);
+    }
+
+    /**
+     * Whether this role may do everything the other may. Nobody gives, or acts
+     * on, a role that can do something their own cannot.
+     */
+    public function covers(self $other): bool
+    {
+        foreach ($other->abilities() as $ability) {
+            if (! $this->can($ability)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The roles this one may give to somebody.
+     *
+     * @return array<string, string> value => label
+     */
+    public function givable(): array
+    {
+        $roles = [];
+
+        foreach (self::cases() as $role) {
+            if ($this->covers($role)) {
+                $roles[$role->value] = $role->label();
+            }
+        }
+
+        return $roles;
     }
 }

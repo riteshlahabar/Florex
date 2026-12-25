@@ -94,6 +94,21 @@ class ProductVariantRepository
     }
 
     /**
+     * Every variant of a product, locked in id order as above. Call inside a
+     * transaction.
+     *
+     * @return Collection<int, ProductVariant>
+     */
+    public function lockForProduct(int $productId): Collection
+    {
+        return ProductVariant::query()
+            ->where('product_id', $productId)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+    }
+
+    /**
      * Clears the default flag on every other variant of the product, so a
      * product has at most one default variant.
      */

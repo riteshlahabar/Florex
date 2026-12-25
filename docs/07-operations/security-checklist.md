@@ -74,6 +74,9 @@ The client result is always advisory. `PlaceOrderAction` re-checks:
 - [ ] Exports containing phone numbers permission-gated
 - [ ] Media deletion blocked when still referenced
 - [ ] Status transitions validated against an allow-list
+- [ ] A new price, stock, setting, role or customer-account change calls `RecordAuditAction` in its transaction
+- [ ] A password, key or token reaches the change log only through `AuditEntry::secret()`
+- [ ] A new column naming an admin is added to `AdminUserTableRepository::NAMED_IN`
 
 ## Rate limiting
 
