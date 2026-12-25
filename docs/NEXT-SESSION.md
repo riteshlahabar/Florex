@@ -1,6 +1,6 @@
 # Start here - handover from 24-12-2026
 
-Work stopped at the owner's request. No agent is running. **Nothing is pushed or deployed.**
+Work resumed on 25-12-2026 (owner: go for the pending points). **Nothing is pushed or deployed.**
 The full pending list (points 4 to 28) is in [STATUS.md](STATUS.md), section "Scope document work (24-12-2026)".
 
 ## Where the code is
@@ -8,20 +8,14 @@ The full pending list (points 4 to 28) is in [STATUS.md](STATUS.md), section "Sc
 | Project | Branch | State |
 |---|---|---|
 | `florexlaravel` | `scope-dec-2026` (local only) | WhatsApp login, customer approval, COD removed, Razorpay code with bypass. 1437 tests, 0 failed |
-| `customer_florex_app` | `scope-dec-2026` (local only) | COD removed, payment flow, Pay now. 430 tests passed. `main` is untouched |
-| `.worktrees/app-login` | `whatsapp-login-approval` | **Unfinished and not committed**, see below. Do not delete |
+| `customer_florex_app` | `scope-dec-2026` (local only) | COD removed, payment flow, WhatsApp login and approval. 510 tests passed. `main` is untouched |
+| `.worktrees/app-login` | `whatsapp-login-approval` | Finished and merged locally on 25-12-2026. Delete after the push |
+| `.worktrees/app-razorpay` | `razorpay-window` | Razorpay window (4), started 25-12-2026 |
 | `.worktrees/laravel-bugs` | `fix-sort-alerts-settings` | Empty, nothing started. Its `.env` uses `florex_qa` with bypass on |
-
-## Unfinished: app WhatsApp login and approval (points 5 and 6)
-
-Stopped part-way on 24-12-2026: 55 changed and 5 new files in `.worktrees/app-login`. App code is written for
-login, sign-up, profile, approval, hidden prices and the cart; its tests were about to be updated. Nothing in
-it has been reviewed, analysed or tested. Next: review the changes, finish, update the tests,
-`flutter analyze`, `flutter test`, commit, then merge.
 
 ## Order of work (owner: "go for all points", **one agent at a time**)
 
-1. Finish the app login and approval (5, 6).
+1. ~~App login and approval (5, 6)~~ done 25-12-2026.
 2. Razorpay window in the app (4). Owner agreed to the `razorpay_flutter` package.
 3. Bugs: website sort, staff alert address, hidden settings, content editor, Menus link (7 to 10).
 4. Orders (12), then delivery staff and assignment (11).

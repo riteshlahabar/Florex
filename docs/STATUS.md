@@ -1986,10 +1986,10 @@ below is what was missing. Numbers in brackets are the document's sections.
   on a cancelled order must be refunded in Razorpay's dashboard; test orders count in the sales figures.
 
 **App, needed before the new server goes live** (3, 17)
-- [~] 5. (Stopped part-way 24-12-2026, uncommitted in `.worktrees/app-login`, untested.) WhatsApp login and full sign-up in the app. It still sends `email`, so nobody can sign in
-  against the new API, and saving the profile fails with no message.
-- [~] 6. (Same, part-way.) Approval in the app: status screen, prices and buying hidden until approved, no old prices left
-  after sign-out, guest cart sends to sign-in.
+- [x] 5. WhatsApp login, full sign-up and profile in the app (app `ce99606`, merged into local `scope-dec-2026`).
+- [x] 6. Approval in the app (`ce99606`, `8f52d30`): status screen, prices and buying hidden until approved, nothing
+  of the last customer shown after sign-out, guest cart sends to sign-in. App: 510 tests passed, analyze clean.
+  Not tested on a phone, against a running backend or with a real WhatsApp message.
 
 **Bugs and gaps found on the way**
 - [ ] 7. Website sort: 4 of 6 options do nothing (settings say `price_asc`, the code expects `price-low`),
