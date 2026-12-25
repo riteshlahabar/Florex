@@ -20,7 +20,7 @@ class CreateAdminUserCommand extends Command
     protected $signature = 'florex:admin:create
         {email : Sign-in email}
         {--name= : Display name (asked if omitted)}
-        {--role=super_admin : super_admin, manager, operations or content_editor}';
+        {--role=super_admin : super_admin, manager, operations, content_editor, catalogue_manager, customer_support, finance_manager or delivery_manager}';
 
     protected $description = 'Create a FLOREX admin account';
 

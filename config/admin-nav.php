@@ -230,4 +230,17 @@ return [
             ],
         ],
     ],
+
+    [
+        'label' => 'System',
+        'items' => [
+            [
+                'label' => 'Admin users',
+                'icon' => 'authenticate',
+                'route' => 'admin.system.users.index',
+                'ability' => AdminAbility::ManageAdmins->value,
+                'active' => ['admin.system.users.*'],
+            ],
+        ],
+    ],
 ];

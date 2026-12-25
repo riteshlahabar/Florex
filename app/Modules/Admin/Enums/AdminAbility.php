@@ -24,8 +24,10 @@ enum AdminAbility: string
     case ManageOffers = 'offers.manage';
     case ManageContent = 'content.manage';
     case ViewCustomers = 'customers.view';
-    // Disable an account, move a contact message along.
+    // Approve, suspend or disable an account.
     case ManageCustomers = 'customers.manage';
+    // Move a contact message along.
+    case ManageEnquiries = 'enquiries.manage';
     case ManageSettings = 'settings.manage';
     case ManageAdmins = 'admins.manage';
 }

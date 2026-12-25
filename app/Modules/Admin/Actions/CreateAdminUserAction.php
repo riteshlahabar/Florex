@@ -6,13 +6,17 @@ namespace Florex\Admin\Actions;
 
 use Florex\Admin\Enums\AdminRole;
 use Florex\Admin\Models\AdminUser;
+use Florex\Admin\Repositories\AdminUserRepository;
 
 /**
- * Creates a staff account. `role` is not mass assignable, so it is set
- * explicitly here - the one place an account is granted its access.
+ * Creates a staff account, active, with its password hashed. It asks no
+ * permission: the server's `florex:admin:create` command calls it directly, the
+ * admin panel only through AddAdminUserAction.
  */
 final class CreateAdminUserAction
 {
+    public function __construct(private readonly AdminUserRepository $admins) {}
+
     public function handle(string $name, string $email, string $password, AdminRole $role): AdminUser
     {
         $admin = new AdminUser([
@@ -20,9 +24,8 @@ final class CreateAdminUserAction
             'email' => mb_strtolower(trim($email)),
             'password' => $password,
         ]);
-        $admin->role = $role;
-        $admin->is_active = true;
-        $admin->save();
+
+        $this->admins->save($admin, $role, active: true);
 
         return $admin;
     }

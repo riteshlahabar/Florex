@@ -21,7 +21,7 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 2. ~~Razorpay window in the app (4)~~ done 25-12-2026; the test with real keys is still to do.
 3. ~~Bugs (7 to 10)~~ done 25-12-2026.
 4. ~~Orders (12)~~ and ~~delivery staff (11)~~ built 25-12-2026, not tested.
-5. **Next:** admin users and roles, change log (16, 17).
+5. ~~Admin users and roles (16)~~ built 25-12-2026, not tested. **Next:** change log (17).
 6. Payments screen (13), stock history (14).
 7. Products, booking, coupons (19 to 21).
 8. Website questions, messages, SEO, small items (22 to 25).
@@ -78,6 +78,24 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
     `::test_an_illegal_jump_is_refused_rather_than_crashing`, `AppOrderFlowTest` (walks to delivered),
     `OrderActionMenuTest::test_all_orders_rows_have_a_view_link_and_only_the_actions_their_state_allows`.
     No new tests were written for point 11.
+
+- **16, admin users and roles**:
+  - Add, edit, switch, delete, filter, sort and export; same email twice; short or different passwords; the
+    form comes back without the passwords after an error.
+  - Each of the 8 roles: opens a page it may open after sign-in, sees only its own menu, gets a 403 on the rest.
+  - Customer support can move a message along but not approve or disable a customer.
+  - Delivery manager can assign and record deliveries but not cancel, confirm or refund.
+  - Refused: changing your own role, switching off or deleting yourself, removing the last super admin,
+    deleting somebody named on an order, note, delivery, refund, review, message or approval.
+  - With a second browser signed in: switch that person off, change their role, change their password; try a
+    page, a form and a table sort in the open window. Also with "Remember me". A customer signed in on the
+    website in the same browser stays signed in.
+  - Changing your own password keeps you signed in here and signs out your other browser.
+  - Two super admins demoting each other at once (MySQL, not SQLite).
+  - `florex:admin:create` still works, with a new role too.
+  - Out-of-date tests: `AdminHomeTest` (its role list has 4 of the 8 roles),
+    `NewOrdersDashboardTest::test_an_admin_disabled_after_signing_in_can_no_longer_act` (now sent to the sign-in
+    page, not a 403). No new tests were written for point 16.
 
 ## Before going live
 

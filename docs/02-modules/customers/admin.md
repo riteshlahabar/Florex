@@ -33,8 +33,9 @@ phone numbers are included; the export is permission-gated.
 
 ## As built (05-12-2026)
 
-- Routes in `routes/admin/customers.php`. Reading needs `customers.view`; disabling an
-  account needs the new `customers.manage` ability (Super admin, Manager).
+- Routes in `routes/admin/customers.php`. Reading needs `customers.view` (Super admin, Manager,
+  Customer support); approving or disabling an account needs `customers.manage` (Super admin, Manager);
+  moving a contact message along needs `enquiries.manage` (those two and Customer support).
 - `CustomersTable` (Livewire): name, email, phone, orders, last order, joined, status.
   Search on name/email/phone; status filter. Export only - no import, because an
   account loaded from a sheet would be an identity nobody verified.

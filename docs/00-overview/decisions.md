@@ -218,9 +218,12 @@ reads the IST wall clock; a raw `datetime` column holds `18:00` for 18:00 IST. N
 
 ## D14 - Admin roles: a fixed enum, not spatie/laravel-permission
 
-**Decided:** four roles (Super admin, Manager, Operations, Content editor) as
-`Admin\Enums\AdminRole`, each mapping to `AdminAbility` values. Routes and sidebar items
-gate on abilities, never on the role.
+**Decided:** a fixed set of roles as `Admin\Enums\AdminRole`, each mapping to `AdminAbility`
+values. Routes and sidebar items gate on abilities, never on the role.
+
+**Extended 25-12-2026** (scope document, section 2.1): Catalogue manager, Customer support, Finance
+manager and Delivery manager join Super admin, Manager, Operations and Content editor. The first four
+kept every ability and their stored values. See [D24](#d24---who-may-change-an-admin-account-25-12-2026).
 
 **Why:** the roles are fixed and specified up front; a permissions package and its tables
 would be speculative. **Consequence:** `AdminRole::abilities()` is the seam to replace if
@@ -228,7 +231,7 @@ roles must become admin-editable.
 
 ## D15 - Some admin lists are export-only
 
-**Decided:** orders, reviews, customers, contact messages and media export but do not
+**Decided:** orders, reviews, customers, contact messages, media and admin users export but do not
 import. **Why:** importing them would forge sales, reviews, identities or customers'
 words. Configuration data (PIN codes, slots, products, coupons, content) imports.
 
@@ -357,3 +360,23 @@ the admin panel (one wrong click would give flowers away).
 before real customers order.
 
 **Also:** the integration uses Laravel's HTTP client, not the `razorpay/razorpay` package.
+
+## D24 - Who may change an admin account (25-12-2026)
+
+**Decided:** only `admins.manage` (Super admin). The rules are in `Admin\Support\AdminUserRules`, asked by
+the Actions inside their transaction with the rows locked:
+
+- Nobody changes their own role, switches themselves off or deletes themselves.
+- The last active super admin cannot be demoted, switched off or deleted.
+- Nobody gives, or edits an account that holds, a role that can do more than their own. This matters only
+  if another role is ever given `admins.manage`.
+- A person named on any record is switched off, not deleted (`AdminUserTableRepository::NAMED_IN`).
+
+**Open sign-ins:** the role is read from the database on every request. `EnsureAdminSessionIsCurrent` signs
+out, at the next click, anyone switched off or whose password was changed.
+
+**No import:** a sheet would create sign-ins nobody checked and would hold passwords. The export has name,
+email, role, last sign-in and status only.
+
+**Passwords:** typed by the super admin on the form, as the `florex:admin:create` command does. Nothing is
+emailed, so the person is told their password in some other way.

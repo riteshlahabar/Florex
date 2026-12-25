@@ -69,7 +69,7 @@ The API serves the same dynamic content, so the Flutter home screen is admin-dri
 | Approval | An admin approves a customer before prices and buying (D21). Ask `Customers\Support\PriceAccess`; never send a price without it |
 | Payments | **Razorpay** — server-side signature verification + webhook |
 | Admin UI | **Cuba Blade template. No Filament.** Livewire tables, not Cuba's DataTables |
-| Admin roles | Four fixed roles as an enum (`Admin\Enums\AdminRole`) with abilities. **No `spatie/laravel-permission`** |
+| Admin roles | Eight fixed roles as an enum (`Admin\Enums\AdminRole`) with abilities, given on System > Admin users. **No `spatie/laravel-permission`** |
 | Notifications | FCM push + email + SMS. WhatsApp through the owner's `whatsapp_web` service, see `docs/06-integrations/whatsapp.md` |
 | Images | No central media library: each module uploads its own images via `App\Support\Images\ImageStore` |
 | Build order | Engine first: schema → API → storefront → admin |
@@ -149,8 +149,8 @@ Shared primitives live in `app/Support/` — use them, do not re-implement:
 Highlighted header row · server-side pagination · sortable columns · import **and**
 export in CSV, XLSX and XLS on every list screen.
 
-**Deliberate exception:** orders, reviews, customers, contact messages and media are
-**export-only** - importing them would forge sales, reviews, identities or customers'
+**Deliberate exception:** orders, reviews, customers, contact messages, media and admin users
+are **export-only** - importing them would forge sales, reviews, identities or customers'
 words. A failed import batch writes nothing.
 
 ## Admin design

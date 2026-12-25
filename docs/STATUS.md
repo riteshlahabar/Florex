@@ -2022,8 +2022,10 @@ below is what was missing. Numbers in brackets are the document's sections.
   low / out-of-stock list, low-stock label.
 - [ ] 15. Reports (18): sales, orders, customers, products, inventory, payments, coupons, delivery, with
   dates and export. Only list exports exist.
-- [ ] 16. Admin users and roles (2): a screen to add users and set roles (command line only today); Catalogue,
-  Support, Finance and Delivery manager roles.
+- [~] 16. Admin users and roles (2), built 25-12-2026, **not tested** (branch `admin-users-audit`): System > Admin
+  users to add, edit, switch off and delete, export only; Catalogue manager, Customer support, Finance manager
+  and Delivery manager roles; nobody changes their own role or removes the last super admin (D24). Someone
+  switched off, or given a new password, is signed out at their next click. No migration.
 - [ ] 17. Audit log (2.2): price, stock, settings, role and block / unblock changes are not recorded.
 - [ ] 18. Dashboard (16.1): pending approvals, stock alerts, pending refunds, awaiting packing / delivery,
   total orders, average order value.
