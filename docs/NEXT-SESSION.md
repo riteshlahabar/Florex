@@ -1,14 +1,14 @@
 # Start here - handover from 24-12-2026
 
-Work resumed on 25-12-2026 (owner: go for the pending points). **Nothing is pushed or deployed.**
+Work resumed on 25-12-2026 (owner: go for the pending points). **Pushed to `main` on 25-12-2026 at the owner's request; not deployed.**
 The full pending list (points 4 to 28) is in [STATUS.md](STATUS.md), section "Scope document work (24-12-2026)".
 
 ## Where the code is
 
 | Project | Branch | State |
 |---|---|---|
-| `florexlaravel` | `scope-dec-2026` (local only) | WhatsApp login, customer approval, COD removed, Razorpay code with bypass, bugs 7 to 10 fixed. 1467 tests, 0 failed, 7 skipped |
-| `customer_florex_app` | `scope-dec-2026` (local only) | COD removed, payment flow, WhatsApp login and approval, Razorpay window. 541 tests passed. `main` is untouched |
+| `florexlaravel` | `scope-dec-2026`, pushed to `main` | WhatsApp login, customer approval, COD removed, Razorpay code with bypass, bugs 7 to 10 fixed. 1467 tests, 0 failed, 7 skipped |
+| `customer_florex_app` | `scope-dec-2026`, pushed to `main` | COD removed, payment flow, WhatsApp login and approval, Razorpay window. 541 tests passed. |
 | `.worktrees/laravel-bugs` | `test-all-pages` | Full page test of app and website, started 25-12-2026. Its `.env` uses `florex_qa` with bypass on |
 
 ## Order of work (owner: "go for all points", **one agent at a time**)
