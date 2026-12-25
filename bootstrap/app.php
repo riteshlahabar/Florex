@@ -96,7 +96,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            return back(fallback: $request->is('admin*') ? route('admin.dashboard') : '/')
+            return back(fallback: $request->is('admin*') ? route('admin.home') : '/')
                 ->withErrors(['upload' => 'Nothing was saved: the photos were too large to send together. Please choose smaller photos, or save with one photo and add the others after.']);
         });
 
@@ -118,7 +118,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // referer, which would bounce a member of staff out of the panel
             // and onto the customer storefront, carrying an error message they
             // would then see on a shop page.
-            $fallback = $request->is('admin*') ? route('admin.dashboard') : '/';
+            $fallback = $request->is('admin*') ? route('admin.home') : '/';
 
             return back(fallback: $fallback)
                 ->withInput()

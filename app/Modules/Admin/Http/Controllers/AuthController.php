@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use Florex\Admin\Actions\RecordAdminLoginAction;
 use Florex\Admin\Http\Requests\AdminLoginRequest;
 use Florex\Admin\Models\AdminUser;
+use Florex\Admin\Support\AdminHome;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,12 +24,15 @@ use Illuminate\View\View;
  */
 final class AuthController extends Controller
 {
-    public function __construct(private readonly RecordAdminLoginAction $recordLogin) {}
+    public function __construct(
+        private readonly RecordAdminLoginAction $recordLogin,
+        private readonly AdminHome $home,
+    ) {}
 
     public function show(): View|RedirectResponse
     {
         return Auth::guard('admin')->check()
-            ? redirect()->route('admin.dashboard')
+            ? redirect()->route('admin.home')
             : view('admin.auth.login');
     }
 
@@ -63,7 +67,7 @@ final class AuthController extends Controller
 
         $this->recordLogin->handle($admin);
 
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->to($this->home->afterLogin($admin, $request->session()->pull('url.intended')));
     }
 
     public function destroy(Request $request): RedirectResponse

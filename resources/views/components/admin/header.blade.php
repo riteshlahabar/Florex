@@ -9,7 +9,7 @@
     <div class="header-wrapper row m-0">
         <div class="header-logo-wrapper col-auto p-0">
             <div class="logo-wrapper">
-                <a href="{{ route('admin.dashboard') }}">
+                <a href="{{ route('admin.home') }}">
                     <img class="img-fluid" src="{{ asset(setting('brand.logo') ?: 'images/florex/florex-logo.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
                 </a>
             </div>

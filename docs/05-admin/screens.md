@@ -106,5 +106,9 @@ showing whether mail, Razorpay, FCM and SMS are configured and in which mode.
 | Operations | Dashboard new orders, orders, delivery calendar only |
 | Content editor | Content and media only |
 
+**After sign-in** (`Admin\Support\AdminHome`) an admin goes to the page they asked for if their role
+may open it, otherwise to the first sidebar page it may open: the Dashboard, or Homepage for a
+Content editor. `/admin`, the logo and the breadcrumb home icon do the same.
+
 Every route is permission-gated. Missing endpoint authorization is on the security
 checklist, and an admin panel is exactly where it tends to be forgotten.
