@@ -64,6 +64,8 @@
                 </div>
             </x-admin.card>
 
+            @include('admin.orders.partials.delivery-history', ['order' => $order])
+
             @include('admin.orders.partials.notes', ['order' => $order])
         </div>
 
@@ -99,8 +101,13 @@
                 <p class="mb-0">{{ Dates::date($order->delivery_date) }}<br><span class="f-light">{{ $order->slot?->label }}</span></p>
             </x-admin.card>
 
+            @include('admin.orders.partials.delivery-person', ['order' => $order])
+
             @include('admin.orders.partials.payment', ['order' => $order])
         </div>
     </div>
 
+    @if ($order->status->isAssignable() && auth('admin')->user()?->can('orders.fulfil'))
+        @include('admin.orders.modals.assign-delivery')
+    @endif
 </x-admin.layout>

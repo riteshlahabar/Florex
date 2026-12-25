@@ -9,11 +9,11 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Moving an order through fulfilment, from processing to completed.
+ * Moving an order through the fulfilment steps that need only a click.
  *
  * The target is validated against **fulfilment statuses only**, so this form
- * cannot be used to confirm, reject or cancel an order - those carry their own
- * rules, their own abilities and, for rejection, a refund. The Action checks the
+ * cannot be used to confirm, reject, cancel, assign or deliver an order - those
+ * carry their own rules, their own abilities and, for rejection, a refund. The Action checks the
  * same thing again, because a form is not an authority.
  */
 class AdvanceOrderRequest extends FormRequest
@@ -47,7 +47,7 @@ class AdvanceOrderRequest extends FormRequest
     {
         return [
             'to.required' => 'Please choose what to mark the order as.',
-            'to.in' => 'That is not a fulfilment step. Confirming, rejecting and cancelling have their own actions.',
+            'to.in' => 'That step has its own action, or is not a fulfilment step.',
         ];
     }
 

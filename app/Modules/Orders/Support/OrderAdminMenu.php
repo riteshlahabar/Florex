@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Support;
 
+use App\Support\Dates;
 use Florex\Admin\Enums\AdminAbility;
 use Florex\Admin\Models\AdminUser;
 use Florex\Orders\Enums\OrderStatus;
@@ -12,7 +13,7 @@ use Florex\Orders\Enums\PaymentStatus;
 /**
  * The order actions an admin may take on one order right now, for the three-dots
  * menu on the All orders list and the order page. Each item opens one of the
- * shared popups (`admin.orders.modals.actions`) and carries what that popup needs
+ * shared popups (`admin.orders.modals.*`) and carries what that popup needs
  * as data attributes. Only what the Action would accept is offered, and only to
  * an admin holding the route's ability; the Actions check again anyway.
  *
@@ -39,7 +40,8 @@ final class OrderAdminMenu
     }
 
     /**
-     * Processing through completed: only the legal next steps.
+     * Processing through completed: only the legal next steps. Assigning, the
+     * outcome of a delivery and trying again each have their own popup.
      *
      * @return array<int, MenuItem>
      */
@@ -48,10 +50,44 @@ final class OrderAdminMenu
         $items = [];
 
         foreach (OrderStatus::fulfilmentStatuses() as $next) {
-            if ($order->status->canTransitionTo($next)) {
+            if ($order->status->canAdvanceTo($next)) {
                 $label = OrderStatusLabel::for($next);
                 $items[] = self::item('Mark '.$label, 'order-advance-modal', ['to' => $next->value, 'status-label' => $label]);
             }
+        }
+
+        return [...$items, ...self::delivery($order)];
+    }
+
+    /**
+     * Empty values clear what the popup held for the order opened before.
+     *
+     * @return array<int, MenuItem>
+     */
+    private static function delivery(object $order): array
+    {
+        $items = [];
+
+        if ($order->status->isAssignable()) {
+            $items[] = self::item(
+                $order->delivery_staff_id === null ? 'Assign delivery person' : 'Change delivery person',
+                'order-assign-modal',
+                ['staff-id' => (string) $order->delivery_staff_id],
+            );
+        }
+
+        if ($order->status === OrderStatus::Dispatched) {
+            $items[] = self::item('Mark '.OrderStatusLabel::for(OrderStatus::Delivered), 'order-delivered-modal', ['received-by' => '', 'remarks' => '']);
+            $items[] = self::item('Delivery failed', 'order-failed-modal', ['failure-reason' => '', 'remarks' => ''], danger: true);
+        }
+
+        if ($order->status === OrderStatus::DeliveryFailed) {
+            // RetryDeliveryAction's rule: the delivery day must not be over.
+            if ($order->delivery_date->format('Y-m-d') >= Dates::today()->format('Y-m-d')) {
+                $items[] = self::item('Try delivery again', 'order-retry-modal', ['delivery-day' => (string) Dates::date($order->delivery_date)]);
+            }
+
+            $items[] = self::item('Reschedule delivery', 'order-reschedule-modal', ['delivery-date' => '', 'slot-id' => (string) $order->delivery_slot_id]);
         }
 
         return $items;

@@ -8,6 +8,7 @@ use App\Support\Casts\MoneyCast;
 use Florex\Admin\Models\AdminUser;
 use Florex\Customers\Models\User;
 use Florex\Delivery\Models\DeliverySlot;
+use Florex\Delivery\Models\DeliveryStaff;
 use Florex\Offers\Models\Coupon;
 use Florex\Orders\Database\Factories\OrderFactory;
 use Florex\Orders\Enums\OrderStatus;
@@ -101,6 +102,26 @@ class Order extends Model
         return $this->hasMany(OrderNote::class);
     }
 
+    /**
+     * Each delivery attempt: proof, or why it failed. For staff only, as above.
+     *
+     * @return HasMany<DeliveryAttempt, $this>
+     */
+    public function deliveryAttempts(): HasMany
+    {
+        return $this->hasMany(DeliveryAttempt::class);
+    }
+
+    /**
+     * Who had the order, change by change. For staff only, as above.
+     *
+     * @return HasMany<DeliveryAssignment, $this>
+     */
+    public function deliveryAssignments(): HasMany
+    {
+        return $this->hasMany(DeliveryAssignment::class);
+    }
+
     /** @return HasMany<Payment, $this> */
     public function payments(): HasMany
     {
@@ -117,6 +138,16 @@ class Order extends Model
     public function slot(): BelongsTo
     {
         return $this->belongsTo(DeliverySlot::class, 'delivery_slot_id');
+    }
+
+    /**
+     * Who has the order now. For staff only, as above.
+     *
+     * @return BelongsTo<DeliveryStaff, $this>
+     */
+    public function deliveryStaff(): BelongsTo
+    {
+        return $this->belongsTo(DeliveryStaff::class);
     }
 
     /** @return BelongsTo<Coupon, $this> */
