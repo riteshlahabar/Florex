@@ -10,6 +10,7 @@ use Florex\Orders\Actions\AdvanceOrderStatusAction;
 use Florex\Orders\Http\Requests\Admin\AdvanceOrderRequest;
 use Florex\Orders\Repositories\OrderRepository;
 use Florex\Orders\Support\OrderStatusLabel;
+use Florex\Orders\Support\OrderStepActors;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -38,7 +39,7 @@ final class OrderController extends Controller
         return view('admin.orders.index');
     }
 
-    public function show(string $orderNumber, OrderRepository $orders): View
+    public function show(string $orderNumber, OrderRepository $orders, OrderStepActors $actors): View
     {
         $order = $orders->findByNumberForAdmin($orderNumber);
 
@@ -46,15 +47,29 @@ final class OrderController extends Controller
             throw new NotFoundHttpException('No such order.');
         }
 
-        // The actions menu offers only what is legal from here (OrderAdminMenu).
-        return view('admin.orders.show', ['order' => $order]);
+        return view('admin.orders.show', ['order' => $order, 'actors' => $actors->for($order)]);
+    }
+
+    /**
+     * What to pack and where it goes, as a page to print. It travels with the
+     * parcel, so it carries no prices and no internal notes.
+     */
+    public function packingSlip(string $orderNumber, OrderRepository $orders): View
+    {
+        $order = $orders->findByNumberForAdmin($orderNumber);
+
+        if ($order === null) {
+            throw new NotFoundHttpException('No such order.');
+        }
+
+        return view('admin.orders.packing-slip', ['order' => $order]);
     }
 
     /**
      * POST /admin/orders/{orderNumber}/advance
      *
-     * Processing, packed, dispatched, delivered. The Action refuses anything that
-     * is not a fulfilment move, and refuses an illegal transition - so two
+     * Processing through completed. The Action refuses anything that is not a
+     * fulfilment move, and refuses an illegal transition - so two
      * admins clicking the same button cannot both believe they did it.
      */
     public function advance(

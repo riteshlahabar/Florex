@@ -198,6 +198,7 @@ class OrderRepository
         return Order::query()
             ->with([
                 'items', 'slot', 'user', 'coupon', 'statusHistory',
+                'internalNotes' => fn ($notes) => $notes->with('author')->latest('id'),
                 'payments' => fn ($payments) => $payments->whereNotNull('verified_at'),
                 'payments.refunds',
             ])
