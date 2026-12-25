@@ -39,7 +39,7 @@ final class OrderAdminMenu
     }
 
     /**
-     * Processing, packed, dispatched, delivered: only the legal next step.
+     * Processing through completed: only the legal next steps.
      *
      * @return array<int, MenuItem>
      */

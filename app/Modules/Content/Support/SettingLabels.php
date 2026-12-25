@@ -159,8 +159,11 @@ final class SettingLabels
     private const array STATUSES = [
         'awaiting_confirmation' => ['Awaiting confirmation', 'Shown while the order waits for you to accept it.'],
         'cancelled' => ['Cancelled', 'Shown when the order is cancelled.'],
+        'completed' => ['Completed', 'Shown when a delivered order is closed.'],
         'confirmed' => ['Confirmed', 'Shown when the order is accepted.'],
         'delivered' => ['Delivered', 'Shown when the order is delivered.'],
+        'delivery_assigned' => ['Delivery assigned', 'Shown when someone is chosen to deliver the order.'],
+        'delivery_failed' => ['Delivery failed', 'Shown when the order could not be handed over.'],
         'dispatched' => ['Dispatched', 'Shown when the order has left the shop.'],
         'expired' => ['Expired', 'Shown when an online order was not paid in time.'],
         'out_for_delivery' => ['Out for delivery', self::OLD_ORDERS],
@@ -170,6 +173,7 @@ final class SettingLabels
         'pending_payment' => ['Awaiting payment', 'Shown while an online order is not paid yet.'],
         'preparing' => ['Preparing', self::OLD_ORDERS],
         'processing' => ['Processing', 'Shown while the order is being prepared.'],
+        'quality_check' => ['Quality check', 'Shown while the flowers are checked before packing.'],
         'refunded' => ['Refunded', self::OLD_ORDERS],
         'rejected' => ['Rejected', 'Shown when the order is turned down.'],
     ];

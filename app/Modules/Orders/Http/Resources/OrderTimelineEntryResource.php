@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Orders\Http\Resources;
 
 use App\Support\Dates;
+use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\OrderStatusHistory;
 use Florex\Orders\Support\OrderAwaitsPayment;
 use Illuminate\Http\Request;
@@ -26,7 +27,8 @@ final class OrderTimelineEntryResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'status' => $this->to_status,
+            // A plain string: older rows hold retired values the enum does not have.
+            'status' => OrderStatus::tryFrom($this->to_status)?->apiValue() ?? $this->to_status,
             'status_label' => OrderAwaitsPayment::stepLabel($this->resource),
             'note' => $this->note,
             'at' => Dates::dateTime($this->created_at),

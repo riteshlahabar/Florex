@@ -13,9 +13,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Admin fulfilment moves: confirmed to preparing to out_for_delivery to
- * delivered. Only these three are reachable here, and the allow-list in the
- * status enum rejects any jump.
+ * Admin fulfilment moves, from processing to completed or a failed delivery.
+ * Only OrderStatus::fulfilmentStatuses() are reachable here, and the allow-list
+ * in the status enum rejects any jump.
  */
 class AdvanceOrderStatusAction
 {

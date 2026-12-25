@@ -14,8 +14,8 @@ use Florex\Orders\Events\OrderStatusAdvanced;
  * Fulfilment progress.
  *
  * Only the two statuses a customer has a reason to hear about are notified.
- * `processing` and `packed` deliberately are not: they change nothing the
- * customer can act on,
+ * The other steps, from `processing` to `completed`, deliberately are not: they
+ * change nothing the customer can act on,
  * and a message per internal step trains people to ignore the ones that matter.
  *
  * Delivery also asks for a review, as a second notification rather than a line
