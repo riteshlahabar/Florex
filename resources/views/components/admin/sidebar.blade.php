@@ -16,13 +16,13 @@
          | puts in this corner is left out.
          --}}
         <div class="logo-wrapper">
-            <a href="{{ route('admin.dashboard') }}">
+            <a href="{{ route('admin.home') }}">
                 <img class="img-fluid" src="{{ asset(setting('brand.logo') ?: 'images/florex/florex-logo.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
             </a>
             <div class="back-btn"><i data-feather="chevron-left"></i></div>
         </div>
         <div class="logo-icon-wrapper">
-            <a href="{{ route('admin.dashboard') }}">
+            <a href="{{ route('admin.home') }}">
                 <img src="{{ asset('images/florex/florex-mark.webp') }}" alt="{{ setting('brand.name') ?: 'FLOREX' }} admin">
             </a>
         </div>

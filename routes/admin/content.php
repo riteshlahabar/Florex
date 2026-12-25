@@ -12,7 +12,7 @@ use Florex\Content\Imports\HomeSectionImporter;
 use Florex\Content\Imports\MenuItemImporter;
 use Florex\Content\Imports\PageImporter;
 use Florex\Content\Imports\SettingImporter;
-use Florex\Content\Support\SettingLabels;
+use Florex\Content\Support\SettingVisibility;
 use Florex\Notifications\Http\Controllers\Admin\WhatsAppController;
 use Illuminate\Support\Facades\Route;
 
@@ -88,8 +88,8 @@ Route::prefix('content/settings')->name('content.settings.')->middleware('admin.
     Route::get('whatsapp/status', [WhatsAppController::class, 'status'])->name('whatsapp.status');
     Route::post('whatsapp/disconnect', [WhatsAppController::class, 'disconnect'])->name('whatsapp.disconnect');
 
-    // A group in SettingLabels::HIDDEN matches neither route, so its URL is a 404.
-    $group = SettingLabels::visibleGroupPattern();
+    // A group in SettingVisibility::HIDDEN matches neither route, so its URL is a 404.
+    $group = SettingVisibility::groupPattern();
     Route::get('{group}', [SettingsController::class, 'edit'])->where('group', $group)->name('edit');
     Route::patch('{group}', [SettingsController::class, 'update'])->where('group', $group)->name('update');
 });

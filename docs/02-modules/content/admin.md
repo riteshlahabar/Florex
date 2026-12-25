@@ -6,9 +6,9 @@ customer can read it, there is a screen here for it.
 ## Site settings
 
 **Settings is a sidebar sub-menu (18-12-2026):** the Settings item has an arrow and opens one
-item per visible group - Company profile, Email account, Error pages, Product reviews, Sign-in
-codes, Social media, Stock alerts, Top announcement bar - plus **Import and export**
-(`/admin/content/settings/import-export`, also linked from every group page). The open group is
+item per visible group - Company profile, Alerts and reminders, Delivery, Email account, Orders,
+Search engines, Social media, Stock alerts, Top announcement bar, WhatsApp. Import and export is at
+`/admin/content/settings/import-export`, linked from every group page. The open group is
 highlighted. `/admin/content/settings` redirects to the first group. The sub-menu comes from
 `Content\Support\SettingsNavChildren`, named as the item's `children` in `config/admin-nav.php`.
 
@@ -18,10 +18,20 @@ Address, Area/Locality, City/Village, Landmark, District, State, PIN code. Two c
 name, phone, email, address, city, district, state and PIN code are required (red asterisk,
 `SettingRules::REQUIRED`, a message naming the field).
 
-**Hidden groups** (`SettingLabels::HIDDEN`): Cart, Checkout, Contact (delivery-area text and
-contact form topics), Delivery, Orders, Search engines, Shop page, Alerts and reminders. Not in
-the sidebar, the settings list, the export or the import; their URLs are 404. The values and
-defaults keep working. Take a group off the list to bring its screen back.
+**Hidden settings** (`Content\Support\SettingVisibility`): `HIDDEN` groups - Cart, Checkout, Contact
+(delivery-area text and contact form topics), Error pages, Product reviews, Shop page, Sign-in
+codes - have no sidebar item and their URLs are 404. `PARTLY_SHOWN` groups show only the settings
+named there (25-12-2026):
+
+| Group | Shown | Limits |
+|---|---|---|
+| Delivery | minimum notice, book ahead up to, default delivery charge, free delivery from | days 1-365; first three required |
+| Orders | time to pay online, minimum order amount, cancellation cut-off | 1-1440 minutes; 0-8760 hours; first and last required |
+| Search engines | default page title (homepage), default page description (pages without their own) | - |
+| Alerts and reminders | staff alert emails | comma-separated, each a valid address (`App\Support\Rules\EmailList`); blank sends none |
+
+Anything hidden is also left out of the settings list, the export and the import. The values and
+defaults keep working. Add a key to `PARTLY_SHOWN`, or take a group off `HIDDEN`, to bring it back.
 
 Image settings upload on the form; there is no media library. Money settings accept rupees and store paise.
 Boolean settings are toggles. A `select` setting renders its allowed options rather than
@@ -108,6 +118,8 @@ One screen per location: header, footer account, footer explore, footer service.
 Drag-reorderable nested items with label, URL, active.
 
 Replaces the prototype hardcoded nav and footer columns.
+
+Linked in the sidebar under Content for `content.manage` (removed 18-12-2026, back 25-12-2026).
 
 ## Pages
 

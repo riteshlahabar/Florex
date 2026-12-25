@@ -34,7 +34,7 @@ class ProductIndexRequest extends FormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
-            'sort' => ['nullable', Rule::in(array_column(ProductSort::cases(), 'value'))],
+            'sort' => ['nullable', Rule::in(ProductSort::accepted())],
             'category' => ['nullable', 'string', 'max:160'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'colour_ids' => ['nullable', 'array', 'max:20'],

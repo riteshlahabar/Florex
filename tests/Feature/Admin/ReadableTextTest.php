@@ -88,9 +88,11 @@ class ReadableTextTest extends AdminTestCase
             ->assertDontSee('Brand name')
             ->set('search', 'How emails are sent')
             ->assertSee('Log file (no email is sent)')
-            // A hidden group (SettingLabels::HIDDEN) is not in the list.
+            // A hidden setting (SettingVisibility) is not in the list.
+            ->set('search', 'Delivery badge text')
+            ->assertDontSee('Shown on the shop page.')
             ->set('search', 'Default delivery charge')
-            ->assertDontSee('Default delivery charge');
+            ->assertSee('Used for a PIN code that has no charge of its own.');
     }
 
     public function test_the_export_still_carries_the_key_the_import_matches_on(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Florex\Admin\Http\Controllers\AuthController;
 use Florex\Admin\Http\Controllers\DashboardController;
+use Florex\Admin\Http\Controllers\HomeController;
 use Florex\Admin\Http\Controllers\ImportController;
 use Florex\Catalog\Http\Controllers\Admin\CategoryController;
 use Florex\Catalog\Http\Controllers\Admin\ColourController;
@@ -52,21 +53,15 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
 
         /*
-         * At `/admin/dashboard`, not `/admin`.
-         *
-         * The storefront ends with a one-segment CMS catch-all
-         * (`routes/web.php`: `/{slug}` where slug is `[a-z0-9-]+`), which is
-         * registered before this file and so swallows a bare `/admin` and
-         * answers 404 - "no such page". The redirect below is registered for
-         * when the storefront excludes reserved prefixes from that pattern;
-         * until then it is unreachable, which is why the dashboard does not
-         * depend on it.
+         * At `/admin/dashboard`, not `/admin`: a content editor may not open
+         * the dashboard, so `/admin` picks the page per role.
          */
         Route::get('dashboard', DashboardController::class)
             ->middleware('admin.can:orders.view')
             ->name('dashboard');
 
-        Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
+        // The first page this role may open. No `admin.can:`: it shows nothing itself.
+        Route::get('/', HomeController::class)->name('home');
 
         /*
          * Business rule 5. New orders are decided (confirmed or cancelled) on

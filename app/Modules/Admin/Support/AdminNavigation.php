@@ -55,6 +55,31 @@ class AdminNavigation
     }
 
     /**
+     * The first page in the sidebar this admin may open, or null when there is
+     * none. Counts no badges.
+     */
+    public function firstUrl(AdminUser $admin): ?string
+    {
+        foreach (config('admin-nav', []) as $section) {
+            foreach ($section['items'] ?? [] as $item) {
+                if ($this->mayOpen($admin, $item)) {
+                    return route((string) $item['route']);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     */
+    private function mayOpen(AdminUser $admin, array $item): bool
+    {
+        return $admin->can((string) ($item['ability'] ?? '')) && Route::has((string) ($item['route'] ?? ''));
+    }
+
+    /**
      * @param  array<int, array<string, mixed>>  $configured
      * @return array<int, NavItem>
      */
@@ -65,7 +90,7 @@ class AdminNavigation
         foreach ($configured as $item) {
             $route = (string) ($item['route'] ?? '');
 
-            if (! $admin->can((string) ($item['ability'] ?? '')) || ! Route::has($route)) {
+            if (! $this->mayOpen($admin, $item)) {
                 continue;
             }
 

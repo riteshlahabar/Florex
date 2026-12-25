@@ -24,7 +24,9 @@ in the controller, never cached with the product detail.
 
 `category`, `colour[]`, `min_price`, `max_price`, `sort`, `q`, `page`, `per_page`.
 
-`per_page` is capped server-side; `sort` is validated against an allow-list.
+`per_page` is capped server-side; `sort` is validated against an allow-list
+(`ProductSort::accepted()`: the six sorts and their older `price_asc`-style spellings). A price sort
+from anyone who may not see prices is answered in `featured` order.
 
 ## Price shape
 

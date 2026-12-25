@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Livewire\Storefront;
 
+use Florex\Catalog\Enums\ProductSort;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
@@ -62,7 +63,7 @@ class ShopFilters extends Component
         $this->action = url()->current();
         $this->carry = array_filter([
             'q' => trim((string) request()->query('q', '')),
-            'sort' => (string) request()->query('sort', ''),
+            'sort' => ProductSort::named(request()->query('sort'))?->value ?? '',
         ], fn (string $value): bool => $value !== '');
         $this->categoryId = is_numeric(request()->query('category_id')) ? (int) request()->query('category_id') : null;
         $this->colourIds = array_values(array_map('intval', array_filter((array) request()->query('colour_ids', []), 'is_numeric')));

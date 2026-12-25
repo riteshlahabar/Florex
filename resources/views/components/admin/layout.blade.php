@@ -61,7 +61,7 @@
                             <div class="col-sm-6">
                                 <ol class="breadcrumb">
                                     <li class="breadcrumb-item">
-                                        <a href="{{ route('admin.dashboard') }}" aria-label="Dashboard">
+                                        <a href="{{ route('admin.home') }}" aria-label="Admin home">
                                             <svg class="stroke-icon"><use href="{{ asset('admin/cuba/svg/icon-sprite.svg#stroke-home') }}"></use></svg>
                                         </a>
                                     </li>

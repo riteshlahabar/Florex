@@ -21,7 +21,10 @@ the storefront, the API and the repository cannot disagree about its shape.
 colour ids are coerced to ints, a blank search term becomes null.
 
 Sort is `Catalog\Enums\ProductSort` - `featured`, `newest`, `name-asc`, `name-desc`,
-`price-low`, `price-high`. It is an enum rather than a request string so no column name
+`price-low`, `price-high`. `ProductSort::named()` also reads the older `name_asc`, `name_desc`,
+`price_asc`, `price_desc`, which saved `shop.sort_options` rows and old links still carry, so no
+saved value has to change. The shop offers the price sorts to approved customers only; for
+anyone else a price sort in the address or the API falls back to `featured`. It is an enum rather than a request string so no column name
 can arrive from the query string. Price sorting resolves through a sub-select on the
 **lowest sellable variant price**, in SQL, because a PHP sort applied after pagination
 returns the wrong rows.

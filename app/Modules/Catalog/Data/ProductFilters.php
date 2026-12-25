@@ -41,7 +41,7 @@ final readonly class ProductFilters
         $search = trim((string) ($input['q'] ?? $input['search'] ?? ''));
 
         return new self(
-            sort: ProductSort::fromRequest(isset($input['sort']) ? (string) $input['sort'] : null),
+            sort: ProductSort::fromRequest($input['sort'] ?? null),
             categoryId: self::nullableInt($input['category_id'] ?? null),
             colourIds: array_values(array_filter(array_map(
                 'intval',

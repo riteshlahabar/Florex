@@ -1993,13 +1993,17 @@ below is what was missing. Numbers in brackets are the document's sections.
   Not tested on a phone, against a running backend or with a real WhatsApp message.
 
 **Bugs and gaps found on the way**
-- [ ] 7. Website sort: 4 of 6 options do nothing (settings say `price_asc`, the code expects `price-low`),
-  and unapproved customers still see the price sorts.
-- [ ] 8. Staff alerts have no recipient: `notifications.admin_alert_emails` is empty and its settings
-  group is hidden, so no screen can fill it.
-- [ ] 9. Hidden settings (hidden on 18-12-2026): notice days, booking window, delivery charge, free delivery,
-  payment hold, minimum order, cancellation cut-off, default SEO. Owner to confirm showing them again.
-- [ ] 10. Content editor lands on a dashboard they may not open (likely 403). Menus screen has no link.
+- [x] 7. Website sort (25-12-2026): all 6 options work on the website and the API, in the spelling already
+  saved in live databases too, so there is no migration. Price sorts are neither shown to nor usable by
+  guests and customers not approved.
+- [x] 8. Staff alert emails (25-12-2026): editable in Settings > Alerts and reminders, each address checked.
+  Still empty: the owner must type the address, or no alert is sent.
+- [x] 9. Settings shown again (25-12-2026): notice days, booking window, delivery charge, free delivery (Delivery);
+  payment hold, minimum order, cancellation cut-off (Orders); default SEO (Search engines). Each is read by
+  the code. Only these keys show (`SettingVisibility`); the rest of each group stays hidden.
+- [x] 10. After sign-in each role opens a page it may open (25-12-2026; content editor: Homepage), as do `/admin` and
+  the logo. Menus is back in the sidebar under Content.
+  Points 7 to 10: branch `fix-sort-alerts-settings`; suite 1467 tests, 1460 passed, 0 failed, 7 skipped.
 
 **Admin and operations**
 - [ ] 11. Delivery staff (13): records, assign / reassign orders, group by date, slot, PIN; proof (recipient,
