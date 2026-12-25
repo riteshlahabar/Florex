@@ -28,7 +28,15 @@
                         @if ($product)
                             <x-product.display-price :product="$product" />
                         @endif
-                        <a class="account-btn" href="{{ route('product', $product?->slug) }}">View product</a>
+                        @if (in_array($entry->product_id, $movable, true))
+                            <form method="post" action="{{ route('account.wishlist.cart', $entry->product_id) }}" class="inline-form">
+                                @csrf
+                                <button type="submit" class="account-btn">Move to cart</button>
+                            </form>
+                            <a class="account-btn light" href="{{ route('product', $product->slug) }}">View product</a>
+                        @else
+                            <a class="account-btn" href="{{ route('product', $product?->slug) }}">View product</a>
+                        @endif
                         <form method="post" action="{{ route('account.wishlist.destroy', $entry->product_id) }}" class="inline-form">
                             @csrf
                             @method('DELETE')

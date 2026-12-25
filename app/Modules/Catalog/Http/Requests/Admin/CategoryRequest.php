@@ -52,6 +52,7 @@ class CategoryRequest extends FormRequest
             'is_active' => ['nullable', 'boolean'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:255'],
+            'seo_text' => ['nullable', 'string', 'max:5000'],
         ];
     }
 
@@ -67,6 +68,9 @@ class CategoryRequest extends FormRequest
             'name.required' => 'Please name the category.',
             'sort_order.required' => 'Please enter a sort order.',
             'sort_order.integer' => 'Sort order is a whole number.',
+            'meta_title.max' => 'Please keep the page title under 255 characters.',
+            'meta_description.max' => 'Please keep the page description under 255 characters.',
+            'seo_text.max' => 'Please keep the text under 5,000 characters.',
             ...ImageStore::messages('image_file', 'Category image'),
         ];
     }
@@ -92,7 +96,7 @@ class CategoryRequest extends FormRequest
             'slug' => (string) $validated['slug'],
         ];
 
-        foreach (['description', 'meta_title', 'meta_description'] as $optional) {
+        foreach (['description', 'meta_title', 'meta_description', 'seo_text'] as $optional) {
             if (array_key_exists($optional, $validated)) {
                 $attributes[$optional] = $validated[$optional];
             }

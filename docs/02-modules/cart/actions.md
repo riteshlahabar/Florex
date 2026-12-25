@@ -55,6 +55,11 @@ Scheduled. Deletes carts past `expires_at` with no linked order.
 `AddToWishlistAction`, `RemoveFromWishlistAction`, `ListWishlistAction` - all
 user-scoped, all requiring authentication.
 
+`MoveWishlistItemToCartAction` puts one of the option the wishlist quotes in the cart and removes the product
+from the wishlist, together. `FindWishlistVariantAction` says which option that is, or null when it cannot
+be bought now: the button shows only then, and only to an approved customer. The app can do the same with
+`POST /cart/items` and `DELETE /wishlist/{productId}`.
+
 ## `CountWishlistItemsAction`
 
 How many products a customer has saved; read by the account overview.

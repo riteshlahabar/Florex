@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Fillable([
     'name', 'slug', 'image', 'description',
-    'sort_order', 'show_in_menu', 'is_active', 'meta_title', 'meta_description',
+    'sort_order', 'show_in_menu', 'is_active', 'meta_title', 'meta_description', 'seo_text',
 ])]
 #[UseFactory(CategoryFactory::class)]
 class Category extends Model

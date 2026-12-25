@@ -23,3 +23,20 @@
         <label class="form-check-label" for="is_active">Live in the shop</label>
     </div>
 </div>
+<div class="col-12"><h6 class="mb-0">Search engines <small class="f-light">(optional)</small></h6></div>
+<x-admin.field name="meta_title" label="Page title" help="Shown in the browser tab and in search results. Blank uses the name.">
+    <input id="meta_title" class="form-control" name="meta_title" maxlength="255" value="{{ old('meta_title', $category?->meta_title) }}"
+           aria-invalid="{{ $errors->has('meta_title') ? 'true' : 'false' }}"
+           aria-describedby="meta_title-error">
+</x-admin.field>
+<x-admin.field name="meta_description" label="Page description" help="One or two lines shown under the title in search results.">
+    <input id="meta_description" class="form-control" name="meta_description" maxlength="255"
+           value="{{ old('meta_description', $category?->meta_description) }}"
+           aria-invalid="{{ $errors->has('meta_description') ? 'true' : 'false' }}"
+           aria-describedby="meta_description-error">
+</x-admin.field>
+<x-admin.field name="seo_text" label="Text under the products" col="col-12" help="Plain text at the bottom of the category page. Do not write prices: everyone can read it.">
+    <textarea id="seo_text" class="form-control" name="seo_text" rows="6" maxlength="5000"
+              aria-invalid="{{ $errors->has('seo_text') ? 'true' : 'false' }}"
+              aria-describedby="seo_text-error">{{ old('seo_text', $category?->seo_text) }}</textarea>
+</x-admin.field>

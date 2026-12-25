@@ -27,7 +27,7 @@ class CategoryImporter implements RowImporter
 
     public function headings(): array
     {
-        return ['Category', 'Slug', 'Products', 'Order', 'In the menu', 'Status'];
+        return ['Category', 'Slug', 'Products', 'Order', 'In the menu', 'Status', 'Page title', 'Page description', 'SEO text'];
     }
 
     public function rules(): array
@@ -38,6 +38,9 @@ class CategoryImporter implements RowImporter
             'order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'in_the_menu' => Flag::rule(),
             'status' => Flag::rule(),
+            'page_title' => ['nullable', 'string', 'max:255'],
+            'page_description' => ['nullable', 'string', 'max:255'],
+            'seo_text' => ['nullable', 'string', 'max:5000'],
         ];
     }
 
@@ -67,6 +70,13 @@ class CategoryImporter implements RowImporter
 
         if (($row['order'] ?? null) !== null) {
             $attributes['sort_order'] = (int) $row['order'];
+        }
+
+        // A blank cell keeps what the category has.
+        foreach (['page_title' => 'meta_title', 'page_description' => 'meta_description', 'seo_text' => 'seo_text'] as $cell => $column) {
+            if (($row[$cell] ?? null) !== null) {
+                $attributes[$column] = (string) $row[$cell];
+            }
         }
 
         foreach (['in_the_menu' => 'show_in_menu', 'status' => 'is_active'] as $cell => $column) {

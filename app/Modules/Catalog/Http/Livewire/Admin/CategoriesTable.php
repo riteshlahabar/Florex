@@ -81,6 +81,9 @@ class CategoriesTable extends DataTable
             $row->sort_order,
             $row->show_in_menu ? 'Yes' : 'No',
             $row->is_active ? 'Active' : 'Inactive',
+            $row->meta_title,
+            $row->meta_description,
+            $row->seo_text,
         ];
     }
 
@@ -89,6 +92,6 @@ class CategoriesTable extends DataTable
      */
     protected function exportHeadings(): array
     {
-        return ['Category', 'Slug', 'Products', 'Order', 'In the menu', 'Status'];
+        return ['Category', 'Slug', 'Products', 'Order', 'In the menu', 'Status', 'Page title', 'Page description', 'SEO text'];
     }
 }

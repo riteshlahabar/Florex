@@ -155,3 +155,8 @@
 .consent-change{padding:8px 0;text-align:center}
 .consent-change button{border:0;background:none;color:var(--muted);font-size:var(--fs-sm);text-decoration:underline;cursor:pointer}
 .consent-bar[hidden],.consent-change[hidden]{display:none}
+
+/* Footer social links, and the text under a category's products. */
+.footer-social{display:flex;gap:10px;margin-top:12px}
+.footer-grid .footer-social a{display:grid;place-items:center;width:44px;height:44px;border:1px solid #6b4259;border-radius:50%;line-height:1}
+.category-seo-text{margin-top:40px;padding-top:26px;border-top:1px solid var(--line);max-width:860px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.8;color:var(--muted)}

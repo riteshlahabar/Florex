@@ -29,6 +29,7 @@ final class SettingLabels
         'errors' => 'Error pages',
         'mail' => 'Email account',
         'notifications' => 'Alerts and reminders',
+        'offers' => 'Offers page',
         'orders' => 'Orders',
         'otp' => 'Sign-in codes',
         'questions' => 'Product questions',
@@ -124,6 +125,10 @@ final class SettingLabels
         'seo.default_description' => ['Default page description', 'Shown under the page title in search results.'],
         'seo.default_title' => ['Default page title'],
         'seo.share_image' => ['Sharing picture', 'Shown when a page without its own picture is shared on social media. Best at 1200 × 630 px.'],
+
+        'offers.banner_coupon_code' => ['Coupon to promote', 'A coupon code. The banner shows only while that coupon can be used; leave blank for no banner.'],
+        'offers.banner_title' => ['Banner heading'],
+        'offers.banner_text' => ['Banner text'],
 
         'questions.title' => ['Heading'],
         'questions.intro' => ['Line under the heading'],

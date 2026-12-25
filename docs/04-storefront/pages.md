@@ -151,6 +151,7 @@ under `Http/Requests/Web/` with per-field messages.
 | `DELETE /account/addresses/{address}` | `account.addresses.destroy` | — |
 | `POST /account/wishlist` | `account.wishlist.store` | `WishlistRequest` |
 | `DELETE /account/wishlist/{product}` | `account.wishlist.destroy` | — |
+| `POST /account/wishlist/{product}/cart` | `account.wishlist.cart` | — (`customer.approved`; moves it to the cart) |
 | `POST /account/orders/{orderNumber}/cancel` | `account.orders.cancel` | — |
 | `POST /account/orders/{orderNumber}/pay` | `account.orders.pay` | — (throttled `payment`; JSON for the script, a redirect without it) |
 | `POST /payments/verify` | `payments.verify` | `VerifyPaymentRequest`, shared with the API (throttled `payment`) |

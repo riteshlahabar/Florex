@@ -169,6 +169,8 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
         Route::get('/wishlist', 'index')->name('wishlist');
         Route::post('/wishlist', 'store')->name('wishlist.store');
         Route::delete('/wishlist/{product}', 'destroy')->name('wishlist.destroy');
+        Route::post('/wishlist/{product}/cart', 'moveToCart')
+            ->middleware('customer.approved')->whereNumber('product')->name('wishlist.cart');
     });
 
     Route::controller(OrderController::class)->group(function (): void {

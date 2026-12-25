@@ -116,6 +116,9 @@ class ContentSettingsSeeder extends Seeder
             ['contact.topics', (string) json_encode([
                 'Product enquiry', 'Order support', 'Delivery enquiry', 'Payment enquiry', 'Other',
             ]), 'contact', SettingType::Json],
+            ['offers.banner_coupon_code', null, 'offers', SettingType::String],
+            ['offers.banner_title', 'A little extra joy with FLOREX', 'offers', SettingType::String],
+            ['offers.banner_text', 'Apply the code at checkout to see your discount.', 'offers', SettingType::String],
             ['social.facebook', null, 'social', SettingType::String],
             ['social.instagram', null, 'social', SettingType::String],
             ['social.youtube', null, 'social', SettingType::String],

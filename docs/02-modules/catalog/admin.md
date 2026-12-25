@@ -6,8 +6,10 @@ CSV / XLSX / XLS import and export.
 ## Categories
 
 Every category, in shop order - categories are one flat level (sub-categories were removed
-18-12-2026; products are narrowed by colour instead). Form: name, sort order, image upload (required when adding) and a "Live in the shop" toggle.
-Description, SEO and `show_in_menu` are not on this form and keep what they hold.
+18-12-2026; products are narrowed by colour instead). Form: name, sort order, image upload (required when adding), a "Live in the shop" toggle and,
+since 25-12-2026, three optional search-engine fields: page title, page description and the text under
+the products (`seo_text`, plain text, first page only). They are also three columns of the sheet; a blank
+cell keeps what the category has. Description and `show_in_menu` are not on this form and keep what they hold.
 Each row has an Active/Inactive toggle, edit and delete icons. Delete is blocked, with the
 reason, while products, offers or homepage sections use the category.
 

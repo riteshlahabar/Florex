@@ -443,3 +443,11 @@ has none for coupon use. Google signals and ad personalisation are off.
 
 **Rejected:** Google's consent mode with cookieless pings (it contacts Google before an answer) and a server-side
 feed (it would count everybody, consent or not).
+
+## D-25a - Wishlist to cart, category text, coupon banner (25-12-2026)
+
+- **Move to cart** adds one of the option whose price the wishlist shows, and removes the product from the
+  wishlist ("move" in the document). A product that cannot be bought keeps only "View product".
+- **Category SEO fields are back on the category form.** They were left off on 18-12-2026 to keep it short, but
+  the document asks for SEO content on category pages, and the owner must be able to write it. All are optional.
+- **The coupon banner checks the coupon.** Showing a code the checkout would refuse is worse than no banner.

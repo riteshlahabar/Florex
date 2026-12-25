@@ -13,7 +13,7 @@ edit it.** No hardcoded copy in storefront Blade.
 | Search placeholder | `settings` |
 | Header navigation | `menus` location `header` |
 | Footer columns and links | `menus` locations `footer_account`, `footer_explore`, `footer_service` |
-| Social links | `settings` - `social.*` |
+| Social links (footer icons; a blank one is not shown) | `settings` - `social.*` |
 | Contact details, WhatsApp number | `settings` - `contact.*` |
 | Copyright | `settings` |
 | Default SEO, sharing picture | `settings` - `seo.*` |
@@ -42,6 +42,7 @@ layout cannot be broken. See [D7](../00-overview/decisions.md).
 | Element | Source |
 |---|---|
 | Categories, images, descriptions, order, menu visibility | `categories` |
+| Category page title, description and the text under its products | `categories` - `meta_title`, `meta_description`, `seo_text` |
 | Colour filter options | `colours` |
 | Sort options | `settings` - `shop.sort_options` |
 | Products per page | `settings` - `shop.per_page` |
@@ -73,7 +74,8 @@ check helper copy, the offers line, the earliest-delivery message, related produ
 ## Information pages
 
 `pages` for about, contact, delivery, policies. `faqs` for the FAQ page, grouped by
-category and ordered. `offers` for the Offers page.
+category and ordered. `offers` for the Offers page, and its coupon
+banner from `settings` - `offers.banner_*` (shown only while that coupon can be used).
 
 ## Account pages
 

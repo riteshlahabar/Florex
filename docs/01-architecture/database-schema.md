@@ -23,7 +23,7 @@ only proof of ownership. See [D4](../00-overview/decisions.md) and
 
 | Table | Key columns |
 |---|---|
-| `categories` | `name` (unique), `slug`, `image`, `description`, `sort_order`, `show_in_menu`, `is_active`, SEO fields |
+| `categories` | `name` (unique), `slug`, `image`, `description`, `sort_order`, `show_in_menu`, `is_active`, SEO fields, `seo_text` |
 | `colours` | `name`, `slug`, `hex`, `sort_order`, `is_active` |
 | `products` | `category_id`, `name`, `slug`, `sku`, `description`, `care_instructions`, `contains` (json), `is_featured`, `is_active`, `rating_avg`, `rating_count`, `sort_order`, SEO fields |
 | `product_images` | `product_id`, `path`, `alt`, `sort_order` |

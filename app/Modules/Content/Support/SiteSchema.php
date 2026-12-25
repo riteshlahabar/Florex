@@ -27,6 +27,7 @@ final class SiteSchema
             'description' => setting('seo.default_description'),
             'logo' => filled(setting('brand.logo')) ? asset(setting('brand.logo')) : null,
             'image' => filled(setting('brand.logo')) ? asset(setting('brand.logo')) : null,
+            'sameAs' => array_column(SocialLinks::all(), 'url'),
             'telephone' => setting('contact.phone'),
             'email' => setting('contact.email'),
             'address' => blank($address['city']) ? null : ['@type' => 'PostalAddress', ...array_filter([
