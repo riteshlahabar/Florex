@@ -12,6 +12,7 @@ pre-booking shop rather than an instant-commerce shop.
 - Blackout dates
 - Date eligibility: minimum lead time and maximum advance window
 - The capacity counter that prevents overbooking
+- Delivery staff records (giving them orders is `Orders`)
 
 ## Not its responsibility
 

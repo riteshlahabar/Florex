@@ -143,6 +143,20 @@ return [
         'label' => 'Delivery',
         'items' => [
             [
+                'label' => 'Deliveries',
+                'icon' => 'delivered',
+                'route' => 'admin.delivery.deliveries',
+                'ability' => AdminAbility::ManageDelivery->value,
+                'active' => ['admin.delivery.deliveries'],
+            ],
+            [
+                'label' => 'Delivery staff',
+                'icon' => 'contact',
+                'route' => 'admin.delivery.staff',
+                'ability' => AdminAbility::ManageDelivery->value,
+                'active' => ['admin.delivery.staff', 'admin.delivery.staff.*'],
+            ],
+            [
                 'label' => 'Calendar',
                 'icon' => 'calendar',
                 'route' => 'admin.delivery.calendar',

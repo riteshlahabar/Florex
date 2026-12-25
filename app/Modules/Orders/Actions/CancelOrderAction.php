@@ -10,6 +10,7 @@ use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Events\OrderCancelled;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
 use Florex\Orders\Models\Order;
+use Florex\Orders\Repositories\OrderRepository;
 use Florex\Orders\Support\CustomerCancellationRule;
 use Florex\Payments\Actions\IssueRefundAction;
 use Illuminate\Support\Carbon;
@@ -29,6 +30,7 @@ class CancelOrderAction
         private readonly IssueRefundAction $issueRefund,
         private readonly ReleaseOrderHoldsAction $releaseHolds,
         private readonly CustomerCancellationRule $customerRule,
+        private readonly OrderRepository $orders,
     ) {}
 
     /**
@@ -36,18 +38,16 @@ class CancelOrderAction
      */
     public function handle(Order $order, ?int $cancelledBy = null, ?string $reason = null, bool $byAdmin = false): Order
     {
-        // A customer's cancellation follows the shared rule (status, unpaid
-        // online order, cutoff) that `is_cancellable` and the web button use.
-        if ($byAdmin) {
-            if (! in_array($order->status, OrderStatus::adminCancellableStatuses(), true)) {
-                throw OrderNotCancellableException::becauseOfStatus();
-            }
-        } else {
-            $this->customerRule->assert($order);
-        }
+        $this->assertCancellable($order, $byAdmin);
 
         $cancelled = DB::transaction(function () use ($order, $cancelledBy, $reason, $byAdmin): Order {
             $refund = $this->issueRefund->handle($order->id, $reason ?? 'Order cancelled.');
+
+            // Checked again on the locked row: the order may have been moved on,
+            // or rescheduled to another date and slot, since it was read. The
+            // payment is touched first, as settling a payment does.
+            $order = $this->orders->lockFresh($order);
+            $this->assertCancellable($order, $byAdmin);
 
             $this->releaseHolds->handle($order, $order->status);
 
@@ -75,5 +75,24 @@ class CancelOrderAction
         // The refund goes out after the commit and may be completed by now: a
         // test payment's is, when the queue runs at once.
         return $cancelled->refresh();
+    }
+
+    /**
+     * A customer's cancellation follows the shared rule (status, unpaid online
+     * order, cutoff) that `is_cancellable` and the web button use.
+     *
+     * @throws OrderNotCancellableException
+     */
+    private function assertCancellable(Order $order, bool $byAdmin): void
+    {
+        if (! $byAdmin) {
+            $this->customerRule->assert($order);
+
+            return;
+        }
+
+        if (! in_array($order->status, OrderStatus::adminCancellableStatuses(), true)) {
+            throw OrderNotCancellableException::becauseOfStatus();
+        }
     }
 }

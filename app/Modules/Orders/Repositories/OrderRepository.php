@@ -141,6 +141,31 @@ class OrderRepository
     }
 
     /**
+     * Locks the order's row and brings the given model up to date with it, so a
+     * decision is made on what is stored now and not on what the page read. Call
+     * it first in a transaction, before any slot or stock row is locked.
+     */
+    public function lockFresh(Order $order): Order
+    {
+        $stored = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+
+        return $order->setRawAttributes($stored->getAttributes(), sync: true)
+            ->unsetRelation('slot')
+            ->unsetRelation('deliveryStaff');
+    }
+
+    /**
+     * For staff, so not scoped to a customer. Unknown numbers are left out.
+     *
+     * @param  array<int, string>  $orderNumbers
+     * @return Collection<int, Order>
+     */
+    public function findManyByNumber(array $orderNumbers): Collection
+    {
+        return Order::query()->whereIn('order_number', $orderNumbers)->orderBy('id')->get();
+    }
+
+    /**
      * Ids only, unlocked: the expiry Action locks and re-checks each one.
      *
      * @return array<int, int>
@@ -197,8 +222,10 @@ class OrderRepository
     {
         return Order::query()
             ->with([
-                'items', 'slot', 'user', 'coupon', 'statusHistory',
+                'items', 'slot', 'user', 'coupon', 'statusHistory', 'deliveryStaff',
                 'internalNotes' => fn ($notes) => $notes->with('author')->latest('id'),
+                'deliveryAttempts' => fn ($attempts) => $attempts->with(['staff', 'slot', 'recordedBy'])->orderBy('id'),
+                'deliveryAssignments' => fn ($changes) => $changes->with(['fromStaff', 'toStaff', 'assignedBy'])->orderBy('id'),
                 'payments' => fn ($payments) => $payments->whereNotNull('verified_at'),
                 'payments.refunds',
             ])

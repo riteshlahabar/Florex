@@ -13,7 +13,8 @@ namespace Florex\Orders\Enums;
  * payment and expires if it is not paid in time.
  *
  * Quality check and delivery assigned are optional steps: an order may skip them,
- * so orders already in progress carry on as before.
+ * so orders already in progress carry on as before. A failed delivery goes back
+ * to packed, or to delivery assigned when somebody has it, to be tried again.
  *
  * Status history keeps the values it was written with, including retired ones
  * (pending_payment, paid, preparing, out_for_delivery, payment_failed,
@@ -50,8 +51,7 @@ enum OrderStatus: string
             self::Packed => [self::DeliveryAssigned, self::Dispatched, self::Cancelled],
             self::DeliveryAssigned => [self::Dispatched, self::Cancelled],
             self::Dispatched => [self::Delivered, self::DeliveryFailed],
-            // Trying again belongs to delivery management (point 11), not built yet.
-            self::DeliveryFailed => [self::Cancelled],
+            self::DeliveryFailed => [self::Packed, self::DeliveryAssigned, self::Cancelled],
             self::Delivered => [self::Completed],
             self::Completed, self::Rejected, self::Cancelled, self::Expired => [],
         };
@@ -63,15 +63,54 @@ enum OrderStatus: string
     }
 
     /**
-     * Fulfilment moves an admin may make, in order.
+     * Fulfilment moves that need no more than an admin's click, in order. The
+     * others each need something and have their own Action: assigning needs a
+     * person, delivered its proof, a failed delivery its reason.
      *
      * @return array<int, self>
      */
     public static function fulfilmentStatuses(): array
     {
+        return [self::Processing, self::QualityCheck, self::Packed, self::Dispatched, self::Completed];
+    }
+
+    /**
+     * Whether a click alone may make this move. Never out of a failed delivery:
+     * trying again is RetryDeliveryAction or RescheduleDeliveryAction.
+     */
+    public function canAdvanceTo(self $target): bool
+    {
+        return $this !== self::DeliveryFailed
+            && in_array($target, self::fulfilmentStatuses(), true)
+            && $this->canTransitionTo($target);
+    }
+
+    /**
+     * States in which an order may be given to a delivery person, or to another
+     * one: packed until it is delivered or fails.
+     *
+     * @return array<int, self>
+     */
+    public static function assignableStatuses(): array
+    {
+        return [self::Packed, self::DeliveryAssigned, self::Dispatched];
+    }
+
+    public function isAssignable(): bool
+    {
+        return in_array($this, self::assignableStatuses(), true);
+    }
+
+    /**
+     * Accepted and still to be delivered: the deliveries screen's open list.
+     *
+     * @return array<int, self>
+     */
+    public static function openDeliveryStatuses(): array
+    {
         return [
-            self::Processing, self::QualityCheck, self::Packed, self::DeliveryAssigned,
-            self::Dispatched, self::Delivered, self::DeliveryFailed, self::Completed,
+            self::Confirmed, self::Processing, self::QualityCheck, self::Packed,
+            self::DeliveryAssigned, self::Dispatched, self::DeliveryFailed,
         ];
     }
 

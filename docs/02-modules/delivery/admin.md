@@ -117,3 +117,17 @@ sorting, a status filter, export and import. Both use row actions (see above).
   `SaveBlackoutDateAction` returns how many orders are already booked on the date and
   the flash message says so - booked orders are never cancelled automatically.
   A blackout can be deleted, which reopens the date.
+
+## As built - delivery staff and deliveries (25-12-2026, not tested)
+
+**Delivery staff** (`/admin/delivery/staff`, `delivery.manage`): add form, edit page, list with search,
+sorting, status and available filters, Active / Inactive switch, edit and delete icons, CSV / XLSX / XLS
+import and export. Headings `Employee ID, Name, Mobile, Vehicle details, Assigned area, Available,
+Status`, matched on the employee ID. Delete is refused with "This person is on one or more orders -
+switch them off instead." Switching off stops new orders only; orders already with them stay.
+
+**Deliveries** (`/admin/delivery/deliveries`, `delivery.manage`): accepted orders not delivered yet,
+overdue days included, by date, slot and PIN code with a heading for each group. Filters: delivery from /
+to, slot, PIN code, status (Delivered too), delivery person or Not assigned. Tick orders and assign them
+to one person (`orders.fulfil`); the three-dots menu is the one on All orders. Sorting by a column
+drops the headings. Export only: an imported row would be an order nobody paid for.

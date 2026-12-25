@@ -34,6 +34,16 @@
             }
         });
 
+        // A time field starts at now, in India, whatever this computer's zone.
+        modal.querySelectorAll('[data-fill-now]').forEach(function (el) {
+            const part = {};
+            new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+            }).formatToParts(new Date()).forEach(function (p) { part[p.type] = p.value; });
+            el.value = part.day + '-' + part.month + '-' + part.year + ' ' + part.hour + ':' + part.minute;
+        });
+
         // Errors belong to the submit that failed, not to the next order opened.
         modal.querySelectorAll('[data-invalid="true"]').forEach(function (field) {
             field.dataset.invalid = 'false';
@@ -63,7 +73,7 @@
             return;
         }
 
-        const field = modal.querySelector('[data-invalid="true"] textarea, [data-invalid="true"] input, .modal-body textarea, .modal-body input:not([type="hidden"])');
+        const field = modal.querySelector('[data-invalid="true"] textarea, [data-invalid="true"] input, [data-invalid="true"] select, .modal-body textarea, .modal-body input:not([type="hidden"]), .modal-body select');
         (field || modal.querySelector('[type="submit"]')).focus();
     });
 

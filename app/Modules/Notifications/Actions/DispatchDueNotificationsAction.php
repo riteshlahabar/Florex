@@ -8,6 +8,7 @@ use Florex\Notifications\Enums\NotificationEvent;
 use Florex\Notifications\Models\ScheduledNotification;
 use Florex\Notifications\Repositories\ScheduledNotificationRepository;
 use Florex\Notifications\Support\OrderNotificationContext;
+use Florex\Orders\Actions\GetDeliveryAttemptNumberAction;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
 
@@ -35,6 +36,7 @@ class DispatchDueNotificationsAction
     public function __construct(
         private readonly ScheduledNotificationRepository $scheduled,
         private readonly SendNotificationAction $send,
+        private readonly GetDeliveryAttemptNumberAction $attemptNumber,
     ) {}
 
     /**
@@ -64,7 +66,8 @@ class DispatchDueNotificationsAction
             return false;
         }
 
-        $this->send->handle(OrderNotificationContext::for($event, $order));
+        // A rescheduled delivery gets a reminder of its own.
+        $this->send->handle(OrderNotificationContext::for($event, $order, attempt: $this->attemptNumber->handle($order)));
 
         return true;
     }

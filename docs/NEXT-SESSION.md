@@ -20,9 +20,8 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 1. ~~App login and approval (5, 6)~~ done 25-12-2026.
 2. ~~Razorpay window in the app (4)~~ done 25-12-2026; the test with real keys is still to do.
 3. ~~Bugs (7 to 10)~~ done 25-12-2026.
-4. ~~Orders (12)~~ built 25-12-2026, not tested. Next: delivery staff and assignment (11), which also adds
-   the way out of "Delivery failed" (`OrderStatus::allowedTransitions()`; today only cancel).
-5. Admin users and roles, change log (16, 17).
+4. ~~Orders (12)~~ and ~~delivery staff (11)~~ built 25-12-2026, not tested.
+5. **Next:** admin users and roles, change log (16, 17).
 6. Payments screen (13), stock history (14).
 7. Products, booking, coupons (19 to 21).
 8. Website questions, messages, SEO, small items (22 to 25).
@@ -55,9 +54,30 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
   - The date picker still works on the delivery slot form (its shared field changed).
   - Out-of-date tests: `OrderActionMenuTest::test_all_orders_rows_have_a_view_link_and_only_the_actions_their_state_allows`
     and `::test_an_old_cod_order_opens_with_its_label_and_offers_no_cash_action` (delivered now offers
-    "Mark Completed", dispatched also "Mark Delivery failed");
+    "Mark Completed", dispatched also "Change / Assign delivery person" and "Delivery failed");
     `DeliveryCalendarTest::test_the_orders_list_filters_by_delivery_date` (the `delivery` filter is now
     `delivery_from` / `delivery_to`). No new tests were written for point 12.
+
+- **11, delivery staff** (run `php artisan migrate` first):
+  - Staff: add, edit, switch, delete (refused once on an order), filters, sort, import and export in
+    CSV, XLSX and XLS; same employee ID twice; bad mobile number.
+  - Assign from the order page, the menu, and many ticked on Deliveries; reassign keeps the status; a
+    switched-off or unavailable person is refused; the change shows who, from and to.
+  - Deliveries: headings by date, slot and PIN, across pages too; six filters; sort; export; phone layout.
+  - Delivered: popup asks for name and time everywhere; future time, time before the order and empty
+    name refused; an old delivered order opens and says no proof was recorded.
+  - Failed: try again the same day (slot count unchanged) and after the day (refused); reschedule to a
+    full slot, closed day, today, a switched-off PIN and a good date; both slot counts right on the
+    calendar; earlier attempts still listed. Cancel after a reschedule frees the new slot place.
+  - Two admins at once on one order; two orders swapping slots at once (MySQL, not SQLite).
+  - After a reschedule: reminder on the new day before, second "out for delivery" message sent.
+  - Customer's page, API and app: new date and slot shown; no staff name, phone, reason or remarks.
+    App: an order going back from dispatched to packed.
+  - Out-of-date tests: `OrderLifecycleTest` (the one walking to delivered with `AdvanceOrderStatusAction`),
+    `OrderListTest::test_an_order_can_be_walked_through_fulfilment` and
+    `::test_an_illegal_jump_is_refused_rather_than_crashing`, `AppOrderFlowTest` (walks to delivered),
+    `OrderActionMenuTest::test_all_orders_rows_have_a_view_link_and_only_the_actions_their_state_allows`.
+    No new tests were written for point 11.
 
 ## Before going live
 

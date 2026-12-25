@@ -9,38 +9,36 @@ use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Events\OrderStatusAdvanced;
 use Florex\Orders\Exceptions\IllegalStatusTransitionException;
 use Florex\Orders\Models\Order;
-use Illuminate\Support\Carbon;
+use Florex\Orders\Repositories\OrderRepository;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Admin fulfilment moves, from processing to completed or a failed delivery.
- * Only OrderStatus::fulfilmentStatuses() are reachable here, and the allow-list
- * in the status enum rejects any jump.
+ * Admin fulfilment moves that need only a click, from processing to completed.
+ * OrderStatus::canAdvanceTo() decides: assigning, delivered, a failed delivery and
+ * trying one again have their own Actions, which take what each of them needs.
  */
 class AdvanceOrderStatusAction
 {
-    public function __construct(private readonly TransitionOrderStatusAction $transition) {}
+    public function __construct(
+        private readonly TransitionOrderStatusAction $transition,
+        private readonly OrderRepository $orders,
+    ) {}
 
     /**
      * @throws IllegalStatusTransitionException
      */
     public function handle(Order $order, OrderStatus $to, int $adminId, ?string $note = null): Order
     {
-        if (! in_array($to, OrderStatus::fulfilmentStatuses(), true)) {
-            throw IllegalStatusTransitionException::between($order->status, $to);
-        }
-
         return DB::transaction(function () use ($order, $to, $adminId, $note): Order {
+            // Two admins may click at once: the second decides on the new status.
+            $order = $this->orders->lockFresh($order);
             $from = $order->status;
 
-            $order = $this->transition->handle(
-                $order,
-                $to,
-                $note,
-                $adminId,
-                $to === OrderStatus::Delivered ? ['delivered_at' => Carbon::now()] : [],
-                OrderActorType::Admin,
-            );
+            if (! $from->canAdvanceTo($to)) {
+                throw IllegalStatusTransitionException::between($from, $to);
+            }
+
+            $order = $this->transition->handle($order, $to, $note, $adminId, [], OrderActorType::Admin);
 
             event(new OrderStatusAdvanced($order, $from, $to));
 

@@ -51,6 +51,7 @@ raises the low-stock alert on the change that takes it under
 | `delivery_slots` | `label`, `start_time`, `end_time`, `capacity`, `sort_order`, `is_active` |
 | `delivery_blackout_dates` | `date` (unique), `reason` |
 | `slot_bookings` | `date`, `delivery_slot_id`, `booked_count`, unique on (`date`, `delivery_slot_id`) |
+| `delivery_staff` | `employee_code` (unique), `name`, `phone`, `vehicle_details`, `assigned_area`, `is_available`, `is_active` |
 
 `slot_bookings` is the **capacity counter**. It is locked (`lockForUpdate`) inside the
 order transaction so two simultaneous checkouts cannot both take the last place.
@@ -70,10 +71,12 @@ what the customer saw. Prices are re-validated at placement.
 
 | Table | Key columns |
 |---|---|
-| `orders` | `order_number` (`FX…`, unique), `user_id`, `status`, `payment_status`, `subtotal_paise`, `discount_paise`, `delivery_charge_paise`, `tax_paise`, `total_paise`, `coupon_id`, `delivery_date`, `delivery_slot_id`, address snapshot columns, `special_instructions`, `placed_at`, `confirmed_at`, `rejected_at`, `rejection_reason`, `cancelled_at`, `delivered_at` |
+| `orders` | `order_number` (`FX…`, unique), `user_id`, `status`, `payment_status`, `subtotal_paise`, `discount_paise`, `delivery_charge_paise`, `tax_paise`, `total_paise`, `coupon_id`, `delivery_date`, `delivery_slot_id`, `delivery_staff_id` (nullable), address snapshot columns, `special_instructions`, `placed_at`, `confirmed_at`, `rejected_at`, `rejection_reason`, `cancelled_at`, `delivered_at` |
 | `order_items` | `order_id`, `product_variant_id`, `product_name`, `variant_name`, `sku`, `quantity`, `unit_price_paise`, `line_total_paise` |
 | `order_status_history` | `order_id`, `from_status`, `to_status`, `note`, `changed_by`, `changed_by_type`, `created_at` |
 | `order_notes` | `order_id`, `admin_user_id`, `body`, `created_at` - staff only |
+| `delivery_assignments` | `order_id`, `from_staff_id`, `to_staff_id`, `assigned_by`, `created_at` - staff only |
+| `delivery_attempts` | `order_id`, `delivery_staff_id`, `delivery_date`, `delivery_slot_id`, `outcome`, `failure_reason`, `received_by`, `remarks`, `attempted_at`, `recorded_by`, `created_at` - staff only |
 
 Address and product details are **snapshotted onto the order**, so later edits to an
 address or product never rewrite order history.

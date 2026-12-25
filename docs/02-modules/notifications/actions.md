@@ -121,7 +121,7 @@ rather than an immediate one.
 
 ## `CancelScheduledNotificationsAction`
 
-Called on order cancellation and rejection. Marks pending reminders cancelled, so a
+Called on order cancellation, rejection and rescheduling. Marks pending reminders cancelled, so a
 cancelled order never reminds anyone.
 
 ## `DispatchDueNotificationsAction`
@@ -198,6 +198,10 @@ registration; nothing in `SendNotificationAction`, the job or any listener chang
 | `OrderRejected` | `NotifyOrderRejected` | cancels pending reminders |
 | `OrderCancelled` | `NotifyOrderCancelled` | cancels pending reminders |
 | `OrderStatusAdvanced` | `NotifyOrderStatusAdvanced` | asks for a review on delivery |
+| `OrderRescheduled` | `MoveDeliveryReminder` | cancels the old reminder, schedules one for the new date; sends nothing itself |
+
+After a failed delivery, "out for delivery" and the reminder are sent again: their idempotency key
+gets `ref:attempt:N` from the second attempt on.
 
 Registered in `NotificationsServiceProvider`. One listener per event, each with one reason
 to change.

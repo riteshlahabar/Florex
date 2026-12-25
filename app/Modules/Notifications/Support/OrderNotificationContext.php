@@ -21,9 +21,13 @@ use Florex\Orders\Models\Order;
 final class OrderNotificationContext
 {
     /**
+     * `$attempt` is the delivery attempt the message is about, for the messages
+     * that may be sent once per attempt. The first adds nothing to the
+     * idempotency key, so keys logged before attempts existed still match.
+     *
      * @param  array<string, string>  $extra
      */
-    public static function for(NotificationEvent $event, Order $order, array $extra = []): NotificationContext
+    public static function for(NotificationEvent $event, Order $order, array $extra = [], int $attempt = 1): NotificationContext
     {
         $order->loadMissing(['user', 'slot']);
         $customer = $order->user;
@@ -34,6 +38,7 @@ final class OrderNotificationContext
             variables: [...self::variables($order), ...$extra],
             action: ['type' => 'order', 'order_number' => $order->order_number],
             orderId: (int) $order->getKey(),
+            reference: $attempt > 1 ? 'attempt:'.$attempt : null,
         );
     }
 

@@ -7,6 +7,7 @@ namespace Florex\Notifications\Listeners;
 use Florex\Notifications\Actions\SendNotificationAction;
 use Florex\Notifications\Enums\NotificationEvent;
 use Florex\Notifications\Support\OrderNotificationContext;
+use Florex\Orders\Actions\GetDeliveryAttemptNumberAction;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Events\OrderStatusAdvanced;
 
@@ -25,7 +26,10 @@ use Florex\Orders\Events\OrderStatusAdvanced;
  */
 class NotifyOrderStatusAdvanced
 {
-    public function __construct(private readonly SendNotificationAction $send) {}
+    public function __construct(
+        private readonly SendNotificationAction $send,
+        private readonly GetDeliveryAttemptNumberAction $attemptNumber,
+    ) {}
 
     public function handle(OrderStatusAdvanced $event): void
     {
@@ -39,7 +43,12 @@ class NotifyOrderStatusAdvanced
             return;
         }
 
-        $this->send->handle(OrderNotificationContext::for($notifiable, $event->order));
+        // Out for delivery is said again when a failed delivery is tried again.
+        $this->send->handle(OrderNotificationContext::for(
+            $notifiable,
+            $event->order,
+            attempt: $event->to === OrderStatus::Dispatched ? $this->attemptNumber->handle($event->order) : 1,
+        ));
 
         if ($event->to === OrderStatus::Delivered) {
             $this->send->handle(

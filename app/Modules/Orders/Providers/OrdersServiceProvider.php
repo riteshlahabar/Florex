@@ -6,13 +6,18 @@ namespace Florex\Orders\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Catalog\Contracts\VerifiesPurchase;
+use Florex\Delivery\Actions\ListAssignableStaffAction;
+use Florex\Delivery\Repositories\SlotRepository;
 use Florex\Orders\Console\ExpireUnpaidOrdersCommand;
 use Florex\Orders\Console\SeparateOrderStatusesCommand;
+use Florex\Orders\Http\Livewire\Admin\DeliveriesTable;
 use Florex\Orders\Http\Livewire\Admin\OrdersTable;
 use Florex\Orders\Http\Livewire\Storefront\CheckoutForm;
 use Florex\Orders\Services\OrderPurchaseVerifier;
 use Florex\Orders\Support\ReviewedProducts;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\View\View as ViewContract;
+use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 
 class OrdersServiceProvider extends ModuleServiceProvider
@@ -37,13 +42,32 @@ class OrdersServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Livewire::component('admin.orders.orders-table', OrdersTable::class);
+        Livewire::component('admin.orders.deliveries-table', DeliveriesTable::class);
         Livewire::component('storefront.checkout-form', CheckoutForm::class);
+
+        $this->registerDeliveryChoices();
 
         if ($this->app->runningInConsole()) {
             $this->commands([ExpireUnpaidOrdersCommand::class, SeparateOrderStatusesCommand::class]);
         }
 
         $this->registerSchedule();
+    }
+
+    /**
+     * The people and slots the delivery popups offer. A composer, because those
+     * popups sit on several pages; the Actions check the choice again.
+     */
+    private function registerDeliveryChoices(): void
+    {
+        View::composer(
+            ['admin.orders.modals.assign-delivery', 'admin.delivery.partials.assign-many'],
+            fn (ViewContract $view) => $view->with('deliveryStaff', app(ListAssignableStaffAction::class)->handle()),
+        );
+        View::composer(
+            'admin.orders.modals.delivery',
+            fn (ViewContract $view) => $view->with('deliverySlots', app(SlotRepository::class)->active()),
+        );
     }
 
     /**

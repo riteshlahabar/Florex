@@ -90,14 +90,32 @@ Customer or admin. A customer's cancellation is checked by `Support\CustomerCanc
 setting) - the same rule behind the API's `is_cancellable` and the website's cancel button.
 An admin may cancel until the order leaves the shop (up to `delivery_assigned`) and after
 `delivery_failed`, without the cutoff. Refunds, releases the slot, writes
-history.
+history. The rule is checked again on the locked order row, so a cancellation racing a reschedule
+gives back the slot place the order holds now.
 
 ## `AdvanceOrderStatusAction`
 
-Admin-only fulfilment moves, `OrderStatus::fulfilmentStatuses()`: processing, quality check, packed,
-delivery assigned, dispatched, delivered, delivery failed, completed. The allow-list in
+Admin-only fulfilment moves that need only a click, `OrderStatus::fulfilmentStatuses()`: processing,
+quality check, packed, dispatched, completed. The order row is locked first. The allow-list in
 [order-lifecycle.md](../../01-architecture/order-lifecycle.md) decides which follow which - illegal
 jumps throw.
+
+## Delivery Actions (25-12-2026, not tested)
+
+Each locks the order row first (`OrderRepository::lockFresh`) and changes the status through
+`TransitionOrderStatusAction`. Staff names, reasons and remarks never go in the history note, which
+the customer reads. Refusals are `DeliveryRefusedException` or `IllegalStatusTransitionException`.
+
+- `AssignDeliveryStaffAction` - give or change the person at packed, delivery assigned or dispatched;
+  records from whom to whom. `AssignManyDeliveriesAction` does several, each on its own; an order that
+  has moved on is left out and named.
+- `RecordDeliveryAction` - the only way to `delivered`. Takes `DeliveryProof` (received by, time,
+  remarks); `delivered_at` is the typed time, not in the future and not before the order was placed.
+- `RecordFailedDeliveryAction` - reason and remarks. The slot place is kept.
+- `RetryDeliveryAction` - same date and slot until that day is over; the slot counter is not touched.
+- `RescheduleDeliveryAction` - `ValidateDeliveryScheduleAction`, then `MoveSlotBookingAction`, in one
+  transaction. Raises `OrderRescheduled`. Stock and the amount paid, delivery charge included, stay.
+- `GetDeliveryAttemptNumberAction` - failed attempts plus one, for `Notifications`.
 
 ## `AddOrderNoteAction`
 

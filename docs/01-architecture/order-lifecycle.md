@@ -16,14 +16,23 @@ older sections below differ, this one is right.
 | `packed` | `delivery_assigned`, `dispatched`, `cancelled` |
 | `delivery_assigned` | `dispatched`, `cancelled` |
 | `dispatched` | `delivered`, `delivery_failed` |
-| `delivery_failed` | `cancelled` |
+| `delivery_failed` | `packed`, `delivery_assigned`, `cancelled` |
 | `delivered` | `completed` |
 | `completed`, `rejected`, `cancelled`, `expired` | nothing: closed |
 
 - **Quality check and delivery assigned may be skipped**, so orders already in progress carry on.
-- **Delivery failed** is still an active order: staff must follow it up. Today it can only be
-  cancelled. Trying again and rescheduling come with delivery staff (scope point 11), which adds
-  its transition here.
+- **Steps with their own form** (point 11): delivery assigned needs a person, delivered its proof,
+  delivery failed its reason. The plain "Mark ..." step (`OrderStatus::canAdvanceTo()`) refuses them.
+- **Delivery person:** given or changed at `packed`, `delivery_assigned` and `dispatched`. At
+  `packed` it moves the order to `delivery_assigned`; later the status stays.
+- **Delivery failed** is still an active order: staff must follow it up.
+  - *Try again*, only until the delivery day is over: same date, slot and slot place. Back to
+    `delivery_assigned`, or to `packed` when the person can no longer take it.
+  - *Reschedule*: new date and slot, checked like a new order (so not today). The slot place moves
+    in the same transaction. Back to `packed`, nobody assigned.
+  - *Cancel*: gives back the slot place it holds now and the coupon, and refunds. Stock is not
+    given back, as for any order already in work.
+- **Lock order:** payment, order row, slot counters (slot, then date), coupon, stock.
 - **Completed** closes a delivered order. It is set by hand and sends no message. The customer may
   still review the products.
 - The scope document's Payment Pending / Failed and Refund Initiated / Refunded are payment

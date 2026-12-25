@@ -53,9 +53,20 @@ place.
 Decrements the counter. Called on payment failure, rejection and cancellation. Without
 this, capacity leaks and slots appear full when they are not.
 
+## `MoveSlotBookingAction`
+
+Rescheduling. Locks both counters, always slot first and then date, takes the new place and gives the
+old one back. A full new slot throws and nothing changes. The same date and slot is left alone.
+
+## Delivery staff
+
+`SaveDeliveryStaffAction` (add / edit / toggle), `DeleteDeliveryStaffAction` (refused when any order,
+assignment or attempt names the person), `DeliveryStaffImporter`, `ListAssignableStaffAction` and
+`GetAssignableStaffAction` (active and available people, for `Orders`).
+
 ## `ValidateDeliveryScheduleAction`
 
-The combined guard used by `PlaceOrderAction`: re-checks the PIN, the date eligibility and
+The combined guard used by `PlaceOrderAction` and `RescheduleDeliveryAction`: re-checks the PIN, the date eligibility and
 the slot in one call, so the order path cannot forget one of the three. A slot whose date
 range does not cover the date is refused with `SlotUnavailableException::notOnDate()`
 ("The 9 AM - 12 PM slot is not available on dd-mm-yyyy. Please choose another slot or date.",
@@ -66,7 +77,7 @@ range does not cover the date is refused with `SlotUnavailableException::notOnDa
 `SavePincodeAction` (add / edit / toggle; refuses changing a PIN in use), `DeletePincodeAction`
 (refuses a PIN on orders or saved addresses), `PincodeImporter` (CSV / XLSX / XLS),
 `SaveSlotAction` (add / edit / toggle; writes the label and `sort_order` from the times),
-`DeleteSlotAction` (refused while any order uses the slot), `SetBlackoutDateAction`.
+`DeleteSlotAction` (refused while any order or past delivery attempt uses the slot), `SetBlackoutDateAction`.
 
 Web checkout (`CheckoutController`, `CheckoutForm`) and the API (`DeliveryController`) both
 call `AvailableDatesAction` / `AvailableSlotsAction`, and both place orders through
