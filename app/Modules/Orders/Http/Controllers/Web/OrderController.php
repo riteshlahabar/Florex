@@ -13,6 +13,7 @@ use Florex\Orders\Actions\PayOrderAction;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
 use Florex\Orders\Support\CustomerCancellationRule;
+use Florex\Orders\Support\OrderAnalytics;
 use Florex\Orders\Support\OrderPaymentPrompt;
 use Florex\Payments\Actions\DescribeOrderPaymentAction;
 use Illuminate\Contracts\View\View;
@@ -82,13 +83,16 @@ class OrderController
         GetOrderTrackingAction $getTracking,
         OrderPaymentPrompt $paymentPrompt,
         DescribeOrderPaymentAction $describePayment,
+        OrderAnalytics $analytics,
     ): View {
         $tracking = $getTracking->handle($orderNumber, $request->user()->id);
+        $hasTestPayment = $describePayment->hasTestPayment($tracking['order']);
 
         return view('storefront.order.success', [
             'tracking' => $tracking,
             'paymentPrompt' => $paymentPrompt->for($tracking['order']),
-            'hasTestPayment' => $describePayment->hasTestPayment($tracking['order']),
+            'hasTestPayment' => $hasTestPayment,
+            'analyticsEvent' => $analytics->purchase($tracking['order'], $hasTestPayment),
         ]);
     }
 

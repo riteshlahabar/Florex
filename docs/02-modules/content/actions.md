@@ -181,3 +181,8 @@ expose this as a second public method.
 
 `Http\Controllers\Api\AppVersionController` (moved from `app/Http` 18-12-2026) serves
 `GET /api/v1/app/version`; the route is in `routes/api/v1/content.php`.
+
+## `BuildSitemapAction`
+
+Every public address once, with its last change, for `/sitemap.xml`. Reads Catalog and Offers through
+their Actions (`ListSitemapItemsAction`, `ListLiveOffersAction`). Not cached.

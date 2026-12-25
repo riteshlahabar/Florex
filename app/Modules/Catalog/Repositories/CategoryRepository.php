@@ -53,6 +53,19 @@ class CategoryRepository implements TableSource
     }
 
     /**
+     * Slug and last change of every category with a public page, for the sitemap.
+     *
+     * @return Collection<int, Category>
+     */
+    public function forSitemap(): Collection
+    {
+        return Category::query()
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get(['id', 'slug', 'updated_at']);
+    }
+
+    /**
      * Null rather than an exception: the caller decides what a miss means.
      */
     public function findBySlug(string $slug): ?Category

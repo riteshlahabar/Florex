@@ -56,6 +56,7 @@ final class SettingVisibility
         'seo' => [
             'seo.default_title',
             'seo.default_description',
+            'seo.share_image',
         ],
     ];
 

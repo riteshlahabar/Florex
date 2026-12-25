@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Http\Controllers\Web;
 
+use App\Support\Analytics\AnalyticsEvent;
 use Florex\Cart\Actions\ApplyCouponAction;
 use Florex\Cart\Actions\GetCartAction;
 use Florex\Cart\Actions\RemoveCouponAction;
@@ -32,6 +33,8 @@ class CheckoutCouponController
                 ->withErrors(['coupon_code' => $refused->getMessage()])
                 ->withInput();
         }
+
+        (new AnalyticsEvent('apply_coupon', ['coupon' => $applied->coupon->code]))->flash();
 
         return $this->back($request, "Coupon {$applied->coupon->code} applied.");
     }

@@ -15,6 +15,7 @@ use Florex\Content\Http\Controllers\Web\ContactController;
 use Florex\Content\Http\Controllers\Web\FaqController;
 use Florex\Content\Http\Controllers\Web\HomeController;
 use Florex\Content\Http\Controllers\Web\PageController;
+use Florex\Content\Http\Controllers\Web\SearchEngineController;
 use Florex\Customers\Http\Controllers\Web\AccountController;
 use Florex\Customers\Http\Controllers\Web\AddressController;
 use Florex\Customers\Http\Controllers\Web\AvatarController;
@@ -42,6 +43,11 @@ use Illuminate\Support\Facades\Route;
 | the application always boots.
 |
 */
+
+// ------------------------------------------------------------ search engines
+
+Route::get('/sitemap.xml', [SearchEngineController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SearchEngineController::class, 'robots'])->name('robots');
 
 // ------------------------------------------------------------------ shopping
 

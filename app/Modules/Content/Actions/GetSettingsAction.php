@@ -29,7 +29,7 @@ class GetSettingsAction
     ];
 
     /** @var array<int, string> Image paths, served as absolute URLs: the app cannot resolve a relative one. */
-    private const IMAGE_KEYS = ['brand.logo', 'brand.favicon'];
+    private const IMAGE_KEYS = ['brand.logo', 'brand.favicon', 'seo.share_image'];
 
     public function __construct(
         private readonly SettingsRepository $settings,

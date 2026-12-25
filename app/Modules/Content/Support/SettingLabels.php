@@ -19,6 +19,7 @@ final class SettingLabels
 {
     /** @var array<string, string> */
     private const array GROUPS = [
+        'analytics' => 'Google Analytics',
         'brand' => 'Company profile',
         'cart' => 'Cart',
         'catalog' => 'Stock alerts',
@@ -46,6 +47,12 @@ final class SettingLabels
      * @var array<string, array{0: string, 1?: string}>
      */
     private const array SETTINGS = [
+        'analytics.ga4_id' => ['Measurement ID', 'From Google Analytics 4, such as G-ABC1234567. Leave blank to switch analytics off.'],
+        'analytics.consent_text' => ['Cookie question', 'Asked once. Nothing is sent to Google before the visitor accepts.'],
+        'analytics.consent_accept' => ['Accept button'],
+        'analytics.consent_decline' => ['Decline button'],
+        'analytics.consent_change' => ['Change choice link', 'At the bottom of the page, to change the answer later.'],
+
         'brand.copyright' => ['Copyright line', 'Shown at the bottom of every page.'],
         'brand.favicon' => ['Browser tab icon'],
         'brand.footer_blurb' => ['Footer text', 'Shown under the tagline in the footer.'],
@@ -116,6 +123,7 @@ final class SettingLabels
 
         'seo.default_description' => ['Default page description', 'Shown under the page title in search results.'],
         'seo.default_title' => ['Default page title'],
+        'seo.share_image' => ['Sharing picture', 'Shown when a page without its own picture is shared on social media. Best at 1200 × 630 px.'],
 
         'questions.title' => ['Heading'],
         'questions.intro' => ['Line under the heading'],

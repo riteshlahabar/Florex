@@ -147,3 +147,11 @@
 .report-link{margin-left:8px;color:var(--muted);text-decoration:underline}
 .report-panel{max-width:640px}
 .report-panel blockquote{margin:0 0 20px}
+
+/* Google Analytics consent: a bar at the bottom, then a small link to change the answer. */
+.consent-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px;padding:14px 20px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px #6b244014}
+.consent-bar p{margin:0;max-width:640px;line-height:1.6;color:var(--ink)}
+.consent-bar div{display:flex;gap:10px}
+.consent-change{padding:8px 0;text-align:center}
+.consent-change button{border:0;background:none;color:var(--muted);font-size:var(--fs-sm);text-decoration:underline;cursor:pointer}
+.consent-bar[hidden],.consent-change[hidden]{display:none}

@@ -166,6 +166,13 @@ under `Http/Requests/Web/` with per-field messages.
 `public/js/razorpay-checkout.js` opens Razorpay once. `OrderPaymentPrompt` words both order pages
 while an order is unpaid, expired or cancelled.
 
+### Search engines and analytics
+
+`/sitemap.xml` (`sitemap`) and `/robots.txt` (`robots`) are routes. The layout prints the canonical
+address, the social tags and the analytics block on every page; a page passes `:share-image`,
+`share-type`, `:noindex` and `:events`. A new page about one visitor goes in `PrivatePages::ROUTES`.
+See [google.md](../06-integrations/google.md).
+
 ### Reserved first segments
 
 The `/{slug}` catch-all excludes `admin` in its `where` constraint. "Registered last so it

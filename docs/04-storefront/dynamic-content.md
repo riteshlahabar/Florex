@@ -16,7 +16,9 @@ edit it.** No hardcoded copy in storefront Blade.
 | Social links | `settings` - `social.*` |
 | Contact details, WhatsApp number | `settings` - `contact.*` |
 | Copyright | `settings` |
-| Default SEO | `settings` - `seo.*` |
+| Default SEO, sharing picture | `settings` - `seo.*` |
+| Google Analytics ID and cookie question | `settings` - `analytics.*` |
+| Product questions and report page copy, report reasons | `settings` - `questions.*` |
 
 ## Homepage
 

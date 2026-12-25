@@ -85,11 +85,14 @@ The client result is always advisory. `PlaceOrderAction` re-checks:
 - [ ] `/delivery/check/{pincode}` - otherwise a free enumeration of the service area
 - [ ] `/coupons/validate` - otherwise a coupon-code brute force
 - [ ] `/content/contact`
+- [ ] Product questions and reports (`question`, `report`: 3 a minute, 20 a day per customer)
 
 ## Data exposure
 
 - [ ] `code_hash` and the mail password never serialised to a client
 - [ ] Only whitelisted settings exposed at `/content/settings`
+- [ ] No price in structured data, meta or social tags, or analytics events for anyone who may not see it
+- [ ] JSON printed in a page goes through `JsonLd::encode()`; a customer beside their own words through `PublicAuthor`
 - [ ] Raw gateway payloads visible to admins only
 - [ ] Order numbers used in public URLs, never sequential primary keys
 

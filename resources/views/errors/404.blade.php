@@ -3,7 +3,7 @@
  | the FLOREX header, navigation and footer. Copy is the `errors` settings
  | group; the fallbacks match ContentSettingsSeeder.
  --}}
-<x-layouts.storefront :title="setting('errors.not_found_title', 'Page not found')">
+<x-layouts.storefront :title="setting('errors.not_found_title', 'Page not found')" :noindex="true">
     <x-storefront.error-panel
         code="404"
         :title="setting('errors.not_found_title', 'Page not found')"

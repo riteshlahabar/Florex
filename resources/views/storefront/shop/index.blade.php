@@ -4,7 +4,14 @@
  | category page is this page with that chip active. Search has its own view
  | (shop/search.blade.php), matching pages/search.html.
  --}}
-<x-layouts.storefront :title="$heading">
+<x-layouts.storefront :title="$heading" :share-image="$activeCategory?->image">
+    @if ($activeCategory)
+        <x-storefront.json-ld :data="\App\Support\Seo\JsonLd::breadcrumbs([
+            ['Shop', route('shop')],
+            [$activeCategory->name, route('category', $activeCategory->slug)],
+        ])" />
+    @endif
+
     <section class="shop-hero">
         <div class="container">
             <div class="breadcrumbs">

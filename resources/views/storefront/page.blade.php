@@ -7,6 +7,8 @@
  | building blocks (page-grid, simple-card, faq-row, flow-card).
  --}}
 <x-layouts.storefront :title="$page->meta_title ?? $page->title" :meta-description="$page->meta_description">
+    <x-storefront.json-ld :data="\App\Support\Seo\JsonLd::breadcrumbs([[$page->title, route('page', $page->slug)]])" />
+
     <section class="inner-hero">
         <div class="container">
             <div class="crumb"><a href="{{ route('home') }}">Home</a> &nbsp;&rsaquo;&nbsp; {{ $page->title }}</div>

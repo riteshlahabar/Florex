@@ -297,3 +297,7 @@ given, in that order, dropping unknown ids. Active and inactive rows alike.
 | `CountPendingQuestionsAction`, `CountOpenReportsAction` | Sidebar badges |
 
 `Support\PublicAuthor` is the one way a customer is named beside their own words: first name and last initial.
+
+## `ListSitemapItemsAction`
+
+Slug and last change of every active category and product, for Content's sitemap.

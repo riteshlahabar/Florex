@@ -22,6 +22,9 @@ use Illuminate\Support\Facades\Vite;
  *   the preferences script and the form its script posts for a bank page; and
  *   the host its script reports to. Taken from checkout.js itself on
  *   24-12-2026 - Razorpay publishes no list for a CSP;
+ * - Google Analytics 4: its script host and the hosts it reports to, as Google
+ *   lists them for a CSP. Nothing is loaded from them until an admin has entered
+ *   a measurement ID and the visitor accepts;
  * - object-src 'none', base-uri 'self', frame-ancestors 'self' - no plugins,
  *   no <base> hijack, no framing by other sites.
  *
@@ -36,17 +39,21 @@ final class ContentSecurityPolicy
 
     private const string RAZORPAY_REPORTS = 'https://lumberjack.razorpay.com';
 
+    private const string GOOGLE_TAG = 'https://*.googletagmanager.com';
+
+    private const array GOOGLE_REPORTS = ['https://*.google-analytics.com', 'https://*.analytics.google.com', self::GOOGLE_TAG];
+
     public static function header(): string
     {
         $dev = self::viteDevOrigins();
 
         $directives = [
             'default-src' => ["'self'"],
-            'script-src' => ["'self'", "'unsafe-inline'", "'unsafe-eval'", self::RAZORPAY_SCRIPT, self::RAZORPAY_API, ...$dev['http']],
+            'script-src' => ["'self'", "'unsafe-inline'", "'unsafe-eval'", self::RAZORPAY_SCRIPT, self::RAZORPAY_API, self::GOOGLE_TAG, ...$dev['http']],
             'style-src' => ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', ...$dev['http']],
             'font-src' => ["'self'", 'data:', 'https://fonts.gstatic.com', ...$dev['http']],
             'img-src' => ["'self'", 'data:', 'blob:', 'https:', ...$dev['http']],
-            'connect-src' => ["'self'", self::RAZORPAY_API, self::RAZORPAY_REPORTS, ...$dev['http'], ...$dev['ws']],
+            'connect-src' => ["'self'", self::RAZORPAY_API, self::RAZORPAY_REPORTS, ...self::GOOGLE_REPORTS, ...$dev['http'], ...$dev['ws']],
             'frame-src' => ["'self'", self::RAZORPAY_API],
             'form-action' => ["'self'", self::RAZORPAY_API],
             'object-src' => ["'none'"],

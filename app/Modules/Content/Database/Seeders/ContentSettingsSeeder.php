@@ -9,6 +9,7 @@ use Florex\Catalog\Support\ReviewCopy;
 use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
+use Florex\Content\Support\GoogleAnalytics;
 use Florex\Orders\Support\OrderStatusLabel;
 use Illuminate\Database\Seeder;
 
@@ -51,6 +52,7 @@ class ContentSettingsSeeder extends Seeder
             ...$this->errorPages(),
             ...$this->reviewCopy(),
             ...$this->questionCopy(),
+            ...$this->analytics(),
         ];
     }
 
@@ -88,6 +90,7 @@ class ContentSettingsSeeder extends Seeder
             ['topstrip.text', 'FLOREX FLOWER EXCHANGE | ADVANCE PRE-BOOKING FOR SELECT NASHIK DELIVERY PIN CODES', 'topstrip', SettingType::String],
             ['seo.default_title', 'FLOREX | Flower Exchange', 'seo', SettingType::String],
             ['seo.default_description', 'Pre-book fresh flowers, bouquets and garlands for scheduled delivery across serviceable Nashik PIN codes.', 'seo', SettingType::Text],
+            ['seo.share_image', null, 'seo', SettingType::Image],
         ];
     }
 
@@ -241,5 +244,21 @@ class ContentSettingsSeeder extends Seeder
             array_keys(QuestionCopy::DEFAULTS),
             QuestionCopy::DEFAULTS,
         ));
+    }
+
+    /**
+     * Google Analytics: off until an ID is entered, with the consent wording.
+     *
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function analytics(): array
+    {
+        $rows = [[GoogleAnalytics::ID_SETTING, null, 'analytics', SettingType::String]];
+
+        foreach (GoogleAnalytics::DEFAULTS as $key => $text) {
+            $rows[] = ['analytics.'.$key, $text, 'analytics', SettingType::String];
+        }
+
+        return $rows;
     }
 }

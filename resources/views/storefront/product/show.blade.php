@@ -1,6 +1,8 @@
 {{-- The prototype's pages/product-details.html, with every value from the catalogue. --}}
 @php
+    use App\Support\Seo\JsonLd;
     use Florex\Catalog\Enums\VariantUnit;
+    use Florex\Catalog\Support\ProductSchema;
 
     $images = $product->images;
     $activeVariants = $product->variants->where('is_active', true);
@@ -12,7 +14,14 @@
     $chosenVariant = $activeVariants->firstWhere('id', (int) old('variant_id', $keptVariant?->id ?? $displayVariant?->id)) ?? $displayVariant;
 @endphp
 
-<x-layouts.storefront :title="$product->meta_title ?? $product->name" :meta-description="$product->meta_description">
+<x-layouts.storefront :title="$product->meta_title ?? $product->name" :meta-description="ProductSchema::description($product)"
+    :share-image="$images->first()?->path" share-type="product" :events="[$analyticsEvent]">
+    <x-storefront.json-ld :data="ProductSchema::for($product)" />
+    <x-storefront.json-ld :data="JsonLd::breadcrumbs([
+        [$product->category->name, route('category', $product->category->slug)],
+        [$product->name, route('product', $product->slug)],
+    ])" />
+
     <section class="inner-hero">
         <div class="container">
             {{--

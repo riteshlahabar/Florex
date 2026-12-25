@@ -424,3 +424,22 @@ The document says customers can post questions, support answers and admin modera
 - **Reporting hides nothing.** Otherwise a few accounts could remove any review. Staff take it down or keep it.
 - Decided by whoever moderates reviews (`catalog.reviews`).
 - No message goes to the customer or to staff yet; that is point 23. The sidebar badges show what waits.
+
+## D-24a - Search engines never see a price (25-12-2026)
+
+The document says public schema must not expose approval-restricted prices. So:
+
+- The `Product` structured data has no `offers` block, for anyone, not only for guests. Google may then show
+  the rating and picture but no price line; that is the cost of hidden prices.
+- Search results, account, cart, checkout, order and sign-in pages are `noindex` and not in the sitemap. They are
+  not blocked in robots.txt, because a blocked page's `noindex` is never read.
+- The sitemap is one file, not cached, up to 50,000 addresses.
+
+## D-24b - Google Analytics asks first (25-12-2026)
+
+"Subject to consent" is read strictly: nothing is loaded from Google until the visitor accepts, and they can
+change the answer later. Visitors who decline are not counted. `apply_coupon` is our own event name: Google
+has none for coupon use. Google signals and ad personalisation are off.
+
+**Rejected:** Google's consent mode with cookieless pings (it contacts Google before an answer) and a server-side
+feed (it would count everybody, consent or not).
