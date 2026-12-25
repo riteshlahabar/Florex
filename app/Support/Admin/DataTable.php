@@ -191,9 +191,11 @@ abstract class DataTable extends Component
     }
 
     /**
-     * Filter controls, as `key => ['label' => ..., 'options' => [value => label]]`.
+     * Filter controls, as `key => ['label' => ..., 'options' => [value => label]]`
+     * for a dropdown. A typed one has `'type' => 'date'` (dd-mm-yyyy) or
+     * `'pincode'` instead of options; the repository ignores what it cannot read.
      *
-     * @return array<string, array{label: string, options: array<string, string>}>
+     * @return array<string, array{label: string, type?: string, options?: array<int|string, string>}>
      */
     protected function filterOptions(): array
     {

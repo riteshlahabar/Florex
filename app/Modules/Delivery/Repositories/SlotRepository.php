@@ -50,6 +50,21 @@ class SlotRepository
     }
 
     /**
+     * Every slot by name, switched-off ones too: past orders still sit in them.
+     * For staff filters, never for a customer's choice.
+     *
+     * @return array<int, string> slot id => label
+     */
+    public function allLabels(): array
+    {
+        return DeliverySlot::query()
+            ->orderBy('sort_order')
+            ->orderBy('start_time')
+            ->pluck('label', 'id')
+            ->all();
+    }
+
+    /**
      * Read live, not from cache: this is the slot the order transaction is
      * about to reserve against, so it must reflect a slot an admin has just
      * deactivated.

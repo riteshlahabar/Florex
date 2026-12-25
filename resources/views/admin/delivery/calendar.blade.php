@@ -48,7 +48,8 @@
                                         </span>
                                     @endforeach
                                     @if ($canSeeOrders)
-                                        <a class="d-block small mt-1" href="{{ route('admin.orders.index', ['filters' => ['delivery' => $cell['date']->format('Y-m-d')]]) }}">Orders</a>
+                                        @php($day = \App\Support\Dates::date($cell['date']))
+                                        <a class="d-block small mt-1" href="{{ route('admin.orders.index', ['filters' => ['delivery_from' => $day, 'delivery_to' => $day]]) }}">Orders</a>
                                     @endif
                                     @if (! $cell['past'] && $cell['blackout'] === null)
                                         <form novalidate method="POST" action="{{ route('admin.delivery.blackouts.store') }}" class="mt-1">
