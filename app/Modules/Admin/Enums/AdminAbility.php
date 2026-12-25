@@ -19,7 +19,10 @@ enum AdminAbility: string
     case FulfilOrders = 'orders.fulfil';
 
     case ManageCatalog = 'catalog.manage';
+    // Approve reviews, and handle what customers report.
     case ModerateReviews = 'catalog.reviews';
+    // Answer, publish or turn down product questions.
+    case AnswerQuestions = 'catalog.questions';
     case ManageDelivery = 'delivery.manage';
     case ManageOffers = 'offers.manage';
     case ManageContent = 'content.manage';

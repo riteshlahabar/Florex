@@ -43,6 +43,9 @@ is no longer sent. See [content api](../02-modules/content/api.md).
 | P | `GET` | `/products/{slug}/related` |
 | P | `GET` | `/products/{slug}/reviews` |
 | A | `POST` | `/products/{slug}/reviews` - throttled `review`; the detail's `my_review_status` and order items' `is_reviewed` show what is already reviewed |
+| P | `GET` | `/products/{slug}/questions` - published questions with their answers, paginated |
+| A | `POST` | `/products/{slug}/questions` - body `question` (4-1000 characters); waits for staff; throttled `question` |
+| A | `POST` | `/products/{slug}/report/{target}/{id}` - `target` is `review`, `question` or `answer`; body `reason`, `note`; throttled `report` |
 | P | `GET` | `/search` |
 
 Each variant in `/products/{slug}` has `image` (first photo URL or null, unchanged) and, added

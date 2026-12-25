@@ -87,6 +87,9 @@ final class ErrorCode
 
     public const string INVALID_REVIEW_RATING = 'INVALID_REVIEW_RATING';
 
+    // A review, question or answer this customer has already reported.
+    public const string ALREADY_REPORTED = 'ALREADY_REPORTED';
+
     // Content. The offered contact topics are an admin-editable setting, so an
     // off-list topic is refused rather than stored.
     public const string INVALID_CONTACT_TOPIC = 'INVALID_CONTACT_TOPIC';

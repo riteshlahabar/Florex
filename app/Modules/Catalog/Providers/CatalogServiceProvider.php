@@ -8,9 +8,12 @@ use App\Support\Modules\ModuleServiceProvider;
 use Florex\Catalog\Http\Livewire\Admin\CategoriesTable;
 use Florex\Catalog\Http\Livewire\Admin\ColoursTable;
 use Florex\Catalog\Http\Livewire\Admin\ProductsTable;
+use Florex\Catalog\Http\Livewire\Admin\QuestionsTable;
+use Florex\Catalog\Http\Livewire\Admin\ReportsTable;
 use Florex\Catalog\Http\Livewire\Admin\ReviewsTable;
 use Florex\Catalog\Http\Livewire\Storefront\ShopFilters;
 use Florex\Catalog\View\Components\DisplayPrice;
+use Florex\Catalog\View\Components\ProductQuestions;
 use Florex\Catalog\View\Components\ReviewForm;
 use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
@@ -33,12 +36,15 @@ class CatalogServiceProvider extends ModuleServiceProvider
         Livewire::component('admin.catalog.categories-table', CategoriesTable::class);
         Livewire::component('admin.catalog.colours-table', ColoursTable::class);
         Livewire::component('admin.catalog.products-table', ProductsTable::class);
+        Livewire::component('admin.catalog.questions-table', QuestionsTable::class);
+        Livewire::component('admin.catalog.reports-table', ReportsTable::class);
         Livewire::component('admin.catalog.reviews-table', ReviewsTable::class);
         Livewire::component('storefront.shop-filters', ShopFilters::class);
 
         // Class-based so the price Action is constructor-injected, not
         // resolved with app() inside the view.
         Blade::component('product.display-price', DisplayPrice::class);
+        Blade::component('product.questions', ProductQuestions::class);
         Blade::component('product.review-form', ReviewForm::class);
     }
 }

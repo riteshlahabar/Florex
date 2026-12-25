@@ -96,7 +96,21 @@ picks. A rule-based fallback uses same-category products.
 `is_verified` is true when `order_id` links a delivered order containing the product -
 that is what renders the prototype Verified customer badge.
 
+## `product_questions`
+
+`product_id`, `user_id`, `body`, `answer` (nullable), `answered_by`, `answered_at`, `status`
+(`pending`/`approved`/`rejected`), `approved_at`, `approved_by`. One answer per question. A product
+with questions cannot be deleted.
+
+## `content_reports`
+
+`target` (`review`/`question`/`answer`), `review_id` or `question_id` (an answer uses its question's
+id), `user_id`, `reason` (`spam`/`offensive`/`wrong`/`other`), `note`, `reported_text` (what it said
+then), `status` (`open`/`kept`/`removed`), `handled_by`, `handled_at`. Unique on
+(`user_id`, `review_id`) and (`user_id`, `question_id`, `target`).
+
 ## Models
 
-`Category`, `Colour`, `Product`, `ProductVariant`, `ProductImage`, `ProductVariantImage`, `Review`.
+`Category`, `Colour`, `Product`, `ProductVariant`, `ProductImage`, `ProductVariantImage`, `Review`,
+`ProductQuestion`, `ContentReport`.
 Relationships and casts only. `price_paise` uses the money cast.

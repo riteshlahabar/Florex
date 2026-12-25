@@ -52,6 +52,7 @@ enum AdminRole: string
                 AdminAbility::FulfilOrders,
                 AdminAbility::ManageCatalog,
                 AdminAbility::ModerateReviews,
+                AdminAbility::AnswerQuestions,
                 AdminAbility::ManageDelivery,
                 AdminAbility::ManageOffers,
                 AdminAbility::ManageContent,
@@ -78,9 +79,10 @@ enum AdminRole: string
                 AdminAbility::ManageCatalog,
             ],
 
-            // Customer enquiries, and orders to read. Never decides an account.
+            // Customer enquiries and product questions, and orders to read. Never decides an account.
             self::CustomerSupport => [
                 AdminAbility::ViewOrders,
+                AdminAbility::AnswerQuestions,
                 AdminAbility::ViewCustomers,
                 AdminAbility::ManageEnquiries,
             ],

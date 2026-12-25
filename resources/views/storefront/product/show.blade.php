@@ -200,6 +200,8 @@
 
             <x-product.reviews :product="$product" :detail="$detail" />
 
+            <x-product.questions :product="$product" />
+
             @if ($detail->related->isNotEmpty())
                 <div class="related-products">
                     <h2 class="inner-title">You may also like</h2>

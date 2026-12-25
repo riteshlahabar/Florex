@@ -282,3 +282,18 @@ How many reviews wait for moderation; read by the admin dashboard and sidebar ba
 The shared `CatalogPicker` Livewire component (offer form, homepage product carousel) reads Catalog only through
 these four. Search returns at most the limit given; find returns the rows for the ids
 given, in that order, dropping unknown ids. Active and inactive rows alike.
+
+## Questions and reports
+
+| Action | What it does |
+|---|---|
+| `AskQuestionAction` | Any signed-in customer; the question waits for staff |
+| `ListApprovedQuestionsAction` | Published questions, newest first |
+| `AnswerQuestionAction` | Saves, changes or (null) removes the answer; may publish in the same step |
+| `PublishQuestionAction` / `RejectQuestionAction` | On and off the shop |
+| `FindReportableContentAction` | The public review, question or answer, or null: hidden, another product's, or the customer's own |
+| `ReportContentAction` | One report per customer and item; else `AlreadyReportedException` |
+| `ResolveReportAction` | Take down or keep; closes every open report about the item |
+| `CountPendingQuestionsAction`, `CountOpenReportsAction` | Sidebar badges |
+
+`Support\PublicAuthor` is the one way a customer is named beside their own words: first name and last initial.

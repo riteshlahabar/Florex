@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Content\Database\Seeders;
 
+use Florex\Catalog\Support\QuestionCopy;
 use Florex\Catalog\Support\ReviewCopy;
 use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
@@ -49,6 +50,7 @@ class ContentSettingsSeeder extends Seeder
             ...$this->orderStatusLabels(),
             ...$this->errorPages(),
             ...$this->reviewCopy(),
+            ...$this->questionCopy(),
         ];
     }
 
@@ -221,6 +223,23 @@ class ContentSettingsSeeder extends Seeder
             ],
             array_keys(ReviewCopy::DEFAULTS),
             ReviewCopy::DEFAULTS,
+        ));
+    }
+
+    /**
+     * The words around product questions and reports, from the list the code
+     * falls back to.
+     *
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function questionCopy(): array
+    {
+        return array_values(array_map(
+            fn (string $key, string $text): array => [
+                QuestionCopy::SETTING_PREFIX.$key, $text, 'questions', SettingType::String,
+            ],
+            array_keys(QuestionCopy::DEFAULTS),
+            QuestionCopy::DEFAULTS,
         ));
     }
 }

@@ -85,6 +85,14 @@ class ReviewRepository
         return $review->refresh();
     }
 
+    public function findApproved(int $productId, int $reviewId): ?Review
+    {
+        return Review::query()
+            ->where('product_id', $productId)
+            ->where('status', ReviewStatus::Approved)
+            ->find($reviewId);
+    }
+
     /**
      * @return LengthAwarePaginator<int, Review>
      */

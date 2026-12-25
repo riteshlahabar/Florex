@@ -73,6 +73,7 @@ class ProductAdminRepository implements TableSource
         $counts = [
             'order line' => DB::table('order_items')->whereIn('product_variant_id', $variantIds)->count(),
             'review' => DB::table('reviews')->where('product_id', $product->id)->count(),
+            'question' => DB::table('product_questions')->where('product_id', $product->id)->count(),
             'offer' => $this->jsonIdUses('offers', 'selection_config', (int) $product->id),
             'homepage section' => $this->jsonIdUses('home_sections', 'config', (int) $product->id),
         ];

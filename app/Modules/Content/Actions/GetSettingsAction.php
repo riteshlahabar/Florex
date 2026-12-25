@@ -20,7 +20,7 @@ class GetSettingsAction
 {
     /** @var array<int, string> */
     private const PUBLIC_GROUPS = [
-        'brand', 'cart', 'checkout', 'contact', 'delivery', 'orders', 'seo', 'shop', 'social', 'topstrip',
+        'brand', 'cart', 'checkout', 'contact', 'delivery', 'orders', 'questions', 'seo', 'shop', 'social', 'topstrip',
     ];
 
     /** @var array<int, string> Inside a public group, but staff-only. */

@@ -46,6 +46,7 @@
                     <small>
                         {{ $review->user?->name }}@if ($review->is_verified) &middot; Verified purchase @endif
                         &middot; {{ \App\Support\Dates::date($review->approved_at) }}
+                        <x-product.report-link :product="$product" target="review" :id="$review->id" :author-id="$review->user_id" />
                     </small>
                 </article>
             @endforeach

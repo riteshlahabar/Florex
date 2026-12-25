@@ -13,6 +13,19 @@ Prefix `/api/v1`. Catalogue reads are **public** - prices are public.
 | `POST` | `/products/{slug}/reviews` | **Auth**, throttled `review` (5/min per customer). Submit a review - created as pending |
 | `GET` | `/search` | Search with pagination |
 
+## Questions and reports (added 25-12-2026)
+
+- `GET /products/{slug}/questions?page=&per_page=`: `id`, `question`, `author` ("Asha K."),
+  `asked_on`, `asked_on_iso`, `answer`, `answered_on`, `answered_on_iso` (the last three null until
+  answered). Published only.
+- `POST /products/{slug}/questions` (**auth**) `{question}` -> 201 `{status: "pending", message}`.
+- `POST /products/{slug}/report/{target}/{id}` (**auth**) `{reason, note?}` -> 201 `{message}`.
+  `target`: `review`, `question` or `answer` (`id` is the review's, or the question's for the last two).
+  `reason`: `spam`, `offensive`, `wrong`, `other`; labels are `questions.reason_*` in `/content/settings`.
+  404 for anything not public or the customer's own; `ALREADY_REPORTED` the second time.
+- Both writes: 3 a minute and 20 a day per customer. No approval is needed, as for reviews.
+- Every word on these screens is in the `questions.*` settings.
+
 ## Review state for the app
 
 `GET /products/{slug}` returns `my_review_status`: `null` for a guest or a caller who has

@@ -6,9 +6,9 @@ namespace Florex\Catalog\Http\Resources;
 
 use App\Support\Dates;
 use Florex\Catalog\Models\Review;
+use Florex\Catalog\Support\PublicAuthor;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Str;
 
 /**
  * An approved review.
@@ -30,30 +30,12 @@ final class ReviewResource extends JsonResource
             'id' => $this->id,
             'rating' => $this->rating,
             'body' => $this->body,
-            'author' => $this->authorName(),
+            'author' => PublicAuthor::name($this->resource->relationLoaded('user') ? $this->user : null),
             // The reviewer actually bought it, which is worth more to a
             // shopper than the review text.
             'is_verified' => (bool) $this->is_verified,
             'posted_on' => Dates::date($this->created_at),
             'posted_on_iso' => $this->created_at?->toAtomString(),
         ];
-    }
-
-    private function authorName(): string
-    {
-        if (! $this->resource->relationLoaded('user') || $this->user === null) {
-            return 'FLOREX customer';
-        }
-
-        $parts = preg_split('/\s+/', trim((string) $this->user->name)) ?: [];
-        $first = $parts[0] ?? '';
-
-        if ($first === '') {
-            return 'FLOREX customer';
-        }
-
-        $surname = count($parts) > 1 ? ' '.Str::upper(Str::substr((string) end($parts), 0, 1)).'.' : '';
-
-        return $first.$surname;
     }
 }

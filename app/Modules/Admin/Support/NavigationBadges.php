@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Florex\Admin\Support;
 
+use Florex\Catalog\Actions\CountOpenReportsAction;
+use Florex\Catalog\Actions\CountPendingQuestionsAction;
 use Florex\Catalog\Actions\CountPendingReviewsAction;
 use Florex\Content\Actions\CountNewEnquiriesAction;
 use Florex\Orders\Actions\CountNewOrdersAction;
@@ -31,6 +33,8 @@ class NavigationBadges
     public function __construct(
         private readonly CountNewOrdersAction $newOrders,
         private readonly CountPendingReviewsAction $pendingReviews,
+        private readonly CountPendingQuestionsAction $pendingQuestions,
+        private readonly CountOpenReportsAction $openReports,
         private readonly CountNewEnquiriesAction $newEnquiries,
     ) {}
 
@@ -44,6 +48,8 @@ class NavigationBadges
             // Rule 5's new orders. The one number in the panel someone must act on.
             'orders.new' => $this->newOrders->handle(),
             'reviews.pending' => $this->pendingReviews->handle(),
+            'questions.pending' => $this->pendingQuestions->handle(),
+            'reported.open' => $this->openReports->handle(),
             'enquiries.new' => $this->newEnquiries->handle(),
             default => null,
         };

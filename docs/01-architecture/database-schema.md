@@ -31,6 +31,8 @@ only proof of ownership. See [D4](../00-overview/decisions.md) and
 | `product_colour` | pivot `product_id`, `colour_id` |
 | `related_products` | pivot `product_id`, `related_product_id`, `sort_order` |
 | `reviews` | `product_id`, `user_id`, `order_id` (nullable), `rating`, `body`, `is_verified`, `status`, `approved_at`, `approved_by` |
+| `product_questions` | `product_id`, `user_id`, `body`, `answer` (nullable), `answered_by`, `answered_at`, `status`, `approved_at`, `approved_by` |
+| `content_reports` | `target`, `review_id` or `question_id`, `user_id`, `reason`, `note`, `reported_text`, `status`, `handled_by`, `handled_at`; unique per customer and item |
 
 **Price lives on the variant**, never on the product. Discount percent is derived from
 `mrp_paise` and `price_paise`, never stored.
@@ -41,7 +43,7 @@ admin-maintained, comes down on order **confirmation** only, is floored at zero,
 raises the low-stock alert on the change that takes it under
 `catalog.low_stock_threshold`. See `02-modules/catalog/schema.md`.
 
-`reviews.status` is `pending` / `approved` / `rejected` - moderated in admin.
+`reviews.status` and `product_questions.status` are `pending` / `approved` / `rejected` - moderated in admin.
 
 ## Delivery
 

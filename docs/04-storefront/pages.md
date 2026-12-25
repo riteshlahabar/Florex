@@ -120,6 +120,16 @@ form. The prototype has no review form, so its markup is new: `review-write`, `s
 setting (`Catalog\Support\ReviewCopy`). A delivered order's items on `/account/orders/{n}`
 link to it, or show "Reviewed".
 
+### Product page questions and reports
+
+`<x-product.questions>` (class `Catalog\View\Components\ProductQuestions`) follows the reviews:
+published questions with FLOREX's answer, five a page (`?questions_page=`), and the form
+`#ask-question`. Guests get `GET /product/{slug}/question` (`product.question`, `auth`), which brings
+them back to the form. "Report" beside each review, question and answer opens
+`GET /product/{slug}/report/{target}/{id}` (`product.report`, `auth`), a page with a reason and details;
+it is not shown on the customer's own words. The markup is new (the prototype has none); styles are in
+`page-extensions.css`. Every word is a `questions.*` setting (`Catalog\Support\QuestionCopy`).
+
 ## Write routes
 
 The pages above are the GET surface. These are the writes, each backed by a Form Request
@@ -146,6 +156,8 @@ under `Http/Requests/Web/` with per-field messages.
 | `POST /payments/verify` | `payments.verify` | `VerifyPaymentRequest`, shared with the API (throttled `payment`) |
 | `POST /checkout` | `checkout.store` | `PlaceWebOrderRequest` (throttled `checkout`) |
 | `POST /product/{slug}/reviews` | `product.review.store` | `StoreReviewRequest` (extends the API's `SubmitReviewRequest`; throttled `review`) |
+| `POST /product/{slug}/questions` | `product.question.store` | `StoreQuestionRequest` (extends the API's `AskQuestionRequest`; throttled `question`) |
+| `POST /product/{slug}/report/{target}/{id}` | `product.report.store` | `ReportContentRequest`, shared with the API (throttled `report`) |
 | `POST /contact` | `contact.store` | `ContactRequest` (throttled `6,1`) |
 | `POST /checkout/coupon` | `checkout.coupon.store` | `CheckoutCouponRequest` (throttled `coupon`) |
 | `POST /checkout/coupon/remove` | `checkout.coupon.destroy` | — |

@@ -95,6 +95,22 @@ return [
                 'badge' => 'reviews.pending',
                 'active' => ['admin.reviews.*'],
             ],
+            [
+                'label' => 'Questions',
+                'icon' => 'faq',
+                'route' => 'admin.questions.index',
+                'ability' => AdminAbility::AnswerQuestions->value,
+                'badge' => 'questions.pending',
+                'active' => ['admin.questions.*'],
+            ],
+            [
+                'label' => 'Reported content',
+                'icon' => 'task',
+                'route' => 'admin.reported.index',
+                'ability' => AdminAbility::ModerateReviews->value,
+                'badge' => 'reported.open',
+                'active' => ['admin.reported.*'],
+            ],
         ],
     ],
 

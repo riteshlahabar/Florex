@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use Florex\Cart\Http\Controllers\Web\CartController;
 use Florex\Cart\Http\Controllers\Web\WishlistController;
+use Florex\Catalog\Enums\ReportTarget;
 use Florex\Catalog\Http\Controllers\Web\CategoriesController;
 use Florex\Catalog\Http\Controllers\Web\ProductController;
+use Florex\Catalog\Http\Controllers\Web\QuestionController;
+use Florex\Catalog\Http\Controllers\Web\ReportController;
 use Florex\Catalog\Http\Controllers\Web\ReviewController;
 use Florex\Catalog\Http\Controllers\Web\ShopController;
 use Florex\Content\Http\Controllers\Web\ContactController;
@@ -57,6 +60,19 @@ Route::get('/product/{slug}/review', [ReviewController::class, 'create'])->middl
 Route::post('/product/{slug}/reviews', [ReviewController::class, 'store'])
     ->middleware(['auth', 'throttle:review'])
     ->name('product.review.store');
+
+// Questions work like reviews: nothing is public until staff publish it.
+Route::get('/product/{slug}/question', [QuestionController::class, 'create'])->middleware('auth')->name('product.question');
+Route::post('/product/{slug}/questions', [QuestionController::class, 'store'])
+    ->middleware(['auth', 'throttle:question'])
+    ->name('product.question.store');
+
+Route::controller(ReportController::class)->middleware('auth')->prefix('/product/{slug}/report/{target}/{id}')
+    ->where(['target' => ReportTarget::pattern(), 'id' => '[0-9]{1,18}'])
+    ->group(function (): void {
+        Route::get('/', 'create')->name('product.report');
+        Route::post('/', 'store')->middleware('throttle:report')->name('product.report.store');
+    });
 
 Route::get('/offers', [OfferController::class, 'index'])->name('offers');
 Route::get('/offers/{slug}', [OfferController::class, 'show'])->name('offer');

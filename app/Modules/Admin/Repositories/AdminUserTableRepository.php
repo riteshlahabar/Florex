@@ -31,6 +31,8 @@ class AdminUserTableRepository extends SimpleTableSource
         'delivery_attempts' => ['recorded_by'],
         'refunds' => ['processed_by'],
         'reviews' => ['approved_by'],
+        'product_questions' => ['answered_by', 'approved_by'],
+        'content_reports' => ['handled_by'],
         'contact_submissions' => ['handled_by'],
         'customer_approvals' => ['admin_user_id'],
         'audit_logs' => ['admin_user_id'],

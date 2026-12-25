@@ -406,3 +406,21 @@ or returned by an order is not a staff edit; stock movements (scope point 14) re
 
 **Consequence:** `audit_logs.admin_user_id` is `restrictOnDelete`, so a person who changed anything can only
 be switched off.
+
+## D-22a - Product questions: who asks, who publishes (25-12-2026)
+
+The document says customers can post questions, support answers and admin moderates. It does not say which customers.
+
+- **Any signed-in customer may ask**, approved or not: the document closes only prices, cart and purchasing to
+  an unapproved account, and reviews already work this way.
+- **Only staff answer**, once per question. Customers do not answer each other.
+- **Nothing is public until staff publish it**, with or without an answer. Customer support may publish too
+  (`catalog.questions`): one person can then finish a question.
+- Public names are first name and last initial.
+
+## D-22b - Reports (25-12-2026)
+
+- A review, a question or an answer can be reported, once per customer, by any signed-in customer, with a reason.
+- **Reporting hides nothing.** Otherwise a few accounts could remove any review. Staff take it down or keep it.
+- Decided by whoever moderates reviews (`catalog.reviews`).
+- No message goes to the customer or to staff yet; that is point 23. The sidebar badges show what waits.

@@ -139,3 +139,11 @@
 .price-closed{margin:8px 0;color:var(--muted);font-size:var(--fs-sm);font-weight:600}
 .price-hidden a,.approval-notice a{color:var(--wine);font-weight:700}
 .approval-notice{margin-bottom:22px}
+
+/* Questions and answers on the product page, and the report page. */
+.question-item{padding:18px 0;border-bottom:1px solid var(--line)}
+.question-text{margin:0 0 6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.7;color:var(--ink)}
+.question-answer{margin-top:12px;padding:12px 16px;background:#fff7fa;border-left:3px solid var(--pink);border-radius:7px}
+.report-link{margin-left:8px;color:var(--muted);text-decoration:underline}
+.report-panel{max-width:640px}
+.report-panel blockquote{margin:0 0 20px}

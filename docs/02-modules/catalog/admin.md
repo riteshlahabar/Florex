@@ -130,3 +130,17 @@ the named category or under it stays where it is.
 `ReviewsTable` (Livewire, `ReviewAdminRepository`) opens on pending reviews, oldest first.
 The state filter shows published and turned-down reviews too, so a published review can
 still be turned down. Export only - an imported review is a fake one.
+
+## Questions and reported content (25-12-2026, not tested)
+
+**Questions** (`/admin/questions`, `catalog.questions`): `QuestionsTable` opens on the waiting ones,
+oldest first; filters state and answered. Each row: Answer / Open, Publish, Turn down. The question's
+page holds the answer with "Save and publish" and "Save"; a blank answer removes the one there is. A
+question may be published without an answer. Export only.
+
+**Reported content** (`/admin/reported`, `catalog.reviews`): `ReportsTable` opens on the waiting ones;
+filters state and kind. **Take down** turns a review down (its rating leaves the average), turns a
+question down, or removes an answer and leaves its question. **Keep** changes nothing on the shop.
+Either one closes every open report about the same item. Export only.
+
+The words on the shop, the report reasons included, are Settings > Product questions.
