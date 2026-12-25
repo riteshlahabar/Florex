@@ -88,13 +88,21 @@ the same transaction boundary, not a follow-up task.
 Customer or admin. A customer's cancellation is checked by `Support\CustomerCancellationRule`
 (`awaiting_confirmation` or `confirmed`, not an unpaid online order, before the cutoff
 setting) - the same rule behind the API's `is_cancellable` and the website's cancel button.
-An admin may cancel up to `packed`, without the cutoff. Refunds, releases the slot, writes
+An admin may cancel until the order leaves the shop (up to `delivery_assigned`) and after
+`delivery_failed`, without the cutoff. Refunds, releases the slot, writes
 history.
 
 ## `AdvanceOrderStatusAction`
 
-Admin-only fulfilment moves: `confirmed` to `processing` to `packed` to `dispatched` to
-`delivered`. Validates against an allow-list - illegal jumps throw.
+Admin-only fulfilment moves, `OrderStatus::fulfilmentStatuses()`: processing, quality check, packed,
+delivery assigned, dispatched, delivered, delivery failed, completed. The allow-list in
+[order-lifecycle.md](../../01-architecture/order-lifecycle.md) decides which follow which - illegal
+jumps throw.
+
+## `AddOrderNoteAction`
+
+An internal note on an order (`order_notes`), with its author and time. Staff only: no customer page
+or API resource loads `Order::internalNotes()`. Notes are added, never edited or deleted.
 
 ## `MarkOrderPaidAction` / `MarkPaymentFailedAction`
 
@@ -151,3 +159,9 @@ no gaps.
 
 `Http\Controllers\Admin\OrderActionController` validates through
 `Http\Requests\Admin\{CancelOrderRequest, DeclineCancellationRequest, LatePaymentRefundRequest}`.
+`OrderNoteController` validates through `StoreOrderNoteRequest`.
+
+## Who made each step
+
+`Support\OrderStepActors` words the actor of every history row for the admin order page (name and
+"staff" or "customer", "System", or "Not recorded" on old rows), in two queries at most.

@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\DB;
  * Customer or admin cancellation. A customer may cancel directly only before
  * processing starts (awaiting confirmation or confirmed) and before the cutoff;
  * after that they request cancellation and an admin decides. An admin may
- * cancel up to packing, and is not bound by the cutoff.
+ * cancel until the order leaves the shop, or after a failed delivery, and is not
+ * bound by the cutoff.
  */
 class CancelOrderAction
 {

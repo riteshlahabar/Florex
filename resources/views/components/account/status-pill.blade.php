@@ -11,7 +11,8 @@
 
 @php
     $tone = match ($status) {
-        \Florex\Orders\Enums\OrderStatus::Delivered => $base === 'pill' ? '' : 'delivered',
+        \Florex\Orders\Enums\OrderStatus::Delivered,
+        \Florex\Orders\Enums\OrderStatus::Completed => $base === 'pill' ? '' : 'delivered',
         \Florex\Orders\Enums\OrderStatus::Rejected,
         \Florex\Orders\Enums\OrderStatus::Cancelled,
         \Florex\Orders\Enums\OrderStatus::Expired => $base === 'pill' ? 'neutral' : 'ended',

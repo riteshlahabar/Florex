@@ -62,6 +62,31 @@ class OrderStatusHistoryRepository
     }
 
     /**
+     * The names behind a set of steps, for the admin history: two queries at
+     * most, however many steps there are.
+     *
+     * @param  Collection<int, OrderStatusHistory>  $entries
+     * @return array{customer: array<int, string|null>, admin: array<int, string|null>}
+     */
+    public function actorNames(Collection $entries): array
+    {
+        $ids = fn (OrderActorType $type): array => $entries
+            ->where('changed_by_type', $type)
+            ->pluck('changed_by')
+            ->filter()
+            ->unique()
+            ->all();
+
+        $customers = $ids(OrderActorType::Customer);
+        $admins = $ids(OrderActorType::Admin);
+
+        return [
+            'customer' => $customers === [] ? [] : User::query()->whereKey($customers)->pluck('name', 'id')->all(),
+            'admin' => $admins === [] ? [] : AdminUser::query()->whereKey($admins)->pluck('name', 'id')->all(),
+        ];
+    }
+
+    /**
      * Who made a transition. `changed_by` points at `users` or `admin_users`
      * depending on `changed_by_type`, so no single relation can resolve it.
      * Null for a system transition, or a row older than the discriminator:

@@ -17,11 +17,12 @@ final class OrderBadge
     public static function status(OrderStatus $status): string
     {
         return match ($status) {
-            OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::Packed,
-            OrderStatus::Dispatched, OrderStatus::Delivered => 'badge-light-success',
+            OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::QualityCheck,
+            OrderStatus::Packed, OrderStatus::DeliveryAssigned, OrderStatus::Dispatched,
+            OrderStatus::Delivered, OrderStatus::Completed => 'badge-light-success',
             OrderStatus::Rejected, OrderStatus::Cancelled => 'badge-light-danger',
             OrderStatus::Expired => 'badge-light-secondary',
-            OrderStatus::AwaitingConfirmation => 'badge-light-warning',
+            OrderStatus::AwaitingConfirmation, OrderStatus::DeliveryFailed => 'badge-light-warning',
         };
     }
 

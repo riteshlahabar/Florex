@@ -20,7 +20,8 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 1. ~~App login and approval (5, 6)~~ done 25-12-2026.
 2. ~~Razorpay window in the app (4)~~ done 25-12-2026; the test with real keys is still to do.
 3. ~~Bugs (7 to 10)~~ done 25-12-2026.
-4. Orders (12), then delivery staff and assignment (11).
+4. ~~Orders (12)~~ built 25-12-2026, not tested. Next: delivery staff and assignment (11), which also adds
+   the way out of "Delivery failed" (`OrderStatus::allowedTransitions()`; today only cancel).
 5. Admin users and roles, change log (16, 17).
 6. Payments screen (13), stock history (14).
 7. Products, booking, coupons (19 to 21).
@@ -41,6 +42,22 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
 - Every page of the website, admin panel and app (test started 25-12-2026, then paused).
 - Full test suites of both projects; tests that the new points make out of date must be updated.
 - Points 11 to 28: each adds its line here when it is built.
+- **12, orders** (run `php artisan migrate` first):
+  - Walk an order through every status, with and without Quality check and Delivery assigned; then
+    Delivery failed, and cancel it. Check menu, badges, status filter and the customer's order page.
+  - App: each new status shows the right step and label; a completed order can still be reviewed.
+  - A customer can ask to cancel at Quality check and Delivery assigned; staff can approve or decline.
+  - Internal note: add, empty, over 1000 characters; not on the customer's page, API or packing slip.
+  - Packing slip: opens, prints on A4, shows no prices.
+  - Filters: delivery from / to (typed and picked), slot, PIN, alone and together; export matches the list;
+    the calendar's Orders link; layout on phone and desktop with six filters.
+  - "By" in the order history: staff, customer, system and old rows.
+  - The date picker still works on the delivery slot form (its shared field changed).
+  - Out-of-date tests: `OrderActionMenuTest::test_all_orders_rows_have_a_view_link_and_only_the_actions_their_state_allows`
+    and `::test_an_old_cod_order_opens_with_its_label_and_offers_no_cash_action` (delivered now offers
+    "Mark Completed", dispatched also "Mark Delivery failed");
+    `DeliveryCalendarTest::test_the_orders_list_filters_by_delivery_date` (the `delivery` filter is now
+    `delivery_from` / `delivery_to`). No new tests were written for point 12.
 
 ## Before going live
 

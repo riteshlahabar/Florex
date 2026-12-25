@@ -2,7 +2,36 @@
 
 The state machine that encodes business rules 3 and 5.
 
-## Happy path
+## Current states (separated 13-12-2026, extended 25-12-2026)
+
+The code is `Orders\Enums\OrderStatus`; payment status is separate (`PaymentStatus`). Where the
+older sections below differ, this one is right.
+
+| From | May become |
+|---|---|
+| `awaiting_confirmation` | `confirmed`, `rejected` (no longer used), `cancelled`, `expired` |
+| `confirmed` | `processing`, `cancelled` |
+| `processing` | `quality_check`, `packed`, `cancelled` |
+| `quality_check` | `packed`, `cancelled` |
+| `packed` | `delivery_assigned`, `dispatched`, `cancelled` |
+| `delivery_assigned` | `dispatched`, `cancelled` |
+| `dispatched` | `delivered`, `delivery_failed` |
+| `delivery_failed` | `cancelled` |
+| `delivered` | `completed` |
+| `completed`, `rejected`, `cancelled`, `expired` | nothing: closed |
+
+- **Quality check and delivery assigned may be skipped**, so orders already in progress carry on.
+- **Delivery failed** is still an active order: staff must follow it up. Today it can only be
+  cancelled. Trying again and rescheduling come with delivery staff (scope point 11), which adds
+  its transition here.
+- **Completed** closes a delivered order. It is set by hand and sends no message. The customer may
+  still review the products.
+- The scope document's Payment Pending / Failed and Refund Initiated / Refunded are payment
+  statuses, and Cancellation Requested is `orders.cancellation_requested_at`, not order statuses.
+- The API reports the four newer statuses as the step the app knows (`OrderStatus::apiValue()`), see
+  [orders/api.md](../02-modules/orders/api.md#status-wording).
+
+## Happy path (before 13-12-2026)
 
 ```
 pending_payment
@@ -14,7 +43,7 @@ pending_payment
    -> delivered
 ```
 
-## Branches
+## Branches (before 13-12-2026)
 
 ```
 pending_payment  -> payment_failed          gateway failure or abandonment
@@ -54,7 +83,7 @@ This has three consequences that are easy to get wrong:
 | `-> payment_failed` | Slot counter released |
 
 Every transition writes a row to `order_status_history` with actor and note - that table
-is what the customer tracking page renders.
+is what the customer tracking page renders. The actor is shown to staff only.
 
 ## Guards
 

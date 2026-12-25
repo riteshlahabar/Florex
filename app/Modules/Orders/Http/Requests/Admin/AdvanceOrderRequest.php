@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Moving an order through fulfilment: preparing, out for delivery, delivered.
+ * Moving an order through fulfilment, from processing to completed.
  *
  * The target is validated against **fulfilment statuses only**, so this form
  * cannot be used to confirm, reject or cancel an order - those carry their own

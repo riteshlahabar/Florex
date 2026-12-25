@@ -10,7 +10,6 @@ use Florex\Orders\Actions\CustomerCancelOrderAction;
 use Florex\Orders\Actions\GetOrderTrackingAction;
 use Florex\Orders\Actions\ListCustomerOrdersAction;
 use Florex\Orders\Actions\PayOrderAction;
-use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
 use Florex\Orders\Support\CustomerCancellationRule;
@@ -53,7 +52,7 @@ class OrderController
         $order = $tracking['order'];
 
         // Only a delivered order invites a review; null hides the links.
-        $reviewed = $order->status === OrderStatus::Delivered
+        $reviewed = $order->status->isReceived()
             ? $ownReviews->handle($request->user()->id, $order->items
                 ->map(fn ($item): ?int => $item->variant?->product_id)
                 ->filter()

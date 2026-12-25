@@ -17,7 +17,7 @@
     @if ($advance->errors()->any())
         <div class="alert alert-light-danger txt-danger" role="alert">{{ $advance->errors()->first() }}</div>
     @endif
-    <p class="mb-0">Mark this order as <strong data-fill="statusLabel">the next step</strong>? The customer is told.</p>
+    <p class="mb-0">Mark this order as <strong data-fill="statusLabel">the next step</strong>? The customer sees it on their order.</p>
 </x-admin.modal-form>
 
 <x-admin.modal-form id="order-cancel-modal" title="Cancel order" :state="$cancel" submit="Cancel order" submit-class="btn-danger" dismiss="Keep order"

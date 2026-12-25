@@ -9,6 +9,7 @@ use App\Support\Admin\Column;
 use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\DataTable;
 use App\Support\Dates;
+use Florex\Delivery\Repositories\SlotRepository;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
@@ -61,32 +62,11 @@ class OrdersTable extends DataTable
         return [
             'status' => ['label' => 'Status', 'options' => $statuses],
             'payment' => ['label' => 'Payment status', 'options' => $payments],
-            'delivery' => ['label' => 'Delivery date', 'options' => $this->deliveryDates()],
+            'delivery_from' => ['label' => 'Delivery from', 'type' => 'date'],
+            'delivery_to' => ['label' => 'Delivery to', 'type' => 'date'],
+            'slot' => ['label' => 'Delivery slot', 'options' => app(SlotRepository::class)->allLabels()],
+            'pincode' => ['label' => 'PIN code', 'type' => 'pincode'],
         ];
-    }
-
-    /**
-     * The next fortnight (IST), plus whatever date the calendar linked to, so
-     * the active filter is always visible and clearable.
-     *
-     * @return array<string, string>
-     */
-    private function deliveryDates(): array
-    {
-        $dates = [];
-        $selected = (string) ($this->filters['delivery'] ?? '');
-
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $selected) === 1) {
-            $dates[$selected] = (string) Dates::date($selected);
-        }
-
-        for ($day = Dates::today(), $i = 0; $i < 14; $i++, $day = $day->addDay()) {
-            $dates[$day->format('Y-m-d')] = (string) Dates::date($day);
-        }
-
-        ksort($dates);
-
-        return $dates;
     }
 
     protected function emptyMessage(): string

@@ -33,6 +33,12 @@ sorting, pagination, bulk actions, and the import and export hooks.
 Each screen subclasses it and declares columns, filters and the Repository method to call.
 Shared behaviour sits in one place, which keeps each table file well under 300 lines.
 
+## Filters
+
+`filterOptions()` declares them: a dropdown by default (`options`), or a typed one with
+`'type' => 'date'` (dd-mm-yyyy, with a calendar button) or `'type' => 'pincode'`. The screen's
+Repository ignores a value it cannot read. More than five filters wrap onto further rows.
+
 ## Sorting safety
 
 Sort column and direction are validated against an allow-list before reaching the query.

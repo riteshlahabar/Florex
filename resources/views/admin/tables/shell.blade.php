@@ -33,16 +33,26 @@
             @endif
 
             @foreach ($filterOptions as $key => $filter)
-                {{-- Five or more share the row equally, so export stays beside them. --}}
-                <div @class(['col-md-4 col-sm-6', 'col-lg-2' => count($filterOptions) <= 4, 'col-lg' => count($filterOptions) > 4])>
+                {{-- Five share the row equally, so export stays beside them; more wrap, three to a row. --}}
+                <div @class(['col-md-4 col-sm-6', 'col-lg-2' => count($filterOptions) <= 4, 'col-lg' => count($filterOptions) === 5, 'col-xxl-2' => count($filterOptions) > 5])>
                     <label class="form-label" for="filter-{{ $key }}">{{ $filter['label'] }}</label>
-                    <select id="filter-{{ $key }}" class="form-select" wire:model.live="filters.{{ $key }}">
-                        {{-- "Any" is the empty string, which TableQuery reads as no choice made. --}}
-                        <option value="">Any</option>
-                        @foreach ($filter['options'] as $value => $label)
-                            <option value="{{ $value }}">{{ $label }}</option>
-                        @endforeach
-                    </select>
+                    @switch($filter['type'] ?? 'select')
+                        @case('date')
+                            <x-admin.date-input :name="'filter-'.$key" :label="$filter['label']" wire:model.live.debounce.400ms="filters.{{ $key }}" />
+                            @break
+                        @case('pincode')
+                            <input id="filter-{{ $key }}" class="form-control" type="text" inputmode="numeric" maxlength="6"
+                                   placeholder="6 digits" autocomplete="off" wire:model.live.debounce.400ms="filters.{{ $key }}">
+                            @break
+                        @default
+                            <select id="filter-{{ $key }}" class="form-select" wire:model.live="filters.{{ $key }}">
+                                {{-- "Any" is the empty string, which TableQuery reads as no choice made. --}}
+                                <option value="">Any</option>
+                                @foreach ($filter['options'] as $value => $label)
+                                    <option value="{{ $value }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                    @endswitch
                 </div>
             @endforeach
 

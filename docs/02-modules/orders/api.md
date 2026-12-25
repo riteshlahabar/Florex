@@ -19,7 +19,7 @@ actually sees, and it avoids exposing a sequential primary key.
 
 | Param | Values | Notes |
 |---|---|---|
-| `status` | `active` \| `past` | `active` = awaiting_confirmation, confirmed, processing, packed, dispatched (`OrderStatus::activeValues()`); `past` = delivered, rejected, cancelled, expired. Left out: every order. Anything else is a 422 with `error.errors.status` |
+| `status` | `active` \| `past` | `active` = awaiting_confirmation, confirmed, processing, quality_check, packed, delivery_assigned, dispatched, delivery_failed (`OrderStatus::activeValues()`); `past` = delivered, completed, rejected, cancelled, expired. Left out: every order. Anything else is a 422 with `error.errors.status` |
 | `q` | text, max 30 | Part of an order number (`FX10015`, `1001`); `%` and `_` match literally. Combines with `status` |
 | `per_page` | 1 - `api.pagination.max_per_page` | Default 10, clamped |
 
@@ -71,8 +71,8 @@ with `payment_method` `cod` and the label "Cash on delivery"; unpaid, they read 
 While `is_cancellable`, the call cancels. `is_cancellable` comes from
 `Orders\Support\CustomerCancellationRule`, the same rule `CancelOrderAction` and the website's
 cancel button use: a status before processing, not an unpaid online order (that expires),
-and before the cancellation cutoff. While `can_request_cancellation` (processing or
-packed) it files a request for an admin, and `cancellation_requested_on` is set. When
+and before the cancellation cutoff. While `can_request_cancellation` (processing up
+to delivery assigned) it files a request for an admin, and `cancellation_requested_on` is set. When
 neither is possible because the cutoff has passed, `cancellation_closed_reason` says so in
 the rule's words (the hours come from `orders.cancellation_cutoff_hours`); otherwise it is null. Read the
 returned `status` to know which happened.
@@ -100,6 +100,21 @@ confirmation rather than silently charging a different amount.
 The API returns both a machine `status` and an admin-managed `status_label`. The label for
 `awaiting_confirmation` must never read as confirmed - business rule 5. For an online order that was
 never paid it reads "Awaiting payment", also in the timeline (`OrderAwaitsPayment`).
+
+**Steps added on 25-12-2026.** `status` never carries a value the app does not know: it would show the
+order as just placed. In every answer, timeline included, a new step reports the known step it
+belongs to (`OrderStatus::apiValue()`), and `status_label` names the exact one:
+
+| Step | `status` | `status_label` |
+|---|---|---|
+| Quality check | `processing` | Quality check |
+| Delivery assigned | `packed` | Delivery assigned |
+| Delivery failed | `dispatched` | Delivery failed |
+| Completed | `delivered` | Completed |
+
+So the timeline may hold two rows with the same `status`; show the labels.
+
+Internal notes and who made a change are never sent.
 
 ## Security
 

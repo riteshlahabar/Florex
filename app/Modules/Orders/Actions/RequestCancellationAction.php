@@ -14,9 +14,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Once FLOREX has started on an order (processing or packed), the customer can
- * no longer cancel it outright - they ask, and an admin approves (a normal
- * admin cancellation) or declines. The request is kept on the order and in its
+ * Once FLOREX has started on an order (processing up to delivery assigned), the
+ * customer can no longer cancel it outright - they ask, and an admin approves (a
+ * normal admin cancellation) or declines. The request is kept on the order and in its
  * history.
  */
 class RequestCancellationAction

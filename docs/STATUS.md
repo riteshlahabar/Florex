@@ -2008,8 +2008,11 @@ below is what was missing. Numbers in brackets are the document's sections.
 **Admin and operations**
 - [ ] 11. Delivery staff (13): records, assign / reassign orders, group by date, slot, PIN; proof (recipient,
   time, remarks); failed delivery, reattempt, reschedule.
-- [ ] 12. Order work (12): Quality Check, Delivery Assigned, Completed, Delivery Failed statuses; internal
-  notes; packing slip print; date range, slot and PIN filters; show who made each change.
+- [~] 12. Order work (12), built 25-12-2026, **not tested** (branch `order-work`): Quality Check, Delivery
+  Assigned, Completed and Delivery Failed statuses (first two may be skipped; the app gets a status it
+  knows plus the exact label); internal notes; packing slip print page without prices; delivery date
+  from / to, slot and PIN filters, also in the export; "By" column in the order history. Migration
+  `2026_12_25_100000_create_order_notes_table`. Left for point 11: trying a failed delivery again.
 - [ ] 13. Payments screen (11, 16): transactions, filters, refunds.
 - [ ] 14. Inventory (5): stock movements with reason and user (received, damaged, written off, adjusted),
   low / out-of-stock list, low-stock label.

@@ -72,7 +72,8 @@ what the customer saw. Prices are re-validated at placement.
 |---|---|
 | `orders` | `order_number` (`FX…`, unique), `user_id`, `status`, `payment_status`, `subtotal_paise`, `discount_paise`, `delivery_charge_paise`, `tax_paise`, `total_paise`, `coupon_id`, `delivery_date`, `delivery_slot_id`, address snapshot columns, `special_instructions`, `placed_at`, `confirmed_at`, `rejected_at`, `rejection_reason`, `cancelled_at`, `delivered_at` |
 | `order_items` | `order_id`, `product_variant_id`, `product_name`, `variant_name`, `sku`, `quantity`, `unit_price_paise`, `line_total_paise` |
-| `order_status_history` | `order_id`, `from_status`, `to_status`, `note`, `changed_by`, `created_at` |
+| `order_status_history` | `order_id`, `from_status`, `to_status`, `note`, `changed_by`, `changed_by_type`, `created_at` |
+| `order_notes` | `order_id`, `admin_user_id`, `body`, `created_at` - staff only |
 
 Address and product details are **snapshotted onto the order**, so later edits to an
 address or product never rewrite order history.

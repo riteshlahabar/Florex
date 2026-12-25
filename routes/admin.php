@@ -23,6 +23,7 @@ use Florex\Delivery\Imports\SlotImporter;
 use Florex\Orders\Http\Controllers\Admin\ConfirmOrderController;
 use Florex\Orders\Http\Controllers\Admin\OrderActionController;
 use Florex\Orders\Http\Controllers\Admin\OrderController;
+use Florex\Orders\Http\Controllers\Admin\OrderNoteController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -82,6 +83,17 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->middleware('admin.can:orders.view')
                 ->where('orderNumber', 'FX[0-9]+')
                 ->name('show');
+
+            Route::get('{orderNumber}/packing-slip', [OrderController::class, 'packingSlip'])
+                ->middleware('admin.can:orders.view')
+                ->where('orderNumber', 'FX[0-9]+')
+                ->name('packing-slip');
+
+            // A note between staff; the customer never sees it.
+            Route::post('{orderNumber}/notes', [OrderNoteController::class, 'store'])
+                ->middleware('admin.can:orders.fulfil')
+                ->where('orderNumber', 'FX[0-9]+')
+                ->name('notes.store');
 
             Route::post('{orderNumber}/advance', [OrderController::class, 'advance'])
                 ->middleware('admin.can:orders.fulfil')

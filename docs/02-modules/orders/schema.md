@@ -52,20 +52,33 @@ must not rewrite past invoices.
 | `order_id` | FK |
 | `from_status`, `to_status` | |
 | `note` | nullable - carries the rejection reason |
-| `changed_by` | user FK, nullable - null for system transitions |
+| `changed_by` | id, nullable - null for system transitions |
+| `changed_by_type` | `customer`, `admin` or `system`: which table `changed_by` belongs to |
 | `created_at` | IST wall clock (see conventions) |
 
 This table **is** the customer tracking timeline. Every transition writes a row.
 
+## `order_notes`
+
+Internal staff notes (migration `2026_12_25_100000_create_order_notes_table`). Never sent to the customer.
+
+| Column | Notes |
+|---|---|
+| `order_id` | FK, cascade |
+| `admin_user_id` | the author, FK to `admin_users`, null if that account is deleted |
+| `body` | varchar(1000) |
+| `created_at` | IST wall clock; no `updated_at`, a note is not edited |
+
 ## Models
 
-`Order`, `OrderItem`, `OrderStatusHistory`. Casts and relationships only - all money
+`Order`, `OrderItem`, `OrderStatusHistory`, `OrderNote`. Casts and relationships only - all money
 columns use the money cast, `delivery_date` casts to a date.
 
 ## Status enums (separated 13-12-2026)
 
-Order status (fulfilment only): `pending_payment`, `awaiting_confirmation`, `confirmed`,
-`processing`, `packed`, `dispatched`, `delivered`, `rejected`, `cancelled`, `expired`.
+Order status (fulfilment only): `awaiting_confirmation`, `confirmed`, `processing`, `quality_check`,
+`packed`, `delivery_assigned`, `dispatched`, `delivery_failed`, `delivered`, `completed`, `rejected`,
+`cancelled`, `expired`.
 
 Payment status (money only): `pending`, `paid`, `failed`, `refund_pending`,
 `partially_refunded`, `refunded`. Refunded / partially refunded only once a refund is
@@ -74,7 +87,7 @@ processed.
 `expired_at` (nullable timestamp) records when an unpaid order ran out its payment window
 (`orders.payment_window_minutes`, default 15).
 
-Retired order statuses - `paid`, `preparing`, `out_for_delivery`, `payment_failed`,
+Retired order statuses - `pending_payment`, `paid`, `preparing`, `out_for_delivery`, `payment_failed`,
 `refunded` - remain in `order_status_history` (never rewritten), which is why that table's
 status columns are read as plain strings. Existing `orders` rows are mapped by
 `php artisan florex:orders:separate-statuses` (run `--dry-run` first).

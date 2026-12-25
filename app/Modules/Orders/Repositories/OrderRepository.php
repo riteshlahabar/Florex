@@ -163,14 +163,14 @@ class OrderRepository
      * product, or null. Backs the verified-review badge.
      *
      * Order items record a variant, so this joins through product_variants to
-     * reach the product. Scoped to the customer, and to Delivered only - having
-     * paid is not the same as having received the flowers.
+     * reach the product. Scoped to the customer, and to received orders only -
+     * having paid is not the same as having received the flowers.
      */
     public function deliveredOrderIdContainingProduct(int $userId, int $productId): ?int
     {
         $id = Order::query()
             ->where('user_id', $userId)
-            ->where('status', OrderStatus::Delivered)
+            ->whereIn('status', OrderStatus::receivedStatuses())
             ->whereHas(
                 'items',
                 fn ($items) => $items->whereHas(
@@ -198,6 +198,7 @@ class OrderRepository
         return Order::query()
             ->with([
                 'items', 'slot', 'user', 'coupon', 'statusHistory',
+                'internalNotes' => fn ($notes) => $notes->with('author')->latest('id'),
                 'payments' => fn ($payments) => $payments->whereNotNull('verified_at'),
                 'payments.refunds',
             ])

@@ -16,6 +16,7 @@
                 <span class="badge badge-light-secondary">{{ $order->payment_method->label() }}</span>
                 <p class="f-light mt-2 mb-0">Placed {{ Dates::dateTime($order->placed_at) }} &middot; {{ $order->total_paise->format() }}</p>
             </div>
+            <a href="{{ route('admin.orders.packing-slip', $order->order_number) }}" class="btn btn-outline-primary" target="_blank" rel="noopener">Packing slip</a>
         </div>
     </div>
 
@@ -45,6 +46,7 @@
                             <tr>
                                 <th scope="col">When</th>
                                 <th scope="col">Became</th>
+                                <th scope="col">By</th>
                                 <th scope="col">Note</th>
                             </tr>
                         </thead>
@@ -53,6 +55,7 @@
                             <tr>
                                 <td class="text-nowrap">{{ Dates::dateTime($entry->created_at) }}</td>
                                 <td>{{ OrderStatusLabel::for($entry->to_status) }}</td>
+                                <td>{{ $actors[$entry->id] }}</td>
                                 <td>{{ $entry->note }}</td>
                             </tr>
                         @endforeach
@@ -60,6 +63,8 @@
                     </table>
                 </div>
             </x-admin.card>
+
+            @include('admin.orders.partials.notes', ['order' => $order])
         </div>
 
         <div class="col-xl-4">

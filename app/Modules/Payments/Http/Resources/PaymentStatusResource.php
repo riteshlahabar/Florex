@@ -25,7 +25,7 @@ final class PaymentStatusResource extends JsonResource
     {
         return [
             'order_number' => $this->order_number,
-            'status' => $this->status->value,
+            'status' => $this->status->apiValue(),
             'status_label' => OrderAwaitsPayment::label($this->resource),
             'payment_status' => $this->payment_status->value,
             'payment_status_label' => OrderPaymentLabel::for($this->resource),

@@ -91,6 +91,16 @@ class Order extends Model
         return $this->hasMany(OrderStatusHistory::class)->chaperone('order');
     }
 
+    /**
+     * For staff only: never load this for a customer page or an API resource.
+     *
+     * @return HasMany<OrderNote, $this>
+     */
+    public function internalNotes(): HasMany
+    {
+        return $this->hasMany(OrderNote::class);
+    }
+
     /** @return HasMany<Payment, $this> */
     public function payments(): HasMany
     {

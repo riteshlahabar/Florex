@@ -61,7 +61,7 @@
                 <div style="flex:1">
                     <b>{{ $item->product_name }}</b>
                     <small>{{ $item->variant_name }} &middot; Qty {{ \Florex\Catalog\Enums\VariantUnit::of($item->unit)->quantity($item->quantity) }}</small>
-                    {{-- $reviewed is null unless the order is delivered. --}}
+                    {{-- $reviewed is null unless the order is delivered or completed. --}}
                     @php($reviewProduct = $item->variant?->product)
                     @if (($reviewed ?? null) !== null && $reviewProduct?->is_active)
                         @if (isset($reviewed[$reviewProduct->id]))
