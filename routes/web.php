@@ -8,6 +8,7 @@ use Florex\Catalog\Http\Controllers\Web\CategoriesController;
 use Florex\Catalog\Http\Controllers\Web\ProductController;
 use Florex\Catalog\Http\Controllers\Web\ReviewController;
 use Florex\Catalog\Http\Controllers\Web\ShopController;
+use Florex\Content\Http\Controllers\Web\AppLinksController;
 use Florex\Content\Http\Controllers\Web\ContactController;
 use Florex\Content\Http\Controllers\Web\FaqController;
 use Florex\Content\Http\Controllers\Web\HomeController;
@@ -172,6 +173,12 @@ Route::get('/contact', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:6,1')
     ->name('contact.store');
+
+// What Android and iOS read before opening this site's links in the mobile app.
+Route::controller(AppLinksController::class)->prefix('.well-known')->name('app-links.')->group(function (): void {
+    Route::get('/assetlinks.json', 'android')->name('android');
+    Route::get('/apple-app-site-association', 'ios')->name('ios');
+});
 
 /*
  | CMS catch-all. Resolves about, delivery, policies and anything else the

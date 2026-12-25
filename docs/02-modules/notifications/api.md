@@ -88,6 +88,9 @@ FCM messages carry a data payload mirroring `action`, flattened to string keys b
 data values must be strings - `event`, `action_type`, `action_order_number`. The app reads
 `action_type` and routes on it, so a cold-start tap still lands on the right screen.
 
+The app has one map for both, `notificationTarget`. It knows `order` (with a number), `orders`, `account`,
+`wishlist`, `cart` and `shop`; any other type opens nothing, so add it to the app before sending it.
+
 Titles and bodies come from the admin-editable templates, never from client-side strings.
 
 ## Security

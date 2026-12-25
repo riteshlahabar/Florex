@@ -1,8 +1,8 @@
 # Firebase Integration
 
 Used for **FCM push notifications only**. Firebase no longer authenticates anyone -
-sign-in is an email one-time code FLOREX issues itself (D4, revised 08-12-2026). See
-[mail.md](mail.md) and [authentication.md](../03-api/authentication.md).
+sign-in is a WhatsApp one-time code FLOREX issues itself (D20). See
+[whatsapp.md](whatsapp.md) and [authentication.md](../03-api/authentication.md).
 
 ## Package
 
@@ -19,7 +19,7 @@ the verified claims. All of it - `VerifiesFirebaseTokens`, `KreaitFirebaseVerifi
 
 It is written down because the rule it enforced still matters in its new form: identity
 comes from something the server verified, never from a field in the request body. Today
-that is the address `VerifyEmailOtpAction` returns.
+that is the number `VerifyPhoneOtpAction` returns.
 
 ## FCM
 
@@ -52,3 +52,14 @@ practical gain from the change - login no longer waits on the client's Firebase 
 - A Firebase project (Phone Auth no longer needs enabling)
 - The service account JSON
 - Android SHA-1 / SHA-256 fingerprints and iOS APNs setup - app-side work for push
+
+## What the app still needs (25-12-2026)
+
+The app reports no push token today (`NoPushTokenProvider`), so nothing is sent to phones. To switch it on:
+
+1. Owner approves two Flutter packages: `firebase_core` and `firebase_messaging`.
+2. Firebase project with an Android and an iOS app, both `com.florex.customer`. `google-services.json` goes to
+   `android/app/`, `GoogleService-Info.plist` to `ios/Runner/`; both are git-ignored.
+3. iOS: an APNs key uploaded to Firebase, and Push Notifications switched on for the app id.
+4. App work: an FCM `PushTokenProvider` (token and its refresh), the permission question, and the tap handler
+   that hands `action_type` and `action_order_number` to `notificationTarget`.

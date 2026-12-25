@@ -8,6 +8,7 @@ use Florex\Catalog\Support\ReviewCopy;
 use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
+use Florex\Content\Support\IntroCopy;
 use Florex\Orders\Support\OrderStatusLabel;
 use Illuminate\Database\Seeder;
 
@@ -49,6 +50,7 @@ class ContentSettingsSeeder extends Seeder
             ...$this->orderStatusLabels(),
             ...$this->errorPages(),
             ...$this->reviewCopy(),
+            ...IntroCopy::rows(),
         ];
     }
 

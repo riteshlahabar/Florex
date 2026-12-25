@@ -19,6 +19,7 @@ final class SettingLabels
 {
     /** @var array<string, string> */
     private const array GROUPS = [
+        'app' => 'Mobile app',
         'brand' => 'Company profile',
         'cart' => 'Cart',
         'catalog' => 'Stock alerts',
@@ -45,6 +46,17 @@ final class SettingLabels
      * @var array<string, array{0: string, 1?: string}>
      */
     private const array SETTINGS = [
+        'app.intro_enabled' => ['Show the intro screens', 'Shown once, when a customer first opens the mobile app.'],
+        'app.intro_1_title' => ['Intro screen 1: heading', 'Blank leaves this screen out.'],
+        'app.intro_1_text' => ['Intro screen 1: text'],
+        'app.intro_1_image' => ['Intro screen 1: picture'],
+        'app.intro_2_title' => ['Intro screen 2: heading', 'Blank leaves this screen out.'],
+        'app.intro_2_text' => ['Intro screen 2: text'],
+        'app.intro_2_image' => ['Intro screen 2: picture'],
+        'app.intro_3_title' => ['Intro screen 3: heading', 'Blank leaves this screen out.'],
+        'app.intro_3_text' => ['Intro screen 3: text'],
+        'app.intro_3_image' => ['Intro screen 3: picture'],
+
         'brand.copyright' => ['Copyright line', 'Shown at the bottom of every page.'],
         'brand.favicon' => ['Browser tab icon'],
         'brand.footer_blurb' => ['Footer text', 'Shown under the tagline in the footer.'],

@@ -11,6 +11,7 @@ Key groups and examples:
 |---|---|
 | `brand` (Company profile) | `brand.logo`, `brand.favicon`, `brand.name`, `brand.tagline`, plus `contact.phone`, `contact.email`, `contact.whatsapp` and FLOREX's own address `contact.address`, `contact.area`, `contact.city`, `contact.landmark`, `contact.district`, `contact.state`, `contact.pincode` (standard order; blank parts are skipped). A key's prefix need not match its group: these keep `contact.` so their readers are unchanged (moved 18-12-2026) |
 | `topstrip` | `topstrip.enabled`, `topstrip.text` |
+| `app` (Mobile app) | `app.intro_enabled`, and `app.intro_1_title`, `_text`, `_image` to `app.intro_3_*`: the intro screens. One with no title is left out. Defaults in `Support\IntroCopy` |
 | `contact` (hidden in admin) | `contact.delivery_area`, `contact.topics`. `contact.map_embed` was removed 18-12-2026 |
 | `social` | `social.facebook`, `social.instagram`, and so on |
 | `delivery` | `delivery.min_lead_days`, `delivery.max_advance_days`, `delivery.default_charge_paise`, `delivery.free_delivery_threshold_paise` |

@@ -20,6 +20,12 @@ the website render the same content rows.
 The app calls this once on launch. Returning settings, menus, banners and home sections
 together avoids four round trips on a cold start over mobile data.
 
+`settings` includes the `app` group (the intro screens; pictures as absolute URLs). `versions.<platform>`
+is `{minimum, latest, store_url}` from `.env`.
+
+The app reads its policy links from `GET /content/menus/footer_service`: every link there that is a CMS page
+is shown in its menu.
+
 Carries an `ETag`, so a warm app start is a `304` rather than a payload.
 
 ## `GET /content/home`

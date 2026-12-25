@@ -406,3 +406,31 @@ or returned by an order is not a staff edit; stock movements (scope point 14) re
 
 **Consequence:** `audit_logs.admin_user_id` is `restrictOnDelete`, so a person who changed anything can only
 be switched off.
+
+## D-26a - Links that open in the mobile app (25-12-2026)
+
+**Decided:** ordinary website addresses, not a private `florex://` scheme, which any other app could claim.
+The app takes product, category, offers, shop and "my orders" pages. Staff pages, checkout, payment, policies
+and account deletion stay in the browser.
+
+**Rules:** only https and this site's own host; only the path is read, so a link can carry no token or code;
+an order link asks a guest to sign in, and the API answers 404 for somebody else's order; no link leads to
+checkout; prices follow the approval rules as on every other page.
+
+**How:** `Content\Support\AppLinks` serves `/.well-known/assetlinks.json` and
+`/.well-known/apple-app-site-association` from `.env`. Without the values both are a 404 and links stay in
+the browser.
+
+## D-26b - Push waits for two packages (25-12-2026)
+
+Everything around it exists (device tokens, FCM sender, payload, tap-to-page map in the app). Receiving a
+push on a phone needs `firebase_core` and `firebase_messaging`, which the owner must approve, and the
+Firebase project files. Nothing pretends to work meanwhile: the app reports no token.
+
+## D-26c - Intro screens and update prompt (25-12-2026)
+
+**Intro:** up to three screens, shown once per phone, worded in the admin under **Mobile app** settings
+(`app.intro_*`, public group `app`). Can be skipped, and switched off.
+
+**Update:** below `APP_MIN_VERSION_*` the app is blocked until updated; below `APP_LATEST_VERSION_*` a line
+on Home suggests it. The button opens `APP_STORE_URL_*` and only a Google Play or App Store address.

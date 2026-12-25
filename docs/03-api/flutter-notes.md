@@ -67,21 +67,9 @@ over mobile data.
 
 ## Auth
 
-FLOREX issues the one-time code and emails it, so the app talks to two endpoints and
-needs no auth SDK at all:
-
-1. `POST /auth/otp/send` with `{ email }` - the response carries `resend_in`,
-   `expires_in_minutes` and `code_length`. **Read `code_length`** rather than hardcoding
-   six; it is an admin setting (4-8) and the server's own validation follows it.
-2. `POST /auth/otp/verify` with `{ email, code }` plus an optional `name` for a
-   first-time customer - returns the Sanctum token.
-
-The address is the identity, the phone number on `user` is nullable, and `PATCH /me`
-accepts `name` and `phone` but not `email`. Map these codes in the Dio error layer:
-`OTP_INVALID`, `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `OTP_THROTTLED` (its envelope
-carries `error.retry_after` seconds - drive the resend countdown from it) and
-`OTP_SEND_FAILED`. Registration is not a separate flow: the same two steps sign a new
-customer up. See [authentication.md](authentication.md).
+FLOREX issues the one-time code and sends it on WhatsApp, so the app needs no auth SDK. Read
+`code_length` rather than hardcoding six. The two calls and their error codes are in
+[authentication.md](authentication.md).
 
 ## Push
 
@@ -125,7 +113,13 @@ is true, say on the checkout screen that this is test mode and no money is taken
 ## Version gate
 
 `GET /app/version` returns the minimum supported version per platform. Prompt or force an
-update when below it.
+update when below it. `GET /content/bootstrap` carries the same values as `versions`, so the app does not make
+a second call.
+
+## Links into the app
+
+A website address is the deep link; see D-26a. The app reads the path only. When a storefront path changes,
+change `routeForStorePath` in the app, its manifest and `Content\Support\AppLinks` with it.
 
 ## Guest flow
 
