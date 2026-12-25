@@ -10,6 +10,7 @@ The core of the application. Owns order placement, the **New orders decision on 
 - Placing an order: re-pricing, re-validating every business rule, reserving the slot
 - New `awaiting_confirmation` orders an admin confirms or cancels (dashboard New orders card)
 - Status transitions with full history
+- Internal staff notes and the packing slip
 - Customer order list, detail and tracking
 - Cancellation
 

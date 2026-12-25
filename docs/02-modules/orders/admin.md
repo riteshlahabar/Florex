@@ -48,7 +48,7 @@ export.
 
 Columns: order number, customer, total, status, payment status, delivery date, slot,
 placed at.
-Filters: status, payment status, delivery date range, slot, PIN code, coupon used.
+Filters: status, payment status, delivery date from / to, delivery slot, PIN code.
 
 ## Order detail
 
@@ -58,7 +58,8 @@ Filters: status, payment status, delivery date range, slot, PIN code, coupon use
 - Delivery date and slot
 - Special instructions
 - Payment record with Razorpay ids, and any refund
-- **Status timeline** from `order_status_history`, with actor and note
+- **Status timeline** from `order_status_history`, with who made each change and the note
+- **Internal notes** (staff only) and a **Packing slip** button
 - Actions by state: confirm, advance fulfilment, cancel
 
 ## Delivery day view
@@ -84,6 +85,21 @@ coupon usage. All money formatted from paise.
 or name; status filter (`?filters[status]=confirmed`); sortable; CSV / XLSX / XLS export
 with amounts in rupees. **No import** - an imported order would be a sale nobody paid for.
 
+## As built - order work (25-12-2026, not tested)
+
+- **Filters:** delivery date from and to (typed dd-mm-yyyy or picked), delivery slot (switched-off
+  slots too) and PIN code (6 digits), in the URL as `filters[delivery_from]`, `[delivery_to]`,
+  `[slot]`, `[pincode]`. They replace the single delivery date dropdown; the delivery calendar's
+  Orders link fills both dates. Anything half-typed is ignored. The export follows them.
+- **Statuses:** quality check, delivery assigned, delivery failed and completed are in the status
+  filter and the three-dots menu. Processing and packed offer two next steps, since quality check and
+  delivery assigned may be skipped.
+- **Order page:** status history has a **By** column; **Internal notes** card (`POST
+  /admin/orders/{number}/notes`, `orders.fulfil`; reading needs `orders.view`); **Packing slip** button.
+- **Packing slip** (`GET /admin/orders/{number}/packing-slip`, `orders.view`): a print page with the
+  address, delivery date and slot, items with SKU and quantity, and the customer's instructions. No
+  prices, payment details or internal notes, because it goes with the parcel.
+
 ## As built - order actions in popups (18-12-2026)
 
 **New orders card (dashboard).** Mark Processing opens the same popup as the All orders menu.
@@ -100,7 +116,7 @@ order's state allows, built by `Orders\Support\OrderAdminMenu`:
 | Item | Shown when | Ability | Popup fields |
 |---|---|---|---|
 | Confirm order | awaiting confirmation and paid | `orders.confirm` | - (confirm) |
-| Mark <next step> | the next fulfilment move is legal | `orders.fulfil` | - (confirm) |
+| Mark <next step> (one item per legal step) | the next fulfilment move is legal | `orders.fulfil` | - (confirm) |
 | Cancel this order | status is admin-cancellable and no customer request | `orders.confirm` | reason * |
 | Approve cancellation / Decline cancellation | a customer asked to cancel | `orders.confirm` | reason * |
 | Refund late payment | expired and paid | `orders.confirm` | reason * |

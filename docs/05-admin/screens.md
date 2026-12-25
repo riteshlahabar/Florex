@@ -20,8 +20,9 @@ period, upcoming deliveries by slot, low-capacity slots, pending reviews, new en
 | Screen | Module |
 |---|---|
 | **New orders** (on the Dashboard) | [orders](../02-modules/orders/admin.md) |
-| Orders list | orders |
-| Order detail | orders |
+| Orders list | orders - filters: status, payment, delivery from / to, slot, PIN code |
+| Order detail | orders - history with who made each change, internal notes |
+| Packing slip (print page) | orders |
 | Delivery day view | orders |
 | Reports | orders |
 
