@@ -60,6 +60,13 @@ return [
                 'ability' => AdminAbility::ViewOrders->value,
                 'active' => ['admin.orders.index', 'admin.orders.show'],
             ],
+            [
+                'label' => 'Payments',
+                'icon' => 'bonus-kit',
+                'route' => 'admin.payments.index',
+                'ability' => AdminAbility::ViewPayments->value,
+                'active' => ['admin.payments.*'],
+            ],
         ],
     ],
 
@@ -72,6 +79,13 @@ return [
                 'route' => 'admin.catalog.products.index',
                 'ability' => AdminAbility::ManageCatalog->value,
                 'active' => ['admin.catalog.products.*'],
+            ],
+            [
+                'label' => 'Stock',
+                'icon' => 'board',
+                'route' => 'admin.catalog.stock.index',
+                'ability' => AdminAbility::ManageStock->value,
+                'active' => ['admin.catalog.stock.*'],
             ],
             [
                 'label' => 'Categories',

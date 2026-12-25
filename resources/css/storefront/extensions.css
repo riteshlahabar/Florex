@@ -261,6 +261,8 @@
 .shop-product-image picture{display:contents}
 .stock-badge.out{display:inline-block;color:#a2384b;background:#fdecef;border:1px solid #f4c9d2;padding:4px 9px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.04em;border-radius:3px}
 .shop-product-tag.stock-out{background:#6f5965}
+.stock-badge.low{display:inline-block;color:#8a5a00;background:#fff5df;border:1px solid #f0dcae;padding:4px 9px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.04em;border-radius:3px}
+.shop-product-tag.stock-low{background:#8a5a00}
 
 /* Checkout fields sit in their own groups rather than .form-field. */
 .checkout-layout [data-invalid="true"] select,

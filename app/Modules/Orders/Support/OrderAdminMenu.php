@@ -143,13 +143,13 @@ final class OrderAdminMenu
     }
 
     /**
-     * A payment that arrived after the order expired may be refunded.
+     * A payment that arrived after the order expired or was cancelled may be refunded.
      *
      * @return array<int, MenuItem>
      */
     private static function payment(object $order): array
     {
-        return $order->status === OrderStatus::Expired && $order->payment_status === PaymentStatus::Paid
+        return LatePayment::isOn($order)
             ? [self::item('Refund late payment', 'order-late-refund-modal', ['amount' => $order->total_paise->format()], danger: true)]
             : [];
     }

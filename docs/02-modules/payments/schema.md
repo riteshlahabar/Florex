@@ -26,9 +26,10 @@
 | `payment_id` | FK |
 | `razorpay_refund_id` | string, nullable, unique - null until Razorpay took the refund |
 | `method` | `razorpay`, `test`, `cash` |
-| `amount_paise` | integer - taken from the payment, never recalculated |
+| `amount_paise` | integer - taken from the payment, never recalculated. All refunds that did not fail never exceed it |
 | `status` | `pending`, `processed`, `failed` |
-| `reason` | text - mirrors the order rejection or cancellation reason |
+| `reason` | text - the order's rejection or cancellation reason, or what staff typed for a refund |
+| `processed_by` | FK `admin_users`, nullable - who asked for it; null when a customer's cancellation did, and before 25-12-2026 |
 | `processed_at` | timestamp, nullable |
 
 ## `webhook_events`

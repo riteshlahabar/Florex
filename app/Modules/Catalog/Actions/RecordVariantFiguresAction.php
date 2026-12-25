@@ -15,8 +15,7 @@ use Florex\Catalog\Models\ProductVariant;
  * Puts a price, MRP or stock number staff typed in the change log.
  *
  * Only staff's own edits come here. Stock that an order takes or gives back
- * (Reserve, Deduct, Release and RestockVariantStock) is not an edit and is not
- * logged: stock movements, scope point 14, record those.
+ * is not an edit and is only in the stock history (MoveStockAction, D27).
  */
 final class RecordVariantFiguresAction
 {

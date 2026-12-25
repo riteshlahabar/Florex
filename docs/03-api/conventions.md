@@ -204,6 +204,8 @@ guest-capable. `CartResolver` and `App\Support\Api\RateLimits` both do.
   held by other orders (`stock - reserved_stock > 0`), the same definition as the product
   API's per-variant `is_in_stock`. No count is sent. A client reads a missing value as in
   stock. Placement still re-checks and reserves stock under row locks.
+- Products and variants (not cart lines) also carry `stock_status`: `in_stock`, `low_stock` or
+  `out_of_stock` (added 25-12-2026).
 
 Cart item shape:
 

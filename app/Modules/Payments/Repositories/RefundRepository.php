@@ -13,12 +13,10 @@ use Illuminate\Database\Eloquent\Builder;
 
 class RefundRepository
 {
-    public function existsForPayment(int $paymentId): bool
-    {
-        return Refund::query()->where('payment_id', $paymentId)->exists();
-    }
-
-    public function createPending(Payment $payment, Money $amount, string $reason): Refund
+    /**
+     * @param  int|null  $adminId  the member of staff who asked for it
+     */
+    public function createPending(Payment $payment, Money $amount, string $reason, ?int $adminId): Refund
     {
         return $payment->refunds()->create([
             // Cash collected on an old COD order and a test payment never go
@@ -27,6 +25,7 @@ class RefundRepository
             'amount_paise' => $amount->paise,
             'status' => RefundStatus::Pending,
             'reason' => $reason,
+            'processed_by' => $adminId,
         ]);
     }
 
@@ -43,13 +42,14 @@ class RefundRepository
     /**
      * The refund a Razorpay event is about. Its id is not stored yet when the
      * event overtakes the answer to our own call; then it is the one still
-     * waiting for that payment and amount.
+     * waiting for that payment and amount. At most one waits at a time.
      */
     public function findForGateway(GatewayRefund $refund): ?Refund
     {
         return Refund::query()->where('razorpay_refund_id', $refund->id)->first()
             ?? Refund::query()
                 ->whereNull('razorpay_refund_id')
+                ->where('status', RefundStatus::Pending)
                 ->where('amount_paise', $refund->amountPaise)
                 ->whereHas('payment', fn (Builder $payment) => $payment->where('razorpay_payment_id', $refund->paymentId))
                 ->first();

@@ -27,11 +27,13 @@ class FlagLowStockAction
 {
     public const THRESHOLD_SETTING = 'catalog.low_stock_threshold';
 
+    public const int DEFAULT_THRESHOLD = 5;
+
     public function __construct(private readonly SettingsRepository $settings) {}
 
     public function handle(ProductVariant $variant, int $before, int $after): void
     {
-        $threshold = max(0, $this->settings->integer(self::THRESHOLD_SETTING, 5));
+        $threshold = max(0, $this->settings->integer(self::THRESHOLD_SETTING, self::DEFAULT_THRESHOLD));
 
         if ($before > $threshold && $after <= $threshold) {
             event(new VariantStockLow($variant, $after, $threshold));

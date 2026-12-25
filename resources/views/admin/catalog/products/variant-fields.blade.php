@@ -23,6 +23,9 @@
             @if ($variant->stock <= $lowStock)
                 <span class="badge badge-light-danger" title="At or below the low-stock level of {{ $lowStock }}">{{ $variant->stock }} left</span>
             @endif
+            @if (auth('admin')->user()?->can('stock.manage'))
+                <a class="small" href="{{ route('admin.catalog.stock.show', $variant) }}">Stock history</a>
+            @endif
         @else
             <button type="button" class="btn btn-sm btn-outline-danger ms-auto" data-remove-variant hidden>Remove</button>
         @endif

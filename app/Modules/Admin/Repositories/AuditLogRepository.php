@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Florex\Admin\Repositories;
 
+use App\Support\Admin\Concerns\ReadsFilters;
 use App\Support\Admin\SimpleTableSource;
 use App\Support\Admin\TableQuery;
-use App\Support\Dates;
-use Carbon\CarbonImmutable;
 use Florex\Admin\Data\AuditEntry;
 use Florex\Admin\Enums\AuditType;
 use Florex\Admin\Models\AdminUser;
 use Florex\Admin\Models\AuditLog;
 use Illuminate\Database\Eloquent\Builder;
-use InvalidArgumentException;
 
 /**
  * Adds to the change log and reads it back. Nothing here changes a line.
@@ -22,6 +20,8 @@ use InvalidArgumentException;
  */
 class AuditLogRepository extends SimpleTableSource
 {
+    use ReadsFilters;
+
     /** The staff filter's value for a change made by a command on the server. */
     public const string SERVER = 'server';
 
@@ -81,51 +81,23 @@ class AuditLogRepository extends SimpleTableSource
         $builder->orderByDesc('id');
     }
 
-    /**
-     * What cannot be read is ignored, so the list does not empty while somebody
-     * is typing a date.
-     */
     protected function applyFilters(Builder $builder, TableQuery $query): void
     {
         // As a column, so the list can be sorted by it.
         $builder->withAggregate('adminUser as admin_name', 'name');
 
-        $type = AuditType::tryFrom($this->text($query, 'type'));
+        $type = AuditType::tryFrom($this->textFilter($query, 'type'));
         if ($type !== null) {
             $builder->where('type', $type);
         }
 
-        $staff = $this->text($query, 'staff');
+        $staff = $this->textFilter($query, 'staff');
         if ($staff === self::SERVER) {
             $builder->whereNull('admin_user_id');
         } elseif (ctype_digit($staff)) {
             $builder->where('admin_user_id', (int) $staff);
         }
 
-        $from = $this->date($query, 'from');
-        if ($from !== null) {
-            $builder->where('created_at', '>=', $from);
-        }
-
-        $to = $this->date($query, 'to');
-        if ($to !== null) {
-            $builder->where('created_at', '<', $to->addDay());
-        }
-    }
-
-    private function date(TableQuery $query, string $key): ?CarbonImmutable
-    {
-        try {
-            return Dates::parseDate($this->text($query, $key));
-        } catch (InvalidArgumentException) {
-            return null;
-        }
-    }
-
-    private function text(TableQuery $query, string $key): string
-    {
-        $value = $query->filter($key);
-
-        return is_scalar($value) ? trim((string) $value) : '';
+        $this->filterBetweenDates($builder, $query, 'created_at');
     }
 }

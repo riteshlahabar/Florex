@@ -149,8 +149,8 @@ Shared primitives live in `app/Support/` — use them, do not re-implement:
 Highlighted header row · server-side pagination · sortable columns · import **and**
 export in CSV, XLSX and XLS on every list screen.
 
-**Deliberate exception:** orders, reviews, customers, contact messages, media, admin users
-and the change log are **export-only** - importing them would forge sales, reviews, identities
+**Deliberate exception:** orders, payments, stock, reviews, customers, contact messages, media, admin users
+and the change log are **export-only** - importing them would forge sales, money, reviews, identities
 or customers' words. A failed import batch writes nothing.
 
 ## Admin design
@@ -186,6 +186,8 @@ Project-specific musts:
   or an export.
 - **Change log**: an Action that changes a price, stock, setting, role or customer account calls
   `Admin\Actions\RecordAuditAction` in its own transaction (D25). Secrets are logged without a value.
+- **Stock**: only `Catalog\Actions\MoveStockAction` writes `stock` or `reserved_stock`, on rows the caller
+  locked; it keeps the stock history (D27).
 - **Razorpay**: verify the payment signature server-side and handle the webhook. A
   client-reported "payment success" is never trusted.
 - Re-validate PIN serviceability, delivery date rules and slot capacity at order

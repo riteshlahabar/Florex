@@ -43,14 +43,14 @@
 
 <x-admin.modal-form id="order-late-refund-modal" title="Refund late payment" :state="$late" submit="Refund via Razorpay" submit-class="btn-danger"
                     :action-template="route('admin.orders.refund-late-payment', '__ORDER__')">
-    @if ($late->hasError('late_payment'))
-        <div class="alert alert-light-danger txt-danger" role="alert">{{ $late->errors()->first('late_payment') }}</div>
+    @if ($late->hasError('refund'))
+        <div class="alert alert-light-danger txt-danger" role="alert">{{ $late->errors()->first('refund') }}</div>
     @endif
-    <p>Refund <strong data-fill="amount">the payment</strong> received after this order expired?</p>
+    <p>Refund <strong data-fill="amount">the payment</strong> received after this order ended?</p>
     <div class="row g-3">
-        <x-admin.field name="late_reason" id="late-reason" label="Refund reason" :required="true" col="col-12" :form="$late">
+        <x-admin.field name="late_reason" id="late-reason" label="Reason (the customer sees it)" :required="true" col="col-12" :form="$late">
             <input id="late-reason" class="form-control" name="late_reason" required
-                   value="{{ $late->old('late_reason', 'Payment arrived after the order expired.') }}">
+                   value="{{ $late->old('late_reason', 'Payment arrived after the order ended.') }}">
         </x-admin.field>
     </div>
 </x-admin.modal-form>

@@ -7,7 +7,8 @@ namespace Florex\Orders\Http\Requests\Admin;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * An admin refunding an online payment that landed after its order expired.
+ * An admin refunding an online payment that landed after its order expired or was
+ * cancelled.
  */
 class LatePaymentRefundRequest extends FormRequest
 {
