@@ -231,7 +231,7 @@ roles must become admin-editable.
 
 ## D15 - Some admin lists are export-only
 
-**Decided:** orders, reviews, customers, contact messages, media and admin users export but do not
+**Decided:** orders, payments, reviews, customers, contact messages, media and admin users export but do not
 import. **Why:** importing them would forge sales, reviews, identities or customers'
 words. Configuration data (PIN codes, slots, products, coupons, content) imports.
 
@@ -245,6 +245,22 @@ Deviations are listed in [pages.md](../04-storefront/pages.md).
 
 **Decided (owner, 05-12-2026):** add the `sass` dev package and compile Cuba's SCSS as a
 second Vite entry, rather than shipping Cuba's precompiled 2.4 MB CSS.
+
+## D26 - Refunds from the payments screen (25-12-2026)
+
+**Decided:** staff may refund a payment by itself only when FLOREX still holds money for an order that ended
+undelivered (expired, cancelled or rejected): a late payment, or one whose refund failed.
+`Orders\Support\PaymentRefundRule` is the one definition.
+
+- **An order still going** is refunded by cancelling it, which also gives back its slot, coupon and stock.
+- **A delivered order** has no refund here: the owner has not set that policy (scope 12.3).
+- **Always the full amount left**, read from the recorded payment under its row lock. Partial refunds wait for
+  the same policy; the code already counts what was returned, so only an amount is missing.
+- **A failed refund** may be asked again: a new row, so the first attempt stays in the history.
+- **Who asked** is kept in `refunds.processed_by`, for cancellations by staff too.
+
+**Two abilities**, `payments.view` and `payments.refund`: Super admin, Manager, Finance manager. The older
+"Refund late payment" on the order stays on `orders.confirm`, so no role lost anything.
 
 ---
 
@@ -400,8 +416,7 @@ with a link to their page, and the message staff wrote is left out.
 setting's type or a role's name may change later. This is why a price here is not integer paise.
 
 **Not in this log, because they already have their own history with who and when:** order cancellations,
-rejections and the refunds they ask for (`order_status_history`; `refunds.processed_by` is not filled by any
-code today), delivery assignments and attempts. Stock taken
+rejections and refunds (`order_status_history`, and `refunds.processed_by` since D26), delivery assignments and attempts. Stock taken
 or returned by an order is not a staff edit; stock movements (scope point 14) record it.
 
 **Consequence:** `audit_logs.admin_user_id` is `restrictOnDelete`, so a person who changed anything can only

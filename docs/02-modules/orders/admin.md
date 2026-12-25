@@ -118,7 +118,7 @@ order's state allows, built by `Orders\Support\OrderAdminMenu`:
 | Mark <next step> (one item per legal step) | the next fulfilment move is legal | `orders.fulfil` | - (confirm) |
 | Cancel this order | status is admin-cancellable and no customer request | `orders.confirm` | reason * |
 | Approve cancellation / Decline cancellation | a customer asked to cancel | `orders.confirm` | reason * |
-| Refund late payment | expired and paid | `orders.confirm` | reason * |
+| Refund late payment | expired or cancelled, and paid (`LatePayment`) | `orders.confirm` | reason * |
 
 No item - no dots. The Actions check every rule again.
 

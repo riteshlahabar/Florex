@@ -16,7 +16,7 @@ and not per-screen discretion.
 Import is required where data arrives in bulk from the client - PIN codes, products,
 coupons. Export is required everywhere.
 
-**Export-only lists:** orders, reviews, customers, contact messages, admin users and the change log.
+**Export-only lists:** orders, payments, reviews, customers, contact messages, admin users and the change log.
 The change log is read-only, so it is also the one list with no Action column. Importing
 them would forge sales, reviews, identities or customers' words ([D15](../00-overview/decisions.md)).
 

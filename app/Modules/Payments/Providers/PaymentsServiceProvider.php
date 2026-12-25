@@ -7,8 +7,10 @@ namespace Florex\Payments\Providers;
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Payments\Console\ReconcilePaymentsCommand;
 use Florex\Payments\Contracts\PaymentGateway;
+use Florex\Payments\Http\Livewire\Admin\PaymentsTable;
 use Florex\Payments\Services\RazorpayGateway;
 use Illuminate\Console\Scheduling\Schedule;
+use Livewire\Livewire;
 
 class PaymentsServiceProvider extends ModuleServiceProvider
 {
@@ -22,6 +24,8 @@ class PaymentsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        Livewire::component('admin.payments.payments-table', PaymentsTable::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([ReconcilePaymentsCommand::class]);

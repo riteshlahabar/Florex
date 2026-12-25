@@ -88,7 +88,7 @@ address or product never rewrite order history.
 | Table | Key columns |
 |---|---|
 | `payments` | `order_id`, `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`, `amount_paise`, `status`, `method`, `raw_payload` (json), `verified_at` |
-| `refunds` | `payment_id`, `razorpay_refund_id`, `amount_paise`, `status`, `reason`, `processed_at` |
+| `refunds` | `payment_id`, `razorpay_refund_id`, `amount_paise`, `status`, `reason`, `processed_by` (who asked), `processed_at` |
 
 `raw_payload` retains the gateway response for reconciliation and dispute handling.
 

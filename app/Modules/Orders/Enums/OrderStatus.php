@@ -139,6 +139,17 @@ enum OrderStatus: string
     }
 
     /**
+     * Ended without the customer getting the flowers: money FLOREX holds for one
+     * of these goes back.
+     *
+     * @return array<int, self>
+     */
+    public static function undeliveredEndStatuses(): array
+    {
+        return [self::Rejected, self::Cancelled, self::Expired];
+    }
+
+    /**
      * States in which the customer can only ask an admin to cancel.
      *
      * @return array<int, self>

@@ -16,7 +16,7 @@ server-side**, handling the webhook, and issuing refunds.
 ## Not its responsibility
 
 - Order state transitions (`Orders` owns those - Payments raises events)
-- Deciding to refund (`Orders` decides; Payments executes)
+- Deciding to refund (`Orders` decides, `PaymentRefundRule` included; Payments executes)
 
 ## The rule that shapes this module
 

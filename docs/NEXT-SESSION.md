@@ -22,7 +22,7 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 3. ~~Bugs (7 to 10)~~ done 25-12-2026.
 4. ~~Orders (12)~~ and ~~delivery staff (11)~~ built 25-12-2026, not tested.
 5. ~~Admin users and roles (16)~~ and ~~change log (17)~~ built 25-12-2026, not tested.
-6. **Next:** payments screen (13), stock history (14). What each role gets: `docs/05-admin/screens.md`, Roles.
+6. ~~Payments screen (13)~~ built 25-12-2026, not tested. **Next:** stock history (14). What each role gets: `docs/05-admin/screens.md`, Roles.
 7. Products, booking, coupons (19 to 21).
 8. Website questions, messages, SEO, small items (22 to 25).
 9. Dashboard and reports (18, 15).
@@ -110,6 +110,20 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
   - An admin who changed anything can no longer be deleted, only switched off.
   - Out-of-date test: `ActionColumnHeaderTest::test_every_table_ends_in_an_unexported_action_column` (the change log
     has no Action column on purpose). No new tests were written for point 17.
+
+- **13, payments screen**:
+  - List: every filter alone and together, search by order, name, phone and Razorpay ID, every sort, export in
+    CSV, XLSX and XLS; a test payment is marked in the list, on its page and in the export; phone layout.
+  - Refund: late payment on an expired and on a cancelled order, from the payment page and from the order menu;
+    empty reason; reason shown to the customer; "By" and "Asked by" name the right person.
+  - No refund offered for: an order still going, delivered, already refunded, refund pending, unpaid, old cash.
+  - A failed refund can be asked again and then completes; the order ends as refunded.
+  - Two people refunding one payment at once, and a refund while the webhook arrives (MySQL, not SQLite): one refund only.
+  - Cancel a paid order as staff and as customer: one refund each, "Asked by" right.
+  - Finance manager lands on a page it may open and sees Payments; Operations gets a 403 there but can still use
+    "Refund late payment"; Content editor and Customer support see no payments.
+  - With real test keys: one refund from this screen.
+  - Tests to look at: `AdminHomeTest` and `AdminNavigationTest` (new menu item). No new tests were written for point 13.
 
 ## Before going live
 

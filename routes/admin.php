@@ -253,6 +253,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->name('reject');
         });
 
+        require __DIR__.'/admin/payments.php';
         require __DIR__.'/admin/delivery.php';
         require __DIR__.'/admin/content.php';
         require __DIR__.'/admin/offers.php';

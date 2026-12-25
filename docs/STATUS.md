@@ -1983,8 +1983,8 @@ below is what was missing. Numbers in brackets are the document's sections.
   Bypass (D23): `RAZORPAY_BYPASS=true` in `.env` marks orders paid as test, no money taken; ignored with a live
   key; must be `false` for real customers. App flow done (`62aead3`) and the Razorpay window too (app `d42dcd1`,
   `razorpay_flutter` 1.4.7, 541 tests passed, debug APK built, merged into local `scope-dec-2026`), run only against a
-  faked window. Real keys needed for the final test on a phone. Known limits: a payment
-  on a cancelled order must be refunded in Razorpay's dashboard; test orders count in the sales figures.
+  faked window. Real keys needed for the final test on a phone. Known limit:
+  test orders count in the sales figures. (A payment on a cancelled order can be refunded in admin since point 13.)
 
 **App, needed before the new server goes live** (3, 17)
 - [x] 5. WhatsApp login, full sign-up and profile in the app (app `ce99606`, merged into local `scope-dec-2026`).
@@ -2017,7 +2017,11 @@ below is what was missing. Numbers in brackets are the document's sections.
   knows plus the exact label); internal notes; packing slip print page without prices; delivery date
   from / to, slot and PIN filters, also in the export; "By" column in the order history. Migration
   `2026_12_25_100000_create_order_notes_table`.
-- [ ] 13. Payments screen (11, 16): transactions, filters, refunds.
+- [~] 13. Payments screen (11, 16), built 25-12-2026, **not tested** (branch `payments-stock`): Orders > Payments
+  lists every payment with filters, search and export; its page shows refunds and who asked. Staff can return
+  money held for an expired, cancelled or rejected order, and ask again after a failed refund (D26). Test
+  payments are marked. Super admin, Manager and Finance manager. Full amount only: partial refunds need
+  the owner's policy. No migration.
 - [ ] 14. Inventory (5): stock movements with reason and user (received, damaged, written off, adjusted),
   low / out-of-stock list, low-stock label.
 - [ ] 15. Reports (18): sales, orders, customers, products, inventory, payments, coupons, delivery, with

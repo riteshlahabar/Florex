@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\Log;
  * What Razorpay says about a refund, from its answer or its webhook. Processed
  * closes the refund and turns the order from refund_pending to refunded; it is
  * final, so a repeated or late event changes nothing. Failed is recorded and
- * logged, and the order keeps reading refund_pending for staff to follow up.
+ * logged, and the order keeps reading refund_pending until staff ask again on the
+ * payment's page.
  */
 class RecordRefundOutcomeAction
 {
@@ -32,9 +33,11 @@ class RecordRefundOutcomeAction
     public function handle(Refund $refund, GatewayRefund $outcome): void
     {
         DB::transaction(function () use ($refund, $outcome): void {
+            // The payment first, as every other refund step does.
+            $payment = $this->payments->lockForUpdate($refund->payment_id);
             $locked = $this->refunds->lockForUpdate($refund->id);
 
-            if ($locked === null || $locked->status === RefundStatus::Processed) {
+            if ($payment === null || $locked === null || $locked->status === RefundStatus::Processed) {
                 return;
             }
 
@@ -53,8 +56,8 @@ class RecordRefundOutcomeAction
             }
 
             if ($status === RefundStatus::Processed) {
-                $this->payments->update($locked->payment, ['status' => PaymentStatus::Refunded]);
-                $this->markOrderRefunded->handle($locked->payment->order);
+                $this->payments->update($payment, ['status' => PaymentStatus::Refunded]);
+                $this->markOrderRefunded->handle($payment->order);
             }
         });
     }

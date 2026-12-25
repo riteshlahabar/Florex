@@ -3,12 +3,12 @@
 Every screen, grouped by sidebar section. Detail lives in each module `admin.md`.
 
 > **Built today** (the sidebar in `config/admin-nav.php`): Dashboard · Orders
-> (all orders, order detail; new orders are decided on the Dashboard) · Catalogue (products, categories,
+> (all orders, order detail, payments; new orders are decided on the Dashboard) · Catalogue (products, categories,
 > colours, reviews) · Customers (customers, messages) · Promotions (coupons, offers) ·
 > Delivery (deliveries, delivery staff, calendar, blackout dates, PIN codes, slots) · Content (homepage, menus, pages,
 > FAQs, banners, media library, settings) · System (admin users, change log). The other screens below are the original plan
 > and are **not built**: reports, coupon usage, abandoned carts,
-> wishlist report, payments (blocked on Razorpay), notification screens, and the rest of System.
+> wishlist report, notification screens, and the rest of System.
 
 ## Dashboard
 
@@ -81,9 +81,9 @@ customers are waiting on a decision. (The separate confirmation queue was remove
 
 | Screen | Module |
 |---|---|
-| Payments list and detail | [payments](../02-modules/payments/admin.md) |
-| Refunds | payments |
-| Reconciliation | payments |
+| Payments list and detail, with refunds; export only | [payments](../02-modules/payments/admin.md) |
+
+In the sidebar it is under Orders.
 
 ## Notifications
 
@@ -117,7 +117,7 @@ Not built: integration status showing whether mail, Razorpay, FCM and SMS are co
 | Content editor | Content and media only |
 | Catalogue manager | Categories, products, images, stock and prices |
 | Customer support | Reads orders and customers; handles messages |
-| Finance manager | Reads orders and their payments, until its own screens exist |
+| Finance manager | Reads orders; sees payments and refunds them |
 | Delivery manager | Reads orders, moves them on, all of Delivery |
 
 | Ability | Super | Manager | Operations | Content | Catalogue | Support | Finance | Delivery |
@@ -125,6 +125,8 @@ Not built: integration status showing whether mail, Razorpay, FCM and SMS are co
 | `orders.view` | x | x | x | | | x | x | x |
 | `orders.confirm` | x | x | x | | | | | |
 | `orders.fulfil` | x | x | x | | | | | x |
+| `payments.view` | x | x | | | | | x | |
+| `payments.refund` | x | x | | | | | x | |
 | `catalog.manage` | x | x | | | x | | | |
 | `catalog.reviews` | x | x | | | | | | |
 | `delivery.manage` | x | x | x | | | | | x |
@@ -138,12 +140,12 @@ Not built: integration status showing whether mail, Razorpay, FCM and SMS are co
 | `audit.view` | x | | | | | | | |
 
 **What later points must gate** (each adds its ability with its route, and gives it to Finance manager):
-- Point 13, payments: one ability to see transactions and one to refund. The existing late-payment refund
-  (`orders.refund-late-payment`) is on `orders.confirm`; move it to the refund ability, and give that
-  ability to every role holding `orders.confirm` today.
 - Point 15, reports: an ability for the money reports. The dashboard's sales figures show to every role
   with `orders.view`, Customer support and Delivery manager included; decide there whether they should.
 - Point 22, product questions: Customer support answers them.
+
+The late-payment refund on an order (`orders.refund-late-payment`) stays on `orders.confirm`, so Operations
+keeps it without seeing the payments screen (D26).
 
 **After sign-in** (`Admin\Support\AdminHome`) an admin goes to the page they asked for if their role
 may open it, otherwise to the first sidebar page it may open: the Dashboard, or Homepage for a

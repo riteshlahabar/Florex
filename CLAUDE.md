@@ -149,8 +149,8 @@ Shared primitives live in `app/Support/` — use them, do not re-implement:
 Highlighted header row · server-side pagination · sortable columns · import **and**
 export in CSV, XLSX and XLS on every list screen.
 
-**Deliberate exception:** orders, reviews, customers, contact messages, media, admin users
-and the change log are **export-only** - importing them would forge sales, reviews, identities
+**Deliberate exception:** orders, payments, reviews, customers, contact messages, media, admin users
+and the change log are **export-only** - importing them would forge sales, money, reviews, identities
 or customers' words. A failed import batch writes nothing.
 
 ## Admin design

@@ -41,7 +41,7 @@ class CancelOrderAction
         $this->assertCancellable($order, $byAdmin);
 
         $cancelled = DB::transaction(function () use ($order, $cancelledBy, $reason, $byAdmin): Order {
-            $refund = $this->issueRefund->handle($order->id, $reason ?? 'Order cancelled.');
+            $refund = $this->issueRefund->handle($order->id, $reason ?? 'Order cancelled.', $byAdmin ? $cancelledBy : null);
 
             // Checked again on the locked row: the order may have been moved on,
             // or rescheduled to another date and slot, since it was read. The

@@ -60,6 +60,13 @@ return [
                 'ability' => AdminAbility::ViewOrders->value,
                 'active' => ['admin.orders.index', 'admin.orders.show'],
             ],
+            [
+                'label' => 'Payments',
+                'icon' => 'bonus-kit',
+                'route' => 'admin.payments.index',
+                'ability' => AdminAbility::ViewPayments->value,
+                'active' => ['admin.payments.*'],
+            ],
         ],
     ],
 
