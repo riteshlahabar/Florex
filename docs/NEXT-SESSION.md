@@ -9,8 +9,6 @@ The full pending list (points 4 to 28) is in [STATUS.md](STATUS.md), section "Sc
 |---|---|---|
 | `florexlaravel` | `scope-dec-2026` (local only) | WhatsApp login, customer approval, COD removed, Razorpay code with bypass. 1437 tests, 0 failed |
 | `customer_florex_app` | `scope-dec-2026` (local only) | COD removed, payment flow, WhatsApp login and approval, Razorpay window. 541 tests passed. `main` is untouched |
-| `.worktrees/app-login` | `whatsapp-login-approval` | Finished and merged locally on 25-12-2026. Delete after the push |
-| `.worktrees/app-razorpay` | `razorpay-window` | Finished and merged locally on 25-12-2026. Delete after the push |
 | `.worktrees/laravel-bugs` | `fix-sort-alerts-settings` | Points 7 to 10, started 25-12-2026. Its `.env` uses `florex_qa` with bypass on |
 
 ## Order of work (owner: "go for all points", **one agent at a time**)
