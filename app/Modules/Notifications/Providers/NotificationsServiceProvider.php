@@ -22,6 +22,7 @@ use Florex\Notifications\Contracts\PushSender;
 use Florex\Notifications\Contracts\SmsGateway;
 use Florex\Notifications\Contracts\WhatsAppLink;
 use Florex\Notifications\Contracts\WhatsAppSender;
+use Florex\Notifications\Listeners\MoveDeliveryReminder;
 use Florex\Notifications\Listeners\NotifyAdminContactSubmitted;
 use Florex\Notifications\Listeners\NotifyAdminOrderPaid;
 use Florex\Notifications\Listeners\NotifyAdminReviewPending;
@@ -41,6 +42,7 @@ use Florex\Notifications\Services\WhatsAppWebService;
 use Florex\Orders\Events\OrderCancelled;
 use Florex\Orders\Events\OrderConfirmed;
 use Florex\Orders\Events\OrderRejected;
+use Florex\Orders\Events\OrderRescheduled;
 use Florex\Orders\Events\OrderStatusAdvanced;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
@@ -115,6 +117,7 @@ class NotificationsServiceProvider extends ModuleServiceProvider
         Event::listen(OrderRejected::class, NotifyOrderRejected::class);
         Event::listen(OrderCancelled::class, NotifyOrderCancelled::class);
         Event::listen(OrderStatusAdvanced::class, NotifyOrderStatusAdvanced::class);
+        Event::listen(OrderRescheduled::class, MoveDeliveryReminder::class);
     }
 
     /**
