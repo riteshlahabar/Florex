@@ -45,6 +45,22 @@ slot, then incremented under `lockForUpdate()` inside the order transaction.
 Capacity is never derived by counting orders - that races, and two simultaneous checkouts
 would both pass the check.
 
+## `delivery_staff`
+
+Migration `2026_12_25_110000_create_delivery_staff_table`. Records only, no login. Staff only: no
+customer page or API answer names them.
+
+| Column | Notes |
+|---|---|
+| `employee_code` | varchar(30), **unique** - the employee ID, and what an import matches on |
+| `name` | varchar(120) |
+| `phone` | 10 digits (`MobileNumber`) |
+| `vehicle_details`, `assigned_area` | varchar(120), nullable |
+| `is_available` | on duty now |
+| `is_active` | still works here |
+
+Only a person who is active **and** available can be given an order.
+
 ## Settings consumed
 
 Read from `settings`, admin-editable:
@@ -57,7 +73,7 @@ Read from `settings`, admin-editable:
 
 ## Models
 
-`ServicePincode`, `DeliverySlot`, `DeliveryBlackoutDate`, `SlotBooking`.
+`ServicePincode`, `DeliverySlot`, `DeliveryBlackoutDate`, `SlotBooking`, `DeliveryStaff`.
 
 ## `india_pincodes`
 

@@ -16,6 +16,7 @@
 | `coupon_id` | FK, nullable |
 | `delivery_date` | date, IST calendar date |
 | `delivery_slot_id` | FK |
+| `delivery_staff_id` | who has the order now, FK to `delivery_staff`, nullable (`2026_12_25_110100`) |
 | `recipient_name` | address **snapshot** |
 | `recipient_phone` | snapshot |
 | `full_address`, `area`, `city`, `landmark`, `district`, `state`, `pincode` | snapshot, in the standard address order. `district` is null on orders placed before 17-12-2026 |
@@ -69,9 +70,38 @@ Internal staff notes (migration `2026_12_25_100000_create_order_notes_table`). N
 | `body` | varchar(1000) |
 | `created_at` | IST wall clock; no `updated_at`, a note is not edited |
 
+## `delivery_assignments`
+
+Each change of delivery person (`2026_12_25_110200`). Staff only, so not in `order_status_history`,
+whose notes the customer reads.
+
+| Column | Notes |
+|---|---|
+| `order_id` | FK, cascade |
+| `from_staff_id` | null: nobody had it |
+| `to_staff_id` | null: taken back (rescheduled, or the person can no longer take it) |
+| `assigned_by` | `admin_users`, null if that account is deleted |
+| `created_at` | |
+
+## `delivery_attempts`
+
+One row per attempt (`2026_12_25_110300`), never changed. Staff only. Orders delivered before this
+table have none; the order page then says no proof was recorded.
+
+| Column | Notes |
+|---|---|
+| `order_id` | FK, cascade |
+| `delivery_staff_id`, `delivery_date`, `delivery_slot_id` | as they were for this attempt |
+| `outcome` | `delivered` or `failed` |
+| `failure_reason` | `recipient_unavailable`, `address_issue`, `reschedule_requested`, `other` |
+| `received_by` | proof: who took it |
+| `remarks` | varchar(500), nullable |
+| `attempted_at` | proof: when it was handed over; for a failure, when it was recorded |
+| `recorded_by` | `admin_users`, nullable |
+
 ## Models
 
-`Order`, `OrderItem`, `OrderStatusHistory`, `OrderNote`. Casts and relationships only - all money
+`Order`, `OrderItem`, `OrderStatusHistory`, `OrderNote`, `DeliveryAssignment`, `DeliveryAttempt`. Casts and relationships only - all money
 columns use the money cast, `delivery_date` casts to a date.
 
 ## Status enums (separated 13-12-2026)

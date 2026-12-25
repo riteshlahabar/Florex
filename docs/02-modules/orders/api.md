@@ -114,6 +114,11 @@ belongs to (`OrderStatus::apiValue()`), and `status_label` names the exact one:
 
 So the timeline may hold two rows with the same `status`; show the labels.
 
+**After a failed delivery** (25-12-2026) the order goes back: `status` can return from `dispatched` to
+`packed`, and the timeline repeats steps. `delivery_date` and `delivery_slot` change when staff
+reschedule; the timeline note says "Delivery rescheduled to dd-mm-yyyy, <slot>." The delivery person,
+the failure reason, remarks and proof are never sent.
+
 Internal notes and who made a change are never sent.
 
 ## Security

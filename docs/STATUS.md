@@ -2006,13 +2006,17 @@ below is what was missing. Numbers in brackets are the document's sections.
   Points 7 to 10: branch `fix-sort-alerts-settings`; suite 1467 tests, 1460 passed, 0 failed, 7 skipped.
 
 **Admin and operations**
-- [ ] 11. Delivery staff (13): records, assign / reassign orders, group by date, slot, PIN; proof (recipient,
-  time, remarks); failed delivery, reattempt, reschedule.
+- [~] 11. Delivery staff (13), built 25-12-2026, **not tested** (branch `delivery-staff`): staff records with import
+  and export; Deliveries screen by date, slot and PIN; assign and reassign, one or many; proof (received by,
+  time, remarks) needed to mark Delivered; failed delivery with reason, try again the same day, or
+  reschedule with every date and slot check. Reminder follows the new date. Migrations
+  `2026_12_25_110000_create_delivery_staff_table`, `110100_add_delivery_staff_to_orders_table`,
+  `110200_create_delivery_assignments_table`, `110300_create_delivery_attempts_table`.
 - [~] 12. Order work (12), built 25-12-2026, **not tested** (branch `order-work`): Quality Check, Delivery
   Assigned, Completed and Delivery Failed statuses (first two may be skipped; the app gets a status it
   knows plus the exact label); internal notes; packing slip print page without prices; delivery date
   from / to, slot and PIN filters, also in the export; "By" column in the order history. Migration
-  `2026_12_25_100000_create_order_notes_table`. Left for point 11: trying a failed delivery again.
+  `2026_12_25_100000_create_order_notes_table`.
 - [ ] 13. Payments screen (11, 16): transactions, filters, refunds.
 - [ ] 14. Inventory (5): stock movements with reason and user (received, damaged, written off, adjusted),
   low / out-of-stock list, low-stock label.

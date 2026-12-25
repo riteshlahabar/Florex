@@ -95,6 +95,7 @@ Use the `status_label` the API returns, not a locally mapped string. The label f
 never paid reads "Awaiting payment" for it, in the timeline too. The finer steps added on 25-12-2026
 (quality check, delivery assigned, delivery failed, completed) come under a `status` the app already
 knows; only the label names them. See [orders/api.md](../02-modules/orders/api.md#status-wording).
+After a failed delivery an order may go back from `dispatched` to `packed`, with a new date and slot.
 
 The payment is worded the same way: show `payment_status_label` and
 `payment_method_label`, never `payment_status` or `payment_method`.

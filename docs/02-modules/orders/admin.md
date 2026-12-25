@@ -64,8 +64,7 @@ Filters: status, payment status, delivery date from / to, delivery slot, PIN cod
 
 ## Delivery day view
 
-Orders grouped by delivery date and slot - the picking and dispatch list. Exports to
-CSV / XLSX / XLS for the delivery team.
+Built as Delivery > Deliveries (25-12-2026), see the end of this page.
 
 ## Reports
 
@@ -137,3 +136,22 @@ any values to fill; `public/admin/js/order-actions.js` sets the form action from
 so after a validation error the page reopens that popup for that order with the message inline.
 Bootstrap gives the focus trap and Escape; the script focuses the first field and returns focus
 to the menu.
+
+## As built - delivery staff, proof and failed deliveries (25-12-2026, not tested)
+
+New items in the three-dots menu, on All orders and Deliveries. All need `orders.fulfil`:
+
+| Item | Shown when | Popup fields |
+|---|---|---|
+| Assign / Change delivery person | packed, delivery assigned, dispatched | person * |
+| Mark Delivered | dispatched | received by *, delivered at * (now), remarks |
+| Delivery failed | dispatched | reason *, remarks |
+| Try delivery again | delivery failed, day not over | - (confirm) |
+| Reschedule delivery | delivery failed | new date *, slot * |
+
+Marking an order delivered always goes through the proof popup; `/advance` refuses it.
+
+**Order page:** a **Delivery person** card with an Assign / Change button (no actions menu, owner's
+choice), **Delivery attempts** (proof or failure of each) and **Delivery person changes**.
+
+The Deliveries screen and staff records are in [delivery/admin.md](../delivery/admin.md).

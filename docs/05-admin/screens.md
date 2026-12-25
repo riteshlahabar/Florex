@@ -5,9 +5,9 @@ Every screen, grouped by sidebar section. Detail lives in each module `admin.md`
 > **Built today** (the sidebar in `config/admin-nav.php`): Dashboard · Orders
 > (all orders, order detail; new orders are decided on the Dashboard) · Catalogue (products, categories,
 > colours, reviews) · Customers (customers, messages) · Promotions (coupons, offers) ·
-> Delivery (calendar, blackout dates, PIN codes, slots) · Content (homepage, menus, pages,
+> Delivery (deliveries, delivery staff, calendar, blackout dates, PIN codes, slots) · Content (homepage, menus, pages,
 > FAQs, banners, media library, settings). The other screens below are the original plan
-> and are **not built**: reports, delivery day view, coupon usage, abandoned carts,
+> and are **not built**: reports, coupon usage, abandoned carts,
 > wishlist report, payments (blocked on Razorpay), notification screens, and System.
 
 ## Dashboard
@@ -23,7 +23,6 @@ period, upcoming deliveries by slot, low-capacity slots, pending reviews, new en
 | Orders list | orders - filters: status, payment, delivery from / to, slot, PIN code |
 | Order detail | orders - history with who made each change, internal notes |
 | Packing slip (print page) | orders |
-| Delivery day view | orders |
 | Reports | orders |
 
 The Dashboard item carries a **live sidebar badge** of new orders - business rule 5 means
@@ -42,6 +41,8 @@ customers are waiting on a decision. (The separate confirmation queue was remove
 
 | Screen | Module |
 |---|---|
+| Deliveries - by date, slot and PIN; assign; export only | [delivery](../02-modules/delivery/admin.md) |
+| Delivery staff | delivery |
 | Serviceable PIN codes | [delivery](../02-modules/delivery/admin.md) |
 | Delivery slots | delivery |
 | **Delivery calendar** | delivery |
