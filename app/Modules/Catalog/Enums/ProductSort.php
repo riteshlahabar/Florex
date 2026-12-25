@@ -19,12 +19,41 @@ enum ProductSort: string
     case PriceHigh = 'price-high';
 
     /**
+     * Older spellings that saved `shop.sort_options` rows and shared links
+     * still carry.
+     */
+    private const array ALIASES = [
+        'name_asc' => 'name-asc',
+        'name_desc' => 'name-desc',
+        'price_asc' => 'price-low',
+        'price_desc' => 'price-high',
+    ];
+
+    /**
+     * The sort a value names, in either spelling; null when it names none.
+     */
+    public static function named(mixed $value): ?self
+    {
+        return is_string($value) ? self::tryFrom(self::ALIASES[$value] ?? $value) : null;
+    }
+
+    /**
+     * Every spelling a request may use.
+     *
+     * @return array<int, string>
+     */
+    public static function accepted(): array
+    {
+        return [...array_column(self::cases(), 'value'), ...array_keys(self::ALIASES)];
+    }
+
+    /**
      * A hand-edited query string must not produce a 500, so anything
      * unrecognised falls back to the default rather than throwing.
      */
-    public static function fromRequest(?string $value): self
+    public static function fromRequest(mixed $value): self
     {
-        return self::tryFrom((string) $value) ?? self::Featured;
+        return self::named($value) ?? self::Featured;
     }
 
     public function sortsByPrice(): bool

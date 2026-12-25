@@ -99,17 +99,36 @@ class ShopController
     }
 
     /**
-     * Sorting by price is offered only to a customer who may see prices.
+     * The admin's sort choices, keyed by the value the listing understands. A
+     * choice that names no sort is left out, and sorting by price is offered
+     * only to a customer who may see prices.
      *
      * @return array<string, string>
      */
     private function sortOptions(): array
     {
-        $options = $this->settings->json('shop.sort_options');
+        $options = [];
 
-        return $this->access->visible()
-            ? $options
-            : array_filter($options, fn (string $sort): bool => ! ProductSort::fromRequest($sort)->sortsByPrice(), ARRAY_FILTER_USE_KEY);
+        foreach ($this->settings->json('shop.sort_options') as $value => $label) {
+            $sort = ProductSort::named($value);
+
+            if ($sort !== null && (! $sort->sortsByPrice() || $this->access->visible())) {
+                $options[$sort->value] = (string) $label;
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * The sort the listing is really in: a price sort falls back to featured
+     * for anyone who may not see prices.
+     */
+    private function currentSort(): string
+    {
+        $sort = ProductSort::fromRequest(request()->query('sort'));
+
+        return ($sort->sortsByPrice() && ! $this->access->visible() ? ProductSort::Featured : $sort)->value;
     }
 
     /**
@@ -123,6 +142,7 @@ class ShopController
             'filterCategories' => $this->listCategoriesWithCounts->handle(),
             'filterColours' => $this->listColours->handle(),
             'sortOptions' => $this->sortOptions(),
+            'currentSort' => $this->currentSort(),
             'intro' => null,
             'activeCategory' => null,
         ];

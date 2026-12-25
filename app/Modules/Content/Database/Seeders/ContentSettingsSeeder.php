@@ -161,14 +161,14 @@ class ContentSettingsSeeder extends Seeder
     {
         return [
             ['shop.per_page', '12', 'shop', SettingType::Integer],
-            // The prototype price-sort labels reading "Approved only" are gone: prices are public.
+            // Keyed by Catalog\Enums\ProductSort; the shop offers the price sorts to approved customers only.
             ['shop.sort_options', (string) json_encode([
                 'featured' => 'Featured',
                 'newest' => 'Newest',
-                'name_asc' => 'Name: A to Z',
-                'name_desc' => 'Name: Z to A',
-                'price_asc' => 'Price: Low to High',
-                'price_desc' => 'Price: High to Low',
+                'name-asc' => 'Name: A to Z',
+                'name-desc' => 'Name: Z to A',
+                'price-low' => 'Price: Low to High',
+                'price-high' => 'Price: High to Low',
             ]), 'shop', SettingType::Json],
             ['shop.empty_state_title', 'No flowers found', 'shop', SettingType::String],
             ['shop.empty_state_text', 'Try changing your search or clearing some filters.', 'shop', SettingType::Text],

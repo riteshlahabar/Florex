@@ -73,7 +73,7 @@
                         <label for="sort">Sort by</label>
                         <select name="sort" id="sort" onchange="this.form.submit()">
                             @foreach ($sortOptions as $value => $label)
-                                <option value="{{ $value }}" @selected(request('sort') === $value)>{{ $label }}</option>
+                                <option value="{{ $value }}" @selected($currentSort === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
                         <noscript><button type="submit">Apply</button></noscript>
