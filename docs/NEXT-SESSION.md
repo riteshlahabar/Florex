@@ -21,8 +21,8 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 2. ~~Razorpay window in the app (4)~~ done 25-12-2026; the test with real keys is still to do.
 3. ~~Bugs (7 to 10)~~ done 25-12-2026.
 4. ~~Orders (12)~~ and ~~delivery staff (11)~~ built 25-12-2026, not tested.
-5. ~~Admin users and roles (16)~~ built 25-12-2026, not tested. **Next:** change log (17).
-6. Payments screen (13), stock history (14).
+5. ~~Admin users and roles (16)~~ and ~~change log (17)~~ built 25-12-2026, not tested.
+6. **Next:** payments screen (13), stock history (14). What each role gets: `docs/05-admin/screens.md`, Roles.
 7. Products, booking, coupons (19 to 21).
 8. Website questions, messages, SEO, small items (22 to 25).
 9. Dashboard and reports (18, 15).
@@ -96,6 +96,20 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
   - Out-of-date tests: `AdminHomeTest` (its role list has 4 of the 8 roles),
     `NewOrdersDashboardTest::test_an_admin_disabled_after_signing_in_can_no_longer_act` (now sent to the sign-in
     page, not a 403). No new tests were written for point 16.
+
+- **17, change log** (run `php artisan migrate` first):
+  - One line each, with the right person, old and new value: price, MRP and stock on the product form; a new
+    variant; a deleted product; a setting by form and by sheet; an admin user added, renamed, given a new role or
+    password, switched off, deleted; a customer approved, suspended, disabled and enabled.
+  - Nothing logged when a form is saved unchanged, when a sheet is refused, or when an order takes stock.
+  - Mail password and WhatsApp API key show "Changed (value not kept)" on the screen, in the export and in the table.
+  - Filters alone and together, a half-typed date, every sort ("By" too), export in CSV, XLSX and XLS; a long
+    setting text; layout on a phone. Only a super admin can open it. `florex:admin:create` logs "Server command".
+  - Product form saved while an order for the same flower is confirmed (MySQL, not SQLite); changing which
+    variant is the default still works.
+  - An admin who changed anything can no longer be deleted, only switched off.
+  - Out-of-date test: `ActionColumnHeaderTest::test_every_table_ends_in_an_unexported_action_column` (the change log
+    has no Action column on purpose). No new tests were written for point 17.
 
 ## Before going live
 

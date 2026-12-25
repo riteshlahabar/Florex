@@ -20,6 +20,7 @@ final class SetAdminUserActiveAction
     public function __construct(
         private readonly AdminUserRules $rules,
         private readonly AdminUserRepository $admins,
+        private readonly RecordAdminUserChangeAction $record,
     ) {}
 
     public function handle(AdminUser $actor, AdminUser $person, bool $active): void
@@ -35,7 +36,10 @@ final class SetAdminUserActiveAction
                 AdminUserRules::refuse(self::FIELD, 'This is the last active super admin. Make another one first.');
             }
 
+            $before = clone $change->person;
+
             $this->admins->save($change->person, $change->person->role, $active);
+            $this->record->handle($before, $change->person, $change->actor->id);
         });
     }
 }

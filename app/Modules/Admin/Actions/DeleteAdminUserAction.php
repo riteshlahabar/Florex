@@ -24,6 +24,7 @@ final class DeleteAdminUserAction
         private readonly AdminUserRules $rules,
         private readonly AdminUserRepository $admins,
         private readonly AdminUserTableRepository $records,
+        private readonly RecordAdminUserChangeAction $record,
     ) {}
 
     public function handle(AdminUser $actor, AdminUser $person): void
@@ -37,6 +38,8 @@ final class DeleteAdminUserAction
                 $this->records->isInUse($change->person) => AdminUserRules::refuse(self::FIELD, self::IN_USE),
                 default => $this->admins->delete($change->person),
             };
+
+            $this->record->handle($change->person, null, $change->actor->id);
         });
     }
 }

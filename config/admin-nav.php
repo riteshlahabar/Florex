@@ -241,6 +241,13 @@ return [
                 'ability' => AdminAbility::ManageAdmins->value,
                 'active' => ['admin.system.users.*'],
             ],
+            [
+                'label' => 'Change log',
+                'icon' => 'reports',
+                'route' => 'admin.system.changes',
+                'ability' => AdminAbility::ViewAuditLog->value,
+                'active' => ['admin.system.changes'],
+            ],
         ],
     ],
 ];

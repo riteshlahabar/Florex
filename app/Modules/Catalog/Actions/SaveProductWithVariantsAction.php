@@ -7,6 +7,7 @@ namespace Florex\Catalog\Actions;
 use Florex\Catalog\Data\VariantInput;
 use Florex\Catalog\Enums\ProductImageKind;
 use Florex\Catalog\Models\Product;
+use Florex\Catalog\Repositories\ProductVariantRepository;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
@@ -26,6 +27,7 @@ class SaveProductWithVariantsAction
         private readonly SaveProductAction $saveProduct,
         private readonly SaveProductVariantAction $saveVariant,
         private readonly AddProductImageAction $addImage,
+        private readonly ProductVariantRepository $variants,
     ) {}
 
     /**
@@ -39,8 +41,13 @@ class SaveProductWithVariantsAction
         return DB::transaction(function () use ($product, $attributes, $colourIds, $variants, $photos): Product {
             $product = $this->saveProduct->handle($product, $attributes, $colourIds);
 
+            // All locked first, in the order an order locks them, so none can change
+            // a stock count while it is being edited. Each is read again below: saving
+            // one may clear the default mark on another.
+            $this->variants->lockForProduct($product->id);
+
             foreach ($variants as $row) {
-                $variant = $row->id === null ? null : $product->variants()->findOrFail($row->id);
+                $variant = $row->id === null ? null : $product->variants()->lockForUpdate()->findOrFail($row->id);
                 $this->saveVariant->handle($product, $variant, $row->attributes, $row->photoIds, $row->photos);
             }
 

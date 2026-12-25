@@ -7,6 +7,7 @@ namespace Florex\Admin\Actions;
 use Florex\Admin\Enums\AdminRole;
 use Florex\Admin\Models\AdminUser;
 use Florex\Admin\Repositories\AdminUserRepository;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Creates a staff account, active, with its password hashed. It asks no
@@ -15,7 +16,10 @@ use Florex\Admin\Repositories\AdminUserRepository;
  */
 final class CreateAdminUserAction
 {
-    public function __construct(private readonly AdminUserRepository $admins) {}
+    public function __construct(
+        private readonly AdminUserRepository $admins,
+        private readonly RecordAdminUserChangeAction $record,
+    ) {}
 
     public function handle(string $name, string $email, string $password, AdminRole $role): AdminUser
     {
@@ -25,7 +29,10 @@ final class CreateAdminUserAction
             'password' => $password,
         ]);
 
-        $this->admins->save($admin, $role, active: true);
+        DB::transaction(function () use ($admin, $role): void {
+            $this->admins->save($admin, $role, active: true);
+            $this->record->handle(before: null, after: $admin);
+        });
 
         return $admin;
     }

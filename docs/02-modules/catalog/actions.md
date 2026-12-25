@@ -187,6 +187,10 @@ transaction (two defaults mean `GetDisplayPriceAction` quotes a price that depen
 load order), and asks `FlagLowStockAction` whether the stock the admin just typed crossed
 the low-stock level. `unit` (a `VariantUnit` key) is one of the attributes it saves.
 
+A changed price, MRP or stock goes in the change log through `RecordVariantFiguresAction` (D25);
+`SaveProductWithVariantsAction` locks the product's variants first, so the old number is the true one.
+`DeleteProductAction` logs the prices and stock that went with the product.
+
 ### `SetDisplayVariantUnitAction`
 `handle(Product $product, VariantUnit $unit): void`
 
@@ -247,7 +251,8 @@ Reserve holds stock at placement (refusing more than is available), release give
 unconfirmed order's hold back, restock returns deducted stock. Like
 `DeductVariantStockAction`, all lock their rows through
 `ProductVariantRepository::lockForUpdate()` (id order, inside the caller's transaction)
-rather than querying the model themselves.
+rather than querying the model themselves. None of the four writes to the change log: point 14's
+stock movements belong here.
 
 ## One definition of "in stock"
 

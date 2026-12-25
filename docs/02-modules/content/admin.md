@@ -174,5 +174,7 @@ toggle, and a send-test action. See
   handled it. Internal notes are not built (no column for them).
 - Setting names, descriptions and group headings come from `Content\Support\SettingLabels`; a new
   setting needs an entry there. Keys stay in the database and in export/import files only.
+- `SaveSettingsAction` puts every changed setting in the change log, from the form and the sheet; a
+  password setting is logged as changed, without its value.
 - The settings seeders add missing rows only, so re-running one keeps the owner's edits.
 - Notification templates have no screen yet.

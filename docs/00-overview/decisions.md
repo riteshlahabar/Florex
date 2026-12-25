@@ -380,3 +380,29 @@ email, role, last sign-in and status only.
 
 **Passwords:** typed by the super admin on the form, as the `florex:admin:create` command does. Nothing is
 emailed, so the person is told their password in some other way.
+
+## D25 - Change log: what it holds, and what it does not (25-12-2026)
+
+**Decided:** one append-only table, `audit_logs`, with a row for each changed field: when, who, what kind,
+which record, which field, old value, new value. Kinds: price (price and MRP), stock, settings, admin users,
+customers (approval, and account disabled or enabled). Only a super admin reads it (`audit.view`); nobody can
+edit, delete or import a line.
+
+**How:** the Action that makes the change calls `Admin\Actions\RecordAuditAction` inside its own
+transaction, so forms, row switches and imports are all covered and a rolled-back change leaves no line.
+Unchanged values are dropped before anything is queried. One Action makes one insert.
+
+**Never stored:** the value of a password setting (mail password, WhatsApp API key) or of a staff password -
+`AuditEntry::secret()` has no way to receive it; Razorpay keys are in `.env`. A customer is "Customer 12",
+with a link to their page, and the message staff wrote is left out.
+
+**Values are text as an admin reads them** (`₹300`, `On`), not raw columns: they are for reading, and a
+setting's type or a role's name may change later. This is why a price here is not integer paise.
+
+**Not in this log, because they already have their own history with who and when:** order cancellations,
+rejections and the refunds they ask for (`order_status_history`; `refunds.processed_by` is not filled by any
+code today), delivery assignments and attempts. Stock taken
+or returned by an order is not a staff edit; stock movements (scope point 14) record it.
+
+**Consequence:** `audit_logs.admin_user_id` is `restrictOnDelete`, so a person who changed anything can only
+be switched off.

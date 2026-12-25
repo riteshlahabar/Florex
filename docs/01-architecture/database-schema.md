@@ -129,6 +129,9 @@ CTA strip, testimonials. See [D7](../00-overview/decisions.md).
 | Table | Key columns |
 |---|---|
 | `admin_users` | `name`, `email` (unique), `password` (hash), `role` (an `AdminRole` value), `is_active`, `last_login_at`, `remember_token` |
+| `audit_logs` | `admin_user_id` (nullable: a server command), `type`, `record_id`, `record`, `field`, `old_value`, `new_value`, `created_at` |
+
+`audit_logs` is append-only and its values are display text. See [D25](../00-overview/decisions.md).
 
 ---
 

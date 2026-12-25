@@ -41,7 +41,8 @@ phone numbers are included; the export is permission-gated.
   account loaded from a sheet would be an identity nobody verified.
 - Detail shows the latest 20 orders and the saved addresses.
 - `SetCustomerActiveAction` disables or re-enables. Disabling also deletes every
-  Sanctum token, so the customer is signed out at their next request.
+  Sanctum token, so the customer is signed out at their next request. This and every approval change
+  go in the change log, as "Customer 12" with no personal details.
 - Not yet: total spent, date-range / has-orders filters, reviews and devices on the
   detail page.
 

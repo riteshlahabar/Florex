@@ -7,6 +7,7 @@ namespace Florex\Admin\Providers;
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Admin\Console\CreateAdminUserCommand;
 use Florex\Admin\Http\Livewire\Admin\AdminUsersTable;
+use Florex\Admin\Http\Livewire\Admin\AuditLogTable;
 use Florex\Admin\Http\Middleware\EnsureAdminCan;
 use Florex\Admin\Http\Middleware\EnsureAdminSessionIsCurrent;
 use Florex\Admin\Models\AdminUser;
@@ -49,6 +50,7 @@ class AdminServiceProvider extends ModuleServiceProvider
         Livewire::addPersistentMiddleware([EnsureAdminSessionIsCurrent::class, EnsureAdminCan::class]);
 
         Livewire::component('admin.system.admin-users-table', AdminUsersTable::class);
+        Livewire::component('admin.system.audit-log-table', AuditLogTable::class);
 
         /*
          * The sidebar renders on every admin screen, so it cannot be a

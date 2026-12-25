@@ -30,4 +30,5 @@ enum AdminAbility: string
     case ManageEnquiries = 'enquiries.manage';
     case ManageSettings = 'settings.manage';
     case ManageAdmins = 'admins.manage';
+    case ViewAuditLog = 'audit.view';
 }

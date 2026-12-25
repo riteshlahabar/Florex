@@ -149,9 +149,9 @@ Shared primitives live in `app/Support/` — use them, do not re-implement:
 Highlighted header row · server-side pagination · sortable columns · import **and**
 export in CSV, XLSX and XLS on every list screen.
 
-**Deliberate exception:** orders, reviews, customers, contact messages, media and admin users
-are **export-only** - importing them would forge sales, reviews, identities or customers'
-words. A failed import batch writes nothing.
+**Deliberate exception:** orders, reviews, customers, contact messages, media, admin users
+and the change log are **export-only** - importing them would forge sales, reviews, identities
+or customers' words. A failed import batch writes nothing.
 
 ## Admin design
 
@@ -184,6 +184,8 @@ Project-specific musts:
 - **Mail credentials** live in the `settings` table, edited in the admin panel. The
   password is a `password` setting: encrypted at rest, never rendered back into a form
   or an export.
+- **Change log**: an Action that changes a price, stock, setting, role or customer account calls
+  `Admin\Actions\RecordAuditAction` in its own transaction (D25). Secrets are logged without a value.
 - **Razorpay**: verify the payment signature server-side and handle the webhook. A
   client-reported "payment success" is never trusted.
 - Re-validate PIN serviceability, delivery date rules and slot capacity at order

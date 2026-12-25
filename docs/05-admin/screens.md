@@ -6,7 +6,7 @@ Every screen, grouped by sidebar section. Detail lives in each module `admin.md`
 > (all orders, order detail; new orders are decided on the Dashboard) · Catalogue (products, categories,
 > colours, reviews) · Customers (customers, messages) · Promotions (coupons, offers) ·
 > Delivery (deliveries, delivery staff, calendar, blackout dates, PIN codes, slots) · Content (homepage, menus, pages,
-> FAQs, banners, media library, settings) · System (admin users). The other screens below are the original plan
+> FAQs, banners, media library, settings) · System (admin users, change log). The other screens below are the original plan
 > and are **not built**: reports, coupon usage, abandoned carts,
 > wishlist report, payments (blocked on Razorpay), notification screens, and the rest of System.
 
@@ -101,6 +101,10 @@ email, role, password twice), edit page, list with search, sorting, role and sta
 Inactive switch, edit and delete icons. Export only. An empty password on the edit page keeps the saved
 one. Who may change whom: [D24](../00-overview/decisions.md).
 
+**Change log** (`/admin/system/changes`, `audit.view`; built 25-12-2026, not tested): when, by, type,
+record, field, old value, new value. Search, filters (type, staff member, from / to date), sorting, export.
+Nothing on it can be edited, deleted or imported. What it holds: [D25](../00-overview/decisions.md).
+
 Not built: integration status showing whether mail, Razorpay, FCM and SMS are configured and in which mode.
 
 ## Roles
@@ -131,6 +135,7 @@ Not built: integration status showing whether mail, Razorpay, FCM and SMS are co
 | `enquiries.manage` | x | x | | | | x | | |
 | `settings.manage` | x | | | | | | | |
 | `admins.manage` | x | | | | | | | |
+| `audit.view` | x | | | | | | | |
 
 **What later points must gate** (each adds its ability with its route, and gives it to Finance manager):
 - Point 13, payments: one ability to see transactions and one to refund. The existing late-payment refund

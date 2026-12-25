@@ -23,6 +23,7 @@ final class UpdateAdminUserAction
     public function __construct(
         private readonly AdminUserRules $rules,
         private readonly AdminUserRepository $admins,
+        private readonly RecordAdminUserChangeAction $record,
     ) {}
 
     /**
@@ -34,6 +35,7 @@ final class UpdateAdminUserAction
         return DB::transaction(function () use ($actor, $person, $name, $email, $role, $password): AdminUser {
             $change = $this->rules->change($actor, $person);
             $person = $change->person;
+            $before = clone $person;
             $role ??= $person->role;
 
             if ($role !== $person->role) {
@@ -51,6 +53,7 @@ final class UpdateAdminUserAction
             }
 
             $this->admins->save($person, $role, $person->is_active);
+            $this->record->handle($before, $person, $change->actor->id);
 
             return $person;
         });

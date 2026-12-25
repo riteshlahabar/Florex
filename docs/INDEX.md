@@ -43,7 +43,7 @@ Each module folder is documented **function-wise**:
 | [offers/](02-modules/offers/README.md) | Coupons, redemptions, offer collections |
 | [content/](02-modules/content/README.md) | Settings, pages, FAQs, banners, home sections, menus, media |
 | [notifications/](02-modules/notifications/README.md) | FCM, email, SMS, templates, in-app centre |
-| Admin | Admin users, role enum, auth, navigation - documented under [05-admin](05-admin/screens.md) |
+| Admin | Admin users, role enum, auth, navigation, change log - documented under [05-admin](05-admin/screens.md) |
 
 ## 03 — API
 
