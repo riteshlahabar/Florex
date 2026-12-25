@@ -7,15 +7,15 @@ The full pending list (points 4 to 28) is in [STATUS.md](STATUS.md), section "Sc
 
 | Project | Branch | State |
 |---|---|---|
-| `florexlaravel` | `scope-dec-2026` (local only) | WhatsApp login, customer approval, COD removed, Razorpay code with bypass. 1437 tests, 0 failed |
+| `florexlaravel` | `scope-dec-2026` (local only) | WhatsApp login, customer approval, COD removed, Razorpay code with bypass, bugs 7 to 10 fixed. 1467 tests, 0 failed, 7 skipped |
 | `customer_florex_app` | `scope-dec-2026` (local only) | COD removed, payment flow, WhatsApp login and approval, Razorpay window. 541 tests passed. `main` is untouched |
-| `.worktrees/laravel-bugs` | `fix-sort-alerts-settings` | Points 7 to 10, started 25-12-2026. Its `.env` uses `florex_qa` with bypass on |
+| `.worktrees/laravel-bugs` | `test-all-pages` | Full page test of app and website, started 25-12-2026. Its `.env` uses `florex_qa` with bypass on |
 
 ## Order of work (owner: "go for all points", **one agent at a time**)
 
 1. ~~App login and approval (5, 6)~~ done 25-12-2026.
 2. ~~Razorpay window in the app (4)~~ done 25-12-2026; the test with real keys is still to do.
-3. Bugs: website sort, staff alert address, hidden settings, content editor, Menus link (7 to 10).
+3. ~~Bugs (7 to 10)~~ done 25-12-2026. Then, asked by the owner: test every app and website page.
 4. Orders (12), then delivery staff and assignment (11).
 5. Admin users and roles, change log (16, 17).
 6. Payments screen (13), stock history (14).
@@ -28,6 +28,8 @@ Each: own branch and worktree, tests, review, merge locally. **Push only after t
 
 Defaults told to the owner, who has not objected: real stock count; delivery proof is receiver's name, time and
 remarks; only buyers may review; hidden booking and order settings show in admin again.
+
+Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
 
 ## Before going live
 
@@ -43,6 +45,7 @@ remarks; only buyers may review; hidden booking and order settings show in admin
 ## Owner to do
 
 - Fill in Settings > Contact: area, city, landmark, district, state and PIN code.
+- Type the staff alert address in Settings > Alerts and reminders; until then no staff alerts are sent.
 - Enter stock before going live: every variant copied from the local database has 0.
 - Supply the Razorpay keys when available.
 
