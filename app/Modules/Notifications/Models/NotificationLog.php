@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * unique idempotency_key - what makes a queue retry safe.
  */
 #[Fillable([
-    'event', 'channel', 'notifiable_type', 'notifiable_id', 'order_id',
+    'event', 'channel', 'notifiable_type', 'notifiable_id', 'order_id', 'campaign_id',
     'status', 'provider_message_id', 'error', 'idempotency_key', 'sent_at',
 ])]
 class NotificationLog extends Model

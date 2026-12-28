@@ -38,7 +38,12 @@ class RegisterController
             return back()->withInput()->withErrors(['phone' => $e->getMessage()]);
         }
 
-        (new PendingSignIn($request->session()))->start($phone, SignInMode::Signup, $request->signUpDetails());
+        (new PendingSignIn($request->session()))->start(
+            $phone,
+            SignInMode::Signup,
+            $request->signUpDetails(),
+            $request->boolean('promotional_email'),
+        );
 
         return redirect()->route('login.verify');
     }

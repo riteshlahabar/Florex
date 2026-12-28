@@ -34,6 +34,7 @@ class NotificationLogRepository
                 'channel' => $channel->value,
                 ...$context->recipient->notifiableAttributes(),
                 'order_id' => $context->orderId,
+                'campaign_id' => $context->campaignId,
                 'status' => NotificationLogStatus::Queued->value,
                 'idempotency_key' => $context->idempotencyKey($channel->value),
             ]);

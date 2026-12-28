@@ -10,6 +10,7 @@ use Florex\Notifications\Data\NotificationContext;
 use Florex\Notifications\Data\RenderedMessage;
 use Florex\Notifications\Enums\NotificationChannel;
 use Florex\Notifications\Mail\TemplatedMail;
+use Florex\Notifications\Support\UnsubscribeLink;
 use Illuminate\Contracts\Mail\Factory as MailFactory;
 use RuntimeException;
 
@@ -48,8 +49,19 @@ class MailChannel implements NotificationChannelDriver
          */
         $this->mailConfig->apply();
 
-        $this->mail->mailer()->to($email)->send(new TemplatedMail($message));
+        $this->mail->mailer()->to($email)->send(new TemplatedMail($message, $this->unsubscribeUrl($context)));
 
         return null;
+    }
+
+    /**
+     * Every marketing email carries a way out. Added here and not in the
+     * template, so no wording can leave it out.
+     */
+    private function unsubscribeUrl(NotificationContext $context): ?string
+    {
+        $userId = $context->recipient->userId;
+
+        return $context->event->isPromotional() && $userId !== null ? UnsubscribeLink::for($userId) : null;
     }
 }

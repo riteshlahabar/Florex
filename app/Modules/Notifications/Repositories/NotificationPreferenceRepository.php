@@ -7,7 +7,7 @@ namespace Florex\Notifications\Repositories;
 use Florex\Notifications\Models\NotificationPreference;
 
 /**
- * Promotional opt-ins. A customer who has never saved any is opted in, so a
+ * Promotional opt-ins. A customer who has never saved any is opted out, so a
  * missing row and a row holding the defaults mean the same thing.
  */
 class NotificationPreferenceRepository

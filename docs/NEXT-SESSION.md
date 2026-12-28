@@ -24,7 +24,7 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 5. ~~Admin users and roles (16)~~ and ~~change log (17)~~ built 25-12-2026, not tested.
 6. ~~Payments screen (13)~~ and ~~stock history (14)~~ built 25-12-2026, not tested. What each role gets: `docs/05-admin/screens.md`, Roles.
 7. Products, booking, coupons (19 to 21): in progress, branch `products-booking-coupons`.
-8. ~~Website questions (22), SEO (24), small items (25)~~ built 25-12-2026, not tested. **Next:** messages (23).
+8. ~~Website questions (22), SEO (24), small items (25)~~ built 25-12-2026, not tested. ~~Messages (23)~~ built 28-12-2026, not tested.
 9. Dashboard and reports (18, 15).
 10. ~~App links, release setup, account deletion (26, 27)~~ built 28-12-2026, not tested; push waits for the owner. Backups and monitoring (28).
 11. Then test everything: the list below, the full test suites, and every app and website page.
@@ -166,6 +166,32 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
     `AdminNavigationTest`, `SettingsMenuTest`, `HeadersAndDevicesTest`, `ContentEndpointsTest`, `WishlistScopingTest`.
     No new tests were written for points 22, 24 and 25.
 
+- **23, messages** (run the 3 migrations `2026_12_28_110000` to `110200` with a queue worker running; restart the worker
+  after deploying; use test addresses and a test phone only):
+  - Payment: success, failure (two failures give one message), late payment on an expired order; staff get one email for
+    each paid order. The client return and the webhook together give one message each.
+  - Mark Processing, quality check, packed: only the first tells the customer. Dispatched and delivered still do.
+  - Refund from Payments: asked, issued, failed, asked again; cancel a paid order: no separate "refund started".
+  - Cancel as customer (staff emailed) and as staff (not); ask to cancel, decline, ask again: two staff emails; two
+    clicks at once make one request.
+  - Question: publish without an answer (nothing), answer it later (one message), change the answer (nothing); staff email
+    for a new question and one per reported item.
+  - Break the mail settings, then pay, refund and cancel: everything is saved and only the message fails.
+  - Existing templates: wording somebody changed is kept, the shipped payment wording is replaced, new rows added.
+  - Consent: after migrating every switch is off, in the app too; Account Details saves each choice; sign-up box unticked,
+    kept through the code screen and through "no account found"; an unticked box does not undo an earlier yes.
+  - Unsubscribe: link from a real email on phone and desktop, signed out; changed number or signature gives 403; opening
+    it alone changes nothing; one-click button of Gmail; address right behind https; not indexed.
+  - Campaign: draft, edit, delete, send, two clicks at once; more than 50 customers; customer without email or app;
+    unapproved, disabled and not-opted-in customers get nothing; unsubscribe while it is sending; stop the worker half way
+    and "Send the rest": nobody twice. `<script>` in the text shows as text. Counts, filter, every sort, export, phone layout.
+  - Tapping a campaign push opens the shop in the app. Manager can open Campaigns, other roles get a 403; an admin who sent one
+    cannot be deleted.
+  - Out-of-date tests: `NotificationPreferencesTest` (both switches now start off),
+    `ChannelDeliveryTest::test_a_promotional_notification_reaches_a_customer_who_has_not_opted_out` (needs a yes),
+    `RouteSmokeTest` (add `marketing.unsubscribe`). Look at `AdminNavigationTest`, `OrderEventNotificationsTest`,
+    `ModuleAdminAlertsTest`, `NotificationTemplateSeeder` tests and tests that count mails or `notification_logs` rows
+    after a payment, refund, cancellation or question. No new tests were written for point 23.
 - **26, app extras** (run `php artisan migrate` first; app branch `app-push-release`):
   - Settings > Mobile app: 3 intro screens with and without pictures, switched off, empty titles; in the app shown
     once per phone, Skip, no connection on the first start.

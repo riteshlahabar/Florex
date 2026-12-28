@@ -150,7 +150,7 @@ Highlighted header row · server-side pagination · sortable columns · import *
 export in CSV, XLSX and XLS on every list screen.
 
 **Deliberate exception:** orders, payments, stock, reviews, product questions, reported content, customers,
-contact messages, media, admin users and the change log are **export-only** - importing them would forge sales, money, reviews, identities
+contact messages, media, campaigns, admin users and the change log are **export-only** - importing them would forge sales, money, reviews, identities
 or customers' words. A failed import batch writes nothing.
 
 ## Admin design

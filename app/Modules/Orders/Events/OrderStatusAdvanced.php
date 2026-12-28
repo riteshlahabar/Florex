@@ -6,8 +6,9 @@ namespace Florex\Orders\Events;
 
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 
-class OrderStatusAdvanced
+class OrderStatusAdvanced implements ShouldDispatchAfterCommit
 {
     public function __construct(
         public readonly Order $order,

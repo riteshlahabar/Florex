@@ -63,7 +63,7 @@ marks rows read optimistically and may retry after a dropped connection.
 
 ## Preferences
 
-A customer may opt out of **promotional** notifications. Transactional ones - order
+**Promotional** notifications are off until the customer turns them on. Transactional ones - order
 placed, confirmed, rejected, cancelled, refunded, delivery reminder - are **not**
 optional, since they concern money the customer has already paid.
 
@@ -80,7 +80,9 @@ refused** - the response is the customer's real preferences, and they can see wh
 A non-boolean value is a `422 VALIDATION_FAILED` with the error keyed on the field.
 
 Reading preferences writes nothing: a customer who has never saved any gets the defaults,
-both opt-ins on.
+both off (on until 28-12-2026, D-23a).
+
+The website saves the same two choices with `PATCH /account/marketing`.
 
 ## Push payload
 
@@ -109,5 +111,5 @@ it.
 
 ## Not built here
 
-`offer.campaign` has no endpoint. Promotional sends are an admin action, not something a
+A campaign's push has `action_type` `shop`. `offer.campaign` has no endpoint. Promotional sends are an admin action, not something a
 customer's app triggers.

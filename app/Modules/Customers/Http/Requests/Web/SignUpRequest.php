@@ -19,7 +19,7 @@ class SignUpRequest extends SendPhoneOtpRequest
      */
     public function rules(): array
     {
-        return [...SignUpFields::rules(), ...parent::rules()];
+        return [...SignUpFields::rules(), 'promotional_email' => ['sometimes', 'boolean'], ...parent::rules()];
     }
 
     /**

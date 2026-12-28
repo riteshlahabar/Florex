@@ -2055,8 +2055,12 @@ below is what was missing. Numbers in brackets are the document's sections.
   admin, Manager, Customer support). Reviews, questions and answers can be reported once per customer; Catalogue >
   Reported content takes down or keeps (D-22a, D-22b). Website, API, export-only lists. Left: messages about them
   (point 23) and the app screens. Migrations `2026_12_25_140000`, `140100`, `140200`.
-- [ ] 23. Messages (15): payment success / failed, processing, refund, cancellation alert, new paid order alert,
-  campaigns, marketing consent on the website.
+- [~] 23. Messages (15), built 28-12-2026, **not tested** (branch `messages`): customer messages for payment success /
+  failed / late, processing, refund asked / issued / failed, and an answered question; staff emails for a new paid order,
+  a late payment, a cancellation or a request for one, a failed refund, a new question, reported content. Promotions >
+  Campaigns (push and email, drafts, counts). Offers only after a yes: app switches now start off, website Account
+  Details and sign-up box, unsubscribe link (D-23a, D-23b, D-23c). Left: the message templates still have no admin
+  screen. Migrations `2026_12_28_110000`, `110100`, `110200`.
 - [~] 24. SEO (19), built 25-12-2026, **not tested** (branch `website-seo`): sitemap, robots.txt, canonical, noindex
   on private pages, structured data without any price, social tags, GA4 that loads only after the visitor accepts
   (D-24a, D-24b). Left: the owner's measurement ID, Search Console and sharing picture
@@ -2088,7 +2092,7 @@ Not gaps, owner's decisions: no passwords, one level of categories, no maximum-d
 Browser test of the `razorpay` branch, 24-12-2026 (`florex_qa`, bypass on, desktop and 390 px): checkout, COD
 refused on web and API, no keys, wrong key, admin, unapproved customer, console and CSP all pass. Five
 wording fixes done (migration `2026_12_24_190000`), not rechecked in a browser. Also found:
-- [ ] The Mark Processing popup says the customer is told, but no message is sent (part of point 23).
+- [~] The Mark Processing popup says the customer is told: the message is now sent (point 23), not tested.
 - [ ] This PC's PHP has no CA file (`curl.cainfo` in `C:\php83\php.ini`), so it cannot reach Razorpay. Set it
   before trying test keys here.
 - [ ] Not tested: real payment, webhook, refund, the 15-minute expiry, a real phone.

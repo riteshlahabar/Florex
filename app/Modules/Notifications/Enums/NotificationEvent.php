@@ -18,6 +18,7 @@ enum NotificationEvent: string
     // Customer events.
     case OrderPlaced = 'order.placed';
     case OrderConfirmed = 'order.confirmed';
+    case OrderProcessing = 'order.processing';
     case OrderRejected = 'order.rejected';
     case PaymentSuccess = 'payment.success';
     case PaymentFailed = 'payment.failed';
@@ -25,8 +26,11 @@ enum NotificationEvent: string
     case OrderOutForDelivery = 'order.out_for_delivery';
     case OrderDelivered = 'order.delivered';
     case OrderCancelled = 'order.cancelled';
+    case RefundRequested = 'refund.requested';
     case RefundProcessed = 'refund.processed';
+    case RefundFailed = 'refund.failed';
     case ReviewRequest = 'review.request';
+    case QuestionAnswered = 'question.answered';
     case OfferCampaign = 'offer.campaign';
 
     case AccountRegistered = 'account.registered';
@@ -40,10 +44,15 @@ enum NotificationEvent: string
     case AdminCustomerPending = 'admin.customer.pending';
     case AdminOrderAwaitingConfirmation = 'admin.order.awaiting_confirmation';
     case AdminPaymentReceived = 'admin.payment.received';
+    case AdminOrderCancelled = 'admin.order.cancelled';
+    case AdminCancellationRequested = 'admin.order.cancellation_requested';
+    case AdminRefundFailed = 'admin.refund.failed';
     case AdminSlotNearCapacity = 'admin.slot.near_capacity';
     case AdminStockLow = 'admin.stock.low';
     case AdminReviewPending = 'admin.review.pending';
     case AdminContactSubmitted = 'admin.contact.submitted';
+    case AdminQuestionPending = 'admin.question.pending';
+    case AdminContentReported = 'admin.content.reported';
 
     /**
      * Whether the recipient is the customer or a FLOREX operator.
@@ -92,6 +101,10 @@ enum NotificationEvent: string
 
             self::PaymentSuccess,
             self::PaymentFailed,
+            self::OrderProcessing,
+            self::RefundRequested,
+            self::RefundFailed,
+            self::QuestionAnswered,
             self::OrderDelivered => [
                 NotificationChannel::Database,
                 NotificationChannel::Fcm,
@@ -133,10 +146,15 @@ enum NotificationEvent: string
             self::AdminCustomerPending,
             self::AdminOrderAwaitingConfirmation,
             self::AdminPaymentReceived,
+            self::AdminOrderCancelled,
+            self::AdminCancellationRequested,
+            self::AdminRefundFailed,
             self::AdminSlotNearCapacity,
             self::AdminStockLow,
             self::AdminReviewPending,
-            self::AdminContactSubmitted => [NotificationChannel::Mail],
+            self::AdminContactSubmitted,
+            self::AdminQuestionPending,
+            self::AdminContentReported => [NotificationChannel::Mail],
         };
     }
 }

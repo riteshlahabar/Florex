@@ -6,6 +6,7 @@ namespace Florex\Customers\Http\Controllers\Web;
 
 use Florex\Customers\Actions\UpdateProfileAction;
 use Florex\Customers\Http\Requests\UpdateProfileRequest;
+use Florex\Notifications\Repositories\NotificationPreferenceRepository;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,10 +20,11 @@ use Illuminate\Http\Request;
  */
 class ProfileController
 {
-    public function edit(Request $request): View
+    public function edit(Request $request, NotificationPreferenceRepository $preferences): View
     {
         return view('storefront.account.profile', [
             'customer' => $request->user(),
+            'offers' => $preferences->forUser((int) $request->user()->getAuthIdentifier()),
         ]);
     }
 

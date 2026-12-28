@@ -4,7 +4,7 @@ Every screen, grouped by sidebar section. Detail lives in each module `admin.md`
 
 > **Built today** (the sidebar in `config/admin-nav.php`): Dashboard · Orders
 > (all orders, order detail, payments; new orders are decided on the Dashboard) · Catalogue (products, stock, categories,
-> colours, reviews, questions, reported content) · Customers (customers, messages) · Promotions (coupons, offers) ·
+> colours, reviews, questions, reported content) · Customers (customers, messages) · Promotions (coupons, offers, campaigns) ·
 > Delivery (deliveries, delivery staff, calendar, blackout dates, PIN codes, slots) · Content (homepage, menus, pages,
 > FAQs, banners, media library, settings) · System (admin users, change log). The other screens below are the original plan
 > and are **not built**: reports, coupon usage, abandoned carts,
@@ -95,7 +95,7 @@ In the sidebar it is under Orders.
 | Templates | [notifications](../02-modules/notifications/admin.md) |
 | Notification log | notifications |
 | Scheduled notifications | notifications |
-| Campaigns | notifications |
+| Campaigns - in the sidebar under Promotions, `offers.manage`; export only | notifications |
 
 ## System
 

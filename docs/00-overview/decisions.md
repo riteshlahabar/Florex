@@ -457,7 +457,7 @@ The document says customers can post questions, support answers and admin modera
 - A review, a question or an answer can be reported, once per customer, by any signed-in customer, with a reason.
 - **Reporting hides nothing.** Otherwise a few accounts could remove any review. Staff take it down or keep it.
 - Decided by whoever moderates reviews (`catalog.reviews`).
-- No message goes to the customer or to staff yet; that is point 23. The sidebar badges show what waits.
+- Staff get one email per reported item (point 23); the reporting customer gets no message.
 
 ## D-24a - Search engines never see a price (25-12-2026)
 
@@ -485,6 +485,34 @@ feed (it would count everybody, consent or not).
 - **Category SEO fields are back on the category form.** They were left off on 18-12-2026 to keep it short, but
   the document asks for SEO content on category pages, and the owner must be able to write it. All are optional.
 - **The coupon banner checks the coupon.** Showing a code the checkout would refuse is worse than no banner.
+
+## D-23a - Marketing only after a yes (28-12-2026)
+
+The app's two offer switches (push, email) were **on** by default. A default is not consent, so they are now off
+until the customer turns them on, and the saved ones were set to off: nobody can tell which were a real choice.
+The website uses the same two switches: Account Details, and an unticked box at sign-up (email only).
+
+- Every marketing email has an unsubscribe link that needs no sign-in, and mail programs' own one-click button.
+- Order, payment, refund and question messages are not marketing and cannot be switched off.
+
+## D-23b - Who is told what (28-12-2026)
+
+- **Payment failed: once per order**, however many attempts fail. A late payment says the order is not going ahead
+  and that FLOREX will contact the customer; it promises no refund, because staff decide that.
+- **Refund asked** is sent only when staff start a refund by themselves. A cancelled or rejected order already says it.
+- **Processing** is told to the customer; quality check, packed and delivery assigned are not.
+- **Staff are not told of a cancellation they made themselves**, only of the customer's, or of a customer asking for one.
+- **A question's answer is sent once**, when it is public. A question published without an answer sends nothing, and
+  one turned down sends nothing.
+
+## D-23c - Campaigns (28-12-2026)
+
+- **Push and email only**: the two ways a customer can say yes to. SMS needs DLT templates, and bulk WhatsApp could get
+  the number that sends the sign-in codes blocked.
+- **Approved, active customers only**: staff may write a price in the text, and an unapproved customer must not see one.
+- Everybody who said yes; no groups and no schedule, which the document does not ask for.
+- Same ability as coupons and offers (`offers.manage`: Super admin, Manager).
+- 50 customers a minute, so order messages keep going first.
 
 ## D-26a - Links that open in the mobile app (25-12-2026)
 

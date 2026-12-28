@@ -129,6 +129,8 @@ CTA strip, testimonials. See [D7](../00-overview/decisions.md).
 |---|---|
 | `notification_templates` | `event`, `channel`, `subject`, `body`, `is_active`, unique on (`event`, `channel`) |
 | `notifications` | Laravel database-channel table, powers the in-app notification centre |
+| `notification_preferences` | `user_id` (unique), `promotional_push`, `promotional_email`; both off until the customer says yes |
+| `campaigns` | `title`, `message`, `channels`, `status`, `sent_by`, `started_at`; its messages are `notification_logs.campaign_id` |
 
 ## Admin
 

@@ -16,6 +16,7 @@ final class NotificationContext
     /**
      * @param  array<string, string>  $variables
      * @param  array<string, mixed>  $action
+     * @param  int|null  $campaignId  the campaign this belongs to, for its counts
      */
     public function __construct(
         public readonly NotificationEvent $event,
@@ -24,6 +25,7 @@ final class NotificationContext
         public readonly array $action = [],
         public readonly ?int $orderId = null,
         public readonly ?string $reference = null,
+        public readonly ?int $campaignId = null,
     ) {}
 
     /**

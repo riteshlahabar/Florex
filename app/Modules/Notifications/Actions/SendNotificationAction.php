@@ -33,13 +33,18 @@ class SendNotificationAction
     ) {}
 
     /**
+     * @param  array<int, NotificationChannel>|null  $only  a campaign's own channels; null for every channel of the event
      * @return array<int, NotificationChannel> the channels actually queued
      */
-    public function handle(NotificationContext $context): array
+    public function handle(NotificationContext $context, ?array $only = null): array
     {
         $queued = [];
 
         foreach ($this->resolveChannels->handle($context) as $channel) {
+            if ($only !== null && ! in_array($channel, $only, true)) {
+                continue;
+            }
+
             $log = $this->logs->claim($context, $channel);
 
             if ($log === null) {
