@@ -305,18 +305,3 @@
 
 /* Cart quantity: the minus button is unavailable at the minimum of 1. */
 .qty-control button:disabled{opacity:.35;cursor:not-allowed}
-
-/* Shop filter: the price range, for customers who may see prices. */
-.price-filter{display:flex;align-items:center;gap:6px}
-.price-filter input{width:100%;min-width:0;padding:8px;border:1px solid #e9dfe5;font-size:var(--fs-control);color:var(--text)}
-.price-filter input[aria-invalid="true"]{border-color:#c0392b}
-.price-filter button{border:1px solid var(--wine);background:#fff;color:var(--wine);padding:8px 11px;font-size:var(--fs-button);cursor:pointer}
-
-/* Product labels (Seasonal, Popular, Best selling) and its details list. */
-.product-labels{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
-.detail-info .product-labels{justify-content:flex-start}
-.product-labels span{background:#f7f5ef;color:#61774c;padding:4px 9px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.04em;border-radius:3px}
-.product-facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:12px 0;font-size:var(--fs-md)}
-.product-facts dt{color:var(--muted)}
-.product-facts dd{margin:0;color:var(--text)}
-.quantity-note{font-size:var(--fs-sm);color:var(--muted);margin:6px 0 0}
