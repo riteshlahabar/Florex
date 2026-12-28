@@ -233,4 +233,10 @@ class ReviewRepository
 
         return ['avg' => $avg, 'count' => $count];
     }
+
+    /** No rating changes: only published reviews count towards one. */
+    public function deleteUnpublishedBy(int $userId): void
+    {
+        Review::query()->where('user_id', $userId)->where('status', '!=', ReviewStatus::Approved)->delete();
+    }
 }

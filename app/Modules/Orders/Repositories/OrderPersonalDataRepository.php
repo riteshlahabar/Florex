@@ -9,6 +9,7 @@ use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\DeliveryAttempt;
 use Florex\Orders\Models\Order;
+use Florex\Orders\Models\OrderNote;
 use Florex\Orders\Models\OrderStatusHistory;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -58,7 +59,10 @@ class OrderPersonalDataRepository
     {
         $orderIds = $this->ordersOf($userId)->select('id');
 
-        DeliveryAttempt::query()->whereIn('order_id', $orderIds)->toBase()->update(['received_by' => null]);
+        // What staff typed about the customer: who took the flowers, remarks and
+        // internal notes. That each attempt was made, when and by whom, stays.
+        DeliveryAttempt::query()->whereIn('order_id', $orderIds)->toBase()->update(['received_by' => null, 'remarks' => null]);
+        OrderNote::query()->whereIn('order_id', $orderIds)->delete();
 
         // Only what the customer wrote. The steps themselves are kept.
         OrderStatusHistory::query()

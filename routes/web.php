@@ -18,6 +18,7 @@ use Florex\Content\Http\Controllers\Web\HomeController;
 use Florex\Content\Http\Controllers\Web\PageController;
 use Florex\Content\Http\Controllers\Web\SearchEngineController;
 use Florex\Customers\Http\Controllers\Web\AccountController;
+use Florex\Customers\Http\Controllers\Web\AccountDeletionController;
 use Florex\Customers\Http\Controllers\Web\AddressController;
 use Florex\Customers\Http\Controllers\Web\AvatarController;
 use Florex\Customers\Http\Controllers\Web\LoginController;
@@ -181,6 +182,20 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
         Route::post('/orders/{orderNumber}/pay', 'pay')
             ->middleware(['customer.approved', 'throttle:payment'])
             ->name('orders.pay');
+    });
+});
+
+/*
+ | Deleting an account. Public, because the app stores link to it and check that
+ | it opens; doing it needs a session and a code sent to the account's own number.
+ */
+Route::controller(AccountDeletionController::class)->prefix('delete-account')->group(function (): void {
+    Route::get('/', 'show')->name('delete-account');
+
+    Route::middleware('auth')->name('delete-account.')->group(function (): void {
+        Route::get('/start', 'start')->name('start');
+        Route::post('/code', 'sendCode')->middleware('throttle:auth')->name('code');
+        Route::post('/', 'destroy')->middleware('throttle:auth')->name('destroy');
     });
 });
 

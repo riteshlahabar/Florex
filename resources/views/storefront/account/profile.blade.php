@@ -77,5 +77,6 @@
         </div>
         {{-- No password panel: FLOREX accounts have none (one-time code sign-in). --}}
         <p class="account-note">You sign in with a one-time code sent on WhatsApp, so there is no password to change.</p>
+        <p class="account-note"><a href="{{ route('delete-account') }}">Delete my account</a></p>
     </section>
 </x-account.shell>

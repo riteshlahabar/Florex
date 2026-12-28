@@ -63,4 +63,9 @@ class ProductQuestionRepository
     {
         return ProductQuestion::query()->where('status', QuestionStatus::Pending)->count();
     }
+
+    public function deleteUnpublishedBy(int $userId): void
+    {
+        ProductQuestion::query()->where('user_id', $userId)->where('status', '!=', QuestionStatus::Approved)->delete();
+    }
 }

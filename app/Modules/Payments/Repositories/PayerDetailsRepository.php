@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Payments\Repositories;
 
 use Florex\Payments\Models\Payment;
+use Florex\Payments\Models\Refund;
 use Florex\Payments\Models\WebhookEvent;
 use Florex\Payments\Support\PayerDetails;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,6 +26,12 @@ class PayerDetailsRepository
                 $payment->update(['raw_payload' => PayerDetails::removedFrom($payment->raw_payload)]);
             }
         }
+
+        // A cancelling customer's own words. A reason staff typed is kept.
+        Refund::query()
+            ->whereIn('payment_id', $payments->modelKeys())
+            ->whereNull('processed_by')
+            ->update(['reason' => null]);
 
         $this->eraseEvents($payments->pluck('razorpay_order_id')->filter()->unique()->values()->all());
     }

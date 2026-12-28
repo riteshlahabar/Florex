@@ -6,7 +6,7 @@
         <div class="col-xl-4">
             <x-admin.card :title="$customerName">
                 <x-slot:sub>
-                    <span class="badge {{ $customer->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $customer->is_active ? 'Active' : 'Disabled' }}</span>
+                    <span class="badge {{ $customer->is_active ? 'badge-light-success' : 'badge-light-secondary' }}">{{ $customer->isDeleted() ? 'Deleted' : ($customer->is_active ? 'Active' : 'Disabled') }}</span>
                 </x-slot:sub>
 
                 <p class="mb-0">
@@ -23,7 +23,9 @@
                     @if ($customer->gstin) <br>GSTIN <code>{{ $customer->gstin }}</code> @endif
                 </p>
 
-                @if (auth('admin')->user()?->can('customers.manage'))
+                @if ($customer->isDeleted())
+                    <p class="f-light mt-3 mb-0">The customer deleted this account on {{ \App\Support\Dates::dateTime($customer->deleted_at) }}. Its orders and payments are kept.</p>
+                @elseif (auth('admin')->user()?->can('customers.manage'))
                     <form novalidate method="POST" action="{{ route('admin.customers.toggle', $customer) }}" class="mt-4">
                         @csrf
                         @if ($customer->is_active)
@@ -37,7 +39,9 @@
             </x-admin.card>
 
             <x-admin.card title="Approval">
-                <x-slot:sub><span class="badge {{ $customer->approval_status->badge() }}">{{ $customer->approval_status->label() }}</span></x-slot:sub>
+                @unless ($customer->isDeleted())
+                    <x-slot:sub><span class="badge {{ $customer->approval_status->badge() }}">{{ $customer->approval_status->label() }}</span></x-slot:sub>
+                @endunless
                 @include('admin.customers.approval')
             </x-admin.card>
 

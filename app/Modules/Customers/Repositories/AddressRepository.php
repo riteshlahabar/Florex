@@ -81,4 +81,9 @@ class AddressRepository
             ->latest('id')
             ->first();
     }
+
+    public function deleteAllForUser(int $userId): void
+    {
+        Address::query()->where('user_id', $userId)->delete();
+    }
 }

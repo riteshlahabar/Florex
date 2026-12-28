@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Customers\Actions;
 
 use Florex\Cart\Actions\EraseCustomerCartAction;
+use Florex\Catalog\Actions\EraseCustomerContributionsAction;
 use Florex\Content\Actions\EraseContactMessagesAction;
 use Florex\Customers\Enums\CustomerType;
 use Florex\Customers\Models\User;
@@ -39,6 +40,7 @@ class EraseCustomerDataAction
         private readonly EraseOrderContactDetailsAction $eraseOrders,
         private readonly ErasePayerDetailsAction $erasePayers,
         private readonly EraseCustomerCartAction $eraseCart,
+        private readonly EraseCustomerContributionsAction $eraseContributions,
         private readonly EraseCustomerNotificationsAction $eraseNotifications,
         private readonly EraseContactMessagesAction $eraseMessages,
     ) {}
@@ -50,9 +52,10 @@ class EraseCustomerDataAction
         $this->removeAvatar->handle($user);
         $this->addresses->deleteAllForUser($user->id);
         $this->devices->deleteAllForUser($user->id);
-        $this->approvals->clearNotes($user->id);
+        $this->approvals->closeForDeletion($user);
 
         $this->eraseCart->handle($user->id);
+        $this->eraseContributions->handle($user->id);
         $this->eraseNotifications->handle($user->id);
         $this->eraseOrders->handle($user->id);
         $this->erasePayers->handle($user->id);
