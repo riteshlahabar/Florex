@@ -196,6 +196,7 @@
                     @endif
 
                     <p class="delivery-note">{{ setting('delivery.earliest_delivery_text') }}</p>
+                    <x-product.delivery-rules :product="$product" :earliest="$earliestDelivery" />
 
                     @if ($displayVariant !== null)
                         {{--

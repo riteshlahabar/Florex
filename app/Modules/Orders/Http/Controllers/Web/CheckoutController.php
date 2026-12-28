@@ -9,6 +9,7 @@ use Florex\Cart\Actions\CalculateCartTotalsAction;
 use Florex\Cart\Actions\GetCartAction;
 use Florex\Cart\Http\Controllers\Web\Concerns\ResolvesCurrentCart;
 use Florex\Cart\Support\CartAnalytics;
+use Florex\Catalog\Actions\GetDeliveryLimitsAction;
 use Florex\Customers\Actions\FindCustomerAddressAction;
 use Florex\Customers\Actions\ListAddressesAction;
 use Florex\Customers\Models\Address;
@@ -54,6 +55,7 @@ class CheckoutController
         CalculateCartTotalsAction $calculateTotals,
         CheckoutTotalsAction $checkoutTotals,
         AvailableDatesAction $availableDates,
+        GetDeliveryLimitsAction $deliveryLimits,
         ListAddressesAction $listAddresses,
         PaymentMethods $paymentMethods,
         PaymentWording $paymentWording,
@@ -103,7 +105,9 @@ class CheckoutController
             'analyticsEvent' => CartAnalytics::beginCheckout($cart, $totals),
             'totalsByAddress' => $totalsByAddress,
             'chosenAddressId' => $chosen?->id,
-            'deliveryDates' => $availableDates->handle(),
+            'deliveryDates' => $availableDates->handle(
+                $deliveryLimits->forVariants($cart->items->pluck('product_variant_id')->all()),
+            ),
             'addresses' => $addresses,
             'paymentMethods' => $this->paymentMethods($paymentMethods),
             'paymentNotice' => $paymentWording->notice(),

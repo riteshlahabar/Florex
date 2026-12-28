@@ -17,6 +17,7 @@ use Florex\Catalog\Imports\ColourImporter;
 use Florex\Catalog\Imports\ProductImporter;
 use Florex\Delivery\Http\Controllers\Admin\DeliveryCalendarController;
 use Florex\Delivery\Http\Controllers\Admin\PincodeController;
+use Florex\Delivery\Http\Controllers\Admin\SlotClosureController;
 use Florex\Delivery\Http\Controllers\Admin\SlotController;
 use Florex\Delivery\Imports\BlackoutDateImporter;
 use Florex\Delivery\Imports\PincodeImporter;
@@ -226,6 +227,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             //     ->whereNumber('area')->name('areas.toggle');
 
             Route::get('calendar', [DeliveryCalendarController::class, 'calendar'])->name('calendar');
+            Route::post('slot-closures', [SlotClosureController::class, 'store'])->name('slot-closures.store');
+            Route::delete('slot-closures/{closure}', [SlotClosureController::class, 'destroy'])
+                ->whereNumber('closure')->name('slot-closures.destroy');
             Route::get('blackouts', [DeliveryCalendarController::class, 'blackouts'])->name('blackouts');
             Route::post('blackouts', [DeliveryCalendarController::class, 'store'])->name('blackouts.store');
             Route::post('blackouts/import', ImportController::class)

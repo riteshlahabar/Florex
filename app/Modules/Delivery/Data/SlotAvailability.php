@@ -19,6 +19,8 @@ final readonly class SlotAvailability
         public CarbonImmutable $date,
         public int $capacity,
         public int $bookedCount,
+        /** The closure of this slot on this date; null when it is open. Staff screens only. */
+        public ?int $closureId = null,
     ) {}
 
     public function remaining(): int
@@ -41,12 +43,12 @@ final readonly class SlotAvailability
     }
 
     /**
-     * 'closed' (capacity 0), 'full', 'near' or 'open'.
+     * 'closed' (capacity 0, or closed for this date), 'full', 'near' or 'open'.
      */
     public function level(int $nearPercent): string
     {
         return match (true) {
-            $this->capacity === 0 => 'closed',
+            $this->capacity === 0 || $this->closureId !== null => 'closed',
             ! $this->isAvailable() => 'full',
             $this->isNearlyFull($nearPercent) => 'near',
             default => 'open',

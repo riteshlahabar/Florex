@@ -121,8 +121,8 @@ class CheckoutForm extends Component
     }
 
     /**
-     * Only a date AvailableDatesAction offered can be chosen - the list
-     * already applies lead time, the booking window and blackout dates.
+     * Only a date AvailableDatesAction offered can be chosen - the list is
+     * locked and already applies every booking rule, the cart's products' too.
      */
     private function isOffered(string $iso): bool
     {

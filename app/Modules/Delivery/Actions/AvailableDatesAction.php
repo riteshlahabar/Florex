@@ -6,56 +6,51 @@ namespace Florex\Delivery\Actions;
 
 use App\Support\Dates;
 use Carbon\CarbonImmutable;
-use Florex\Content\Repositories\SettingsRepository;
-use Florex\Delivery\Data\DeliveryWindow;
+use Florex\Delivery\Data\BookingRules;
+use Florex\Delivery\Data\DeliveryLimits;
 use Florex\Delivery\Models\DeliverySlot;
-use Florex\Delivery\Repositories\BlackoutDateRepository;
 use Florex\Delivery\Repositories\SlotBookingRepository;
 use Florex\Delivery\Repositories\SlotRepository;
-use Florex\Delivery\Support\SlotDateRange;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Rule 1. The selectable dates: from today plus the minimum lead time to today
- * plus the advance window, minus blackout dates and minus any date on which
- * every slot is already full - counting only the slots whose date range
- * covers that date. A date no slot runs on is not offered.
+ * Rule 1. The selectable dates: every date in the booking window that
+ * BookingRules allows for these products, minus any date on which every slot
+ * it allows is already full. A date with no slot to book is not offered.
  */
 class AvailableDatesAction
 {
     public function __construct(
-        private readonly SettingsRepository $settings,
+        private readonly LoadBookingRulesAction $rules,
         private readonly SlotRepository $slots,
         private readonly SlotBookingRepository $bookings,
-        private readonly BlackoutDateRepository $blackoutDates,
     ) {}
 
     /**
+     * @param  DeliveryLimits|null  $limits  the products' own rules; null for the shop's rules alone
      * @return array<int, array{date: string, iso: string}>
      */
-    public function handle(): array
+    public function handle(?DeliveryLimits $limits = null): array
     {
-        $window = DeliveryWindow::fromSettings($this->settings);
         $slots = $this->slots->active();
 
         if ($slots->isEmpty()) {
             return [];
         }
 
-        $blackedOut = $this->blackoutDates->betweenKeyed($window->earliest, $window->latest);
+        $rules = $this->rules->handle($limits ?? DeliveryLimits::none());
+        $window = $rules->window;
         $counts = $this->bookings->countsBetween($window->earliest, $window->latest);
         $dates = [];
 
         for ($date = $window->earliest; $date->lessThanOrEqualTo($window->latest); $date = $date->addDay()) {
-            $key = $date->format('Y-m-d');
-
-            if (isset($blackedOut[$key]) || $this->isFullyBooked($date, $slots, $counts)) {
+            if ($rules->dateRefusal($date) !== null || ! $this->hasOpenSlot($rules, $date, $slots, $counts)) {
                 continue;
             }
 
             $dates[] = [
                 'date' => (string) Dates::date($date),
-                'iso' => $key,
+                'iso' => $date->format('Y-m-d'),
             ];
         }
 
@@ -66,16 +61,11 @@ class AvailableDatesAction
      * @param  Collection<int, DeliverySlot>  $slots
      * @param  array<string, int>  $counts
      */
-    private function isFullyBooked(CarbonImmutable $date, Collection $slots, array $counts): bool
+    private function hasOpenSlot(BookingRules $rules, CarbonImmutable $date, Collection $slots, array $counts): bool
     {
         $dateKey = $date->format('Y-m-d');
 
-        foreach ($slots as $slot) {
-            if (SlotDateRange::covers($slot, $date) && ($counts[$dateKey.':'.$slot->id] ?? 0) < $slot->capacity) {
-                return false;
-            }
-        }
-
-        return true;
+        return $slots->contains(fn (DeliverySlot $slot): bool => ($counts[$dateKey.':'.$slot->id] ?? 0) < $slot->capacity
+            && $rules->slotRefusal($slot, $date) === null);
     }
 }

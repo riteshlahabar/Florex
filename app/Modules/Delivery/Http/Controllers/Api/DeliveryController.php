@@ -10,7 +10,9 @@ use Florex\Delivery\Actions\AvailableDatesAction;
 use Florex\Delivery\Actions\AvailableSlotsAction;
 use Florex\Delivery\Actions\CheckServiceabilityAction;
 use Florex\Delivery\Actions\FindPincodePlaceAction;
+use Florex\Delivery\Contracts\ResolvesDeliveryLimits;
 use Florex\Delivery\Data\SlotAvailability;
+use Florex\Delivery\Http\Requests\AvailableDatesRequest;
 use Florex\Delivery\Http\Requests\AvailableSlotsRequest;
 use Florex\Delivery\Http\Requests\CheckPincodeRequest;
 use Illuminate\Http\JsonResponse;
@@ -46,23 +48,23 @@ final class DeliveryController extends Controller
     /**
      * GET /delivery/dates - rule 1.
      *
-     * Today plus the minimum lead time, out to the end of the advance window,
-     * less blackout dates and less any date whose every slot is full.
+     * Every date the booking rules allow for `?product=slug`, or for what is
+     * in the signed-in caller's cart, less any date whose every slot is full.
      */
-    public function dates(AvailableDatesAction $availableDates): JsonResponse
+    public function dates(AvailableDatesRequest $request, AvailableDatesAction $availableDates, ResolvesDeliveryLimits $products): JsonResponse
     {
-        return ApiResponse::data($availableDates->handle());
+        return ApiResponse::data($availableDates->handle($request->limits($products)));
     }
 
     /**
-     * GET /delivery/slots?date=dd-mm-yyyy - rule 4.
+     * GET /delivery/slots?date=dd-mm-yyyy - rule 4, for the same products.
      *
      * `remaining` is read live from the booking counter, never from cache, so a
      * slot that filled a second ago is not offered.
      */
-    public function slots(AvailableSlotsRequest $request, AvailableSlotsAction $availableSlots): JsonResponse
+    public function slots(AvailableSlotsRequest $request, AvailableSlotsAction $availableSlots, ResolvesDeliveryLimits $products): JsonResponse
     {
-        $slots = $availableSlots->handle($request->deliveryDate());
+        $slots = $availableSlots->handle($request->deliveryDate(), $request->limits($products));
 
         return ApiResponse::data(
             array_map(fn (SlotAvailability $slot): array => $slot->toArray(), $slots),
