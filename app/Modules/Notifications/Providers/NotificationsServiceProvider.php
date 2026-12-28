@@ -14,12 +14,15 @@ use Florex\Content\Events\ContactFormSubmitted;
 use Florex\Customers\Events\CustomerApprovalChanged;
 use Florex\Customers\Events\CustomerRegistered;
 use Florex\Delivery\Events\SlotNearCapacity;
+use Florex\Notifications\Actions\ReportUnexpectedErrorAction;
+use Florex\Notifications\Actions\SendSystemAlertAction;
 use Florex\Notifications\Channels\ChannelRegistry;
 use Florex\Notifications\Channels\DatabaseChannel;
 use Florex\Notifications\Channels\FcmChannel;
 use Florex\Notifications\Channels\MailChannel;
 use Florex\Notifications\Channels\SmsChannel;
 use Florex\Notifications\Channels\WhatsAppChannel;
+use Florex\Notifications\Console\CheckSystemHealthCommand;
 use Florex\Notifications\Console\DispatchDueNotificationsCommand;
 use Florex\Notifications\Contracts\PushSender;
 use Florex\Notifications\Contracts\SmsGateway;
@@ -52,6 +55,7 @@ use Florex\Notifications\Services\FirebasePushSender;
 use Florex\Notifications\Services\LogPushSender;
 use Florex\Notifications\Services\LogSmsGateway;
 use Florex\Notifications\Services\WhatsAppWebService;
+use Florex\Notifications\Support\MonitoringHooks;
 use Florex\Orders\Events\OrderCancellationRequested;
 use Florex\Orders\Events\OrderCancelled;
 use Florex\Orders\Events\OrderConfirmed;
@@ -84,6 +88,9 @@ class NotificationsServiceProvider extends ModuleServiceProvider
             $this->app->make(SmsChannel::class),
             $this->app->make(WhatsAppChannel::class),
         ]));
+        $this->app->singleton(SendSystemAlertAction::class);
+        $this->app->singleton(ReportUnexpectedErrorAction::class);
+        $this->app->singleton(MonitoringHooks::class);
     }
 
     public function boot(): void
@@ -92,11 +99,12 @@ class NotificationsServiceProvider extends ModuleServiceProvider
 
         $this->registerListeners();
         $this->registerSchedule();
+        $this->registerMonitoring();
 
         Livewire::component('admin.campaigns-table', CampaignsTable::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([DispatchDueNotificationsCommand::class]);
+            $this->commands([DispatchDueNotificationsCommand::class, CheckSystemHealthCommand::class]);
         }
     }
 
@@ -180,5 +188,17 @@ class NotificationsServiceProvider extends ModuleServiceProvider
                 ->everyFiveMinutes()
                 ->withoutOverlapping();
         });
+    }
+
+    private function registerMonitoring(): void
+    {
+        if (! config('monitoring.enabled')) {
+            return;
+        }
+
+        $hooks = $this->app->make(MonitoringHooks::class);
+
+        $hooks->register();
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $hooks->schedule($schedule));
     }
 }

@@ -103,7 +103,7 @@ Events to select: `payment.captured`, `payment.failed`, `refund.processed`, `ref
 ## Refunds
 
 `IssueRefundAction` records a pending refund inside the cancelling transaction. After the commit
-`SendRefundJob` sends it (5 tries). `refund.processed` closes it and turns the order from
+`SendRefundJob` sends it (5 tries; out of tries, staff are emailed and it stays pending). `refund.processed` closes it and turns the order from
 `refund_pending` to `refunded`. A failed refund is logged and shown as failed on the
 order and payment pages, and the order keeps reading `refund_pending`: check it in the Razorpay dashboard,
 then refund again on the payment's page. That makes a new refund with its own idempotency key.

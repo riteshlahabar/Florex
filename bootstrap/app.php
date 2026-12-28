@@ -6,6 +6,7 @@ use App\Support\Exceptions\DomainRuleException;
 use Florex\Admin\Http\Middleware\EnsureAdminCan;
 use Florex\Customers\Http\Middleware\EnsureCustomerApproved;
 use Florex\Customers\Http\Middleware\LogOutDisabledCustomer;
+use Florex\Notifications\Actions\ReportUnexpectedErrorAction;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -81,6 +82,11 @@ return Application::configure(basePath: dirname(__DIR__))
             : route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Staff hear of an error nobody expected. The log is still written.
+        $exceptions->report(function (Throwable $e): void {
+            rescue(fn () => app(ReportUnexpectedErrorAction::class)->handle($e), report: false);
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

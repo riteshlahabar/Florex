@@ -10,6 +10,8 @@ use Florex\Payments\Enums\RefundStatus;
 use Florex\Payments\Models\Payment;
 use Florex\Payments\Models\Refund;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 
 class RefundRepository
 {
@@ -32,6 +34,22 @@ class RefundRepository
     public function find(int $refundId): ?Refund
     {
         return Refund::query()->with('payment')->find($refundId);
+    }
+
+    /**
+     * A refund that never reached Razorpay, or null when it has.
+     */
+    public function findUnsent(int $refundId): ?Refund
+    {
+        return $this->unsent()->find($refundId);
+    }
+
+    /**
+     * @return Collection<int, Refund> asked for before the given moment, oldest first
+     */
+    public function unsentSince(Carbon $before, int $limit): Collection
+    {
+        return $this->unsent()->where('created_at', '<', $before)->oldest('id')->limit($limit)->get();
     }
 
     public function lockForUpdate(int $refundId): ?Refund
@@ -61,5 +79,19 @@ class RefundRepository
     public function update(Refund $refund, array $attributes): void
     {
         $refund->update($attributes);
+    }
+
+    /**
+     * Cash from an old COD order is not Razorpay's to return, so it never waits.
+     *
+     * @return Builder<Refund>
+     */
+    private function unsent(): Builder
+    {
+        return Refund::query()
+            ->with('payment.order')
+            ->where('status', RefundStatus::Pending)
+            ->whereNull('razorpay_refund_id')
+            ->where('method', '!=', Payment::METHOD_CASH);
     }
 }

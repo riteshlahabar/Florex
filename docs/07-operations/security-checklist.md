@@ -78,6 +78,12 @@ The client result is always advisory. `PlaceOrderAction` re-checks:
 - [ ] A password, key or token reaches the change log only through `AuditEntry::secret()`
 - [ ] A new column naming an admin is added to `AdminUserTableRepository::NAMED_IN`
 
+## Backups and system emails
+
+- [ ] `BACKUP_PATH` is outside every website folder and not in git; the folder is `700`
+- [ ] The database password goes to mysqldump in an options file, never in the command
+- [ ] A new system email holds no exception message, request data or customer detail (`SystemAlerts`)
+
 ## Rate limiting
 
 - [ ] `/auth/otp/send` and `/auth/otp/verify`, plus the web `/login`, `/login/verify`

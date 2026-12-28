@@ -90,6 +90,8 @@ Each module folder is documented **function-wise**:
 | [queues-scheduler.md](07-operations/queues-scheduler.md) | Queue worker, scheduler, delivery reminders |
 | [security-checklist.md](07-operations/security-checklist.md) | Pre-completion security scan |
 | [deployment.md](07-operations/deployment.md) | Production requirements and env |
+| [backup-restore.md](07-operations/backup-restore.md) | Nightly backup, weekly copy, restore and rehearsal steps |
+| [monitoring.md](07-operations/monitoring.md) | Emails about errors, failed jobs, backups, scheduler and worker |
 
 ---
 
