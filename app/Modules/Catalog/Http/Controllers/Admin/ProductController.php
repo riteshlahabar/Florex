@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Florex\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Florex\Catalog\Actions\ArchiveProductAction;
 use Florex\Catalog\Actions\DeleteProductAction;
+use Florex\Catalog\Actions\DuplicateProductAction;
+use Florex\Catalog\Actions\RestoreProductAction;
 use Florex\Catalog\Actions\SaveProductAction;
 use Florex\Catalog\Actions\SaveProductWithVariantsAction;
 use Florex\Catalog\Http\Requests\Admin\ProductRequest;
@@ -97,6 +100,30 @@ final class ProductController extends Controller
         return back()->with('status', $wasFeatured
             ? "{$product->name} removed from the featured list."
             : "{$product->name} added to the featured list.");
+    }
+
+    /** A copy to work on: off sale, no stock, open for editing. */
+    public function duplicate(Product $product, DuplicateProductAction $duplicate): RedirectResponse
+    {
+        $copy = $duplicate->handle($product);
+
+        return redirect()
+            ->route('admin.catalog.products.edit', $copy)
+            ->with('status', "{$copy->name} created, off sale and with no stock. Check its name, SKUs and prices, then switch it on.");
+    }
+
+    public function archive(Product $product, ArchiveProductAction $archive): RedirectResponse
+    {
+        $archive->handle($product);
+
+        return back()->with('status', "{$product->name} archived. It is out of the shop and the product list; choose Status: Archived to find it.");
+    }
+
+    public function restore(Product $product, RestoreProductAction $restore): RedirectResponse
+    {
+        $restore->handle($product);
+
+        return back()->with('status', "{$product->name} restored, off sale. Switch it on when it is ready to sell.");
     }
 
     public function destroy(Product $product, DeleteProductAction $delete): RedirectResponse

@@ -84,7 +84,7 @@ final class HomeSectionFields
                 'int' => ['nullable', 'integer', 'min:0', 'max:60'],
                 'seconds' => ['required', 'integer', 'min:'.self::MIN_SECONDS, 'max:'.self::MAX_SECONDS],
                 'categories' => ['nullable', 'array'],
-                'catalog' => ['required', 'in:featured,newest,offer,manual,category'],
+                'catalog' => ['required', 'in:featured,newest,seasonal,popular,best_selling,offer,manual,category'],
                 'testimonials' => ['required', 'in:auto_by_rating,manual'],
                 'link' => ['nullable', 'string', 'max:255', new SafeLink],
                 'image' => ['nullable', new PublicImagePath],

@@ -44,6 +44,8 @@
 
         <h3><a href="{{ route('product', $product->slug) }}">{{ $product->name }}</a></h3>
 
+        <x-product.labels :product="$product" />
+
         <x-product.rating :average="$product->rating_avg" :count="$product->rating_count" />
 
         <x-product.display-price :product="$product" />

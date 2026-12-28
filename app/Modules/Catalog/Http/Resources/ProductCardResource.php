@@ -60,6 +60,8 @@ final class ProductCardResource extends JsonResource
                 'count' => (int) $this->rating_count,
             ],
             'is_featured' => (bool) $this->is_featured,
+            // Added 28-12-2026: any of seasonal, popular, best_selling.
+            'labels' => array_column($this->resource->labels(), 'value'),
             // No active variant means nothing to add to a cart, whatever else
             // the row says - and no price, rather than a price of zero.
             'is_available' => $display !== null,

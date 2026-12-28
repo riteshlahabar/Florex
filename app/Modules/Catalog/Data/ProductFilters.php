@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Data;
 
+use App\Support\Money;
 use Florex\Catalog\Enums\ProductSort;
 
 /**
@@ -33,6 +34,7 @@ final readonly class ProductFilters
      * Built from request input. Every value is normalised here so no caller has
      * to trust what arrived: unknown sorts fall back, colour ids are coerced to
      * ints, and a blank search string becomes null rather than matching nothing.
+     * The website's price boxes send rupees (`min_price`), the app sends paise.
      *
      * @param  array<string, mixed>  $input
      */
@@ -49,8 +51,8 @@ final readonly class ProductFilters
             ))),
             availableOnly: filter_var($input['available_only'] ?? false, FILTER_VALIDATE_BOOLEAN),
             search: $search === '' ? null : $search,
-            minPaise: self::nullableInt($input['min_paise'] ?? null),
-            maxPaise: self::nullableInt($input['max_paise'] ?? null),
+            minPaise: self::nullableInt($input['min_paise'] ?? null) ?? self::rupees($input['min_price'] ?? null),
+            maxPaise: self::nullableInt($input['max_paise'] ?? null) ?? self::rupees($input['max_price'] ?? null),
             perPage: $perPage,
         );
     }
@@ -107,6 +109,16 @@ final readonly class ProductFilters
     public function hasPriceFilter(): bool
     {
         return $this->minPaise !== null || $this->maxPaise !== null;
+    }
+
+    /**
+     * An amount typed in rupees, in paise; null for anything else.
+     */
+    public static function rupees(mixed $value): ?int
+    {
+        $typed = is_scalar($value) ? trim((string) $value) : '';
+
+        return preg_match('/^\d{1,7}(\.\d{1,2})?$/', $typed) === 1 ? Money::fromRupees($typed)->paise : null;
     }
 
     private static function nullableInt(mixed $value): ?int

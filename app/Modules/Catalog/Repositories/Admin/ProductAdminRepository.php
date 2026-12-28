@@ -7,6 +7,8 @@ namespace Florex\Catalog\Repositories\Admin;
 use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\TableQuery;
 use App\Support\Database\LikeSearch;
+use Carbon\CarbonImmutable;
+use Florex\Catalog\Enums\ProductLabel;
 use Florex\Catalog\Models\Product;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,6 +35,16 @@ class ProductAdminRepository implements TableSource
     public function slugTaken(string $slug): bool
     {
         return Product::query()->where('slug', $slug)->exists();
+    }
+
+    public function skuTaken(string $sku): bool
+    {
+        return Product::query()->where('sku', $sku)->exists();
+    }
+
+    public function setArchivedAt(Product $product, ?CarbonImmutable $at): void
+    {
+        $product->forceFill(['archived_at' => $at])->save();
     }
 
     /**
@@ -119,8 +131,16 @@ class ProductAdminRepository implements TableSource
             })
             ->when($query->filter('category') !== null, fn (Builder $builder) => $builder
                 ->where('category_id', (int) $query->filter('category')))
-            ->when($query->filter('status') !== null, fn (Builder $builder) => $builder
+            // The archive is out of the way unless it is asked for.
+            ->when(
+                $query->filter('status') === 'archived',
+                fn (Builder $builder) => $builder->whereNotNull('archived_at'),
+                fn (Builder $builder) => $builder->whereNull('archived_at'),
+            )
+            ->when(in_array($query->filter('status'), ['active', 'inactive'], true), fn (Builder $builder) => $builder
                 ->where('is_active', $query->filter('status') === 'active'))
+            ->when(ProductLabel::tryFrom((string) $query->filter('label')) !== null, fn (Builder $builder) => $builder
+                ->where(ProductLabel::from((string) $query->filter('label'))->column(), true))
             ->when($query->filter('featured') !== null, fn (Builder $builder) => $builder
                 ->where('is_featured', $query->filter('featured') === 'featured'))
             // The filter that earns its place: price lives on the variant, so a

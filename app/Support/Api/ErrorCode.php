@@ -72,6 +72,9 @@ final class ErrorCode
 
     public const string VARIANT_UNAVAILABLE = 'VARIANT_UNAVAILABLE';
 
+    // Under the product's minimum quantity, or between two steps.
+    public const string QUANTITY_NOT_ALLOWED = 'QUANTITY_NOT_ALLOWED';
+
     public const string COUPON_INVALID = 'COUPON_INVALID';
 
     /**

@@ -35,6 +35,12 @@ class CartItem extends Model
         ];
     }
 
+    /** Still for sale: the variant is on and so is its product. */
+    public function isAvailable(): bool
+    {
+        return $this->variant !== null && $this->variant->is_active && (bool) $this->variant->product?->isOnSale();
+    }
+
     /** @return BelongsTo<Cart, $this> */
     public function cart(): BelongsTo
     {

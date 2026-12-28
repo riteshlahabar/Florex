@@ -13,6 +13,8 @@ use Florex\Cart\Http\Controllers\Web\Concerns\ResolvesCurrentCart;
 use Florex\Cart\Http\Support\GuestCartSession;
 use Florex\Cart\Models\Cart;
 use Florex\Catalog\Exceptions\OutOfStockException;
+use Florex\Catalog\Exceptions\QuantityNotAllowedException;
+use Florex\Catalog\Support\QuantityRule;
 use Florex\Payments\Support\PaymentWording;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -65,7 +67,7 @@ class CartManager extends Component
 
         try {
             $update->handle($this->cart($getCart), $itemId, (int) $this->quantities[$itemId]);
-        } catch (OutOfStockException $e) {
+        } catch (OutOfStockException|QuantityNotAllowedException $e) {
             $this->addError("quantities.{$itemId}", $e->getMessage());
             $this->quantities[$itemId] = (int) $this->cart($getCart)->items->firstWhere('id', $itemId)?->quantity;
 
@@ -76,13 +78,15 @@ class CartManager extends Component
     }
 
     /**
-     * The prototype's − / + buttons: nudge the quantity by one and save it
+     * The prototype's − / + buttons: one step of the variant down or up, saved
      * through the same validation as a typed quantity.
      */
     public function step(int $itemId, int $delta, GetCartAction $getCart, UpdateCartItemAction $update): void
     {
-        // The minus button stops at 1: zero is not a quantity, removing a line is REMOVE.
-        $this->quantities[$itemId] = max(1, min(99, (int) ($this->quantities[$itemId] ?? 1) + ($delta < 0 ? -1 : 1)));
+        // The minus button stops at the minimum: removing a line is REMOVE.
+        $rule = QuantityRule::of($this->cart($getCart)->items->firstWhere('id', $itemId)?->variant);
+        $wanted = (int) ($this->quantities[$itemId] ?? 1) + ($delta < 0 ? -$rule->step : $rule->step);
+        $this->quantities[$itemId] = min($rule->max(), $rule->roundUp($wanted));
         $this->updateQuantity($itemId, $getCart, $update);
     }
 

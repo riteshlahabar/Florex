@@ -8,12 +8,14 @@ use Florex\Cart\Models\Cart;
 use Florex\Cart\Models\CartItem;
 use Florex\Cart\Repositories\CartRepository;
 use Florex\Catalog\Exceptions\OutOfStockException;
+use Florex\Catalog\Support\QuantityRule;
 use Florex\Customers\Support\PriceAccess;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
- * Quantity change, minimum one. The item must belong to the caller's cart -
- * the ownership guard the security checklist requires on /{id} routes.
+ * Quantity change, to one the variant is sold in (QuantityRule). The item must
+ * belong to the caller's cart - the ownership guard the security checklist
+ * requires on /{id} routes.
  */
 class UpdateCartItemAction
 {
@@ -29,6 +31,8 @@ class UpdateCartItemAction
         $item = $this->ownedItem($cart, $cartItemId);
         $quantity = max(1, $quantity);
         $variant = $item->variant;
+
+        QuantityRule::of($variant)->assert($quantity, (string) $variant?->product?->name);
 
         if ($variant !== null && $quantity > $item->quantity) {
             $available = $variant->availableStock();

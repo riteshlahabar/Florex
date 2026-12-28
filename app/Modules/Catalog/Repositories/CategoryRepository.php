@@ -96,7 +96,7 @@ class CategoryRepository implements TableSource
         return Category::query()
             ->where('is_active', true)
             ->withCount(['products' => function (Builder $products): void {
-                $products->where('products.is_active', true);
+                $this->whereOnSale($products);
                 $this->whereHasSellableVariant($products);
             }])
             ->orderBy('sort_order')

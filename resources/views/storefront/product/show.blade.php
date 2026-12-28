@@ -3,6 +3,7 @@
     use App\Support\Seo\JsonLd;
     use Florex\Catalog\Enums\VariantUnit;
     use Florex\Catalog\Support\ProductSchema;
+    use Florex\Catalog\Support\QuantityRule;
 
     $images = $product->images;
     $activeVariants = $product->variants->where('is_active', true);
@@ -12,6 +13,7 @@
     // gallery, price and SKU open on it.
     $keptVariant = $activeVariants->first(fn ($v): bool => $v->id === (int) request()->query('variant') && $v->isInStock());
     $chosenVariant = $activeVariants->firstWhere('id', (int) old('variant_id', $keptVariant?->id ?? $displayVariant?->id)) ?? $displayVariant;
+    $quantityRule = QuantityRule::of($chosenVariant);
 @endphp
 
 <x-layouts.storefront :title="$product->meta_title ?? $product->name" :meta-description="ProductSchema::description($product)"
@@ -58,6 +60,8 @@
                     @if (filled($product->short_description))
                         <p class="product-summary">{{ $product->short_description }}</p>
                     @endif
+                    <x-product.labels :product="$product" />
+                    <x-product.facts :product="$product" />
 
                     {{-- Same variant the shop grid quoted, so the price does not change on arrival. --}}
                     @if ($canBuy || $displayVariant === null)
@@ -77,6 +81,8 @@
                     @endforeach
                     @foreach ($activeVariants as $variant)
                         <template data-sku-for="{{ $variant->id }}">{{ $variant->sku }}</template>
+                        @php($rule = QuantityRule::of($variant))
+                        <template data-quantity-for="{{ $variant->id }}" data-min="{{ $rule->min }}" data-step="{{ $rule->step }}" data-max="{{ $rule->max() }}"><x-product.quantity-note :variant="$variant" /></template>
                     @endforeach
 
                     {{--
@@ -125,8 +131,9 @@
                                 <input type="hidden" name="variant_id" value="{{ $displayVariant->id }}">
                             @endif
 
-                            <x-form.input name="quantity" label="Quantity" type="number" :value="1"
-                                min="1" max="99" inputmode="numeric" wrap="quantity-field" />
+                            <x-form.input name="quantity" label="Quantity" type="number" :value="$quantityRule->min"
+                                :min="$quantityRule->min" :max="$quantityRule->max()" :step="$quantityRule->step" inputmode="numeric" wrap="quantity-field" />
+                            <div data-quantity-note><x-product.quantity-note :variant="$chosenVariant" /></div>
                         </form>
                     @endif
 

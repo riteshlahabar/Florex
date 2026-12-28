@@ -87,10 +87,11 @@ class StockAdminRepository extends SimpleTableSource
     private function filterByLevel(Builder $builder, ?StockLevel $level): void
     {
         match ($level) {
-            StockLevel::OutOfStock => $builder->whereColumn('stock', '<=', 'reserved_stock'),
-            StockLevel::LowStock => $builder->whereColumn('stock', '>', 'reserved_stock')
+            StockLevel::OutOfStock => $builder->whereRaw('stock < reserved_stock + min_quantity'),
+            StockLevel::LowStock => $builder->whereRaw('stock >= reserved_stock + min_quantity')
                 ->whereRaw('stock <= reserved_stock + ?', [$this->levels->threshold()]),
-            StockLevel::InStock => $builder->whereRaw('stock > reserved_stock + ?', [$this->levels->threshold()]),
+            StockLevel::InStock => $builder->whereRaw('stock >= reserved_stock + min_quantity')
+                ->whereRaw('stock > reserved_stock + ?', [$this->levels->threshold()]),
             null => null,
         };
     }

@@ -45,6 +45,11 @@ final class ProductResource extends JsonResource
             // Cast to array on the model; an empty list rather than null so the
             // client needs no null check before iterating.
             'contains' => $this->contains ?? [],
+            // Added 28-12-2026. The three texts are null when not filled in.
+            'flower_type' => $this->flower_type,
+            'variety' => $this->variety,
+            'grade' => $this->grade,
+            'labels' => array_column($this->resource->labels(), 'value'),
             'category' => $this->whenLoaded(
                 'category',
                 fn () => $this->category === null ? null : (new CategoryResource($this->category))->resolve($request),

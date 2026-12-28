@@ -145,6 +145,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->whereNumber('product')->name('products.toggle');
             Route::post('products/{product}/feature', [ProductController::class, 'feature'])
                 ->whereNumber('product')->name('products.feature');
+            Route::post('products/{product}/duplicate', [ProductController::class, 'duplicate'])
+                ->whereNumber('product')->name('products.duplicate');
+            Route::post('products/{product}/archive', [ProductController::class, 'archive'])
+                ->whereNumber('product')->name('products.archive');
+            Route::post('products/{product}/restore', [ProductController::class, 'restore'])
+                ->whereNumber('product')->name('products.restore');
             Route::delete('products/{product}', [ProductController::class, 'destroy'])
                 ->whereNumber('product')->name('products.destroy');
 
