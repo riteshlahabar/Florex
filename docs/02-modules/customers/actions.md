@@ -100,6 +100,16 @@ Staff's decision, under a row lock. Allowed steps are `ApprovalStatus::staffChoi
 `UpdateProfileAction` also takes the business details while the status is `info_requested`; saving
 sends the account back to `pending` and alerts FLOREX.
 
+## `SendAccountDeletionCodeAction`, `DeleteAccountAction`
+
+The customer deletes their own account (D-27a), from the app or `/delete-account`. Both act on the signed-in
+customer only and refuse with `AccountHasOpenOrdersException` while an order or a refund is open.
+`DeleteAccountAction` checks the code, then in one transaction, with the customer's row locked, checks again,
+erases, empties the `users` row and ends every session. Files are removed after the commit.
+
+**A new table or column holding something personal must be added to this**, through an Action of its own module.
+`ChangeCustomerApprovalAction` and `SetCustomerActiveAction` refuse a deleted account.
+
 ## `Support\PriceAccess`
 
 `visible()`: may this request see prices (website session or app token)? `assertCanBuy($userId)`: reads

@@ -71,6 +71,9 @@ FLOREX issues the one-time code and sends it on WhatsApp, so the app needs no au
 `code_length` rather than hardcoding six. The two calls and their error codes are in
 [authentication.md](authentication.md).
 
+Account deletion is in the app too, as both stores require: `/me/deletion/code`, then `/me/deletion`. After it,
+drop the token without calling `/auth/logout`.
+
 ## Push
 
 Register the FCM token at `POST /devices` after sign-in, deregister on logout. Push
