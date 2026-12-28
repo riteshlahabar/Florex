@@ -120,6 +120,16 @@ form. The prototype has no review form, so its markup is new: `review-write`, `s
 setting (`Catalog\Support\ReviewCopy`). A delivered order's items on `/account/orders/{n}`
 link to it, or show "Reviewed".
 
+### Product page questions and reports
+
+`<x-product.questions>` (class `Catalog\View\Components\ProductQuestions`) follows the reviews:
+published questions with FLOREX's answer, five a page (`?questions_page=`), and the form
+`#ask-question`. Guests get `GET /product/{slug}/question` (`product.question`, `auth`), which brings
+them back to the form. "Report" beside each review, question and answer opens
+`GET /product/{slug}/report/{target}/{id}` (`product.report`, `auth`), a page with a reason and details;
+it is not shown on the customer's own words. The markup is new (the prototype has none); styles are in
+`page-extensions.css`. Every word is a `questions.*` setting (`Catalog\Support\QuestionCopy`).
+
 ## Write routes
 
 The pages above are the GET surface. These are the writes, each backed by a Form Request
@@ -141,11 +151,14 @@ under `Http/Requests/Web/` with per-field messages.
 | `DELETE /account/addresses/{address}` | `account.addresses.destroy` | — |
 | `POST /account/wishlist` | `account.wishlist.store` | `WishlistRequest` |
 | `DELETE /account/wishlist/{product}` | `account.wishlist.destroy` | — |
+| `POST /account/wishlist/{product}/cart` | `account.wishlist.cart` | — (`customer.approved`; moves it to the cart) |
 | `POST /account/orders/{orderNumber}/cancel` | `account.orders.cancel` | — |
 | `POST /account/orders/{orderNumber}/pay` | `account.orders.pay` | — (throttled `payment`; JSON for the script, a redirect without it) |
 | `POST /payments/verify` | `payments.verify` | `VerifyPaymentRequest`, shared with the API (throttled `payment`) |
 | `POST /checkout` | `checkout.store` | `PlaceWebOrderRequest` (throttled `checkout`) |
 | `POST /product/{slug}/reviews` | `product.review.store` | `StoreReviewRequest` (extends the API's `SubmitReviewRequest`; throttled `review`) |
+| `POST /product/{slug}/questions` | `product.question.store` | `StoreQuestionRequest` (extends the API's `AskQuestionRequest`; throttled `question`) |
+| `POST /product/{slug}/report/{target}/{id}` | `product.report.store` | `ReportContentRequest`, shared with the API (throttled `report`) |
 | `POST /contact` | `contact.store` | `ContactRequest` (throttled `6,1`) |
 | `POST /checkout/coupon` | `checkout.coupon.store` | `CheckoutCouponRequest` (throttled `coupon`) |
 | `POST /checkout/coupon/remove` | `checkout.coupon.destroy` | — |
@@ -153,6 +166,13 @@ under `Http/Requests/Web/` with per-field messages.
 `POST /checkout` places an unpaid order and sends the customer to `order.success`, where
 `public/js/razorpay-checkout.js` opens Razorpay once. `OrderPaymentPrompt` words both order pages
 while an order is unpaid, expired or cancelled.
+
+### Search engines and analytics
+
+`/sitemap.xml` (`sitemap`) and `/robots.txt` (`robots`) are routes. The layout prints the canonical
+address, the social tags and the analytics block on every page; a page passes `:share-image`,
+`share-type`, `:noindex` and `:events`. A new page about one visitor goes in `PrivatePages::ROUTES`.
+See [google.md](../06-integrations/google.md).
 
 ### Reserved first segments
 

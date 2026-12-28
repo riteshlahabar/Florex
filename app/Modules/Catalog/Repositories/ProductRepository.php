@@ -50,6 +50,19 @@ class ProductRepository
     }
 
     /**
+     * Slug and last change of every product with a public page, for the sitemap.
+     *
+     * @return Collection<int, Product>
+     */
+    public function forSitemap(): Collection
+    {
+        return Product::query()
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get(['id', 'slug', 'updated_at']);
+    }
+
+    /**
      * The product alone, nothing eager-loaded. For callers that need the record
      * rather than the whole product page, so they do not pay for a gallery, a
      * variant list and a colour join they will not read.

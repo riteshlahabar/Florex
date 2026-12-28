@@ -9,6 +9,7 @@ use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Http\Resources\Concerns\PresentsProductPricing;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Catalog\Models\ProductVariantImage;
+use Florex\Catalog\Support\StockLevels;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -47,6 +48,8 @@ final class ProductVariantResource extends JsonResource
             // Added: stock still free to sell (stock minus other orders' holds).
             'available_stock' => $this->availableStock(),
             'is_in_stock' => $this->isInStock(),
+            // Added 25-12-2026: in_stock, low_stock or out_of_stock - never how many.
+            'stock_status' => app(StockLevels::class)->of($this->resource)->value,
             // `image` is the first photo, kept for older app versions; `images` all of
             // them (up to five) in order. Eager-load `variants.images`.
             'image' => $this->images->first() === null ? null : asset($this->images->first()->path),

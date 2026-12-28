@@ -130,6 +130,7 @@ location ^~ /uploads/ {
 - [ ] `delivery.min_lead_days` and `max_advance_days` confirmed
 - [ ] Mail configured - `MAIL_MAILER=log` is the current default
 - [ ] Prototype demo copy reviewed and replaced where needed
+- [ ] `https://<domain>/robots.txt` shows the Sitemap line, and the sitemap is in Search Console ([google.md](../06-integrations/google.md))
 - [ ] [security-checklist.md](security-checklist.md) completed
 
 ## Backups

@@ -6,6 +6,7 @@ namespace Florex\Content\Repositories;
 
 use App\Support\Cache\ModelCache;
 use Florex\Content\Models\Page;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -30,6 +31,19 @@ class PageRepository
                 ->where('slug', $slug)
                 ->first()
         );
+    }
+
+    /**
+     * Slug and last change of every published page, for the sitemap.
+     *
+     * @return Collection<int, Page>
+     */
+    public function published(): Collection
+    {
+        return Page::query()
+            ->where('is_published', true)
+            ->orderBy('id')
+            ->get(['id', 'slug', 'updated_at']);
     }
 
     public function forget(string $slug): void

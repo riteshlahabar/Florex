@@ -18,6 +18,7 @@
                     <img src="{{ asset(setting('brand.logo')) }}" alt="{{ setting('brand.name') }}">
                 </div>
                 <p>{{ setting('brand.tagline') }}<br>{{ setting('brand.footer_blurb') }}</p>
+                <x-storefront.social-links />
             </div>
 
             @foreach ($menus as $menu)

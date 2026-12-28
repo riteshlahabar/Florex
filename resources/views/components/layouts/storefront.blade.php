@@ -9,7 +9,18 @@
     'title' => null,
     'metaDescription' => null,
     'bodyClass' => null,
+    // Search engines and sharing: the page's own picture and kind, and whether it stays out of search.
+    'shareImage' => null,
+    'shareType' => 'website',
+    'noindex' => false,
+    // App\Support\Analytics\AnalyticsEvent objects this page reports.
+    'events' => [],
 ])
+
+@php
+    $pageTitle = \App\Support\Html\PageTitle::make($title, setting('brand.name'), setting('seo.default_title'));
+    $pageDescription = $metaDescription ?? setting('seo.default_description');
+@endphp
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -17,8 +28,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{{ \App\Support\Html\PageTitle::make($title, setting('brand.name'), setting('seo.default_title')) }}</title>
-    <meta name="description" content="{{ $metaDescription ?? setting('seo.default_description') }}">
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <x-storefront.seo :title="$pageTitle" :description="$pageDescription" :image="$shareImage" :type="$shareType" :noindex="$noindex" />
 
     @if (setting('brand.favicon'))
         <link rel="icon" href="{{ asset(setting('brand.favicon')) }}">
@@ -50,6 +62,8 @@
 
     {{-- Single toast target for the whole storefront; see resources/js/storefront/toast.js --}}
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <x-storefront.analytics :events="$events" :off="$noindex" />
 
     @stack('scripts')
 </body>

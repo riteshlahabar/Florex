@@ -116,7 +116,7 @@ class PlaceOrderAction
             );
 
             // Under row locks: two customers can never be sold the last bunch.
-            $this->reserveStock->handle(OrderQuantities::for($order));
+            $this->reserveStock->handle(OrderQuantities::for($order), $order->order_number);
 
             if ($quote->coupon !== null) {
                 $this->redeemCoupon->handle(

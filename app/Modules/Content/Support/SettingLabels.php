@@ -19,6 +19,7 @@ final class SettingLabels
 {
     /** @var array<string, string> */
     private const array GROUPS = [
+        'analytics' => 'Google Analytics',
         'app' => 'Mobile app',
         'brand' => 'Company profile',
         'cart' => 'Cart',
@@ -29,8 +30,10 @@ final class SettingLabels
         'errors' => 'Error pages',
         'mail' => 'Email account',
         'notifications' => 'Alerts and reminders',
+        'offers' => 'Offers page',
         'orders' => 'Orders',
         'otp' => 'Sign-in codes',
+        'questions' => 'Product questions',
         'reviews' => 'Product reviews',
         'seo' => 'Search engines',
         'shop' => 'Shop page',
@@ -46,6 +49,11 @@ final class SettingLabels
      * @var array<string, array{0: string, 1?: string}>
      */
     private const array SETTINGS = [
+        'analytics.ga4_id' => ['Measurement ID', 'From Google Analytics 4, such as G-ABC1234567. Leave blank to switch analytics off.'],
+        'analytics.consent_text' => ['Cookie question', 'Asked once. Nothing is sent to Google before the visitor accepts.'],
+        'analytics.consent_accept' => ['Accept button'],
+        'analytics.consent_decline' => ['Decline button'],
+        'analytics.consent_change' => ['Change choice link', 'At the bottom of the page, to change the answer later.'],
         'app.intro_enabled' => ['Show the intro screens', 'Shown once, when a customer first opens the mobile app.'],
         'app.intro_1_title' => ['Intro screen 1: heading', 'Blank leaves this screen out.'],
         'app.intro_1_text' => ['Intro screen 1: text'],
@@ -66,7 +74,7 @@ final class SettingLabels
 
         'cart.expiry_days' => ['Keep a cart for (days)', 'How long a cart is kept before it expires.'],
 
-        'catalog.low_stock_threshold' => ['Low stock alert level', 'You are alerted when this many or fewer are left.'],
+        'catalog.low_stock_threshold' => ['Low stock alert level', 'You are alerted when this many or fewer are left, and the shop shows "Low stock".'],
 
         'checkout.confirmation_notice' => ['Confirmation notice', 'Shown at checkout and after an order is placed.'],
         'checkout.notice_text' => ['Booking notice', 'Shown in the cart and at checkout.'],
@@ -127,6 +135,35 @@ final class SettingLabels
 
         'seo.default_description' => ['Default page description', 'Shown under the page title in search results.'],
         'seo.default_title' => ['Default page title'],
+        'seo.share_image' => ['Sharing picture', 'Shown when a page without its own picture is shared on social media. Best at 1200 × 630 px.'],
+
+        'offers.banner_coupon_code' => ['Coupon to promote', 'A coupon code. The banner shows only while that coupon can be used; leave blank for no banner.'],
+        'offers.banner_title' => ['Banner heading'],
+        'offers.banner_text' => ['Banner text'],
+
+        'questions.title' => ['Heading'],
+        'questions.intro' => ['Line under the heading'],
+        'questions.empty' => ['No questions yet'],
+        'questions.answer_label' => ['Answer heading'],
+        'questions.form_title' => ['Form heading'],
+        'questions.field_label' => ['Question box label'],
+        'questions.field_placeholder' => ['Question box hint'],
+        'questions.submit_button' => ['Submit button'],
+        'questions.sign_in_link' => ['Sign-in link', 'What a visitor who is not signed in sees.'],
+        'questions.thanks' => ['Thank-you message', 'Shown after a question is sent.'],
+        'questions.report_link' => ['Report link', 'Beside each review, question and answer.'],
+        'questions.report_title' => ['Report page heading'],
+        'questions.report_intro' => ['Report page text'],
+        'questions.report_reason_label' => ['Report reason label'],
+        'questions.report_reason_placeholder' => ['Report reason hint'],
+        'questions.report_note_label' => ['Report details label'],
+        'questions.report_button' => ['Report button'],
+        'questions.report_thanks' => ['Report thank-you message'],
+        'questions.report_already' => ['Already reported message'],
+        'questions.reason_spam' => ['Report reason: spam'],
+        'questions.reason_offensive' => ['Report reason: offensive'],
+        'questions.reason_wrong' => ['Report reason: wrong'],
+        'questions.reason_other' => ['Report reason: other'],
 
         'reviews.body_label' => ['Review box label'],
         'reviews.body_placeholder' => ['Review box hint'],

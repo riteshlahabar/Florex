@@ -107,3 +107,8 @@ Search queries live in the read-only Catalog repositories `Admin\CategoryPickerR
 Offer collections drive the storefront Offers page, and can be referenced by a homepage
 product-carousel section. Both are admin-managed, so adding a seasonal collection needs no
 code change.
+
+## Coupon banner (25-12-2026, not tested)
+
+Settings > Offers page: the coupon to promote, the heading and the text of the banner at the top of the Offers
+page. No code, no banner; it also disappears by itself when the coupon cannot be used any more.

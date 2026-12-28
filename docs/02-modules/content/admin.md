@@ -27,8 +27,12 @@ named there (25-12-2026):
 |---|---|---|
 | Delivery | minimum notice, book ahead up to, default delivery charge, free delivery from | days 1-365; first three required |
 | Orders | time to pay online, minimum order amount, cancellation cut-off | 1-1440 minutes; 0-8760 hours; first and last required |
-| Search engines | default page title (homepage), default page description (pages without their own) | - |
+| Search engines | default page title (homepage), default page description (pages without their own), sharing picture | - |
 | Alerts and reminders | staff alert emails | comma-separated, each a valid address (`App\Support\Rules\EmailList`); blank sends none |
+
+**Google Analytics** (group `analytics`): the measurement ID (`G-...`; blank switches it off) and the words of
+the cookie question ([google.md](../../06-integrations/google.md)). **Product questions** (group `questions`):
+the words of the question form and the report page.
 
 Anything hidden is also left out of the settings list, the export and the import. The values and
 defaults keep working. Add a key to `PARTLY_SHOWN`, or take a group off `HIDDEN`, to bring it back.

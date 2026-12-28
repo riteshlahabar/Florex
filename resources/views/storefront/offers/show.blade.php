@@ -2,7 +2,13 @@
     $offer = $collection->offer;
 @endphp
 
-<x-layouts.storefront :title="$offer->title">
+<x-layouts.storefront :title="$offer->title" :meta-description="filled($offer->description) ? \Illuminate\Support\Str::limit($offer->description, 160) : null"
+    :share-image="$offer->banner">
+    <x-storefront.json-ld :data="\App\Support\Seo\JsonLd::breadcrumbs([
+        ['Offers', route('offers')],
+        [$offer->title, route('offer', $offer->slug)],
+    ])" />
+
     <section class="flow-hero">
         <div class="container">
             <div class="crumb">

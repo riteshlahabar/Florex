@@ -30,10 +30,13 @@
             </p>
             @foreach ($payment->refunds as $refund)
                 <p class="f-light small mb-0">
-                    Refund {{ $refund->amount_paise->format() }} &middot; {{ ucfirst($refund->status->value) }}
+                    {{ $refund->status->label() }} {{ $refund->amount_paise->format() }}
                     @if ($refund->processed_at) &middot; {{ Dates::dateTime($refund->processed_at) }} @endif
                 </p>
             @endforeach
+            @if (auth('admin')->user()?->can('payments.view'))
+                <a class="small" href="{{ route('admin.payments.show', $payment) }}">Open payment</a>
+            @endif
         </div>
     @endforeach
 </x-admin.card>

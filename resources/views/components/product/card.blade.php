@@ -23,6 +23,7 @@
         @if ($outOfStock)
             <span class="shop-product-tag stock-out">Out of Stock</span>
         @endif
+        <x-product.low-stock :item="$product" class="shop-product-tag stock-low" />
         <a class="shop-product-detail-link" href="{{ route('product', $product->slug) }}"
            aria-label="View {{ $product->name }} details">
             @if ($image)

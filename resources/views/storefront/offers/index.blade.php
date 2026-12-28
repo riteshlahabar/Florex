@@ -10,8 +10,8 @@
 
     <section class="flow-section">
         <div class="container">
-            {{-- Shown only when the admin has chosen a coupon to promote. --}}
-            @if (filled(setting('offers.banner_coupon_code')))
+            {{-- Settings > Offers page. Shown only while the chosen coupon can be used (GetBannerCouponAction). --}}
+            @if ($bannerCoupon)
                 <div class="flow-card offer-banner">
                     <div>
                         <span class="flow-eyebrow">COUPON</span>
@@ -19,7 +19,7 @@
                         <p>{{ setting('offers.banner_text', 'Apply the code at checkout to see your discount.') }}</p>
                     </div>
                     <div class="offer-code">
-                        <b>{{ setting('offers.banner_coupon_code') }}</b><br><small>USE AT CHECKOUT</small>
+                        <b>{{ $bannerCoupon->code }}</b><br><small>USE AT CHECKOUT</small>
                     </div>
                 </div>
             @endif

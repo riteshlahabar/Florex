@@ -189,7 +189,8 @@ the low-stock level. `unit` (a `VariantUnit` key) is one of the attributes it sa
 
 A changed price, MRP or stock goes in the change log through `RecordVariantFiguresAction` (D25);
 `SaveProductWithVariantsAction` locks the product's variants first, so the old number is the true one.
-`DeleteProductAction` logs the prices and stock that went with the product.
+A new variant's stock is its `opening` movement, a changed one is `adjusted`; a changed count below what is
+reserved is refused. `DeleteProductAction` logs the prices and stock that went with the product, in both places.
 
 ### `SetDisplayVariantUnitAction`
 `handle(Product $product, VariantUnit $unit): void`
@@ -226,8 +227,22 @@ that number a second ago.
 
 The threshold is the `catalog.low_stock_threshold` setting (seeded at `5`).
 
+### `MoveStockAction`
+`handle(array $changes, ?string $orderNumber = null): void` - a list of `Data\StockChange`
+
+**The one place `stock` and `reserved_stock` are written** (D27). Saves the new figures and adds one
+`stock_movements` row per changed variant, in one insert. The caller has locked the rows in id order; this
+locks nothing more, so placing an order costs one extra insert. Staff changes carry the signed-in admin, order
+changes the order number. Never write those two columns anywhere else.
+
+### `AdjustVariantStockAction`
+`handle(int $variantId, StockAdjustment $adjustment, int $quantity, string $reason, ?string $remarks): ProductVariant`
+
+The stock page's form. Works on the locked count, refuses to go below what is reserved or above 1,000,000,
+writes the movement and the change log, and asks `FlagLowStockAction`.
+
 ### `DeductVariantStockAction`
-`handle(array $quantities): void` - a plain `variantId => quantity` map
+`handle(array $quantities, ?string $orderNumber = null): void` - a plain `variantId => quantity` map
 
 Takes sold quantities off variant stock, called from `Orders\Actions\ConfirmOrderAction`
 inside its transaction. **Only on confirmation**: rule 5 means placing an order spends no
@@ -245,14 +260,14 @@ recorded.
 No Action in this module may read or write delivery, cart or order tables directly.
 
 ### `ReserveVariantStockAction` / `ReleaseVariantStockAction` / `RestockVariantAction`
-`handle(array $quantities): void`
+`handle(array $quantities, ?string $orderNumber = null): void`
 
 Reserve holds stock at placement (refusing more than is available), release gives an
 unconfirmed order's hold back, restock returns deducted stock. Like
 `DeductVariantStockAction`, all lock their rows through
 `ProductVariantRepository::lockForUpdate()` (id order, inside the caller's transaction)
-rather than querying the model themselves. None of the four writes to the change log: point 14's
-stock movements belong here.
+rather than querying the model themselves. None of the four writes to the change log; each adds a
+movement (`reserved`, `sold`, `released`, `restocked`).
 
 ## One definition of "in stock"
 
@@ -260,6 +275,10 @@ stock movements belong here.
 `ProductVariant::isInStock()` are the only PHP definition, used by the cart Actions, the
 cart and product Resources, the stock Actions and the storefront views.
 `FiltersSellable::whereHasVariantInStock()` is its SQL twin; change both together.
+
+`Support\StockLevels` turns it into in stock, low stock or out of stock, for the admin, the shop and the API.
+Low is `catalog.low_stock_threshold` or fewer **available**; a product is low only when its best variant is.
+The staff alert (`FlagLowStockAction`) still looks at units on hand. SQL twin: `StockAdminRepository`.
 
 ## One definition of "sellable"
 
@@ -282,3 +301,19 @@ How many reviews wait for moderation; read by the admin dashboard and sidebar ba
 The shared `CatalogPicker` Livewire component (offer form, homepage product carousel) reads Catalog only through
 these four. Search returns at most the limit given; find returns the rows for the ids
 given, in that order, dropping unknown ids. Active and inactive rows alike.
+
+## Questions and reports
+
+| Action | What it does |
+|---|---|
+| `AskQuestionAction` | Any signed-in customer; the question waits for staff |
+| `ListApprovedQuestionsAction` | Published questions, newest first |
+| `AnswerQuestionAction` | Saves, changes or (null) removes the answer; may publish in the same step |
+| `PublishQuestionAction` / `RejectQuestionAction` | On and off the shop |
+| `FindReportableContentAction` | The public review, question or answer, or null: hidden, another product's, or the customer's own |
+| `ReportContentAction` | One report per customer and item; else `AlreadyReportedException` |
+| `ResolveReportAction` | Take down or keep; closes every open report about the item |
+| `CountPendingQuestionsAction`, `CountOpenReportsAction` | Sidebar badges |
+| `ListSitemapItemsAction` | Slug and last change of every active category and product, for Content's sitemap |
+
+`Support\PublicAuthor` names a customer as first name and last initial (questions, and reviews in the API).

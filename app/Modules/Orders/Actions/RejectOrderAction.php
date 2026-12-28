@@ -33,7 +33,7 @@ class RejectOrderAction
     public function handle(Order $order, ?int $adminId, string $reason): Order
     {
         return DB::transaction(function () use ($order, $adminId, $reason): Order {
-            $refund = $this->issueRefund->handle($order->id, $reason);
+            $refund = $this->issueRefund->handle($order->id, $reason, $adminId);
 
             $this->releaseHolds->handle($order, $order->status);
 

@@ -104,12 +104,14 @@ Events to select: `payment.captured`, `payment.failed`, `refund.processed`, `ref
 
 `IssueRefundAction` records a pending refund inside the cancelling transaction. After the commit
 `SendRefundJob` sends it (5 tries). `refund.processed` closes it and turns the order from
-`refund_pending` to `refunded`. A failed refund is logged, shown as Failed on the admin order page,
-and the order keeps reading `refund_pending`: follow it up in the Razorpay dashboard.
+`refund_pending` to `refunded`. A failed refund is logged and shown as failed on the
+order and payment pages, and the order keeps reading `refund_pending`: check it in the Razorpay dashboard,
+then refund again on the payment's page. That makes a new refund with its own idempotency key.
 
 The amount comes from `payments.amount_paise`. Cash from an old COD order is never sent.
 
 A refund started in the Razorpay dashboard has no row here: it is logged and not recorded.
+The payment's page then still offers a refund; Razorpay refuses to return more than was paid.
 
 ## Reconciliation
 

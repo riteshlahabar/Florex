@@ -57,3 +57,8 @@ Resolves an offer `selection_type` into products:
 
 Changing a coupon value does not alter discounts already granted - those are recorded on
 the order and in the redemption row.
+
+## `GetBannerCouponAction`
+
+The coupon named in Settings > Offers page (`offers.banner_coupon_code`), or null when there is none or it is
+switched off, outside its dates or fully claimed. Read by the Offers page only.

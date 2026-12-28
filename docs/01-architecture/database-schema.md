@@ -23,17 +23,23 @@ only proof of ownership. See [D4](../00-overview/decisions.md) and
 
 | Table | Key columns |
 |---|---|
-| `categories` | `name` (unique), `slug`, `image`, `description`, `sort_order`, `show_in_menu`, `is_active`, SEO fields |
+| `categories` | `name` (unique), `slug`, `image`, `description`, `sort_order`, `show_in_menu`, `is_active`, SEO fields, `seo_text` |
 | `colours` | `name`, `slug`, `hex`, `sort_order`, `is_active` |
 | `products` | `category_id`, `name`, `slug`, `sku`, `description`, `care_instructions`, `contains` (json), `is_featured`, `is_active`, `rating_avg`, `rating_count`, `sort_order`, SEO fields |
 | `product_images` | `product_id`, `path`, `alt`, `sort_order` |
 | `product_variants` | `product_id`, `name`, `sku`, **`price_paise`**, **`mrp_paise`**, `stock`, `is_default`, `is_active`, `sort_order` |
+| `stock_movements` | `product_variant_id`, `sku`, `type`, `stock_change`, `reserved_change`, `stock_after`, `reserved_after`, `reason`, `remarks`, `order_number`, `admin_user_id`, `created_at` - append-only |
 | `product_colour` | pivot `product_id`, `colour_id` |
 | `related_products` | pivot `product_id`, `related_product_id`, `sort_order` |
 | `reviews` | `product_id`, `user_id`, `order_id` (nullable), `rating`, `body`, `is_verified`, `status`, `approved_at`, `approved_by` |
+| `product_questions` | `product_id`, `user_id`, `body`, `answer` (nullable), `answered_by`, `answered_at`, `status`, `approved_at`, `approved_by` |
+| `content_reports` | `target`, `review_id` or `question_id`, `user_id`, `reason`, `note`, `reported_text`, `status`, `handled_by`, `handled_at`; unique per customer and item |
 
 **Price lives on the variant**, never on the product. Discount percent is derived from
 `mrp_paise` and `price_paise`, never stored.
+
+Only `Catalog\Actions\MoveStockAction` writes `stock` and `reserved_stock`, with a `stock_movements` row each time
+([D27](../00-overview/decisions.md)).
 
 **`product_variants.stock` is indicative, not a gate.** Rule 5 means a paid order is not
 a sale until a human accepts it, so no query refuses an order on this column. It is
@@ -41,7 +47,7 @@ admin-maintained, comes down on order **confirmation** only, is floored at zero,
 raises the low-stock alert on the change that takes it under
 `catalog.low_stock_threshold`. See `02-modules/catalog/schema.md`.
 
-`reviews.status` is `pending` / `approved` / `rejected` - moderated in admin.
+`reviews.status` and `product_questions.status` are `pending` / `approved` / `rejected` - moderated in admin.
 
 ## Delivery
 
@@ -88,7 +94,7 @@ address or product never rewrite order history.
 | Table | Key columns |
 |---|---|
 | `payments` | `order_id`, `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`, `amount_paise`, `status`, `method`, `raw_payload` (json), `verified_at` |
-| `refunds` | `payment_id`, `razorpay_refund_id`, `amount_paise`, `status`, `reason`, `processed_at` |
+| `refunds` | `payment_id`, `razorpay_refund_id`, `amount_paise`, `status`, `reason`, `processed_by` (who asked), `processed_at` |
 
 `raw_payload` retains the gateway response for reconciliation and dispute handling.
 

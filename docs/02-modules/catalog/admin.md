@@ -6,8 +6,10 @@ CSV / XLSX / XLS import and export.
 ## Categories
 
 Every category, in shop order - categories are one flat level (sub-categories were removed
-18-12-2026; products are narrowed by colour instead). Form: name, sort order, image upload (required when adding) and a "Live in the shop" toggle.
-Description, SEO and `show_in_menu` are not on this form and keep what they hold.
+18-12-2026; products are narrowed by colour instead). Form: name, sort order, image upload (required when adding), a "Live in the shop" toggle and,
+since 25-12-2026, three optional search-engine fields: page title, page description and the text under
+the products (`seo_text`, plain text, first page only). They are also three columns of the sheet; a blank
+cell keeps what the category has. Description and `show_in_menu` are not on this form and keep what they hold.
 Each row has an Active/Inactive toggle, edit and delete icons. Delete is blocked, with the
 reason, while products, offers or homepage sections use the category.
 
@@ -84,6 +86,25 @@ variant at or below `catalog.low_stock_threshold` shows a "`n` left" pill beside
 on-sale pill, and the count drops by the quantity sold when an order is confirmed. The
 field is only applied when it is submitted, so the on-sale toggle - which posts no stock -
 cannot reset a count to zero.
+A changed count is recorded in the stock history as "Adjusted - Changed on the product form", and may not go
+below what is reserved. "Stock history" next to a variant opens its stock page.
+
+## Stock
+
+Built 25-12-2026, **not tested**. Catalogue > Stock, `/admin/catalog/stock`, ability `stock.manage`
+(Super admin, Manager, Catalogue manager, Operations).
+
+**List** (`StockTable`): product and variant, SKU, in stock, reserved, available, stock level, edit icon.
+Filters: stock level (in, low, out), category, on / off sale. Search by product, variant or SKU. Export
+only. No delete or Active switch here: a variant belongs to its product's form.
+
+**A variant's page:** the figures now; a form to add or take out stock (what happened \*, quantity \*, reason \*,
+remarks); and its history (`StockMovementsTable`) with type and date filters, search by order, reason or
+remarks, and export. The history has no Action column: a line is never edited, deleted or imported. A mistake
+is put right with "Count was too low" or "Count was too high".
+
+Orders write "Reserved for an order", "Sold", "Reservation released" and "Returned to stock" by themselves, with
+the order number and "System"; who moved the order is in the order's history.
 
 ## Reviews moderation
 
@@ -130,3 +151,17 @@ the named category or under it stays where it is.
 `ReviewsTable` (Livewire, `ReviewAdminRepository`) opens on pending reviews, oldest first.
 The state filter shows published and turned-down reviews too, so a published review can
 still be turned down. Export only - an imported review is a fake one.
+
+## Questions and reported content (25-12-2026, not tested)
+
+**Questions** (`/admin/questions`, `catalog.questions`): `QuestionsTable` opens on the waiting ones,
+oldest first; filters state and answered. Each row: Answer / Open, Publish, Turn down. The question's
+page holds the answer with "Save and publish" and "Save"; a blank answer removes the one there is. A
+question may be published without an answer. Export only.
+
+**Reported content** (`/admin/reported`, `catalog.reviews`): `ReportsTable` opens on the waiting ones;
+filters state and kind. **Take down** turns a review down (its rating leaves the average), turns a
+question down, or removes an answer and leaves its question. **Keep** changes nothing on the shop.
+Either one closes every open report about the same item. Export only.
+
+The words on the shop, the report reasons included, are Settings > Product questions.

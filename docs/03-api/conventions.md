@@ -109,6 +109,7 @@ reused once shipped; a new failure gets a new code. Switch on these, never on `m
 | `COUPON_INVALID` | 422 | Not found, not started, expired, or a limit was reached |
 | `REVIEW_ALREADY_SUBMITTED` | 422 | One review per customer per product |
 | `INVALID_REVIEW_RATING` | 422 | Rating outside 1-5 |
+| `ALREADY_REPORTED` | 422 | One report per customer for each review, question or answer |
 | `INVALID_CONTACT_TOPIC` | 422 | Topic is not on the admin-configured list |
 | `PRICE_CHANGED` | **409** | The total moved since the quote — show both totals, re-confirm |
 | `ILLEGAL_STATUS_TRANSITION` | 422 | The order is not in a state that allows this |
@@ -204,6 +205,8 @@ guest-capable. `CartResolver` and `App\Support\Api\RateLimits` both do.
   held by other orders (`stock - reserved_stock > 0`), the same definition as the product
   API's per-variant `is_in_stock`. No count is sent. A client reads a missing value as in
   stock. Placement still re-checks and reserves stock under row locks.
+- Products and variants (not cart lines) also carry `stock_status`: `in_stock`, `low_stock` or
+  `out_of_stock` (added 25-12-2026).
 
 Cart item shape:
 

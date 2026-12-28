@@ -36,6 +36,13 @@ class Payment extends Model
     use HasFactory;
 
     /**
+     * Kept for disputes. No screen, export or answer shows them.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['razorpay_signature', 'raw_payload'];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -51,6 +58,11 @@ class Payment extends Model
     public function isTest(): bool
     {
         return $this->method === self::METHOD_TEST;
+    }
+
+    public function isCash(): bool
+    {
+        return $this->method === self::METHOD_CASH;
     }
 
     /** @return BelongsTo<Order, $this> */

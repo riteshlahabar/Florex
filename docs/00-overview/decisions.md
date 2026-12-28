@@ -231,7 +231,7 @@ roles must become admin-editable.
 
 ## D15 - Some admin lists are export-only
 
-**Decided:** orders, reviews, customers, contact messages, media and admin users export but do not
+**Decided:** orders, payments, reviews, customers, contact messages, media and admin users export but do not
 import. **Why:** importing them would forge sales, reviews, identities or customers'
 words. Configuration data (PIN codes, slots, products, coupons, content) imports.
 
@@ -245,6 +245,41 @@ Deviations are listed in [pages.md](../04-storefront/pages.md).
 
 **Decided (owner, 05-12-2026):** add the `sass` dev package and compile Cuba's SCSS as a
 second Vite entry, rather than shipping Cuba's precompiled 2.4 MB CSS.
+
+## D26 - Refunds from the payments screen (25-12-2026)
+
+**Decided:** staff may refund a payment by itself only when FLOREX still holds money for an order that ended
+undelivered (expired, cancelled or rejected): a late payment, or one whose refund failed.
+`Orders\Support\PaymentRefundRule` is the one definition.
+
+- **An order still going** is refunded by cancelling it, which also gives back its slot, coupon and stock.
+- **A delivered order** has no refund here: the owner has not set that policy (scope 12.3).
+- **Always the full amount left**, read from the recorded payment under its row lock. Partial refunds wait for
+  the same policy; the code already counts what was returned, so only an amount is missing.
+- **A failed refund** may be asked again: a new row, so the first attempt stays in the history.
+- **Who asked** is kept in `refunds.processed_by`, for cancellations by staff too.
+
+**Two abilities**, `payments.view` and `payments.refund`: Super admin, Manager, Finance manager. The older
+"Refund late payment" on the order stays on `orders.confirm`, so no role lost anything.
+
+## D27 - Stock history (25-12-2026)
+
+**Decided:** every change of a variant's stock or reserved stock adds a line to `stock_movements`, in the same
+transaction. `Catalog\Actions\MoveStockAction` is the only code that writes those two columns, so a line cannot
+be forgotten. Lines are never edited or deleted; a mistake is put right with another line.
+
+- **Two logs, one purpose each.** The stock history has every change, by staff and by orders. The change log
+  (D25) keeps one line for each *staff* change, old and new count, next to price changes. An order's change is only
+  in the stock history. So a staff change is in both on purpose, and counts must be added up from the
+  stock history only.
+- **Opening line.** The migration writes one for each variant that holds stock, so its lines add up to today's
+  count. No count is changed.
+- **Never below what orders hold**, on the stock page and now on the product form too. Before, the form took
+  any number.
+- **Operations may change stock** (`stock.manage`), because the scope gives them inventory (2.1). They still
+  cannot edit products.
+- **"Low stock"** is shown in admin, on the website and in the API as a label, never a number. It counts what is
+  free to sell and uses the existing alert level setting.
 
 ---
 
@@ -400,12 +435,56 @@ with a link to their page, and the message staff wrote is left out.
 setting's type or a role's name may change later. This is why a price here is not integer paise.
 
 **Not in this log, because they already have their own history with who and when:** order cancellations,
-rejections and the refunds they ask for (`order_status_history`; `refunds.processed_by` is not filled by any
-code today), delivery assignments and attempts. Stock taken
-or returned by an order is not a staff edit; stock movements (scope point 14) record it.
+rejections and refunds (`order_status_history`, and `refunds.processed_by` since D26), delivery assignments and attempts. Stock taken
+or returned by an order is not a staff edit; the stock history records it (D27).
 
 **Consequence:** `audit_logs.admin_user_id` is `restrictOnDelete`, so a person who changed anything can only
 be switched off.
+
+## D-22a - Product questions: who asks, who publishes (25-12-2026)
+
+The document says customers can post questions, support answers and admin moderates. It does not say which customers.
+
+- **Any signed-in customer may ask**, approved or not: the document closes only prices, cart and purchasing to
+  an unapproved account, and reviews already work this way.
+- **Only staff answer**, once per question. Customers do not answer each other.
+- **Nothing is public until staff publish it**, with or without an answer. Customer support may publish too
+  (`catalog.questions`): one person can then finish a question.
+- Public names are first name and last initial.
+
+## D-22b - Reports (25-12-2026)
+
+- A review, a question or an answer can be reported, once per customer, by any signed-in customer, with a reason.
+- **Reporting hides nothing.** Otherwise a few accounts could remove any review. Staff take it down or keep it.
+- Decided by whoever moderates reviews (`catalog.reviews`).
+- No message goes to the customer or to staff yet; that is point 23. The sidebar badges show what waits.
+
+## D-24a - Search engines never see a price (25-12-2026)
+
+The document says public schema must not expose approval-restricted prices. So:
+
+- The `Product` structured data has no `offers` block, for anyone, not only for guests. Google may then show
+  the rating and picture but no price line; that is the cost of hidden prices.
+- Search results, account, cart, checkout, order and sign-in pages are `noindex` and not in the sitemap. They are
+  not blocked in robots.txt, because a blocked page's `noindex` is never read.
+- The sitemap is one file, not cached, up to 50,000 addresses.
+
+## D-24b - Google Analytics asks first (25-12-2026)
+
+"Subject to consent" is read strictly: nothing is loaded from Google until the visitor accepts, and they can
+change the answer later. Visitors who decline are not counted. `apply_coupon` is our own event name: Google
+has none for coupon use. Google signals and ad personalisation are off.
+
+**Rejected:** Google's consent mode with cookieless pings (it contacts Google before an answer) and a server-side
+feed (it would count everybody, consent or not).
+
+## D-25a - Wishlist to cart, category text, coupon banner (25-12-2026)
+
+- **Move to cart** adds one of the option whose price the wishlist shows, and removes the product from the
+  wishlist ("move" in the document). A product that cannot be bought keeps only "View product".
+- **Category SEO fields are back on the category form.** They were left off on 18-12-2026 to keep it short, but
+  the document asks for SEO content on category pages, and the owner must be able to write it. All are optional.
+- **The coupon banner checks the coupon.** Showing a code the checkout would refuse is worse than no banner.
 
 ## D-26a - Links that open in the mobile app (25-12-2026)
 

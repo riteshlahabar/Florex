@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use Florex\Cart\Http\Controllers\Web\CartController;
 use Florex\Cart\Http\Controllers\Web\WishlistController;
+use Florex\Catalog\Enums\ReportTarget;
 use Florex\Catalog\Http\Controllers\Web\CategoriesController;
 use Florex\Catalog\Http\Controllers\Web\ProductController;
+use Florex\Catalog\Http\Controllers\Web\QuestionController;
+use Florex\Catalog\Http\Controllers\Web\ReportController;
 use Florex\Catalog\Http\Controllers\Web\ReviewController;
 use Florex\Catalog\Http\Controllers\Web\ShopController;
 use Florex\Content\Http\Controllers\Web\AppLinksController;
@@ -13,6 +16,7 @@ use Florex\Content\Http\Controllers\Web\ContactController;
 use Florex\Content\Http\Controllers\Web\FaqController;
 use Florex\Content\Http\Controllers\Web\HomeController;
 use Florex\Content\Http\Controllers\Web\PageController;
+use Florex\Content\Http\Controllers\Web\SearchEngineController;
 use Florex\Customers\Http\Controllers\Web\AccountController;
 use Florex\Customers\Http\Controllers\Web\AddressController;
 use Florex\Customers\Http\Controllers\Web\AvatarController;
@@ -41,6 +45,11 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// ------------------------------------------------------------ search engines
+
+Route::get('/sitemap.xml', [SearchEngineController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SearchEngineController::class, 'robots'])->name('robots');
+
 // ------------------------------------------------------------------ shopping
 
 Route::get('/', HomeController::class)->name('home');
@@ -58,6 +67,19 @@ Route::get('/product/{slug}/review', [ReviewController::class, 'create'])->middl
 Route::post('/product/{slug}/reviews', [ReviewController::class, 'store'])
     ->middleware(['auth', 'throttle:review'])
     ->name('product.review.store');
+
+// Questions work like reviews: nothing is public until staff publish it.
+Route::get('/product/{slug}/question', [QuestionController::class, 'create'])->middleware('auth')->name('product.question');
+Route::post('/product/{slug}/questions', [QuestionController::class, 'store'])
+    ->middleware(['auth', 'throttle:question'])
+    ->name('product.question.store');
+
+Route::controller(ReportController::class)->middleware('auth')->prefix('/product/{slug}/report/{target}/{id}')
+    ->where(['target' => ReportTarget::pattern(), 'id' => '[0-9]{1,18}'])
+    ->group(function (): void {
+        Route::get('/', 'create')->name('product.report');
+        Route::post('/', 'store')->middleware('throttle:report')->name('product.report.store');
+    });
 
 Route::get('/offers', [OfferController::class, 'index'])->name('offers');
 Route::get('/offers/{slug}', [OfferController::class, 'show'])->name('offer');
@@ -148,6 +170,8 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
         Route::get('/wishlist', 'index')->name('wishlist');
         Route::post('/wishlist', 'store')->name('wishlist.store');
         Route::delete('/wishlist/{product}', 'destroy')->name('wishlist.destroy');
+        Route::post('/wishlist/{product}/cart', 'moveToCart')
+            ->middleware('customer.approved')->whereNumber('product')->name('wishlist.cart');
     });
 
     Route::controller(OrderController::class)->group(function (): void {

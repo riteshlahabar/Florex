@@ -1,5 +1,9 @@
 {{-- FAQs, in the prototype's pages/faq.html markup: one card per FAQ group of <details> rows. --}}
 <x-layouts.storefront title="Frequently Asked Questions">
+    @if ($faqGroups->isNotEmpty())
+        <x-storefront.json-ld :data="\Florex\Content\Support\SiteSchema::faqs($faqGroups)" />
+    @endif
+
     <section class="flow-hero">
         <div class="container">
             <div class="crumb"><a href="{{ route('home') }}">Home</a> &nbsp;&rsaquo;&nbsp; Frequently Asked Questions</div>

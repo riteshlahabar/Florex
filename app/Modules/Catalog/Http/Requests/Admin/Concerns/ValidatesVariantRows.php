@@ -68,7 +68,7 @@ trait ValidatesVariantRows
             'variants.*.mrp' => ['required', 'regex:'.self::RUPEES],
             'variants.*.price' => ['required', 'regex:'.self::RUPEES, $this->notAboveMrp()],
             // Units on hand, and the number the page was opened with.
-            'variants.*.stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'variants.*.stock' => ['nullable', 'integer', 'min:0', 'max:1000000', $this->coversReserved()],
             'variants.*.stock_was' => ['nullable', 'integer'],
             'variants.*.is_active' => ['nullable', 'boolean'],
             'variants.*.sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
@@ -202,6 +202,30 @@ trait ValidatesVariantRows
 
             if (! $product instanceof Product || ! $this->variantRepository()->belongsToProduct($product->id, (int) $value)) {
                 $fail('That variant does not belong to this product. Please reload the page.');
+            }
+        };
+    }
+
+    /**
+     * A count that was changed may not go below what orders are holding. The
+     * Action checks again on the locked row.
+     */
+    private function coversReserved(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $row = (array) $this->input(str_replace('.stock', '', $attribute));
+
+            $was = $row['stock_was'] ?? null;
+
+            // The other rules report a malformed one; an unchanged one is not saved.
+            if (! is_numeric($value) || ! is_numeric($row['id'] ?? null) || (is_numeric($was) && (int) $value === (int) $was)) {
+                return;
+            }
+
+            $reserved = $this->variantRepository()->reservedStock((int) $row['id']);
+
+            if ((int) $value < $reserved) {
+                $fail("Stock cannot be below the {$reserved} reserved for orders.");
             }
         };
     }

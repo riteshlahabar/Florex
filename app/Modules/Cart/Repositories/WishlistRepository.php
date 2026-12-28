@@ -30,6 +30,18 @@ class WishlistRepository
         return Wishlist::query()->where('user_id', $userId)->where('product_id', $productId)->exists();
     }
 
+    /**
+     * One saved product of this customer, with what is needed to buy it.
+     */
+    public function findOrFail(int $userId, int $productId): Wishlist
+    {
+        return Wishlist::query()
+            ->with('product.variants')
+            ->where('user_id', $userId)
+            ->where('product_id', $productId)
+            ->firstOrFail();
+    }
+
     public function countForUser(int $userId): int
     {
         return Wishlist::query()->where('user_id', $userId)->count();

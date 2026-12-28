@@ -13,11 +13,14 @@ Key groups and examples:
 | `topstrip` | `topstrip.enabled`, `topstrip.text` |
 | `app` (Mobile app) | `app.intro_enabled`, and `app.intro_1_title`, `_text`, `_image` to `app.intro_3_*`: the intro screens. One with no title is left out. Defaults in `Support\IntroCopy` |
 | `contact` (hidden in admin) | `contact.delivery_area`, `contact.topics`. `contact.map_embed` was removed 18-12-2026 |
-| `social` | `social.facebook`, `social.instagram`, and so on |
+| `social` | `social.facebook`, `social.instagram`, `social.youtube`: full web addresses, shown as footer icons |
+| `offers` | `offers.banner_coupon_code`, `offers.banner_title`, `offers.banner_text`; not in the public API |
 | `delivery` | `delivery.min_lead_days`, `delivery.max_advance_days`, `delivery.default_charge_paise`, `delivery.free_delivery_threshold_paise` |
 | `shop` | `shop.per_page`, `shop.sort_options` (`ProductSort` value => label), `shop.empty_state_text` |
 | `checkout` | `checkout.notice_text`, `checkout.payment_methods` |
-| `seo` | `seo.default_title`, `seo.default_description` |
+| `seo` | `seo.default_title`, `seo.default_description`, `seo.share_image` |
+| `analytics` | `analytics.ga4_id`, `analytics.consent_text`, `analytics.consent_accept`, `analytics.consent_decline`, `analytics.consent_change`; not in the public API |
+| `questions` | the words of product questions and reports (`Catalog\Support\QuestionCopy`) |
 | `cart` | `cart.expiry_days` |
 | `mail` | `mail.mailer`, `mail.host`, `mail.port`, `mail.encryption`, `mail.username`, `mail.password`, `mail.from_address`, `mail.from_name` |
 | `otp` | `otp.code_length`, `otp.ttl_minutes`, `otp.resend_seconds`, `otp.max_attempts`, `otp.email_subject`, `otp.email_body` |

@@ -12,6 +12,9 @@ use Florex\Content\Http\Livewire\Admin\MenuItemsTable;
 use Florex\Content\Http\Livewire\Admin\PagesTable;
 use Florex\Content\Http\Livewire\Admin\SettingsTable;
 use Florex\Content\Http\View\Composers\StorefrontChromeComposer;
+use Florex\Content\View\Components\Analytics;
+use Florex\Content\View\Components\SeoTags;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 
@@ -30,6 +33,9 @@ class ContentServiceProvider extends ModuleServiceProvider
          | query it does not use.
          */
         View::composer('components.layouts.storefront', StorefrontChromeComposer::class);
+
+        Blade::component('storefront.analytics', Analytics::class);
+        Blade::component('storefront.seo', SeoTags::class);
 
         Livewire::component('admin.content.pages-table', PagesTable::class);
         Livewire::component('admin.content.home-sections-table', HomeSectionsTable::class);

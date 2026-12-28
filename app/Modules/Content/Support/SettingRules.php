@@ -74,6 +74,12 @@ final class SettingRules
         'contact.phone' => ['nullable', 'regex:'.self::PHONE],
         'contact.whatsapp' => ['nullable', 'regex:'.self::PHONE],
 
+        'analytics.ga4_id' => ['nullable', 'string', 'regex:'.GoogleAnalytics::ID_PATTERN],
+
+        'social.facebook' => ['nullable', 'url:http,https', 'max:255'],
+        'social.instagram' => ['nullable', 'url:http,https', 'max:255'],
+        'social.youtube' => ['nullable', 'url:http,https', 'max:255'],
+
         'whatsapp.service_url' => ['nullable', 'url:http,https', 'max:255'],
 
         // A code shorter than 4 digits is guessable; longer than 8 is a chore

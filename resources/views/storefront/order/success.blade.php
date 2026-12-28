@@ -16,7 +16,7 @@
     $order = $tracking['order'];
 @endphp
 
-<x-layouts.storefront :title="$paymentPrompt === null ? 'Order received' : 'Order '.$order->order_number">
+<x-layouts.storefront :title="$paymentPrompt === null ? 'Order received' : 'Order '.$order->order_number" :events="[$analyticsEvent]">
     <section class="flow-hero">
         <div class="container">
             <div class="crumb"><a href="{{ route('home') }}">Home</a> &nbsp;&rsaquo;&nbsp; {{ $paymentPrompt === null ? 'Order Received' : 'Order '.$order->order_number }}</div>

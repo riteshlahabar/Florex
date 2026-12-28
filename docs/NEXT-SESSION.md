@@ -9,9 +9,9 @@ The full pending list (points 4 to 28) is in [STATUS.md](STATUS.md), section "Sc
 |---|---|---|
 | `florexlaravel` | `scope-dec-2026`, pushed to `main` | WhatsApp login, customer approval, COD removed, Razorpay code with bypass, bugs 7 to 10 fixed. 1467 tests, 0 failed, 7 skipped |
 | `customer_florex_app` | `scope-dec-2026`, pushed to `main` | COD removed, payment flow, WhatsApp login and approval, Razorpay window. 541 tests passed. |
-| `.worktrees/laravel-bugs` | `test-all-pages` | Full page test of app and website, **paused** until points 11 to 28 are built; no results saved. Its `.env` uses `florex_qa` with bypass on |
+| `.worktrees/laravel-bugs` | `test-all-pages` | Full page test of app and website, **paused** until points 11 to 28 are built; no results saved. Its `.env` uses `florex_qa` with bypass on. Its `vendor` was deleted to free space; copy it back from `florexlaravel` before testing |
 
-## Order of work (owner: "go for all points", **one agent at a time**)
+## Order of work (owner: "go for all points", **up to three agents at a time**, 25-12-2026)
 
 **Owner, 25-12-2026: build points 11 to 28 first, without testing. Test everything together afterwards.**
 While building: no test suite, no browser or phone test. Mark a built point `[~]` "built, not tested" in STATUS.md
@@ -22,11 +22,11 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 3. ~~Bugs (7 to 10)~~ done 25-12-2026.
 4. ~~Orders (12)~~ and ~~delivery staff (11)~~ built 25-12-2026, not tested.
 5. ~~Admin users and roles (16)~~ and ~~change log (17)~~ built 25-12-2026, not tested.
-6. **Next:** payments screen (13), stock history (14). What each role gets: `docs/05-admin/screens.md`, Roles.
-7. Products, booking, coupons (19 to 21).
-8. Website questions, messages, SEO, small items (22 to 25).
+6. ~~Payments screen (13)~~ and ~~stock history (14)~~ built 25-12-2026, not tested. What each role gets: `docs/05-admin/screens.md`, Roles.
+7. Products, booking, coupons (19 to 21): in progress, branch `products-booking-coupons`.
+8. ~~Website questions (22), SEO (24), small items (25)~~ built 25-12-2026, not tested. **Next:** messages (23).
 9. Dashboard and reports (18, 15).
-10. App push, deep links, release setup (26, 27), backups and monitoring (28).
+10. App push, deep links, release setup (26, 27): in progress, branches `app-push-release` and `app-api`. Backups and monitoring (28).
 11. Then test everything: the list below, the full test suites, and every app and website page.
 
 Each: own branch and worktree, code review, notes updated, merge locally. **Push only after the owner has checked and said yes.**
@@ -111,6 +111,61 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
   - Out-of-date test: `ActionColumnHeaderTest::test_every_table_ends_in_an_unexported_action_column` (the change log
     has no Action column on purpose). No new tests were written for point 17.
 
+- **13, payments screen**:
+  - List: every filter alone and together, search by order, name, phone and Razorpay ID, every sort, export in
+    CSV, XLSX and XLS; a test payment is marked in the list, on its page and in the export; phone layout.
+  - Refund: late payment on an expired and on a cancelled order, from the payment page and from the order menu;
+    empty reason; reason shown to the customer; "By" and "Asked by" name the right person.
+  - No refund offered for: an order still going, delivered, already refunded, refund pending, unpaid, old cash.
+  - A failed refund can be asked again and then completes; the order ends as refunded.
+  - Two people refunding one payment at once, and a refund while the webhook arrives (MySQL, not SQLite): one refund only.
+  - Cancel a paid order as staff and as customer: one refund each, "Asked by" right.
+  - Finance manager lands on a page it may open and sees Payments; Operations gets a 403 there but can still use
+    "Refund late payment"; Content editor and Customer support see no payments.
+  - With real test keys: one refund from this screen.
+  - Tests to look at: `AdminHomeTest` and `AdminNavigationTest` (new menu item). No new tests were written for point 13.
+
+- **14, stock** (run `php artisan migrate` in maintenance mode, then `npm run build`):
+  - After migrating: no count changed, and each variant with stock has one "Opening stock" line.
+  - Change stock: each of the 5 choices; empty fields; 0, minus and text as quantity; below reserved (refused);
+    above 1,000,000 (refused). Figures, history, "By" and the change log line are right.
+  - Order: place, pay, expire, cancel before and after confirmation: one line each with the order number, and the
+    lines add up to the stock and reserved figures. An order with the same variant twice makes one line.
+  - Product form: stock changed, unchanged, on a new variant, below reserved (refused beside the field); delete
+    a never-ordered product; product sheet import changes no stock.
+  - List: level, category and on-sale filters, search, every sort ("Available" too), export in CSV, XLSX and XLS; history
+    filters and export; phone layout.
+  - "Low stock" on the shop card, product page and each option; not shown when out of stock or plenty; no
+    number anywhere; follows the alert level setting; API `stock_status` on list, search and detail.
+  - Operations sees only Stock under Catalogue and cannot open Products; Finance gets a 403.
+  - Two people changing one variant while an order for it is placed and confirmed (MySQL, not SQLite): no
+    deadlock, right totals. Time to place an order is as before.
+  - Out-of-date tests: `AdminNavigationTest::test_an_admin_sees_only_the_sections_their_role_can_reach` (Operations now
+    has a Catalogue section with Stock), `ActionColumnHeaderTest::test_every_table_ends_in_an_unexported_action_column`
+    (the history has no Action column on purpose). No new tests were written for point 14.
+
+- **22, 24, 25, website** (run the 6 migrations `2026_12_25_140000` to `142100`, then `npm run build` and commit `public/build`):
+  - 22: ask as a guest (sign in, return to the form), as an unapproved and an approved customer; answer, publish and
+    turn down; a waiting question is not public on the website or API.
+  - 22: report a review, question and answer; second report refused; own words and another product's id give 404; Take
+    down on each kind (a review's rating is recalculated); Keep; one decision closes all reports of that item.
+  - 22: Customer support opens Questions but not Reported content; other roles get a 403.
+  - 22: `<script>` in a question, answer and report note shows as text on the shop and in admin.
+  - 24: source of a product page as guest, unapproved and approved: no price in JSON-LD, meta or social tags; the
+    `analytics-data` block has a price only for approved.
+  - 24: /sitemap.xml and /robots.txt; inactive products, categories, offers and pages are missing; private pages have
+    noindex; canonical on ?page=2 and on a filtered page.
+  - 24: GA4 with a test ID: nothing from Google before Accept; each event once; no CSP errors; Decline removes the
+    cookies; no search word, PIN or order number in the page address.
+  - 25: Move to cart (approved, unapproved, out of stock, another customer's product id); social icons on mobile;
+    category text on page 1 only; category sheet export and import; coupon banner with a live, expired and fully
+    claimed coupon.
+  - Out-of-date tests: `RouteSmokeTest` (add `sitemap`, `robots`, `product.question`, `product.report`),
+    `CategoryAdminTest::test_the_form_asks_only_for_name_sort_order_image_and_live`,
+    `ShownSettingsTest::test_each_screen_shows_its_named_settings_and_nothing_else`. Look at `TableImportTest`,
+    `AdminNavigationTest`, `SettingsMenuTest`, `HeadersAndDevicesTest`, `ContentEndpointsTest`, `WishlistScopingTest`.
+    No new tests were written for points 22, 24 and 25.
+
 ## Before going live
 
 - Razorpay keys in `.env`, `RAZORPAY_ENABLED=true`, `RAZORPAY_BYPASS=false`, webhook URL set; one real payment and refund.
@@ -121,6 +176,8 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
 
 - Back up the local `florex` database, then `php artisan migrate` and `php artisan optimize:clear` in `florexlaravel`.
 - Place an order on the website: checkout says test mode, the order comes back paid. Bypass is on in the local `.env`.
+- The category form has page title, description and text again (point 25); the owner had removed them on 18-12-2026.
+- Website reviews show the customer's full name; questions and the app show first name and initial. Same for reviews?
 
 ## Owner to do
 
@@ -128,6 +185,7 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
 - Type the staff alert address in Settings > Alerts and reminders; until then no staff alerts are sent.
 - Enter stock before going live: every variant copied from the local database has 0.
 - Supply the Razorpay keys when available.
+- Google: measurement ID, Search Console and a sharing picture (`docs/06-integrations/google.md`).
 
 ## Local test setup
 

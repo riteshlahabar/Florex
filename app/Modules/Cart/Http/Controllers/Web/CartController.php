@@ -12,6 +12,7 @@ use Florex\Cart\Exceptions\VariantUnavailableException;
 use Florex\Cart\Http\Controllers\Web\Concerns\ResolvesCurrentCart;
 use Florex\Cart\Http\Requests\Web\AddToCartRequest;
 use Florex\Cart\Http\Requests\Web\UpdateCartItemRequest;
+use Florex\Cart\Support\CartAnalytics;
 use Florex\Catalog\Exceptions\OutOfStockException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -50,10 +51,12 @@ class CartController
         $cart = $this->currentCart($request, $getCart);
 
         try {
-            $addToCart->handle($cart, $request->variantId(), $request->quantity());
+            $line = $addToCart->handle($cart, $request->variantId(), $request->quantity());
         } catch (VariantUnavailableException|OutOfStockException $e) {
             return back()->withErrors(['variant_id' => $e->getMessage()]);
         }
+
+        CartAnalytics::addToCart($line, $request->quantity())->flash();
 
         return redirect()
             ->route('cart')

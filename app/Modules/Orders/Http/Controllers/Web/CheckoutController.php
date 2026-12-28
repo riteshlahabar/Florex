@@ -8,6 +8,7 @@ use App\Support\Exceptions\DomainRuleException;
 use Florex\Cart\Actions\CalculateCartTotalsAction;
 use Florex\Cart\Actions\GetCartAction;
 use Florex\Cart\Http\Controllers\Web\Concerns\ResolvesCurrentCart;
+use Florex\Cart\Support\CartAnalytics;
 use Florex\Customers\Actions\FindCustomerAddressAction;
 use Florex\Customers\Actions\ListAddressesAction;
 use Florex\Customers\Models\Address;
@@ -80,6 +81,8 @@ class CheckoutController
         $chosen = $this->chosenAddress($request, $addresses);
         $totalsByAddress = $checkoutTotals->handle($cart, $addresses);
 
+        $totals = $chosen === null ? $calculateTotals->handle($cart) : $totalsByAddress[$chosen->id];
+
         return view('storefront.checkout.index', [
             'cart' => $cart,
             /*
@@ -96,7 +99,8 @@ class CheckoutController
              | the pay button raises PriceChangedException rather than
              | charging silently.
              */
-            'totals' => $chosen === null ? $calculateTotals->handle($cart) : $totalsByAddress[$chosen->id],
+            'totals' => $totals,
+            'analyticsEvent' => CartAnalytics::beginCheckout($cart, $totals),
             'totalsByAddress' => $totalsByAddress,
             'chosenAddressId' => $chosen?->id,
             'deliveryDates' => $availableDates->handle(),

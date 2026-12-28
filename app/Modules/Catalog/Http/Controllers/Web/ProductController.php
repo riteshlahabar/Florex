@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Catalog\Http\Controllers\Web;
 
 use Florex\Catalog\Actions\GetProductDetailAction;
+use Florex\Catalog\Support\ProductAnalytics;
 use Florex\Customers\Support\PriceAccess;
 use Florex\Delivery\Actions\CheckServiceabilityAction;
 use Illuminate\Contracts\View\View;
@@ -27,6 +28,7 @@ class ProductController
         GetProductDetailAction $getProduct,
         CheckServiceabilityAction $checkServiceability,
         PriceAccess $access,
+        ProductAnalytics $analytics,
     ): View {
         $detail = $getProduct->handle($slug);
 
@@ -52,6 +54,7 @@ class ProductController
             'canBuy' => $canBuy,
             'customer' => $access->customer(),
             'variantPrices' => $canBuy ? $detail->variantPrices : [],
+            'analyticsEvent' => $analytics->viewItem($detail->product, $detail->displayVariant),
             'serviceability' => $pincode === '' ? null : $checkServiceability->handle($pincode),
         ]);
     }

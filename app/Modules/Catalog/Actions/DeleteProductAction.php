@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Florex\Catalog\Actions;
 
 use App\Support\Images\ImageStore;
+use Florex\Catalog\Data\StockChange;
 use Florex\Catalog\Data\VariantFigures;
+use Florex\Catalog\Enums\StockMovementType;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
@@ -33,6 +35,7 @@ class DeleteProductAction
         private readonly ProductVariantImageRepository $variantPhotos,
         private readonly ProductVariantRepository $variants,
         private readonly RecordVariantFiguresAction $recordFigures,
+        private readonly MoveStockAction $moveStock,
     ) {}
 
     /**
@@ -55,8 +58,14 @@ class DeleteProductAction
         ];
 
         DB::transaction(function () use ($product): void {
-            $this->recordFigures->handle($product, $this->variants->lockForProduct($product->id)
+            $variants = $this->variants->lockForProduct($product->id);
+
+            $this->recordFigures->handle($product, $variants
                 ->map(fn (ProductVariant $variant): array => [$variant, VariantFigures::of($variant), VariantFigures::none()])
+                ->all());
+            // The stock went with the product: its history ends at nothing.
+            $this->moveStock->handle($variants
+                ->map(fn (ProductVariant $variant): StockChange => new StockChange($variant, StockMovementType::Adjusted, 0, 0, 'Product deleted'))
                 ->all());
 
             $product->allImages()->delete();

@@ -77,6 +77,7 @@ Each module folder is documented **function-wise**:
 |---|---|
 | [mail.md](06-integrations/mail.md) | Admin-editable SMTP credentials, the test email, sending the sign-in code |
 | [firebase.md](06-integrations/firebase.md) | FCM push only - Firebase no longer authenticates anyone |
+| [google.md](06-integrations/google.md) | Sitemap, structured data, social tags, Google Analytics 4, Search Console |
 | [razorpay.md](06-integrations/razorpay.md) | Order creation, verification, webhook, refunds |
 | [whatsapp.md](06-integrations/whatsapp.md) | WhatsApp service: setup, QR code, sign-in codes, order updates |
 | [sms.md](06-integrations/sms.md) | Driver interface, DLT/TRAI registration requirement |

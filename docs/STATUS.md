@@ -1983,8 +1983,8 @@ below is what was missing. Numbers in brackets are the document's sections.
   Bypass (D23): `RAZORPAY_BYPASS=true` in `.env` marks orders paid as test, no money taken; ignored with a live
   key; must be `false` for real customers. App flow done (`62aead3`) and the Razorpay window too (app `d42dcd1`,
   `razorpay_flutter` 1.4.7, 541 tests passed, debug APK built, merged into local `scope-dec-2026`), run only against a
-  faked window. Real keys needed for the final test on a phone. Known limits: a payment
-  on a cancelled order must be refunded in Razorpay's dashboard; test orders count in the sales figures.
+  faked window. Real keys needed for the final test on a phone. Known limit:
+  test orders count in the sales figures. (A payment on a cancelled order can be refunded in admin since point 13.)
 
 **App, needed before the new server goes live** (3, 17)
 - [x] 5. WhatsApp login, full sign-up and profile in the app (app `ce99606`, merged into local `scope-dec-2026`).
@@ -2017,9 +2017,17 @@ below is what was missing. Numbers in brackets are the document's sections.
   knows plus the exact label); internal notes; packing slip print page without prices; delivery date
   from / to, slot and PIN filters, also in the export; "By" column in the order history. Migration
   `2026_12_25_100000_create_order_notes_table`.
-- [ ] 13. Payments screen (11, 16): transactions, filters, refunds.
-- [ ] 14. Inventory (5): stock movements with reason and user (received, damaged, written off, adjusted),
-  low / out-of-stock list, low-stock label.
+- [~] 13. Payments screen (11, 16), built 25-12-2026, **not tested** (branch `payments-stock`): Orders > Payments
+  lists every payment with filters, search and export; its page shows refunds and who asked. Staff can return
+  money held for an expired, cancelled or rejected order, and ask again after a failed refund (D26). Test
+  payments are marked. Super admin, Manager and Finance manager. Full amount only: partial refunds need
+  the owner's policy. No migration.
+- [~] 14. Inventory (5), built 25-12-2026, **not tested** (branch `payments-stock`): Catalogue > Stock lists every
+  variant with stock, reserved, available and in / low / out filter; its page adds or takes out stock (received,
+  damaged, written off, correction) with reason and remarks, and shows the full history with who and which
+  order (D27). "Low stock" label in admin and on the website; the API has a new `stock_status`, not used by the app
+  yet. Super admin, Manager, Catalogue manager and Operations. Migration
+  `2026_12_25_130000_create_stock_movements_table` (run in maintenance mode). Needs `npm run build`.
 - [ ] 15. Reports (18): sales, orders, customers, products, inventory, payments, coupons, delivery, with
   dates and export. Only list exports exist.
 - [~] 16. Admin users and roles (2), built 25-12-2026, **not tested** (branch `admin-users-audit`): System > Admin
@@ -2042,12 +2050,20 @@ below is what was missing. Numbers in brackets are the document's sections.
 - [ ] 21. Coupons (10): limit to products, categories or customer groups; Draft; combining with offers.
 
 **Website, messages and SEO**
-- [ ] 22. Product questions and answers, report a review or comment (14).
+- [~] 22. Product questions, answers and reports (14), built 25-12-2026, **not tested** (branch `website-seo`):
+  signed-in customers ask on the product page; staff answer, publish or turn down (Catalogue > Questions: Super
+  admin, Manager, Customer support). Reviews, questions and answers can be reported once per customer; Catalogue >
+  Reported content takes down or keeps (D-22a, D-22b). Website, API, export-only lists. Left: messages about them
+  (point 23) and the app screens. Migrations `2026_12_25_140000`, `140100`, `140200`.
 - [ ] 23. Messages (15): payment success / failed, processing, refund, cancellation alert, new paid order alert,
   campaigns, marketing consent on the website.
-- [ ] 24. SEO (19): sitemap, robots sitemap line, canonical, structured data, social tags, GA4 with events.
-- [ ] 25. Smaller website items (8, 9): wishlist to cart, social links in the footer, category SEO text, offers
-  coupon banner.
+- [~] 24. SEO (19), built 25-12-2026, **not tested** (branch `website-seo`): sitemap, robots.txt, canonical, noindex
+  on private pages, structured data without any price, social tags, GA4 that loads only after the visitor accepts
+  (D-24a, D-24b). Left: the owner's measurement ID, Search Console and sharing picture
+  ([google.md](06-integrations/google.md)). Migration `2026_12_25_141000`.
+- [~] 25. Smaller website items (8, 9), built 25-12-2026, **not tested** (branch `website-seo`): wishlist to cart, social
+  links in the footer, category SEO title, description and text, Offers page coupon banner (D-25a). Migrations
+  `2026_12_25_142000`, `142100`.
 
 **App, the rest** (17)
 - [ ] 26. Push (Firebase), deep links, update prompt, policy pages link, price filter, intro screens.

@@ -15,7 +15,7 @@
  | Every rule is re-checked by PlaceOrderAction, and a refusal returns here with
  | its message.
  --}}
-<x-layouts.storefront title="Checkout">
+<x-layouts.storefront title="Checkout" :events="[$analyticsEvent]">
     <section class="inner-hero">
         <div class="container">
             <div class="crumb">

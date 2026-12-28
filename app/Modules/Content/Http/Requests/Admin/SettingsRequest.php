@@ -97,6 +97,7 @@ class SettingsRequest extends FormRequest
     private function fieldMessages(): array
     {
         $messages = [
+            'settings.analytics__ga4_id.regex' => 'Enter the measurement ID from Google Analytics 4, such as G-ABC1234567.',
             'settings.contact__phone.regex' => 'Enter a valid phone number, such as 98765 43210 or +91 98765 43210.',
             'settings.contact__whatsapp.regex' => 'Enter a valid WhatsApp number, such as 98765 43210 or +91 98765 43210.',
         ];

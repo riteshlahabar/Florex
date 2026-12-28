@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Florex\Content\Database\Seeders;
 
+use Florex\Catalog\Support\QuestionCopy;
 use Florex\Catalog\Support\ReviewCopy;
 use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
+use Florex\Content\Support\GoogleAnalytics;
 use Florex\Content\Support\IntroCopy;
 use Florex\Orders\Support\OrderStatusLabel;
 use Illuminate\Database\Seeder;
@@ -50,6 +52,8 @@ class ContentSettingsSeeder extends Seeder
             ...$this->orderStatusLabels(),
             ...$this->errorPages(),
             ...$this->reviewCopy(),
+            ...$this->questionCopy(),
+            ...$this->analytics(),
             ...IntroCopy::rows(),
         ];
     }
@@ -88,6 +92,7 @@ class ContentSettingsSeeder extends Seeder
             ['topstrip.text', 'FLOREX FLOWER EXCHANGE | ADVANCE PRE-BOOKING FOR SELECT NASHIK DELIVERY PIN CODES', 'topstrip', SettingType::String],
             ['seo.default_title', 'FLOREX | Flower Exchange', 'seo', SettingType::String],
             ['seo.default_description', 'Pre-book fresh flowers, bouquets and garlands for scheduled delivery across serviceable Nashik PIN codes.', 'seo', SettingType::Text],
+            ['seo.share_image', null, 'seo', SettingType::Image],
         ];
     }
 
@@ -113,6 +118,9 @@ class ContentSettingsSeeder extends Seeder
             ['contact.topics', (string) json_encode([
                 'Product enquiry', 'Order support', 'Delivery enquiry', 'Payment enquiry', 'Other',
             ]), 'contact', SettingType::Json],
+            ['offers.banner_coupon_code', null, 'offers', SettingType::String],
+            ['offers.banner_title', 'A little extra joy with FLOREX', 'offers', SettingType::String],
+            ['offers.banner_text', 'Apply the code at checkout to see your discount.', 'offers', SettingType::String],
             ['social.facebook', null, 'social', SettingType::String],
             ['social.instagram', null, 'social', SettingType::String],
             ['social.youtube', null, 'social', SettingType::String],
@@ -224,5 +232,38 @@ class ContentSettingsSeeder extends Seeder
             array_keys(ReviewCopy::DEFAULTS),
             ReviewCopy::DEFAULTS,
         ));
+    }
+
+    /**
+     * The words around product questions and reports, from the list the code
+     * falls back to.
+     *
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function questionCopy(): array
+    {
+        return array_values(array_map(
+            fn (string $key, string $text): array => [
+                QuestionCopy::SETTING_PREFIX.$key, $text, 'questions', SettingType::String,
+            ],
+            array_keys(QuestionCopy::DEFAULTS),
+            QuestionCopy::DEFAULTS,
+        ));
+    }
+
+    /**
+     * Google Analytics: off until an ID is entered, with the consent wording.
+     *
+     * @return array<int, array{0: string, 1: string|null, 2: string, 3: SettingType}>
+     */
+    private function analytics(): array
+    {
+        $rows = [[GoogleAnalytics::ID_SETTING, null, 'analytics', SettingType::String]];
+
+        foreach (GoogleAnalytics::DEFAULTS as $key => $text) {
+            $rows[] = ['analytics.'.$key, $text, 'analytics', SettingType::String];
+        }
+
+        return $rows;
     }
 }

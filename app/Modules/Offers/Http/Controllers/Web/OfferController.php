@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Offers\Http\Controllers\Web;
 
+use Florex\Offers\Actions\GetBannerCouponAction;
 use Florex\Offers\Actions\GetOfferAction;
 use Florex\Offers\Actions\ListOffersAction;
 use Illuminate\Contracts\View\View;
@@ -19,10 +20,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 class OfferController
 {
-    public function index(ListOffersAction $listOffers): View
+    public function index(ListOffersAction $listOffers, GetBannerCouponAction $bannerCoupon): View
     {
         return view('storefront.offers.index', [
             'offers' => $listOffers->handle(),
+            'bannerCoupon' => $bannerCoupon->handle(),
         ]);
     }
 

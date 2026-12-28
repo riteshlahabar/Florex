@@ -18,8 +18,16 @@ enum AdminAbility: string
     case ConfirmOrders = 'orders.confirm';
     case FulfilOrders = 'orders.fulfil';
 
+    case ViewPayments = 'payments.view';
+    // Return a payment from its own page. Cancelling an order also refunds it,
+    // and that stays with ConfirmOrders.
+    case RefundPayments = 'payments.refund';
     case ManageCatalog = 'catalog.manage';
+    case ManageStock = 'stock.manage';
+    // Approve reviews, and handle what customers report.
     case ModerateReviews = 'catalog.reviews';
+    // Answer, publish or turn down product questions.
+    case AnswerQuestions = 'catalog.questions';
     case ManageDelivery = 'delivery.manage';
     case ManageOffers = 'offers.manage';
     case ManageContent = 'content.manage';

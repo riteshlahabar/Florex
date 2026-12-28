@@ -47,6 +47,15 @@ final class RateLimits
         RateLimiter::for('review', fn (Request $request): Limit => Limit::perMinute(5)
             ->by(self::customerKey($request)));
 
+        // Questions and reports are rows staff must read: a few a minute and a
+        // daily cap, per customer on either client.
+        foreach (['question', 'report'] as $kind) {
+            RateLimiter::for($kind, fn (Request $request): array => [
+                Limit::perMinute(3)->by('minute:'.self::customerKey($request)),
+                Limit::perDay(20)->by('day:'.self::customerKey($request)),
+            ]);
+        }
+
         // The contact form writes a row per call.
         RateLimiter::for('contact', fn (Request $request): Limit => Limit::perMinutes(10, 3)->by($request->ip() ?? 'unknown'));
 

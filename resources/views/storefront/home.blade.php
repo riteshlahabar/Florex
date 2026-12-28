@@ -9,8 +9,12 @@
  | type renders nothing rather than erroring.
  --}}
 @use(\Florex\Content\Enums\HomeSectionType)
+@use(\Florex\Content\Support\SiteSchema)
 
 <x-layouts.storefront>
+    <x-storefront.json-ld :data="SiteSchema::business()" />
+    <x-storefront.json-ld :data="SiteSchema::website()" />
+
     @foreach ($sections as $section)
         @switch($section->type)
             @case(HomeSectionType::HeroSlider)
