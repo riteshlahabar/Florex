@@ -30,7 +30,7 @@ class VerifyOtpRequest extends FormRequest
 
         return [
             'code' => ['required', 'string', 'digits:'.$length],
-            ...($this->asksForDetails() ? SignUpFields::rules() : []),
+            ...($this->asksForDetails() ? [...SignUpFields::rules(), 'promotional_email' => ['sometimes', 'boolean']] : []),
         ];
     }
 
@@ -54,6 +54,17 @@ class VerifyOtpRequest extends FormRequest
     public function signUpDetails(): ?SignUpDetails
     {
         return $this->asksForDetails() ? SignUpDetails::fromInput($this->validated()) : null;
+    }
+
+    /**
+     * The offers box: on this screen when it shows the sign-up fields, otherwise
+     * as it was on the sign-up form.
+     */
+    public function wantsOffers(): bool
+    {
+        return $this->asksForDetails()
+            ? $this->boolean('promotional_email')
+            : (new PendingSignIn($this->session()))->wantsOffers();
     }
 
     private function asksForDetails(): bool

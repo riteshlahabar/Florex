@@ -11,6 +11,7 @@
 | `avatar` | string, nullable | profile photo, public path from `ImageStore` (`uploads/avatars/...`). **Not** mass assignable. Added by `2026_12_18_120000_add_avatar_to_users` |
 | `is_active` | boolean | admin can disable a customer |
 | `last_login_at` | timestamp, nullable | |
+| `deleted_at` | timestamp, nullable | the customer deleted the account (D-27a). The row stays, emptied. Not a soft-delete scope: old orders still find it. Not mass assignable. Added by `2026_12_25_150100_add_deleted_at_to_users` |
 | timestamps | | IST wall clock, see conventions.md |
 
 **No `password` column** and no `firebase_uid`: the default Laravel users migration is

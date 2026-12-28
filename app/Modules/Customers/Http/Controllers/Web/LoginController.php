@@ -21,6 +21,7 @@ use Florex\Customers\Http\Requests\Web\VerifyOtpRequest;
 use Florex\Customers\Repositories\PhoneOtpRepository;
 use Florex\Customers\Support\OtpPolicy;
 use Florex\Customers\Support\PendingSignIn;
+use Florex\Notifications\Actions\UpdateNotificationPreferencesAction;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -78,6 +79,7 @@ class LoginController
             'isSignup' => $pending->mode() === SignInMode::Signup,
             'askDetails' => $pending->asksForDetails(),
             'details' => $pending->details(),
+            'wantsOffers' => $pending->wantsOffers(),
             'codeLength' => $policy->codeLength(),
             'expiresInMinutes' => $policy->ttlMinutes(),
             // Read from the code's own row, so the page cannot offer a resend
@@ -110,6 +112,7 @@ class LoginController
         VerifyOtpRequest $request,
         CompleteSignInAction $completeSignIn,
         MergeGuestCartAction $mergeGuestCart,
+        UpdateNotificationPreferencesAction $updatePreferences,
     ): RedirectResponse {
         $pending = new PendingSignIn($request->session());
         $phone = $pending->phone();
@@ -130,6 +133,12 @@ class LoginController
             return back()->withInput()->withErrors([$e->field() => $e->getMessage()]);
         } catch (OtpInvalidException|OtpExpiredException|OtpAttemptsExceededException|CustomerDisabledException $e) {
             return back()->withInput($request->except('code'))->withErrors(['code' => $e->getMessage()]);
+        }
+
+        // Only ever a yes: an unticked box takes back nothing a customer with an
+        // account chose before.
+        if ($request->wantsOffers()) {
+            $updatePreferences->handle((int) $user->id, ['promotional_email' => true]);
         }
 
         Auth::login($user, remember: true);

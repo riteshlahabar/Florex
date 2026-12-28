@@ -11,6 +11,9 @@ an SMS gateway or FCM round trip.
 Queued work: all notifications, large exports, image variant generation, webhook
 processing, payment reconciliation.
 
+A campaign queues itself 50 customers at a time, a minute apart, so it never holds up order messages
+([actions.md](../02-modules/notifications/actions.md)).
+
 ## Why the scheduler
 
 FLOREX is an **advance pre-booking** business. Customers book days or weeks ahead and

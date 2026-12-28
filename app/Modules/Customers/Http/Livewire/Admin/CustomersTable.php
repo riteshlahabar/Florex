@@ -80,8 +80,8 @@ class CustomersTable extends DataTable
             $row->customer_type?->label(),
             $row->business_name,
             $row->gstin,
-            $row->approval_status->label(),
-            $row->is_active ? 'Active' : 'Disabled',
+            $row->isDeleted() ? '' : $row->approval_status->label(),
+            $row->isDeleted() ? 'Deleted' : ($row->is_active ? 'Active' : 'Disabled'),
         ];
     }
 }

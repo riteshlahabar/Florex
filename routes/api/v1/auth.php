@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Florex\Customers\Http\Controllers\Api\AccountDeletionController;
 use Florex\Customers\Http\Controllers\Api\AuthController;
 use Florex\Customers\Http\Controllers\Api\AvatarController;
 use Florex\Customers\Http\Controllers\Api\ProfileController;
@@ -41,6 +42,12 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('me', [ProfileController::class, 'show'])->name('api.v1.me.show');
     Route::patch('me', [ProfileController::class, 'update'])->name('api.v1.me.update');
+
+    // Two steps, like sign-in and throttled with it: a code, then the code back.
+    Route::controller(AccountDeletionController::class)->middleware('throttle:auth')->prefix('me/deletion')->group(function (): void {
+        Route::post('code', 'sendCode')->name('api.v1.me.deletion.code');
+        Route::post('/', 'store')->name('api.v1.me.deletion.store');
+    });
 
     // Each call writes or deletes a file, so both are throttled per customer.
     Route::middleware('throttle:avatar')->group(function (): void {

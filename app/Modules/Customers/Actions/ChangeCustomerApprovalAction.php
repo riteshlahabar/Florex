@@ -7,9 +7,11 @@ namespace Florex\Customers\Actions;
 use Florex\Admin\Actions\RecordAuditAction;
 use Florex\Customers\Enums\ApprovalStatus;
 use Florex\Customers\Events\CustomerApprovalChanged;
+use Florex\Customers\Exceptions\AccountDeletedException;
 use Florex\Customers\Exceptions\IllegalApprovalChangeException;
 use Florex\Customers\Models\User;
 use Florex\Customers\Repositories\CustomerApprovalRepository;
+use Florex\Customers\Repositories\UserRepository;
 use Florex\Customers\Support\CustomerAudit;
 use Illuminate\Support\Facades\DB;
 
@@ -24,18 +26,25 @@ use Illuminate\Support\Facades\DB;
 class ChangeCustomerApprovalAction
 {
     public function __construct(
+        private readonly UserRepository $users,
         private readonly CustomerApprovalRepository $approvals,
         private readonly EndCustomerSessionsAction $endSessions,
         private readonly RecordAuditAction $record,
     ) {}
 
     /**
-     * @throws IllegalApprovalChangeException
+     * @throws IllegalApprovalChangeException|AccountDeletedException
      */
     public function handle(User $user, ApprovalStatus $to, ?string $note, int $adminUserId): void
     {
         DB::transaction(function () use ($user, $to, $note, $adminUserId): void {
-            $from = $this->approvals->lockedStatus($user);
+            $locked = $this->users->lockForUpdate($user->id);
+
+            if ($locked->isDeleted()) {
+                throw AccountDeletedException::make();
+            }
+
+            $from = $locked->approval_status;
 
             if (! array_key_exists($to->value, $from->staffChoices())) {
                 throw IllegalApprovalChangeException::from($from);

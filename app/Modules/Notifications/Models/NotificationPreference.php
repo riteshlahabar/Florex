@@ -18,13 +18,14 @@ class NotificationPreference extends Model
 {
     /**
      * What the API reports for a customer who has never saved preferences, and
-     * what the table defaults to. Declared once so the two cannot drift.
+     * what the table defaults to. Declared once so the two cannot drift. Off:
+     * marketing needs the customer's own yes (D-23a).
      *
      * @var array<string, bool>
      */
     public const DEFAULTS = [
-        'promotional_push' => true,
-        'promotional_email' => true,
+        'promotional_push' => false,
+        'promotional_email' => false,
     ];
 
     /**

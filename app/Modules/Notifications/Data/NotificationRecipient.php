@@ -30,7 +30,8 @@ final class NotificationRecipient
 
     public static function customer(User $user): self
     {
-        return new self((int) $user->getKey(), $user->email, $user->phone);
+        // A deleted account's email is a placeholder nobody can receive.
+        return new self((int) $user->getKey(), $user->isDeleted() ? null : $user->email, $user->phone);
     }
 
     public static function operator(string $email): self

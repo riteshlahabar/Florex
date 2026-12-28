@@ -67,7 +67,7 @@ class CancelOrderAction
                 $byAdmin ? OrderActorType::Admin : OrderActorType::Customer,
             );
 
-            event(new OrderCancelled($order, $reason));
+            event(new OrderCancelled($order, $reason, byCustomer: ! $byAdmin));
 
             return $order;
         });

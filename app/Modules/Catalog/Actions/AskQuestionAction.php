@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Actions;
 
+use Florex\Catalog\Events\QuestionAsked;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductQuestion;
 use Florex\Catalog\Repositories\ProductQuestionRepository;
@@ -19,6 +20,10 @@ class AskQuestionAction
 
     public function handle(Product $product, User $user, string $body): ProductQuestion
     {
-        return $this->questions->create($product->id, $user->id, $body);
+        $question = $this->questions->create($product->id, $user->id, $body);
+
+        event(new QuestionAsked($question));
+
+        return $question;
     }
 }

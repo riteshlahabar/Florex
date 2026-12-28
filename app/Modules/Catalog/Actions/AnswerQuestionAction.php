@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Actions;
 
+use Florex\Catalog\Enums\QuestionStatus;
+use Florex\Catalog\Events\QuestionAnswered;
 use Florex\Catalog\Models\ProductQuestion;
 use Florex\Catalog\Repositories\ProductQuestionRepository;
 use Illuminate\Support\Carbon;
@@ -24,11 +26,18 @@ class AnswerQuestionAction
     {
         return DB::transaction(function () use ($question, $adminId, $answer, $publish): ProductQuestion {
             if ($question->answer !== $answer) {
+                $firstAnswer = $question->answer === null;
+
                 $this->questions->applyDecision($question, [
                     'answer' => $answer,
                     'answered_by' => $answer === null ? null : $adminId,
                     'answered_at' => $answer === null ? null : Carbon::now(),
                 ]);
+
+                // Not published yet: PublishQuestionAction says it then.
+                if ($firstAnswer && $question->status === QuestionStatus::Approved) {
+                    event(new QuestionAnswered($question));
+                }
             }
 
             return $publish ? $this->publish->handle($question, $adminId) : $question;

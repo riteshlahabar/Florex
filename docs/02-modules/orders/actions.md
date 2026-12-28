@@ -62,8 +62,7 @@ first, so the cart is kept. `CheckoutController` and `Api\OrderController` both 
 (`MarkOrderPaidAction`, system actor), or by an admin for a paid order still waiting from before
 payments confirmed orders. Never for an unpaid order.
 Records `confirmed_by` (null for a payment) and `confirmed_at`, writes history, raises
-`OrderConfirmed` so `Notifications` can tell the customer, schedule the day-before reminder and
-alert staff to the paid order.
+`OrderConfirmed` so `Notifications` can tell the customer and schedule the day-before reminder.
 
 Also the **one place variant stock comes down**: in the same transaction it calls
 `Catalog\Actions\DeductVariantStockAction` with a `variantId => quantity` map built from
@@ -125,7 +124,8 @@ or API resource loads `Order::internalNotes()`. Notes are added, never edited or
 ## `MarkOrderPaidAction` / `MarkPaymentFailedAction`
 
 Called by `Payments\SettlePaymentAction`, `RecordTestPaymentAction` (bypass) and
-`RecordPaymentFailureAction`.
+`RecordPaymentFailureAction`. They raise `OrderPaid` (`late` when the order had already ended) and
+`OrderPaymentFailed`, which tell the customer and, for a payment, staff. All order events go out after commit.
 
 A verified payment sets payment `paid` and confirms the order automatically
 (`pending_payment` -> `confirmed`, stock deducted, system actor). A failed attempt sets

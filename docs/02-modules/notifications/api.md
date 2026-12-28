@@ -63,7 +63,7 @@ marks rows read optimistically and may retry after a dropped connection.
 
 ## Preferences
 
-A customer may opt out of **promotional** notifications. Transactional ones - order
+**Promotional** notifications are off until the customer turns them on. Transactional ones - order
 placed, confirmed, rejected, cancelled, refunded, delivery reminder - are **not**
 optional, since they concern money the customer has already paid.
 
@@ -80,13 +80,18 @@ refused** - the response is the customer's real preferences, and they can see wh
 A non-boolean value is a `422 VALIDATION_FAILED` with the error keyed on the field.
 
 Reading preferences writes nothing: a customer who has never saved any gets the defaults,
-both opt-ins on.
+both off (on until 28-12-2026, D-23a).
+
+The website saves the same two choices with `PATCH /account/marketing`.
 
 ## Push payload
 
 FCM messages carry a data payload mirroring `action`, flattened to string keys because FCM
 data values must be strings - `event`, `action_type`, `action_order_number`. The app reads
 `action_type` and routes on it, so a cold-start tap still lands on the right screen.
+
+The app has one map for both, `notificationTarget`. It knows `order` (with a number), `orders`, `account`,
+`wishlist`, `cart` and `shop`; any other type opens nothing, so add it to the app before sending it.
 
 Titles and bodies come from the admin-editable templates, never from client-side strings.
 
@@ -106,5 +111,5 @@ it.
 
 ## Not built here
 
-`offer.campaign` has no endpoint. Promotional sends are an admin action, not something a
+A campaign's push has `action_type` `shop`. `offer.campaign` has no endpoint. Promotional sends are an admin action, not something a
 customer's app triggers.

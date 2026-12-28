@@ -11,6 +11,7 @@ use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
 use Florex\Content\Support\GoogleAnalytics;
 use Florex\Delivery\Data\DeliveryWindow;
+use Florex\Content\Support\IntroCopy;
 use Florex\Orders\Support\OrderStatusLabel;
 use Illuminate\Database\Seeder;
 
@@ -54,6 +55,7 @@ class ContentSettingsSeeder extends Seeder
             ...$this->reviewCopy(),
             ...$this->questionCopy(),
             ...$this->analytics(),
+            ...IntroCopy::rows(),
         ];
     }
 

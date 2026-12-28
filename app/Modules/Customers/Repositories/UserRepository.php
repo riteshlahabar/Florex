@@ -67,4 +67,33 @@ class UserRepository
     {
         $user->update(['last_login_at' => Carbon::now()]);
     }
+
+    public function lockForUpdate(int $userId): User
+    {
+        return User::query()->lockForUpdate()->findOrFail($userId);
+    }
+
+    /**
+     * Empties the row of a customer who deleted their account. The mobile number
+     * goes to null, so the old account can never be signed in to and the number
+     * is free for a new one. The email column is required and unique, hence the
+     * unroutable placeholder.
+     */
+    public function anonymise(User $user, bool $keepBusiness): void
+    {
+        $user->forceFill([
+            'name' => User::DELETED_NAME,
+            'email' => 'deleted'.$user->id.'@no-email.invalid',
+            'phone' => null,
+            'is_active' => false,
+            'last_login_at' => null,
+            'remember_token' => null,
+            'deleted_at' => Carbon::now(),
+            ...($keepBusiness ? [] : [
+                'customer_type' => CustomerType::Individual,
+                'business_name' => null,
+                'gstin' => null,
+            ]),
+        ])->save();
+    }
 }

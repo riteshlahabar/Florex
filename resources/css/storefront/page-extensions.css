@@ -148,6 +148,11 @@
 .report-panel{max-width:640px}
 .report-panel blockquote{margin:0 0 20px}
 
+/* Delete your account. */
+.delete-account h2{margin:0 0 10px;font-size:1.15rem}
+.delete-account ul{margin:0 0 22px;padding-left:20px;list-style:disc;line-height:1.7}
+.delete-account p,.delete-account form{margin:16px 0 0}
+
 /* Google Analytics consent: a bar at the bottom, then a small link to change the answer. */
 .consent-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px;padding:14px 20px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px #6b244014}
 .consent-bar p{margin:0;max-width:640px;line-height:1.6;color:var(--ink)}

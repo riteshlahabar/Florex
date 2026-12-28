@@ -8,13 +8,17 @@
 | `order.confirmed` - rule 5 acceptance | yes | yes | yes | yes |
 | `order.rejected` - plus refund | yes | yes | yes | yes |
 | `order.cancelled` | yes | yes | yes | yes |
+| `order.processing` | yes | yes | yes | no |
+| `refund.requested` - staff started it | yes | yes | yes | no |
 | `refund.processed` | yes | yes | yes | yes |
+| `refund.failed` | yes | yes | yes | no |
 | `payment.success` | yes | yes | yes | no |
 | `payment.failed` | yes | yes | yes | no |
 | `delivery.reminder` - day before | yes | yes | no | yes |
 | `order.out_for_delivery` | yes | yes | no | yes |
 | `order.delivered` | yes | yes | yes | no |
 | `review.request` - after delivery | yes | yes | no | no |
+| `question.answered` | yes | yes | yes | no |
 | `offer.campaign` | no | yes | yes | no |
 
 Declared on `Enums\NotificationEvent::defaultChannels()` and seeded from there by
@@ -31,7 +35,8 @@ go back and re-read what they were told.
 
 `admin.order.awaiting_confirmation`, `admin.payment.received`,
 `admin.slot.near_capacity`, `admin.stock.low`, `admin.review.pending`,
-`admin.contact.submitted`.
+`admin.contact.submitted`, `admin.order.cancelled`, `admin.order.cancellation_requested`,
+`admin.refund.failed`, `admin.question.pending`, `admin.content.reported`.
 
 Mail only. FLOREX staff are not customers - they have no registered handset and no in-app
 centre - so mail is the only channel the matrix enables for an `admin.` event.
@@ -45,7 +50,12 @@ D22; their templates and old log rows stay.
 
 | Alert | Event | Listener |
 |---|---|---|
-| `admin.payment.received` | `Orders\Events\OrderConfirmed`, confirmed by its payment | `NotifyAdminOrderPaid` |
+| `admin.payment.received` | `Orders\Events\OrderPaid`; a late payment says to refund it | `NotifyAdminOrderPaid` |
+| `admin.order.cancelled` | `Orders\Events\OrderCancelled`, only when the customer did it | `NotifyAdminOrderCancelled` |
+| `admin.order.cancellation_requested` | `Orders\Events\OrderCancellationRequested` | `NotifyAdminCancellationRequested` |
+| `admin.refund.failed` | `Payments\Events\RefundSettled`, failed | `NotifyRefundSettled` |
+| `admin.question.pending` | `Catalog\Events\QuestionAsked` | `NotifyAdminQuestionPending` |
+| `admin.content.reported` | `Catalog\Events\ContentReported`, once per review, question or answer | `NotifyAdminContentReported` |
 | `admin.review.pending` | `Catalog\Events\ReviewSubmitted` | `NotifyAdminReviewPending` |
 | `admin.contact.submitted` | `Content\Events\ContactFormSubmitted` | `NotifyAdminContactSubmitted` |
 | `admin.slot.near_capacity` | `Delivery\Events\SlotNearCapacity` | `NotifyAdminSlotNearCapacity` |
@@ -62,8 +72,6 @@ The low-stock reference is **the variant plus the IST date**, so operations hear
 once a day per variant. `variant:7` alone would be claimed by the first alert forever:
 restock on Tuesday, sell down again on Wednesday, and the second alert would be skipped
 as a duplicate of the first.
-
-**Not yet wired:** `admin.payment.received` (needs Razorpay).
 
 ## `SendNotificationAction`
 
@@ -88,7 +96,10 @@ and send gets their new words.
 Two gates, in this order:
 
 1. **An active template row** - channel choice per event is admin-editable.
-2. **The customer's promotional opt-ins**, and only for promotional events.
+2. **The customer's promotional opt-ins**, and only for promotional events. No yes, no message.
+
+Checked when the message is queued and again just before it is sent, so somebody who unsubscribes in between
+gets nothing (the log row reads failed, "The customer no longer wants these messages.").
 
 `offer.campaign` is the only promotional event. Transactional notifications concern money
 the customer has already paid, so an opt-out can never suppress one - that asymmetry is
@@ -101,7 +112,8 @@ throwing**: a typo an admin leaves in a template must never abort an order confi
 
 Variables for order events come from `Support\OrderNotificationContext::variables()` -
 `order_number`, `customer_name`, `recipient_name`, `delivery_date`, `delivery_slot`,
-`total`, `pincode`, `full_address`, `status`, plus `reason` on rejection and cancellation.
+`total`, `pincode`, `full_address`, `status`, plus `reason` on rejection, cancellation and a requested refund.
+In a refund message `total` is the amount of that refund (`forRefund()`).
 `full_address` is the whole address in the standard order, PIN included, so a template must
 not add `pincode` after it.
 Dates arrive `dd-mm-yyyy` in IST and money already formatted, so a template never does
@@ -147,6 +159,25 @@ that is a configuration gap rather than an error - the order itself is unaffecte
 
 Recipients are a setting rather than a role on a user table, so the alert keeps working
 however staff accounts end up modelled.
+
+## Campaigns
+
+`SaveCampaignAction` · `DeleteCampaignAction` (both draft only) · `SendCampaignAction` · `SendCampaignChunkAction`.
+
+1. `SendCampaignAction` locks the row, so two clicks start it once, and queues `SendCampaignChunkJob`.
+2. Each job takes the next 50 customers from `CampaignAudienceRepository` (approved, active, said yes to the
+   channel, reachable on it) and hands each to `SendNotificationAction`, with `campaign:<id>` in the idempotency
+   key: nobody gets it twice, whatever is retried.
+3. The next job runs a minute later, so order messages on the same queue never wait behind a campaign.
+
+Out of tries the campaign reads "Stopped part way" and staff can send the rest.
+
+## Marketing consent
+
+One place, `notification_preferences`, for the app (API), the website (Account Details, and an unticked box at
+sign-up) and the unsubscribe link. `MailChannel` adds the link and the one-click `List-Unsubscribe` headers to every
+promotional email, so no template can leave them out. The link is signed, needs no sign-in and does not expire;
+opening it changes nothing, its button does (`UnsubscribeFromOffersAction`).
 
 ## Notification-centre Actions
 
@@ -194,7 +225,11 @@ registration; nothing in `SendNotificationAction`, the job or any listener chang
 | Event | Listener | Also does |
 |---|---|---|
 | `OrderConfirmed` | `NotifyOrderConfirmed` | schedules the day-before reminder |
-| `OrderConfirmed` | `NotifyAdminOrderPaid` | - (alerts staff to a paid order) |
+| `OrderPaid` | `NotifyOrderPaid` | - (`payment.success`; a late payment says the order is not going ahead) |
+| `OrderPaymentFailed` | `NotifyOrderPaymentFailed` | - (once per order, however many attempts fail) |
+| `RefundRequested` | `NotifyRefundRequested` | - (not for a cancel or rejection, whose message says it) |
+| `RefundSettled` | `NotifyRefundSettled` | alerts staff when it failed |
+| `QuestionAnswered` | `NotifyQuestionAnswered` | - (once, when the answer becomes public) |
 | `OrderRejected` | `NotifyOrderRejected` | cancels pending reminders |
 | `OrderCancelled` | `NotifyOrderCancelled` | cancels pending reminders |
 | `OrderStatusAdvanced` | `NotifyOrderStatusAdvanced` | asks for a review on delivery |
@@ -206,8 +241,8 @@ gets `ref:attempt:N` from the second attempt on.
 Registered in `NotificationsServiceProvider`. One listener per event, each with one reason
 to change.
 
-`OrderStatusAdvanced` notifies only `out_for_delivery` and `delivered`. `preparing`
-deliberately does not: it changes nothing the customer can act on, and a message per
+`OrderStatusAdvanced` notifies `processing`, `dispatched` and `delivered`. The steps in between
+deliberately do not: they change nothing the customer can act on, and a message per
 internal step trains people to ignore the ones that matter.
 
 None of these resolves *who* changed the order, so the Phase 4 split of staff into

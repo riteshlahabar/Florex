@@ -37,6 +37,7 @@ class AdminUserTableRepository extends SimpleTableSource
         'customer_approvals' => ['admin_user_id'],
         'audit_logs' => ['admin_user_id'],
         'stock_movements' => ['admin_user_id'],
+        'campaigns' => ['sent_by'],
     ];
 
     protected function model(): string

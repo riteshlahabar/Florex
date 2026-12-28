@@ -139,6 +139,13 @@ edits the DOM gains nothing.
 This is why the prototype's email-and-password login and register pages are not carried
 over - a code entry screen is designed in the FLOREX visual language instead.
 
+## Deleting the account
+
+`POST /me/deletion/code` (no body) answers `{resend_in, expires_in_minutes, code_length}`;
+`POST /me/deletion` takes `{code}`. The number is the account's own, never one from the request. Refusals:
+`ACCOUNT_HAS_OPEN_ORDERS` on both, and the `OTP_*` codes above. Afterwards every token is dead and the number
+can sign up again as a new customer. The website has the same at `/delete-account`.
+
 ## Local development
 
 `AUTH_TEST_SIGN_IN_CODE=123456` in `.env` signs in on `local` with nothing sent.

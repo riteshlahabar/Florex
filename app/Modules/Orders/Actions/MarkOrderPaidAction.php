@@ -7,6 +7,7 @@ namespace Florex\Orders\Actions;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
+use Florex\Orders\Events\OrderPaid;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\OrderRepository;
 use Florex\Orders\Repositories\OrderStatusHistoryRepository;
@@ -56,12 +57,16 @@ class MarkOrderPaidAction
                 return $locked;
             }
 
-            return $this->confirm->handle(
+            $confirmed = $this->confirm->handle(
                 $locked,
                 null,
                 'Payment verified - order confirmed.',
                 ['payment_status' => PaymentStatus::Paid],
             );
+
+            event(new OrderPaid($confirmed));
+
+            return $confirmed;
         });
     }
 
@@ -80,6 +85,10 @@ class MarkOrderPaidAction
             $order->status === OrderStatus::Expired ? self::LATE_PAYMENT_NOTE : self::CANCELLED_PAYMENT_NOTE,
         );
 
-        return $order->refresh();
+        $order->refresh();
+
+        event(new OrderPaid($order, late: true));
+
+        return $order;
     }
 }

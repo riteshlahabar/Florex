@@ -11,22 +11,27 @@ use Florex\Catalog\Http\Controllers\Web\QuestionController;
 use Florex\Catalog\Http\Controllers\Web\ReportController;
 use Florex\Catalog\Http\Controllers\Web\ReviewController;
 use Florex\Catalog\Http\Controllers\Web\ShopController;
+use Florex\Content\Http\Controllers\Web\AppLinksController;
 use Florex\Content\Http\Controllers\Web\ContactController;
 use Florex\Content\Http\Controllers\Web\FaqController;
 use Florex\Content\Http\Controllers\Web\HomeController;
 use Florex\Content\Http\Controllers\Web\PageController;
 use Florex\Content\Http\Controllers\Web\SearchEngineController;
 use Florex\Customers\Http\Controllers\Web\AccountController;
+use Florex\Customers\Http\Controllers\Web\AccountDeletionController;
 use Florex\Customers\Http\Controllers\Web\AddressController;
 use Florex\Customers\Http\Controllers\Web\AvatarController;
 use Florex\Customers\Http\Controllers\Web\LoginController;
 use Florex\Customers\Http\Controllers\Web\ProfileController;
 use Florex\Customers\Http\Controllers\Web\RegisterController;
+use Florex\Notifications\Http\Controllers\Web\MarketingPreferenceController;
+use Florex\Notifications\Http\Controllers\Web\UnsubscribeController;
 use Florex\Offers\Http\Controllers\Web\OfferController;
 use Florex\Orders\Http\Controllers\Web\CheckoutController;
 use Florex\Orders\Http\Controllers\Web\CheckoutCouponController;
 use Florex\Orders\Http\Controllers\Web\OrderController;
 use Florex\Payments\Http\Controllers\Web\PaymentController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -150,6 +155,8 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
         Route::patch('/profile', 'update')->name('profile.update');
     });
 
+    Route::patch('/marketing', MarketingPreferenceController::class)->name('marketing.update');
+
     // Each call writes or deletes a file, so both are throttled per customer.
     Route::controller(AvatarController::class)->middleware('throttle:avatar')->group(function (): void {
         Route::post('/profile/photo', 'store')->name('profile.photo.store');
@@ -183,6 +190,20 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     });
 });
 
+/*
+ | Deleting an account. Public, because the app stores link to it and check that
+ | it opens; doing it needs a session and a code sent to the account's own number.
+ */
+Route::controller(AccountDeletionController::class)->prefix('delete-account')->group(function (): void {
+    Route::get('/', 'show')->name('delete-account');
+
+    Route::middleware('auth')->name('delete-account.')->group(function (): void {
+        Route::get('/start', 'start')->name('start');
+        Route::post('/code', 'sendCode')->middleware('throttle:auth')->name('code');
+        Route::post('/', 'destroy')->middleware('throttle:auth')->name('destroy');
+    });
+});
+
 // --------------------------------------------------------- information pages
 
 Route::get('/faq', FaqController::class)->name('faq');
@@ -196,6 +217,23 @@ Route::get('/contact', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:6,1')
     ->name('contact.store');
+
+// What Android and iOS read before opening this site's links in the mobile app.
+Route::controller(AppLinksController::class)->prefix('.well-known')->name('app-links.')->group(function (): void {
+    Route::get('/assetlinks.json', 'android')->name('android');
+    Route::get('/apple-app-site-association', 'ios')->name('ios');
+});
+
+/*
+ | The way out in every marketing email. Signed, so no sign-in is needed, and
+ | without the CSRF check: a mail program's own button posts here by itself.
+ */
+Route::controller(UnsubscribeController::class)->middleware('signed:relative')->group(function (): void {
+    Route::get('/unsubscribe/{customer}', 'show')->whereNumber('customer')->name('marketing.unsubscribe');
+    Route::post('/unsubscribe/{customer}', 'store')->whereNumber('customer')
+        ->withoutMiddleware(PreventRequestForgery::class)
+        ->name('marketing.unsubscribe.store');
+});
 
 /*
  | CMS catch-all. Resolves about, delivery, policies and anything else the

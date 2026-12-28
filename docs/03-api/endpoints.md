@@ -14,6 +14,8 @@ Prefix `/api/v1`. `P` public, `A` requires a Sanctum token, `G` works either way
 | A | `PATCH` | `/me` |
 | A | `POST` | `/me/avatar` |
 | A | `DELETE` | `/me/avatar` |
+| A | `POST` | `/me/deletion/code` |
+| A | `POST` | `/me/deletion` |
 
 ## Content - drives the app home screen
 
