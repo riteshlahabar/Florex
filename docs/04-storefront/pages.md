@@ -144,6 +144,8 @@ under `Http/Requests/Web/` with per-field messages.
 | `POST /login/verify` | `login.confirm` | `VerifyOtpRequest` |
 | `POST /logout` | `logout` | — |
 | `PATCH /account/profile` | `account.profile.update` | `UpdateProfileRequest` |
+| `PATCH /account/marketing` (offers yes / no) | `account.marketing.update` | `UpdatePreferencesRequest` |
+| `GET`, `POST /unsubscribe/{customer}`, signed link from a marketing email | `marketing.unsubscribe`, `.store` | — |
 | `POST /account/addresses` | `account.addresses.store` | `AddressRequest` |
 | `GET /account/addresses/{address}/edit` | `account.addresses.edit` | — |
 | `PATCH /account/addresses/{address}` | `account.addresses.update` | `AddressRequest` |

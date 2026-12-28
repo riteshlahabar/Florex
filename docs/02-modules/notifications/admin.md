@@ -65,8 +65,17 @@ whether each channel is configured.
 
 ## Campaigns
 
-Promotional sends to customers who opted in: title, body, target segment, schedule.
-Respects promotional opt-outs. Transactional notifications are never suppressible.
+Promotions > Campaigns, `offers.manage` (Super admin, Manager). Built 28-12-2026, not tested.
+
+- List: title, channels, status, sent / failed / waiting counts, sent on, by. Status filter, search, sort. Export
+  only: an imported campaign would look like something customers were sent.
+- Write (title up to 120, message up to 1000 characters, push and / or email) saves a **draft**. Its page shows how
+  many customers it reaches now; **Send** asks first.
+- Only a draft can be edited or deleted. A sent one stays as the record, with counts per channel.
+- "Stopped part way" offers **Send the rest**.
+- To everybody who said yes: no segments and no schedule (D-23c).
+
+Transactional notifications are never suppressible.
 
 ## Deliberately absent
 

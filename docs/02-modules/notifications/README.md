@@ -9,9 +9,10 @@ notification centre.
 
 - Channel drivers: FCM, mail, SMS, database
 - Rendering admin-editable templates
-- Listening to domain events from `Orders`, `Payments` and `Content`
+- Listening to domain events from `Orders`, `Payments`, `Catalog`, `Customers`, `Delivery` and `Content`
 - The scheduled day-before delivery reminder
 - Admin alerts
+- Campaigns, marketing consent and the unsubscribe link
 
 ## Not its responsibility
 
@@ -33,7 +34,9 @@ needs telling when FLOREX accepts or rejects it.
 - **Queues are mandatory.** A notification must never block a checkout response
 - **The scheduler must run** in production, or reminders silently never send
 - Sends are **idempotent** - a queue retry must not double-send
-- WhatsApp is out of scope but the channel sits behind an interface, so it drops in later
+- Marketing goes **only to customers who said yes** (D-23a); every marketing email carries an unsubscribe link
+- **A message can never break what caused it**: the events are raised after commit and every listener runs inside
+  `rescue()` (`NotificationsServiceProvider::listen()`), so a failure goes to the log and the request goes on
 
 ## The three decisions to know before changing anything here
 
