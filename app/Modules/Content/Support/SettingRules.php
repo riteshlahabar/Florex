@@ -20,6 +20,9 @@ use Illuminate\Validation\Rule;
  */
 final class SettingRules
 {
+    /** A time of day, 24-hour, as HH:MM. */
+    public const string TIME = '/^([01]\d|2[0-3]):[0-5]\d$/';
+
     /** A phone number as people write it: digits, spaces, +, - and brackets. */
     public const string PHONE = '/^\+?[0-9][0-9\s\-()]{8,18}$/';
 
@@ -55,6 +58,7 @@ final class SettingRules
     public const array RANGES = [
         'delivery.min_lead_days' => [1, 365],
         'delivery.max_advance_days' => [1, 365],
+        'delivery.min_notice_hours' => [0, 720],
         'orders.payment_window_minutes' => [1, 1440],
         'orders.cancellation_cutoff_hours' => [0, 8760],
     ];
@@ -68,6 +72,8 @@ final class SettingRules
         'mail.host' => ['nullable', 'string', 'max:255'],
         'mail.port' => ['nullable', 'integer', 'min:1', 'max:65535'],
         'mail.from_address' => ['nullable', 'email:rfc', 'max:255'],
+
+        'delivery.order_cutoff_time' => ['nullable', 'string', 'regex:'.self::TIME],
 
         'contact.pincode' => ['nullable', 'digits:6'],
         'contact.email' => ['nullable', 'email:rfc', 'max:255'],

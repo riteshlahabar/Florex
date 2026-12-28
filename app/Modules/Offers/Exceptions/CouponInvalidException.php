@@ -33,6 +33,21 @@ class CouponInvalidException extends DomainRuleException
         return new self("Add a little more to your cart - this coupon needs a subtotal of {$minimum->format()}.");
     }
 
+    public static function coveredMinimumNotMet(Money $minimum): self
+    {
+        return new self("This coupon needs {$minimum->format()} of the products it covers in your cart.");
+    }
+
+    public static function nothingCovered(): self
+    {
+        return new self('This coupon does not cover any product in your cart.');
+    }
+
+    public static function notForThisCustomer(): self
+    {
+        return new self('This coupon is not for your type of account.');
+    }
+
     public static function usageLimitReached(): self
     {
         return new self('This coupon has been fully claimed.');

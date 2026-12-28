@@ -63,7 +63,7 @@
                     <small>{{ $item->variant_name }} &middot; Qty {{ \Florex\Catalog\Enums\VariantUnit::of($item->unit)->quantity($item->quantity) }}</small>
                     {{-- $reviewed is null unless the order is delivered or completed. --}}
                     @php($reviewProduct = $item->variant?->product)
-                    @if (($reviewed ?? null) !== null && $reviewProduct?->is_active)
+                    @if (($reviewed ?? null) !== null && $reviewProduct?->isOnSale())
                         @if (isset($reviewed[$reviewProduct->id]))
                             <small class="order-review-done">&#10003; {{ \Florex\Catalog\Support\ReviewCopy::get('reviewed_label') }}</small>
                         @else

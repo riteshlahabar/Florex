@@ -18,6 +18,8 @@ enum VariantUnit: string
     case Dozen = 'dozen';
     case Pack = 'pack';
     case Bunch = 'bunch';
+    case Stem = 'stem';
+    case Box = 'box';
 
     public const self DEFAULT = self::Piece;
 
@@ -35,6 +37,8 @@ enum VariantUnit: string
             self::Dozen => 'dozens',
             self::Pack => 'packs',
             self::Bunch => 'bunches',
+            self::Stem => 'stems',
+            self::Box => 'boxes',
         };
     }
 

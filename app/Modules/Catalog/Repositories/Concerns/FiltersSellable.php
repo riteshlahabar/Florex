@@ -10,7 +10,8 @@ use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The one definition of "sellable": an active variant of an active product.
+ * The one definition of "sellable": an active variant of a product on sale -
+ * switched on, not archived and inside its sale schedule.
  *
  * It is shared rather than re-written per query so the shop listing, the
  * product page, the API and the cart can never disagree about whether something
@@ -18,6 +19,28 @@ use Illuminate\Database\Eloquent\Builder;
  */
 trait FiltersSellable
 {
+    /**
+     * Constrain a product query to the products on sale now. The SQL twin of
+     * `Product::isOnSale()`; change both together.
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    protected function whereOnSale(Builder $query): Builder
+    {
+        $now = now();
+
+        return $query
+            ->where('products.is_active', true)
+            ->whereNull('products.archived_at')
+            ->where(fn (Builder $from) => $from
+                ->whereNull('products.available_from')
+                ->orWhere('products.available_from', '<=', $now))
+            ->where(fn (Builder $until) => $until
+                ->whereNull('products.available_until')
+                ->orWhere('products.available_until', '>', $now));
+    }
+
     /**
      * Constrain a product query to products with at least one sellable variant.
      *
@@ -40,7 +63,7 @@ trait FiltersSellable
     {
         $query->whereHas('variants', fn (Builder $variants) => $variants
             ->where('is_active', true)
-            ->whereColumn('stock', '>', 'reserved_stock'));
+            ->whereRaw('stock >= reserved_stock + min_quantity'));
     }
 
     /**
@@ -53,7 +76,7 @@ trait FiltersSellable
     {
         return $query
             ->where('is_active', true)
-            ->whereHas('product', fn (Builder $product) => $product->where('is_active', true));
+            ->whereHas('product', fn (Builder $product) => $this->whereOnSale($product));
     }
 
     /**

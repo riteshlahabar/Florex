@@ -20,6 +20,11 @@ class UserRepository
         return User::query()->where('phone', $phone)->first();
     }
 
+    public function typeOf(int $userId): ?CustomerType
+    {
+        return User::query()->find($userId, ['id', 'customer_type'])?->customer_type;
+    }
+
     public function emailExists(string $email): bool
     {
         return User::query()->where('email', $email)->exists();

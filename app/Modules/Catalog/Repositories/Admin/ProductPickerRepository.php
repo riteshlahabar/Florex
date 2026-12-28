@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Products for an admin picker (the offer form's product dropdown): active or
  * not, because an admin may line up a product before switching it on - the
- * storefront resolver hides it until then.
+ * storefront resolver hides it until then. An archived one is not offered.
  *
  * Its own small class so the picker never leans on the list-screen queries in
  * `ProductAdminRepository`.
@@ -32,6 +32,7 @@ class ProductPickerRepository
 
         return Product::query()
             ->select(['id', 'name', 'sku', 'is_active', 'category_id'])
+            ->whereNull('archived_at')
             ->when($categoryIds !== [], fn (Builder $builder) => $builder->whereIn('category_id', $categoryIds))
             ->when($term !== '', fn (Builder $builder) => $builder->where(function (Builder $match) use ($term): void {
                 LikeSearch::where($match, 'name', $term);

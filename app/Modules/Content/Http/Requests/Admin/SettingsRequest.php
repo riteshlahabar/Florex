@@ -98,6 +98,7 @@ class SettingsRequest extends FormRequest
     {
         $messages = [
             'settings.analytics__ga4_id.regex' => 'Enter the measurement ID from Google Analytics 4, such as G-ABC1234567.',
+            'settings.delivery__order_cutoff_time.regex' => 'Enter a time as HH:MM, 24-hour, such as 17:00. Leave it empty for no cut-off.',
             'settings.contact__phone.regex' => 'Enter a valid phone number, such as 98765 43210 or +91 98765 43210.',
             'settings.contact__whatsapp.regex' => 'Enter a valid WhatsApp number, such as 98765 43210 or +91 98765 43210.',
         ];

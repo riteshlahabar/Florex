@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Catalog\Repositories;
 
 use Florex\Catalog\Models\ProductVariant;
+use Florex\Catalog\Repositories\Concerns\FiltersSellable;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -13,16 +14,16 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class ProductVariantRepository
 {
+    use FiltersSellable;
+
     /**
-     * An active variant of an active product, with its product loaded.
+     * An active variant of a product on sale, with its product loaded.
      */
     public function findSellable(int $variantId): ?ProductVariant
     {
-        return ProductVariant::query()
+        return $this->sellableVariants(ProductVariant::query())
             ->with('product')
             ->whereKey($variantId)
-            ->where('is_active', true)
-            ->whereHas('product', fn ($query) => $query->where('is_active', true))
             ->first();
     }
 
@@ -34,13 +35,23 @@ class ProductVariantRepository
      */
     public function findSellableMany(array $variantIds): Collection
     {
-        return ProductVariant::query()
+        return $this->sellableVariants(ProductVariant::query())
             ->with('product')
             ->whereKey($variantIds)
-            ->where('is_active', true)
-            ->whereHas('product', fn ($query) => $query->where('is_active', true))
             ->get()
             ->keyBy('id');
+    }
+
+    /**
+     * Variants with their product, on sale or not - for the booking rules of
+     * what is already in a cart or on an order.
+     *
+     * @param  array<int, int>  $variantIds
+     * @return Collection<int, ProductVariant>
+     */
+    public function withProducts(array $variantIds): Collection
+    {
+        return ProductVariant::query()->with('product')->whereKey($variantIds)->get();
     }
 
     public function belongsToProduct(int $productId, int $variantId): bool

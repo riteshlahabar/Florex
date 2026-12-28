@@ -7,8 +7,8 @@ namespace Florex\Delivery\Exceptions;
 use App\Support\Exceptions\DomainRuleException;
 
 /**
- * Rule 1: the delivery date breaks the minimum lead time, falls outside the
- * advance window, or is a blackout date.
+ * Rule 1: the delivery date breaks the notice, the cut-off, the advance window,
+ * the delivery weekdays, a blackout date or a product's own rules.
  */
 class DateNotEligibleException extends DomainRuleException
 {
@@ -29,6 +29,26 @@ class DateNotEligibleException extends DomainRuleException
     public static function blackedOut(string $date): self
     {
         return new self("We are not delivering on {$date}. Please choose another date.");
+    }
+
+    public static function afterCutoff(string $earliest): self
+    {
+        return new self("Today's order time has passed - please choose a date from {$earliest} onwards.");
+    }
+
+    public static function notADeliveryDay(string $weekday): self
+    {
+        return new self("We do not deliver on a {$weekday}. Please choose another date.");
+    }
+
+    public static function productNeedsNotice(string $product, string $earliest): self
+    {
+        return new self("{$product} needs more time to prepare - please choose a date from {$earliest} onwards.");
+    }
+
+    public static function productNotOnDate(string $product, string $date): self
+    {
+        return new self("{$product} cannot be delivered on {$date}. Please choose another date.");
     }
 
     public function errorCode(): string

@@ -192,12 +192,22 @@ A changed price, MRP or stock goes in the change log through `RecordVariantFigur
 A new variant's stock is its `opening` movement, a changed one is `adjusted`; a changed count below what is
 reserved is refused. `DeleteProductAction` logs the prices and stock that went with the product, in both places.
 
-### `SetDisplayVariantUnitAction`
-`handle(Product $product, VariantUnit $unit): void`
+### `SetDisplayVariantSellingAction`
+`handle(Product $product, array $attributes): void`
 
-The products sheet's Unit column: sets the unit on the variant `GetDisplayVariantAction`
-picks (the one the sheet's price describes), through `SaveProductVariantAction`. A product
-with no active variant is left alone.
+The products sheet's Unit, Min quantity, Quantity step and Stems per pack columns: set on the variant
+`GetDisplayVariantAction` picks (the one the sheet's price describes), through
+`SaveProductVariantAction`. A product with no active variant is left alone.
+
+### `ArchiveProductAction`, `RestoreProductAction`, `DuplicateProductAction` (28-12-2026)
+
+Archive hides a product from the shop and the admin list, and is always possible. Restore brings it back **off
+sale**. Duplicate makes a copy that is off sale, with stock 0, its own name, address and SKUs, no SEO texts and
+not featured; photos share the same files.
+
+### `GetDeliveryLimitsAction` (28-12-2026)
+
+The products' lead time and dates as `Delivery\Data\DeliveryLimits`, for variants in a cart or order, or a product.
 
 ### `SyncVariantPhotosAction`
 `handle(ProductVariant $variant, ?array $keepIds, array $uploads): void`

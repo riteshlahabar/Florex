@@ -76,7 +76,7 @@ while never exercising the token path.
 `PlaceOrderAction` must, inside one transaction:
 
 1. Re-check PIN serviceability (rule 2)
-2. Re-check the delivery date against lead time, advance window and blackout dates (rule 1)
+2. Re-check the delivery date and slot with `BookingRules` (rule 1)
 3. Lock the `slot_bookings` counter row and verify capacity (rule 4)
 4. Re-price the cart from current variant prices, snapshotting each line
 5. Re-validate and apply the coupon

@@ -13,5 +13,6 @@ final class CouponHeadings
     public const ALL = [
         'Code', 'Description', 'Type', 'Value (percent or INR)', 'Min order (INR)',
         'Usage limit', 'Per customer', 'Used', 'Starts', 'Ends', 'Status',
+        'Applies to', 'Products (SKUs)', 'Category ids', 'Customer group', 'Combine with offer prices',
     ];
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Content\Actions;
 
 use Florex\Catalog\Data\CategorySelection;
+use Florex\Catalog\Enums\ProductLabel;
 use Florex\Catalog\Repositories\CategoryRepository;
 use Florex\Catalog\Repositories\ProductRepository;
 use Florex\Catalog\Repositories\ReviewRepository;
@@ -120,6 +121,7 @@ class ResolveHomeSectionsAction
             'category' => $this->categoryProducts($config, $limit),
             'newest' => $this->products->newest($limit),
             'offer' => $this->products->offerProducts($limit),
+            'seasonal', 'popular', 'best_selling' => $this->products->labelled(ProductLabel::from($selection), $limit),
             default => $this->products->featured($limit),
         };
     }

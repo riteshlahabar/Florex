@@ -48,7 +48,7 @@ are the consumer's business - and `items`, the resolved rows.
 |---|---|---|
 | `hero_slider` | the section's own `Banner`s, in the admin's order (`BannerRepository::forSection`) | — (`seconds_per_slide` is for the clients) |
 | `category_grid` | `Category` tree rows | `category_ids`; empty = the whole menu tree |
-| `product_carousel` | `Product`s | `selection` = `manual` / `category` / `featured` / `newest` / `offer`, plus `limit` |
+| `product_carousel` | `Product`s | `selection` = `manual` / `category` / `featured` / `newest` / `seasonal` / `popular` / `best_selling` / `offer`, plus `limit` |
 | `testimonials` | approved `Review`s by rating | `limit` |
 | `cta_strip`, `rich_text` | empty - the config *is* the content | — |
 

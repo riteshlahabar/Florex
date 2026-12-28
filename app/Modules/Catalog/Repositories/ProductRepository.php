@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Catalog\Repositories;
 
 use Florex\Catalog\Data\ProductFilters;
+use Florex\Catalog\Enums\ProductLabel;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Repositories\Concerns\AppliesProductFilters;
 use Florex\Catalog\Repositories\Concerns\FiltersSellable;
@@ -56,8 +57,7 @@ class ProductRepository
      */
     public function forSitemap(): Collection
     {
-        return Product::query()
-            ->where('is_active', true)
+        return $this->whereOnSale(Product::query())
             ->orderBy('id')
             ->get(['id', 'slug', 'updated_at']);
     }
@@ -69,8 +69,7 @@ class ProductRepository
      */
     public function findBySlug(string $slug): ?Product
     {
-        return Product::query()
-            ->where('is_active', true)
+        return $this->whereOnSale(Product::query())
             ->where('slug', $slug)
             ->first();
     }
@@ -81,8 +80,7 @@ class ProductRepository
      */
     public function findBySlugForDetail(string $slug): ?Product
     {
-        return Product::query()
-            ->where('is_active', true)
+        return $this->whereOnSale(Product::query())
             ->where('slug', $slug)
             ->with([
                 'category',
@@ -111,7 +109,7 @@ class ProductRepository
         // card costs two queries where a fallback one costs none, and shows an
         // unordered image where the shop grid shows the admin's primary one.
         $curated = $product->relatedProducts()
-            ->where('products.is_active', true)
+            ->where(fn (Builder $related) => $this->whereOnSale($related))
             ->orderBy('related_products.sort_order')
             ->with(self::cardEagerLoads())
             ->take($limit)
@@ -140,6 +138,21 @@ class ProductRepository
     {
         return $this->visible()
             ->where('is_featured', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->take($limit)
+            ->get();
+    }
+
+    /**
+     * Products carrying one of the shop labels, for a homepage carousel.
+     *
+     * @return Collection<int, Product>
+     */
+    public function labelled(ProductLabel $label, int $limit = 8): Collection
+    {
+        return $this->visible()
+            ->where($label->column(), true)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->take($limit)
@@ -259,8 +272,7 @@ class ProductRepository
      */
     private function visible(): Builder
     {
-        return Product::query()
-            ->where('is_active', true)
+        return $this->whereOnSale(Product::query())
             ->with(self::cardEagerLoads());
     }
 }

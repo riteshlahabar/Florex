@@ -11,6 +11,8 @@ use Florex\Content\Repositories\SettingsRepository;
 use Florex\Customers\Exceptions\ApprovalRequiredException;
 use Florex\Customers\Support\PriceAccess;
 use Florex\Offers\Actions\ValidateCouponAction;
+use Florex\Offers\Data\CouponEvaluation;
+use Florex\Offers\Data\CouponLine;
 use Florex\Orders\Data\OrderQuote;
 use Florex\Orders\Data\PricedLine;
 use Florex\Orders\Exceptions\MinimumOrderNotMetException;
@@ -25,7 +27,8 @@ use Florex\Orders\Exceptions\MinimumOrderNotMetException;
  * - Delivery: the PIN's charge, or free once the order after discount reaches
  *   `delivery.free_delivery_threshold_paise` (0 = never free).
  * - Tax per line at the product's own rate (default 0), on the line's share of
- *   the discounted amount, rounded to the paisa.
+ *   the discounted amount, rounded to the paisa. A coupon limited to some
+ *   products lowers the tax of those lines only.
  */
 class PriceOrderAction
 {
@@ -59,14 +62,16 @@ class PriceOrderAction
         }
 
         $couponCode ??= $cart->coupon?->code;
-        $coupon = $couponCode !== null ? $this->validateCoupon->handle($couponCode, $subtotal, $userId) : null;
+        $coupon = $couponCode !== null ? $this->validateCoupon->handle($couponCode, $subtotal, $userId, array_filter(
+            array_map(fn (PricedLine $line): ?CouponLine => $line->couponLine, $lines),
+        )) : null;
         $discount = $coupon?->discount ?? Money::zero();
 
         $threshold = $this->settings->integer(self::FREE_DELIVERY_SETTING, 0);
         $freeDelivery = ChargeRules::isFreeDelivery($subtotal, $discount, $threshold);
         $deliveryCharge = $freeDelivery ? Money::zero() : $pinDeliveryCharge;
 
-        $lines = $this->taxLines($lines, $subtotal->paise, $discount->paise);
+        $lines = $this->taxLines($lines, $subtotal->paise, $coupon);
         $tax = Money::fromPaise(array_sum(array_map(fn (PricedLine $line): int => $line->taxPaise, $lines)));
 
         return new OrderQuote(
@@ -83,16 +88,19 @@ class PriceOrderAction
     }
 
     /**
+     * Only a line the coupon covers shares its discount.
+     *
      * @param  array<int, PricedLine>  $lines
      * @return array<int, PricedLine>
      */
-    private function taxLines(array $lines, int $subtotalPaise, int $discountPaise): array
+    private function taxLines(array $lines, int $subtotalPaise, ?CouponEvaluation $coupon): array
     {
-        return array_map(
-            fn (PricedLine $line): PricedLine => $line->withTax(
-                ChargeRules::lineTax($line->lineTotal()->paise, $line->taxRateBp, $subtotalPaise, $discountPaise),
-            ),
-            $lines,
-        );
+        foreach ($lines as $key => $line) {
+            $lines[$key] = $line->withTax($coupon?->covers($key)
+                ? ChargeRules::lineTax($line->lineTotal()->paise, $line->taxRateBp, $coupon->coveredSubtotal->paise, $coupon->discount->paise)
+                : ChargeRules::lineTax($line->lineTotal()->paise, $line->taxRateBp, $subtotalPaise, 0));
+        }
+
+        return $lines;
     }
 }

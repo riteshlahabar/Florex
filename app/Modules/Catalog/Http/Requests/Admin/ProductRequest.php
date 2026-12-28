@@ -6,6 +6,7 @@ namespace Florex\Catalog\Http\Requests\Admin;
 
 use App\Support\Admin\Concerns\DerivesSlug;
 use App\Support\Admin\UniqueName;
+use Florex\Catalog\Http\Requests\Admin\Concerns\ValidatesProductDetails;
 use Florex\Catalog\Http\Requests\Admin\Concerns\ValidatesProductPhotos;
 use Florex\Catalog\Http\Requests\Admin\Concerns\ValidatesVariantRows;
 use Florex\Catalog\Models\Product;
@@ -13,7 +14,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * A product, with its variants and photos (see the two Concerns).
+ * A product, with its details, variants and photos (see the Concerns).
  *
  * No price on the product itself, deliberately: the price lives on the
  * **variant**, and a product-level price field would be a second answer to
@@ -27,8 +28,12 @@ use Illuminate\Validation\Rule;
 class ProductRequest extends FormRequest
 {
     use DerivesSlug;
+    use ValidatesProductDetails;
     use ValidatesProductPhotos;
     use ValidatesVariantRows;
+
+    /** Whether the admin typed a page address, rather than leaving it to the name. */
+    private bool $slugTyped = false;
 
     public function authorize(): bool
     {
@@ -37,6 +42,7 @@ class ProductRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $this->slugTyped = filled($this->input('slug'));
         $this->deriveSlug($this->names(), 'name', 'product');
         $this->dropBlankVariantRows();
         $this->rememberChosenPhotos();
@@ -88,6 +94,7 @@ class ProductRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
+            ...$this->detailRules(),
             ...$this->photoRules(),
             ...$this->variantRules(),
         ];
@@ -98,7 +105,13 @@ class ProductRequest extends FormRequest
      */
     public function after(): array
     {
-        return [$this->showSlugErrorsOn('name'), $this->refuseTooManyPhotos(...), $this->refuseTooManyVariantPhotos(...)];
+        return [
+            // A typed address shows its own error; a derived one shows it on the name.
+            ...($this->slugTyped ? [] : [$this->showSlugErrorsOn('name')]),
+            $this->refuseBackwardSchedule(...),
+            $this->refuseTooManyPhotos(...),
+            $this->refuseTooManyVariantPhotos(...),
+        ];
     }
 
     /**
@@ -110,8 +123,11 @@ class ProductRequest extends FormRequest
             'category_id.required' => 'Please choose a category - every product belongs to one.',
             'category_id.exists' => 'That category no longer exists.',
             'slug.required' => 'Please use a name with English letters or numbers.',
-            'slug.regex' => 'Please use a name with English letters or numbers.',
-            'slug.unique' => 'Another product already has that name.',
+            'slug.regex' => $this->slugTyped
+                ? 'Use small letters, numbers and hyphens only, e.g. red-rose-bouquet.'
+                : 'Please use a name with English letters or numbers.',
+            'slug.unique' => $this->slugTyped ? 'Another product already has that page address.' : 'Another product already has that name.',
+            'slug.max' => 'Please keep the page address under 200 characters.',
             'name.required' => 'Please name the product.',
             'sku.required' => 'Please enter a SKU, e.g. FLO-ROSE-010.',
             'sku.regex' => 'A SKU is uppercase letters, numbers and hyphens, e.g. FLO-ROSE-010.',
@@ -120,6 +136,7 @@ class ProductRequest extends FormRequest
             'short_description.required' => 'Please add a short description - one line about the product.',
             'tax_rate.regex' => 'Tax rate is a percentage, e.g. 0, 5 or 12.5.',
             'tax_rate.max' => 'Tax rate cannot be over 100%.',
+            ...$this->detailMessages(),
             ...$this->photoMessages(),
             ...$this->variantMessages(),
         ];
@@ -138,6 +155,7 @@ class ProductRequest extends FormRequest
             'name' => trim((string) $validated['name']),
             'slug' => (string) $validated['slug'],
             'sku' => strtoupper((string) $validated['sku']),
+            ...$this->detailAttributes($validated),
         ];
 
         if (array_key_exists('tax_rate', $validated)) {

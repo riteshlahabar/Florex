@@ -9,6 +9,7 @@ use Florex\Catalog\Http\Resources\Concerns\PresentsProductPricing;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductImage;
 use Florex\Catalog\Models\ProductVariant;
+use Florex\Catalog\Support\QuantityRule;
 use Florex\Catalog\Support\StockLevels;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -60,6 +61,11 @@ final class ProductCardResource extends JsonResource
                 'count' => (int) $this->rating_count,
             ],
             'is_featured' => (bool) $this->is_featured,
+            // Added 28-12-2026: any of seasonal, popular, best_selling.
+            'labels' => array_column($this->resource->labels(), 'value'),
+            // Added 28-12-2026: the quoted variant's quantity rule, so a card's
+            // add button can start at min_quantity.
+            ...QuantityRule::of($display?->variant)->toApi(),
             // No active variant means nothing to add to a cart, whatever else
             // the row says - and no price, rather than a price of zero.
             'is_available' => $display !== null,

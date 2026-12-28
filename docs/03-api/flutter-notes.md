@@ -22,7 +22,8 @@ Switch on `error.code`, **never** on `error.message` - messages are admin-editab
 
 ```
 PIN_NOT_SERVICEABLE  -> show on the PIN field
-DATE_NOT_ELIGIBLE    -> clear the date, refetch /delivery/dates
+DATE_NOT_ELIGIBLE    -> clear the date, refetch /delivery/dates, show the message (it may name a product)
+QUANTITY_NOT_ALLOWED -> show on the quantity field; start at min_quantity, move by quantity_step
 SLOT_UNAVAILABLE     -> refetch /delivery/slots, prompt a new choice
 COUPON_*             -> show on the coupon field with the server message
 PRICE_CHANGED        -> show the new total, require fresh confirmation

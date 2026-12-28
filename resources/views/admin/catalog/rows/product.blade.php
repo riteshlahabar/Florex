@@ -14,6 +14,12 @@
         @if ($row->is_featured)
             <span class="badge badge-light-primary">Featured</span>
         @endif
+        @foreach ($row->labels() as $label)
+            <span class="badge badge-light-info">{{ $label->label() }}</span>
+        @endforeach
+        @if ($row->archived_at === null && $row->is_active && ! $row->isOnSale())
+            <span class="badge badge-light-warning">{{ $row->available_from?->isFuture() ? 'On sale from '.\App\Support\Dates::dateTime($row->available_from) : 'Sale ended' }}</span>
+        @endif
     </td>
     <td><code>{{ $row->sku }}</code></td>
     <td>{{ $row->category?->name ?? '—' }}</td>
@@ -29,7 +35,11 @@
         @endif
     </td>
     <td>
-        <x-admin.row-toggle :action="route('admin.catalog.products.toggle', $row)" id="product-active-{{ $row->id }}" :active="$row->is_active" :name="$row->name" />
+        @if ($row->archived_at)
+            <span class="badge badge-light-secondary">Archived</span>
+        @else
+            <x-admin.row-toggle :action="route('admin.catalog.products.toggle', $row)" id="product-active-{{ $row->id }}" :active="$row->is_active" :name="$row->name" />
+        @endif
     </td>
     <td>
         <div class="row-actions">
@@ -38,6 +48,14 @@
             <form novalidate method="POST" action="{{ route('admin.catalog.products.feature', $row) }}" class="d-inline">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-light">{{ $row->is_featured ? 'Unfeature' : 'Feature' }}</button>
+            </form>
+            <form novalidate method="POST" action="{{ route('admin.catalog.products.duplicate', $row) }}" class="d-inline">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-light">Duplicate</button>
+            </form>
+            <form novalidate method="POST" action="{{ route($row->archived_at ? 'admin.catalog.products.restore' : 'admin.catalog.products.archive', $row) }}" class="d-inline">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-light">{{ $row->archived_at ? 'Restore' : 'Archive' }}</button>
             </form>
         </div>
     </td>

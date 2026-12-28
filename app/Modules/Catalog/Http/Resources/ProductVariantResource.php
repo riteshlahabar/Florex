@@ -9,6 +9,7 @@ use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Http\Resources\Concerns\PresentsProductPricing;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Catalog\Models\ProductVariantImage;
+use Florex\Catalog\Support\QuantityRule;
 use Florex\Catalog\Support\StockLevels;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -38,6 +39,10 @@ final class ProductVariantResource extends JsonResource
             'sku' => $this->sku,
             // What one unit is - price and stock count one: "₹500 / bundle".
             ...VariantUnit::of($this->unit)->toApi(),
+            // Added 28-12-2026: how many may be bought (min_quantity, then in
+            // steps of quantity_step), and the stems in one unit or null.
+            ...QuantityRule::of($this->resource)->toApi(),
+            'stems_per_pack' => $this->stems_per_pack,
             // Null for anyone but an approved customer.
             'price' => $visible ? $this->price_paise?->toArray() : null,
             'mrp' => $visible ? $this->mrp_paise?->toArray() : null,
