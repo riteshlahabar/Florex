@@ -12,6 +12,8 @@ All routes require a Sanctum token unless stated. Prefix `/api/v1`.
 | `PATCH` | `/me` | Update name and email. The mobile number is the identity and is **not** editable |
 | `POST` | `/me/avatar` | Upload or replace the profile photo. Multipart, field `photo`: JPG, PNG or WebP, under 2 MB. Returns the user resource. Throttled `avatar` (10 / min per customer) |
 | `DELETE` | `/me/avatar` | Remove the profile photo. Returns the user resource. Not an error when there is none |
+| `POST` | `/me/deletion/code` | Send a code on WhatsApp to the account's own number. Throttled `auth` |
+| `POST` | `/me/deletion` | Delete the account: `{code}`. Ends every session. Throttled `auth`. See [actions.md](actions.md) |
 | `GET` | `/addresses` | List the user addresses |
 | `POST` | `/addresses` | Create |
 | `PATCH` | `/addresses/{id}` | Update - **scoped to the authenticated user** |

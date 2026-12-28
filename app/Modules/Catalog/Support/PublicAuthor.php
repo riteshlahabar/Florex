@@ -17,6 +17,10 @@ final class PublicAuthor
 
     public static function name(?User $user): string
     {
+        if ($user?->name === User::DELETED_NAME) {
+            return User::DELETED_NAME;
+        }
+
         $parts = preg_split('/\s+/', trim((string) $user?->name)) ?: [];
         $first = $parts[0] ?? '';
 

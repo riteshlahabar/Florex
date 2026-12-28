@@ -101,6 +101,7 @@ reused once shipped; a new failure gets a new code. Switch on these, never on `m
 | `OTP_THROTTLED` | 422 | A code was just sent to that address; carries `error.retry_after` seconds |
 | `OTP_SEND_FAILED` | 422 | The mail server would not accept it - check Settings > Mail |
 | `CUSTOMER_DISABLED` | 422 | An admin has disabled this customer |
+| `ACCOUNT_HAS_OPEN_ORDERS` | 422 | The account cannot be deleted while an order or a refund is open |
 | `PIN_NOT_SERVICEABLE` | 422 | Rule 2 — the PIN is not an admin-configured one |
 | `DATE_NOT_ELIGIBLE` | 422 | Rule 1 — outside the lead time / advance window, or blacked out |
 | `SLOT_UNAVAILABLE` | 422 | Rule 4 — the slot is full, inactive, or not running on that date (outside its date range) |
@@ -141,7 +142,7 @@ everyone else by IP, so one busy network cannot throttle a whole building of cus
 | Limiter | Limit | Applied to |
 |---|---|---|
 | `api` | 90 / min | every `/api/v1` route |
-| `auth` | 8 / min | `POST /auth/otp/send`, `POST /auth/otp/verify`, `POST /auth/refresh` |
+| `auth` | 8 / min | `POST /auth/otp/send`, `POST /auth/otp/verify`, `POST /auth/refresh`, `POST /me/deletion/code`, `POST /me/deletion` |
 | `pincode` | 30 / min | `GET /delivery/check/{pincode}` |
 | `coupon` | 10 / min | `POST /coupons/validate`, `POST /cart/coupon` |
 | `contact` | 3 / 10 min | `POST /content/contact` |

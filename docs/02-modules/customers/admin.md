@@ -51,3 +51,8 @@ phone numbers are included; the export is permission-gated.
 The list has an Approval column and filter. The customer page has an **Approval** card: a message box,
 the buttons the current status allows, and the history. `POST admin/customers/{customer}/approval`,
 ability `customers.manage`. A message is required when asking for information.
+
+## Deleted accounts (28-12-2026)
+
+An account its customer deleted stays in the list as "Deleted customer", status **Deleted**, with its orders.
+It has no approval or enable buttons. The change log says "Deleted by the customer". Staff cannot delete one.

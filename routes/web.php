@@ -11,12 +11,14 @@ use Florex\Catalog\Http\Controllers\Web\QuestionController;
 use Florex\Catalog\Http\Controllers\Web\ReportController;
 use Florex\Catalog\Http\Controllers\Web\ReviewController;
 use Florex\Catalog\Http\Controllers\Web\ShopController;
+use Florex\Content\Http\Controllers\Web\AppLinksController;
 use Florex\Content\Http\Controllers\Web\ContactController;
 use Florex\Content\Http\Controllers\Web\FaqController;
 use Florex\Content\Http\Controllers\Web\HomeController;
 use Florex\Content\Http\Controllers\Web\PageController;
 use Florex\Content\Http\Controllers\Web\SearchEngineController;
 use Florex\Customers\Http\Controllers\Web\AccountController;
+use Florex\Customers\Http\Controllers\Web\AccountDeletionController;
 use Florex\Customers\Http\Controllers\Web\AddressController;
 use Florex\Customers\Http\Controllers\Web\AvatarController;
 use Florex\Customers\Http\Controllers\Web\LoginController;
@@ -183,6 +185,20 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     });
 });
 
+/*
+ | Deleting an account. Public, because the app stores link to it and check that
+ | it opens; doing it needs a session and a code sent to the account's own number.
+ */
+Route::controller(AccountDeletionController::class)->prefix('delete-account')->group(function (): void {
+    Route::get('/', 'show')->name('delete-account');
+
+    Route::middleware('auth')->name('delete-account.')->group(function (): void {
+        Route::get('/start', 'start')->name('start');
+        Route::post('/code', 'sendCode')->middleware('throttle:auth')->name('code');
+        Route::post('/', 'destroy')->middleware('throttle:auth')->name('destroy');
+    });
+});
+
 // --------------------------------------------------------- information pages
 
 Route::get('/faq', FaqController::class)->name('faq');
@@ -196,6 +212,12 @@ Route::get('/contact', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:6,1')
     ->name('contact.store');
+
+// What Android and iOS read before opening this site's links in the mobile app.
+Route::controller(AppLinksController::class)->prefix('.well-known')->name('app-links.')->group(function (): void {
+    Route::get('/assetlinks.json', 'android')->name('android');
+    Route::get('/apple-app-site-association', 'ios')->name('ios');
+});
 
 /*
  | CMS catch-all. Resolves about, delivery, policies and anything else the

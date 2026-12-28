@@ -44,4 +44,9 @@ class NotificationPreferenceRepository
 
         return $this->forUser($userId);
     }
+
+    public function deleteForUser(int $userId): void
+    {
+        NotificationPreference::query()->where('user_id', $userId)->delete();
+    }
 }

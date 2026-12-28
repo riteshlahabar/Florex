@@ -89,4 +89,12 @@ class PhoneOtpRepository
 
         return $consumed === 1;
     }
+
+    /**
+     * Forgets every code sent to a number, with the IP that asked for it.
+     */
+    public function deleteAllFor(string $phone): void
+    {
+        PhoneOtp::query()->where('phone', $phone)->delete();
+    }
 }

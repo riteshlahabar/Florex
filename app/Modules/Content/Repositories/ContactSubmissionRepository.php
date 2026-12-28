@@ -39,4 +39,27 @@ class ContactSubmissionRepository
     {
         return ContactSubmission::query()->where('status', $status)->count();
     }
+
+    /**
+     * Messages whose contact is this mobile number, however it was typed
+     * ("+91 98765 43210"). SQL narrows the rows down, PHP decides. An email is
+     * left alone even when it contains the number: it was never proved.
+     */
+    public function deleteForPhone(string $phone): void
+    {
+        $digits = (string) preg_replace('/\D+/', '', $phone);
+
+        if (strlen($digits) < 10) {
+            return;
+        }
+
+        $ids = ContactSubmission::query()
+            ->where('contact', 'like', '%'.implode('%', str_split($digits)).'%')
+            ->pluck('contact', 'id')
+            ->filter(fn (string $contact): bool => ! str_contains($contact, '@')
+                && str_contains((string) preg_replace('/\D+/', '', $contact), $digits))
+            ->keys();
+
+        ContactSubmission::query()->whereKey($ids)->delete();
+    }
 }

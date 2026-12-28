@@ -1,6 +1,6 @@
 # Catalog - API
 
-Prefix `/api/v1`. Catalogue reads are **public** - prices are public.
+Prefix `/api/v1`. Catalogue reads are **public**; prices only for approved customers (D21).
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -35,7 +35,7 @@ in the controller, never cached with the product detail.
 
 ## Query parameters on `/products`
 
-`category`, `colour[]`, `min_price`, `max_price`, `sort`, `q`, `page`, `per_page`.
+`category`, `colour[]`, `min_paise`, `max_paise`, `sort`, `q`, `page`, `per_page`.
 
 `per_page` is capped server-side; `sort` is validated against an allow-list
 (`ProductSort::accepted()`: the six sorts and their older `price_asc`-style spellings). A price sort

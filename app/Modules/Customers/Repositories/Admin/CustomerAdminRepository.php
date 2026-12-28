@@ -64,14 +64,6 @@ class CustomerAdminRepository extends SimpleTableSource
     }
 
     /**
-     * Read under a row lock, so the change log gets the value that was replaced.
-     */
-    public function lockedIsActive(User $user): bool
-    {
-        return (bool) User::query()->lockForUpdate()->findOrFail($user->getKey())->is_active;
-    }
-
-    /**
      * is_active is not mass assignable on purpose (only staff disable a
      * customer), hence forceFill here and nowhere else.
      */

@@ -60,6 +60,11 @@ class NotificationRepository
         $notification->delete();
     }
 
+    public function deleteAllForUser(int $userId): void
+    {
+        $this->scoped($userId)->delete();
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */
