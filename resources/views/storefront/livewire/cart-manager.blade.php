@@ -28,6 +28,7 @@
                         <div>
                             <h4><a href="{{ route('product', $product->slug) }}">{{ $product->name }}</a></h4>
                             @php($unit = \Florex\Catalog\Enums\VariantUnit::of($item->variant->unit))
+                            @php($rule = \Florex\Catalog\Support\QuantityRule::of($item->variant))
                             <small>{{ $item->variant->name }} &middot; {{ $item->unit_price_paise->format() }} <span class="price-unit">/ {{ $unit->label() }}</span> &middot; <span class="cart-line-qty">{{ $unit->quantity($item->quantity) }}</span></small>
 
                             {{--
@@ -42,7 +43,7 @@
                                 <label class="sr-only" for="quantity-{{ $item->id }}">Quantity</label>
                                 <input type="number" id="quantity-{{ $item->id }}" name="quantity" value="{{ $item->quantity }}"
                                     wire:model="quantities.{{ $item->id }}" wire:change="updateQuantity({{ $item->id }})"
-                                    min="1" max="99" inputmode="numeric">
+                                    min="{{ $rule->min }}" max="{{ $rule->max() }}" step="{{ $rule->step }}" inputmode="numeric">
                                 {{--
                                  | Tree order matters without JS: Enter submits
                                  | the first submit button (Update, which sends
@@ -51,11 +52,18 @@
                                  | keeps. CSS puts − back in front.
                                  --}}
                                 <button type="submit" class="sr-only">Update</button>
-                                <button type="submit" name="quantity" value="{{ max(1, $item->quantity - 1) }}" class="qty-minus"
-                                    @disabled($item->quantity <= 1) wire:click.prevent="step({{ $item->id }}, -1)" aria-label="One fewer">&minus;</button>
-                                <button type="submit" name="quantity" value="{{ min(99, $item->quantity + 1) }}"
-                                    wire:click.prevent="step({{ $item->id }}, 1)" aria-label="One more">+</button>
+                                <button type="submit" name="quantity" value="{{ $rule->roundUp($item->quantity - $rule->step) }}" class="qty-minus"
+                                    @disabled($item->quantity <= $rule->min) wire:click.prevent="step({{ $item->id }}, -1)" aria-label="{{ $rule->step }} fewer">&minus;</button>
+                                <button type="submit" name="quantity" value="{{ min($rule->max(), $rule->roundUp($item->quantity + $rule->step)) }}"
+                                    wire:click.prevent="step({{ $item->id }}, 1)" aria-label="{{ $rule->step }} more">+</button>
                             </form>
+                            <x-product.quantity-note :variant="$item->variant" />
+                            @unless ($rule->allows($item->quantity))
+                                <small class="field-error" role="alert">Please change this quantity before checkout.</small>
+                            @endunless
+                            @unless ($item->isAvailable())
+                                <small class="field-error" role="alert">No longer on sale. Please remove it before checkout.</small>
+                            @endunless
                             <form method="post" action="{{ route('cart.destroy', $item) }}" class="inline-form" wire:submit="remove({{ $item->id }})">
                                 @csrf
                                 @method('DELETE')

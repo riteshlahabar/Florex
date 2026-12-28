@@ -67,6 +67,12 @@ abstract class CatalogPicker extends Component
      */
     abstract protected function types(): array;
 
+    /** The heading over the mode box. */
+    protected function label(): string
+    {
+        return 'Products shown';
+    }
+
     /** The mode that hand-picks products. */
     abstract protected function manualType(): string;
 
@@ -143,6 +149,7 @@ abstract class CatalogPicker extends Component
             'moreProducts' => $productOptions->count() > self::LIMIT,
             'chosenCategories' => $findCategories->handle($this->categoryIds),
             'chosenProducts' => $findProducts->handle($this->productIds),
+            'label' => $this->label(),
             'types' => $this->types(),
             'fields' => $this->fields(),
             'help' => $this->help(),

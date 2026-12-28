@@ -11,11 +11,13 @@ can flag a change.
 - Input: variant id, quantity
 - Rejects inactive variants and inactive products
 - Upserts: same variant increments quantity
+- The new total must fit the variant's minimum and step (`Catalog\Support\QuantityRule`), or
+  `QUANTITY_NOT_ALLOWED`; a merged guest cart is rounded up instead
 - Snapshots `unit_price_paise` from the current variant price
 
 ## `UpdateCartItemAction`
 
-Quantity change, minimum 1. **Ownership check** - the item must belong to the caller cart.
+Quantity change, by the variant's minimum and step. **Ownership check** - the item must belong to the caller cart.
 
 ## `RemoveCartItemAction`
 

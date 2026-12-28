@@ -44,6 +44,9 @@ class HomeCarouselPicker extends CatalogPicker
         return [
             'featured' => 'Featured flowers',
             'newest' => 'Newest flowers',
+            'seasonal' => 'Seasonal flowers',
+            'popular' => 'Popular flowers',
+            'best_selling' => 'Best-selling flowers',
             'offer' => 'Flowers on offer',
             'manual' => 'Hand-picked products',
             'category' => 'Products from categories',
@@ -68,6 +71,9 @@ class HomeCarouselPicker extends CatalogPicker
             'products' => 'Shown in the carousel in the order chosen. Inactive products stay hidden until switched on.',
             'automatic' => 'The carousel shows the featured flowers on its own; nothing to choose.',
             'automatic_newest' => 'The carousel shows the most recently added flowers on its own; nothing to choose.',
+            'automatic_seasonal' => 'The carousel shows the flowers labelled Seasonal; nothing to choose here.',
+            'automatic_popular' => 'The carousel shows the flowers labelled Popular; nothing to choose here.',
+            'automatic_best_selling' => 'The carousel shows the flowers labelled Best selling; nothing to choose here.',
             'automatic_offer' => 'The carousel shows the flowers on offer on its own; nothing to choose.',
         ];
     }

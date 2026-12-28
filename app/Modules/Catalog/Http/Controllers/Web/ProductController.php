@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Controllers\Web;
 
+use Florex\Catalog\Actions\GetDeliveryLimitsAction;
 use Florex\Catalog\Actions\GetProductDetailAction;
 use Florex\Catalog\Support\ProductAnalytics;
 use Florex\Customers\Support\PriceAccess;
+use Florex\Delivery\Actions\AvailableDatesAction;
 use Florex\Delivery\Actions\CheckServiceabilityAction;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -27,6 +29,8 @@ class ProductController
         Request $request,
         GetProductDetailAction $getProduct,
         CheckServiceabilityAction $checkServiceability,
+        AvailableDatesAction $availableDates,
+        GetDeliveryLimitsAction $deliveryLimits,
         PriceAccess $access,
         ProductAnalytics $analytics,
     ): View {
@@ -56,6 +60,7 @@ class ProductController
             'variantPrices' => $canBuy ? $detail->variantPrices : [],
             'analyticsEvent' => $analytics->viewItem($detail->product, $detail->displayVariant),
             'serviceability' => $pincode === '' ? null : $checkServiceability->handle($pincode),
+            'earliestDelivery' => $availableDates->handle($deliveryLimits->forProducts([$detail->product]))[0]['date'] ?? null,
         ]);
     }
 }

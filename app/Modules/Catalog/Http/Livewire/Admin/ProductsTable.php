@@ -8,7 +8,9 @@ use App\Support\Admin\Column;
 use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\DataTable;
 use Florex\Catalog\Actions\GetDisplayPriceAction;
+use Florex\Catalog\Enums\ProductLabel;
 use Florex\Catalog\Enums\VariantUnit;
+use Florex\Catalog\Imports\ProductSheet;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
 use Florex\Catalog\Repositories\CategoryRepository;
@@ -63,7 +65,14 @@ class ProductsTable extends DataTable
             ],
             'status' => [
                 'label' => 'Status',
-                'options' => ['active' => 'Active', 'inactive' => 'Inactive'],
+                'options' => ['active' => 'Active', 'inactive' => 'Inactive', 'archived' => 'Archived'],
+            ],
+            'label' => [
+                'label' => 'Label',
+                'options' => array_combine(
+                    array_column(ProductLabel::cases(), 'value'),
+                    array_map(fn (ProductLabel $label): string => $label->label(), ProductLabel::cases()),
+                ),
             ],
             'featured' => [
                 'label' => 'Featured',
@@ -114,6 +123,7 @@ class ProductsTable extends DataTable
             $row->rating_count > 0 ? (float) $row->rating_avg : null,
             $row->is_featured ? 'Yes' : 'No',
             $row->is_active ? 'Active' : 'Inactive',
+            ...ProductSheet::details($row, $price?->variant),
         ];
     }
 
@@ -122,6 +132,6 @@ class ProductsTable extends DataTable
      */
     protected function exportHeadings(): array
     {
-        return ['Product', 'SKU', 'Category', 'Price (INR)', 'MRP (INR)', 'Unit', 'In stock', 'Rating', 'Featured', 'Status'];
+        return ProductSheet::HEADINGS;
     }
 }

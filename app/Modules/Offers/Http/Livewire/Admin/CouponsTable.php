@@ -9,6 +9,9 @@ use App\Support\Admin\Contracts\TableSource;
 use App\Support\Admin\DataTable;
 use App\Support\Dates;
 use App\Support\Money;
+use Florex\Catalog\Data\CategorySelection;
+use Florex\Catalog\Repositories\Admin\ProductAdminRepository;
+use Florex\Offers\Enums\CouponScope;
 use Florex\Offers\Enums\CouponType;
 use Florex\Offers\Models\Coupon;
 use Florex\Offers\Repositories\Admin\CouponAdminRepository;
@@ -47,7 +50,7 @@ class CouponsTable extends DataTable
         return [
             'type' => ['label' => 'Type', 'options' => ['percent' => 'Percent off', 'fixed' => 'Amount off']],
             'status' => ['label' => 'Status', 'options' => [
-                'active' => 'Active', 'inactive' => 'Inactive', 'expired' => 'Expired',
+                'active' => 'Active', 'draft' => 'Draft', 'inactive' => 'Inactive', 'expired' => 'Expired',
             ]],
         ];
     }
@@ -77,7 +80,20 @@ class CouponsTable extends DataTable
             $row->redemptions_count,
             Dates::dateTime($row->starts_at),
             Dates::dateTime($row->ends_at),
-            $row->is_active ? 'Active' : 'Inactive',
+            match (true) {
+                $row->is_draft => 'Draft',
+                $row->is_active => 'Active',
+                default => 'Inactive',
+            },
+            $row->applies_to->value,
+            $row->applies_to === CouponScope::Manual
+                ? implode(', ', app(ProductAdminRepository::class)->skusFor(array_map('intval', $row->scope_config['product_ids'] ?? [])))
+                : null,
+            $row->applies_to === CouponScope::Category
+                ? implode(', ', CategorySelection::fromConfig($row->scope_config ?? []))
+                : null,
+            $row->customer_type?->label(),
+            $row->combines_with_offers ? 'Yes' : 'No',
         ];
     }
 

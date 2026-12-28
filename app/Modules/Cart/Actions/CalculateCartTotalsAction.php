@@ -9,9 +9,11 @@ use App\Support\Pricing\ChargeRules;
 use Florex\Cart\Data\CartTotals;
 use Florex\Cart\Models\Cart;
 use Florex\Cart\Models\CartItem;
+use Florex\Cart\Support\CouponLines;
 use Florex\Content\Repositories\SettingsRepository;
 use Florex\Delivery\Actions\CheckServiceabilityAction;
 use Florex\Offers\Actions\ValidateCouponAction;
+use Florex\Offers\Data\CouponEvaluation;
 use Florex\Offers\Exceptions\CouponInvalidException;
 
 /**
@@ -39,7 +41,8 @@ class CalculateCartTotalsAction
             $itemCount += $item->quantity;
         }
 
-        $discount = $this->discount($cart, $subtotal);
+        $coupon = $this->coupon($cart, $subtotal);
+        $discount = $coupon?->discount ?? Money::zero();
         // Same free-delivery and tax rules as order placement (ChargeRules).
         $threshold = $this->settings->integer('delivery.free_delivery_threshold_paise', 0);
         $deliveryCharge = ChargeRules::isFreeDelivery($subtotal, $discount, $threshold)
@@ -48,8 +51,9 @@ class CalculateCartTotalsAction
         $tax = Money::fromPaise(array_sum($cart->items->map(fn (CartItem $item): int => ChargeRules::lineTax(
             $this->lineTotal($item)->paise,
             (int) ($item->variant?->product?->tax_rate_bp ?? 0),
-            $subtotal->paise,
-            $discount->paise,
+            // Only a line the coupon covers shares its discount.
+            $coupon?->covers($item->id) ? $coupon->coveredSubtotal->paise : $subtotal->paise,
+            $coupon?->covers($item->id) ? $discount->paise : 0,
         ))->all()));
 
         return new CartTotals(
@@ -73,18 +77,16 @@ class CalculateCartTotalsAction
         return ($item->variant?->price_paise ?? $item->unit_price_paise)->times($item->quantity);
     }
 
-    private function discount(Cart $cart, Money $subtotal): Money
+    private function coupon(Cart $cart, Money $subtotal): ?CouponEvaluation
     {
         if ($cart->coupon === null) {
-            return Money::zero();
+            return null;
         }
 
         try {
-            return $this->validateCoupon
-                ->handle($cart->coupon->code, $subtotal, $cart->user_id)
-                ->discount;
+            return $this->validateCoupon->handle($cart->coupon->code, $subtotal, $cart->user_id, CouponLines::of($cart));
         } catch (CouponInvalidException) {
-            return Money::zero();
+            return null;
         }
     }
 

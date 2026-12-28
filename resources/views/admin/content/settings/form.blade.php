@@ -88,6 +88,7 @@
                             <input id="{{ $errorKey }}" class="form-control" name="{{ $name }}" value="{{ $value }}"
                                    @if ($setting->type === SettingType::Password) type="password" autocomplete="new-password" placeholder="Unchanged" @endif
                                    @if ($setting->type === SettingType::Integer) inputmode="{{ $isMoney ? 'decimal' : 'numeric' }}" @endif
+                                   @if ($setting->key === 'delivery.order_cutoff_time') type="time" @endif
                                    aria-invalid="{{ $errors->has($errorKey) ? 'true' : 'false' }}" aria-describedby="{{ $errorKey }}-error">
                         @endif
                     </x-admin.field>

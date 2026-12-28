@@ -14,6 +14,7 @@ use Florex\Cart\Http\Requests\Web\AddToCartRequest;
 use Florex\Cart\Http\Requests\Web\UpdateCartItemRequest;
 use Florex\Cart\Support\CartAnalytics;
 use Florex\Catalog\Exceptions\OutOfStockException;
+use Florex\Catalog\Exceptions\QuantityNotAllowedException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,6 +53,8 @@ class CartController
 
         try {
             $line = $addToCart->handle($cart, $request->variantId(), $request->quantity());
+        } catch (QuantityNotAllowedException $e) {
+            return back()->withInput()->withErrors(['quantity' => $e->getMessage()]);
         } catch (VariantUnavailableException|OutOfStockException $e) {
             return back()->withErrors(['variant_id' => $e->getMessage()]);
         }
@@ -71,7 +74,7 @@ class CartController
     ): RedirectResponse {
         try {
             $updateItem->handle($this->currentCart($request, $getCart), $item, $request->quantity());
-        } catch (OutOfStockException $e) {
+        } catch (OutOfStockException|QuantityNotAllowedException $e) {
             return redirect()->route('cart')->withErrors(['quantity' => $e->getMessage()]);
         }
 

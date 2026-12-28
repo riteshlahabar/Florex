@@ -62,7 +62,7 @@ check helper copy, the offers line, the earliest-delivery message, related produ
 | Element | Source |
 |---|---|
 | Delivery time slots | `delivery_slots` |
-| Selectable dates | `delivery.min_lead_days`, `delivery.max_advance_days`, `delivery_blackout_dates` |
+| Selectable dates | the `delivery.*` booking settings, `delivery_blackout_dates`, `delivery_slot_closures`, and the products' lead time and dates (`BookingRules`) |
 | Serviceable PIN codes | `service_pincodes` |
 | Delivery charges | per PIN, or `delivery.default_charge_paise` |
 | Coupons | `coupons` |

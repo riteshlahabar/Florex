@@ -3,7 +3,7 @@
  | change by navigating to the filtered URL; without JS it is a GET form.
  --}}
 <aside class="shop-sidebar" id="shopSidebar" data-filter-sidebar>
-    <form method="get" action="{{ $action }}" wire:submit.prevent>
+    <form method="get" action="{{ $action }}" wire:submit.prevent="applyPrices" novalidate>
         {{-- Keeping the search term means filtering a search narrows it rather than discarding it. --}}
         @foreach ($carry as $key => $value)
             <input type="hidden" name="{{ $key }}" value="{{ $value }}">
@@ -39,6 +39,25 @@
                 @endforeach
             </div>
         </div>
+
+        @if ($pricesVisible)
+            <div class="filter-group">
+                <h4>Price (₹)</h4>
+                <div class="price-filter">
+                    <label class="sr-only" for="minPrice">Lowest price in rupees</label>
+                    <input id="minPrice" name="min_price" inputmode="decimal" placeholder="Min" value="{{ $minPrice }}" wire:model="minPrice"
+                        @error('minPrice') aria-invalid="true" aria-describedby="price-error" @enderror>
+                    <span aria-hidden="true">&ndash;</span>
+                    <label class="sr-only" for="maxPrice">Highest price in rupees</label>
+                    <input id="maxPrice" name="max_price" inputmode="decimal" placeholder="Max" value="{{ $maxPrice }}" wire:model="maxPrice"
+                        @error('maxPrice') aria-invalid="true" aria-describedby="price-error" @enderror>
+                    <button type="submit">Go</button>
+                </div>
+                @if ($errors->hasAny(['minPrice', 'maxPrice']))
+                    <small class="field-error" id="price-error" role="alert">{{ $errors->first('minPrice') ?: $errors->first('maxPrice') }}</small>
+                @endif
+            </div>
+        @endif
 
         <div class="filter-group">
             <h4>Availability</h4>

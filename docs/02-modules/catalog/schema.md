@@ -30,6 +30,16 @@ Seeded: Red, Pink, White, Yellow, Mixed. Drives the shop colour filter.
 | `rating_avg`, `rating_count` | denormalised, recalculated on review approval |
 | `sort_order` | |
 | SEO | `meta_title`, `meta_description` |
+| `flower_type`, `variety`, `grade` | texts, nullable |
+| `is_seasonal`, `is_popular`, `is_best_selling` | labels (`ProductLabel`), also homepage carousels |
+| `available_from`, `available_until` | on sale between these, nullable. Outside them it is a 404 and cannot be bought |
+| `archived_at` | nullable. Archived: off the shop and out of the admin list |
+| `lead_time_days` | days it needs to prepare, default 0 |
+| `delivery_date_rule`, `delivery_dates` | `any`, `only` or `except` the json list of `yyyy-mm-dd` dates |
+
+Added by `2026_12_28_100000_add_details_labels_and_schedule_to_products` and
+`2026_12_28_100200_add_booking_rules_to_products`. "On sale" everywhere is `FiltersSellable::whereOnSale()` /
+`Product::isOnSale()`: active, not archived, inside its schedule.
 
 ## `product_variants`
 
@@ -37,11 +47,13 @@ Seeded: Red, Pink, White, Yellow, Mixed. Drives the shop colour filter.
 |---|---|
 | `product_id` | FK |
 | `name` | Classic, With Chocolates, With Cake |
-| `unit` | string(20), default `piece` - what one unit is (`Catalog\Enums\VariantUnit`: `piece`, `bundle`, `kg`, `dozen`, `pack`, `bunch`). **Price and stock both count one of these**: `price_paise` 50000 with unit `bundle` is "₹500 / bundle". Added by `2026_12_18_200000_add_unit_to_variants_and_order_items` (existing rows became `piece`) |
+| `unit` | string(20), default `piece` - what one unit is (`Catalog\Enums\VariantUnit`: `piece`, `bundle`, `kg`, `dozen`, `pack`, `bunch`, `stem`, `box`). **Price and stock both count one of these**: `price_paise` 50000 with unit `bundle` is "₹500 / bundle". Added by `2026_12_18_200000_add_unit_to_variants_and_order_items` (existing rows became `piece`) |
 | `sku` | unique |
 | **`price_paise`** | integer - the selling price |
 | **`mrp_paise`** | integer - strike-through price |
 | **`stock`** | unsigned integer, default `0` - units on hand. **Indicative, not a gate** |
+| `min_quantity`, `quantity_step` | default 1 - sold from the minimum, in steps (`QuantityRule`, at most 99). Less free stock than the minimum counts as out of stock. `2026_12_28_100100_add_quantity_rules_to_product_variants` |
+| `stems_per_pack` | nullable - stems in one unit |
 | `is_default` | exactly one per product |
 | `is_active`, `sort_order` | |
 

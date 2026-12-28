@@ -6,6 +6,7 @@ namespace Florex\Cart\Actions;
 
 use Florex\Cart\Models\Cart;
 use Florex\Cart\Repositories\CartRepository;
+use Florex\Cart\Support\CouponLines;
 use Florex\Customers\Exceptions\ApprovalRequiredException;
 use Florex\Customers\Support\PriceAccess;
 use Florex\Offers\Actions\ValidateCouponAction;
@@ -35,7 +36,7 @@ class ApplyCouponAction
 
         $subtotal = $this->calculateTotals->handle($cart)->subtotal;
 
-        $evaluation = $this->validateCoupon->handle($code, $subtotal, $cart->user_id);
+        $evaluation = $this->validateCoupon->handle($code, $subtotal, $cart->user_id, CouponLines::of($cart));
 
         $this->carts->setCoupon($cart, $evaluation->coupon->id);
 

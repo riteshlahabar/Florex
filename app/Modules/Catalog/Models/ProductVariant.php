@@ -7,6 +7,7 @@ namespace Florex\Catalog\Models;
 use App\Support\Casts\MoneyCast;
 use Florex\Catalog\Database\Factories\ProductVariantFactory;
 use Florex\Catalog\Enums\VariantUnit;
+use Florex\Catalog\Support\QuantityRule;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,7 +24,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * number is low. See the column's migration.
  */
 #[Fillable([
-    'product_id', 'name', 'unit', 'sku', 'price_paise', 'mrp_paise', 'stock',
+    'product_id', 'name', 'unit', 'min_quantity', 'quantity_step', 'stems_per_pack',
+    'sku', 'price_paise', 'mrp_paise', 'stock',
     'is_default', 'is_active', 'sort_order',
 ])]
 #[UseFactory(ProductVariantFactory::class)]
@@ -40,6 +42,10 @@ class ProductVariant extends Model
         return [
             // What one unit is: the price and the stock both count one of these.
             'unit' => VariantUnit::class,
+            // How many may be bought: read through Support\QuantityRule.
+            'min_quantity' => 'integer',
+            'quantity_step' => 'integer',
+            'stems_per_pack' => 'integer',
             'price_paise' => MoneyCast::class,
             'mrp_paise' => MoneyCast::class,
             'stock' => 'integer',
@@ -60,9 +66,10 @@ class ProductVariant extends Model
         return max(0, (int) $this->stock - (int) $this->reserved_stock);
     }
 
+    /** Enough free for the smallest quantity it sells in. */
     public function isInStock(): bool
     {
-        return $this->availableStock() > 0;
+        return $this->availableStock() >= QuantityRule::of($this)->min;
     }
 
     /** @return BelongsTo<Product, $this> */

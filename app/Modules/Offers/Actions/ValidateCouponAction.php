@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Florex\Offers\Actions;
 
 use App\Support\Money;
+use Florex\Customers\Repositories\UserRepository;
 use Florex\Offers\Data\CouponEvaluation;
+use Florex\Offers\Data\CouponLine;
 use Florex\Offers\Exceptions\CouponInvalidException;
 use Florex\Offers\Models\Coupon;
 use Florex\Offers\Repositories\CouponRedemptionRepository;
 use Florex\Offers\Repositories\CouponRepository;
+use Florex\Offers\Support\CouponCoverage;
 use Illuminate\Support\Carbon;
 
 /**
@@ -23,12 +26,16 @@ class ValidateCouponAction
         private readonly CouponRepository $coupons,
         private readonly CouponRedemptionRepository $redemptions,
         private readonly CalculateDiscountAction $calculateDiscount,
+        private readonly UserRepository $customers,
     ) {}
 
     /**
+     * @param  array<int|string, CouponLine>  $lines  the cart's lines. A coupon limited to some products
+     *                                                covers nothing without them, so leaving them out never gives more away.
+     *
      * @throws CouponInvalidException
      */
-    public function handle(string $code, Money $subtotal, ?int $userId): CouponEvaluation
+    public function handle(string $code, Money $subtotal, ?int $userId, array $lines = []): CouponEvaluation
     {
         $coupon = $this->coupons->findActiveByCode($code);
 
@@ -37,10 +44,40 @@ class ValidateCouponAction
         }
 
         $this->assertWithinDateWindow($coupon);
-        $this->assertSubtotalQualifies($coupon, $subtotal);
+        $this->assertForCustomer($coupon, $userId);
+
+        $covered = CouponCoverage::isEverything($coupon) ? null : CouponCoverage::covered($coupon, $lines);
+
+        if ($covered === []) {
+            throw CouponInvalidException::nothingCovered();
+        }
+
+        // The discount and the minimum both look only at what it covers.
+        $base = $covered === null ? $subtotal : Money::fromPaise(array_sum(array_map(
+            fn (CouponLine $line): int => $line->total->paise,
+            $covered,
+        )));
+
+        $this->assertSubtotalQualifies($coupon, $base, $covered === null);
         $this->assertWithinUsageLimits($coupon, $userId);
 
-        return new CouponEvaluation($coupon, $this->calculateDiscount->handle($coupon, $subtotal));
+        return new CouponEvaluation(
+            $coupon,
+            $this->calculateDiscount->handle($coupon, $base),
+            $base,
+            $covered === null ? null : array_keys($covered),
+        );
+    }
+
+    /**
+     * @throws CouponInvalidException
+     */
+    private function assertForCustomer(Coupon $coupon, ?int $userId): void
+    {
+        if ($coupon->customer_type !== null
+            && ($userId === null || $this->customers->typeOf($userId) !== $coupon->customer_type)) {
+            throw CouponInvalidException::notForThisCustomer();
+        }
     }
 
     /**
@@ -62,10 +99,12 @@ class ValidateCouponAction
     /**
      * @throws CouponInvalidException
      */
-    private function assertSubtotalQualifies(Coupon $coupon, Money $subtotal): void
+    private function assertSubtotalQualifies(Coupon $coupon, Money $subtotal, bool $isWholeCart): void
     {
         if ($coupon->min_order_paise !== null && $subtotal->paise < $coupon->min_order_paise->paise) {
-            throw CouponInvalidException::minimumNotMet($coupon->min_order_paise);
+            throw $isWholeCart
+                ? CouponInvalidException::minimumNotMet($coupon->min_order_paise)
+                : CouponInvalidException::coveredMinimumNotMet($coupon->min_order_paise);
         }
     }
 

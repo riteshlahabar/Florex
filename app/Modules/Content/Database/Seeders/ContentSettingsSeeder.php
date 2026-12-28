@@ -10,6 +10,7 @@ use Florex\Content\Enums\SettingType;
 use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
 use Florex\Content\Support\GoogleAnalytics;
+use Florex\Delivery\Data\DeliveryWindow;
 use Florex\Content\Support\IntroCopy;
 use Florex\Orders\Support\OrderStatusLabel;
 use Illuminate\Database\Seeder;
@@ -136,6 +137,12 @@ class ContentSettingsSeeder extends Seeder
             // Rule 1: no same-day delivery, so the earliest selectable date is tomorrow.
             ['delivery.min_lead_days', '1', 'delivery', SettingType::Integer],
             ['delivery.max_advance_days', '30', 'delivery', SettingType::Integer],
+            ['delivery.order_cutoff_time', null, 'delivery', SettingType::String],
+            ['delivery.min_notice_hours', '0', 'delivery', SettingType::Integer],
+            ...array_map(
+                fn (string $key): array => [$key, '1', 'delivery', SettingType::Boolean],
+                array_values(DeliveryWindow::WEEKDAY_SETTINGS),
+            ),
             ['delivery.default_charge_paise', '5000', 'delivery', SettingType::Integer],
             // 0 = delivery is never free; otherwise orders at or above this are.
             ['delivery.free_delivery_threshold_paise', '0', 'delivery', SettingType::Integer],

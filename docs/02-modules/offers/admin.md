@@ -6,7 +6,8 @@ Livewire table: highlighted header, server-side pagination, sortable, CSV / XLSX
 import and export.
 
 Columns: code, discount, minimum order, redemptions used against limit, window, status,
-actions. Filters: status (active, inactive, expired), type.
+actions. Filters: status (active, draft, inactive, expired), type. A draft shows a Draft badge; switching it on
+publishes it.
 
 Each row, like Products and Colours:
 - **Status**: the shared `x-admin.row-toggle` Active / Inactive switch, posting to
@@ -33,6 +34,12 @@ for the second; its help text follows the chosen type. There is **no maximum-dis
 old sheet with a "Max discount (INR)" column still imports; the column is ignored.
 
 Money fields accept rupees and store paise - converted once, in the form request.
+
+**Who and what it covers** (28-12-2026): Discount applies to (all products, products from categories, chosen
+products: `CouponProductPicker`, the shared `CatalogPicker`), Customer group (all, Individual, Business) and
+Combine with offer prices. **Draft** sits under Usable. The sheet has Applies to (`all`, `category`, `manual`),
+Products (SKUs), Category ids, Customer group and Combine with offer prices; Status also takes Draft. A sheet
+without these columns leaves them as they are. A product or category a coupon names cannot be deleted.
 
 ## Coupon usage report
 

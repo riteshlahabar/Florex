@@ -17,6 +17,7 @@ use Florex\Catalog\Imports\ColourImporter;
 use Florex\Catalog\Imports\ProductImporter;
 use Florex\Delivery\Http\Controllers\Admin\DeliveryCalendarController;
 use Florex\Delivery\Http\Controllers\Admin\PincodeController;
+use Florex\Delivery\Http\Controllers\Admin\SlotClosureController;
 use Florex\Delivery\Http\Controllers\Admin\SlotController;
 use Florex\Delivery\Imports\BlackoutDateImporter;
 use Florex\Delivery\Imports\PincodeImporter;
@@ -145,6 +146,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->whereNumber('product')->name('products.toggle');
             Route::post('products/{product}/feature', [ProductController::class, 'feature'])
                 ->whereNumber('product')->name('products.feature');
+            Route::post('products/{product}/duplicate', [ProductController::class, 'duplicate'])
+                ->whereNumber('product')->name('products.duplicate');
+            Route::post('products/{product}/archive', [ProductController::class, 'archive'])
+                ->whereNumber('product')->name('products.archive');
+            Route::post('products/{product}/restore', [ProductController::class, 'restore'])
+                ->whereNumber('product')->name('products.restore');
             Route::delete('products/{product}', [ProductController::class, 'destroy'])
                 ->whereNumber('product')->name('products.destroy');
 
@@ -220,6 +227,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             //     ->whereNumber('area')->name('areas.toggle');
 
             Route::get('calendar', [DeliveryCalendarController::class, 'calendar'])->name('calendar');
+            Route::post('slot-closures', [SlotClosureController::class, 'store'])->name('slot-closures.store');
+            Route::delete('slot-closures/{closure}', [SlotClosureController::class, 'destroy'])
+                ->whereNumber('closure')->name('slot-closures.destroy');
             Route::get('blackouts', [DeliveryCalendarController::class, 'blackouts'])->name('blackouts');
             Route::post('blackouts', [DeliveryCalendarController::class, 'store'])->name('blackouts.store');
             Route::post('blackouts/import', ImportController::class)

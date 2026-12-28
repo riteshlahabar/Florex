@@ -54,6 +54,7 @@ trait AppliesProductFilters
      */
     protected function applySearch(Builder $query, ProductFilters $filters): void
     {
+        // Name, SKU, description, flower type, variety, grade, category and colour.
         if ($filters->search === null) {
             return;
         }
@@ -64,6 +65,11 @@ trait AppliesProductFilters
             LikeSearch::where($scoped, 'products.name', $term);
             LikeSearch::orWhere($scoped, 'products.sku', $term);
             LikeSearch::orWhere($scoped, 'products.description', $term);
+            LikeSearch::orWhere($scoped, 'products.flower_type', $term);
+            LikeSearch::orWhere($scoped, 'products.variety', $term);
+            LikeSearch::orWhere($scoped, 'products.grade', $term);
+            $scoped->orWhereHas('category', fn (Builder $category) => LikeSearch::where($category, 'categories.name', $term));
+            $scoped->orWhereHas('colours', fn (Builder $colours) => LikeSearch::where($colours, 'colours.name', $term));
         });
     }
 
@@ -75,16 +81,14 @@ trait AppliesProductFilters
      */
     protected function applyPriceRange(Builder $query, ProductFilters $filters): void
     {
-        if ($filters->minPaise !== null) {
-            $query->whereHas('variants', fn (Builder $variants) => $variants
-                ->where('is_active', true)
-                ->where('price_paise', '>=', $filters->minPaise));
+        if (! $filters->hasPriceFilter()) {
+            return;
         }
 
-        if ($filters->maxPaise !== null) {
-            $query->whereHas('variants', fn (Builder $variants) => $variants
-                ->where('is_active', true)
-                ->where('price_paise', '<=', $filters->maxPaise));
-        }
+        // One variant has to be inside both ends, not one variant for each.
+        $query->whereHas('variants', fn (Builder $variants) => $variants
+            ->where('is_active', true)
+            ->when($filters->minPaise !== null, fn (Builder $from) => $from->where('price_paise', '>=', $filters->minPaise))
+            ->when($filters->maxPaise !== null, fn (Builder $to) => $to->where('price_paise', '<=', $filters->maxPaise)));
     }
 }

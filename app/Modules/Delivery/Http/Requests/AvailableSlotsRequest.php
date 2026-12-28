@@ -6,6 +6,7 @@ namespace Florex\Delivery\Http\Requests;
 
 use App\Support\Dates;
 use Carbon\CarbonImmutable;
+use Florex\Delivery\Http\Requests\Concerns\AsksForProducts;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -13,10 +14,12 @@ use Illuminate\Foundation\Http\FormRequest;
  * (dd-mm-yyyy) so the API speaks the same dates as the rest of FLOREX.
  *
  * Whether the date is actually deliverable is rule 1 and belongs to
- * ValidateDeliveryDateAction - this only checks it is a date at all.
+ * BookingRules - this only checks it is a date at all.
  */
 class AvailableSlotsRequest extends FormRequest
 {
+    use AsksForProducts;
+
     public function authorize(): bool
     {
         return true;
@@ -29,6 +32,7 @@ class AvailableSlotsRequest extends FormRequest
     {
         return [
             'date' => ['required', 'date_format:'.Dates::DATE],
+            ...$this->productRules(),
         ];
     }
 

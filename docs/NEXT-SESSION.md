@@ -23,7 +23,7 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 4. ~~Orders (12)~~ and ~~delivery staff (11)~~ built 25-12-2026, not tested.
 5. ~~Admin users and roles (16)~~ and ~~change log (17)~~ built 25-12-2026, not tested.
 6. ~~Payments screen (13)~~ and ~~stock history (14)~~ built 25-12-2026, not tested. What each role gets: `docs/05-admin/screens.md`, Roles.
-7. Products, booking, coupons (19 to 21): in progress, branch `products-booking-coupons`.
+7. ~~Products, booking, coupons (19 to 21)~~ built 28-12-2026, not tested, branch `products-booking-coupons`.
 8. ~~Website questions (22), SEO (24), small items (25)~~ built 25-12-2026, not tested. ~~Messages (23)~~ built 28-12-2026, not tested.
 9. Dashboard and reports (18, 15).
 10. ~~App links, release setup, account deletion (26, 27)~~ built 28-12-2026, not tested; push waits for the owner. ~~Backups and monitoring (28)~~ built 28-12-2026, not tested.
@@ -78,6 +78,26 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
     `::test_an_illegal_jump_is_refused_rather_than_crashing`, `AppOrderFlowTest` (walks to delivered),
     `OrderActionMenuTest::test_all_orders_rows_have_a_view_link_and_only_the_actions_their_state_allows`.
     No new tests were written for point 11.
+
+- **19 to 21, products, booking, coupons** (run `php artisan migrate`, `npm run build` and commit `public/build`):
+  - After migrating: existing products, prices, coupons, dates and slots behave exactly as before.
+  - Product form: every new field, bad values, old and new products; duplicate, archive, restore; sale schedule
+    before, during and after; page address changed; export then import unchanged, and an old sheet without the columns.
+  - Quantity (minimum 10, step 5): product page, option change, cart buttons, typed value, wishlist to cart, guest
+    cart at sign-in, checkout after the rule changed, API; stock below the minimum reads Out of Stock.
+  - Price filter: approved customer; as guest and as waiting customer it is hidden and `?min_price=` does nothing.
+  - Search by category and colour name; labels on cards and product page; the three new homepage carousels.
+  - Dates: cut-off before and after the time, weekday off, notice in hours, lead time, only / except dates, two
+    products that share no date, one slot closed and opened. Each on product page, checkout, placement with an
+    old page open, `/delivery/dates`, `/delivery/slots`, `/orders/quote` and admin reschedule.
+  - Coupons: by product, category and customer group, minimum on covered products, 5% + 12% tax products mixed,
+    not combined with offer prices, Draft on and off, banner coupon, sheet in and out. Cart, checkout and order
+    totals must be equal.
+  - Deleting a product or category that a coupon names is refused.
+  - Out-of-date tests to look at: `TableImportTest` (product headings), `PromotionsAdminTest` (coupon headings),
+    `ShownSettingsTest` (more delivery settings; a weekday switch not sent counts as off), any
+    test that lists the units, the delivery settings, the homepage carousel modes or the product filters. No new
+    tests were written for these points.
 
 - **16, admin users and roles**:
   - Add, edit, switch, delete, filter, sort and export; same email twice; short or different passwords; the

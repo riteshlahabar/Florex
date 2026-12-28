@@ -24,7 +24,7 @@ class StockLevels
 
     public function of(ProductVariant $variant): StockLevel
     {
-        return $this->forAvailable($variant->availableStock());
+        return $variant->isInStock() ? $this->forAvailable($variant->availableStock()) : StockLevel::OutOfStock;
     }
 
     /**
@@ -33,7 +33,9 @@ class StockLevels
      */
     public function ofProduct(Product $product): StockLevel
     {
-        $variants = $product->relationLoaded('variants') ? $product->variants->where('is_active', true) : collect();
+        $variants = $product->relationLoaded('variants')
+            ? $product->variants->filter(fn (ProductVariant $variant): bool => $variant->is_active && $variant->isInStock())
+            : collect();
 
         return $this->forAvailable((int) $variants->max(fn (ProductVariant $variant): int => $variant->availableStock()));
     }

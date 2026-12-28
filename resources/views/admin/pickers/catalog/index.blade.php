@@ -10,11 +10,11 @@
 
 <div class="row g-3">
     <div class="col-md-6" data-invalid="{{ $typeError ? 'true' : 'false' }}">
-        <label class="form-label" for="{{ $selectionId }}">Products shown <span class="txt-danger">*</span></label>
+        <label class="form-label" for="{{ $selectionId }}">{{ $label }} <span class="txt-danger">*</span></label>
         <select id="{{ $selectionId }}" class="form-select" name="{{ $fields['selection'] }}" required wire:model.live="selectionType"
                 aria-invalid="{{ $typeError ? 'true' : 'false' }}" aria-describedby="{{ $selectionId }}-error">
-            @foreach ($types as $key => $label)
-                <option value="{{ $key }}" @selected($selectionType === $key)>{{ $label }}</option>
+            @foreach ($types as $key => $typeLabel)
+                <option value="{{ $key }}" @selected($selectionType === $key)>{{ $typeLabel }}</option>
             @endforeach
         </select>
         @if ($typeError)

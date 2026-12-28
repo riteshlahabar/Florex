@@ -96,7 +96,7 @@ class CategoryRepository implements TableSource
         return Category::query()
             ->where('is_active', true)
             ->withCount(['products' => function (Builder $products): void {
-                $products->where('products.is_active', true);
+                $this->whereOnSale($products);
                 $this->whereHasSellableVariant($products);
             }])
             ->orderBy('sort_order')
@@ -169,6 +169,7 @@ class CategoryRepository implements TableSource
         $counts = [
             'product' => $category->products()->count(),
             'offer' => $this->jsonIdUses('offers', 'selection_config', 'category_ids', $category->id),
+            'coupon' => $this->jsonIdUses('coupons', 'scope_config', 'category_ids', $category->id),
             'homepage section' => $this->jsonIdUses('home_sections', 'config', 'category_ids', $category->id),
         ];
 

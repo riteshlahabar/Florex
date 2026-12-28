@@ -7,6 +7,7 @@ namespace Florex\Cart\Actions;
 use Florex\Cart\Models\Cart;
 use Florex\Cart\Models\CartItem;
 use Florex\Cart\Repositories\CartRepository;
+use Florex\Catalog\Support\QuantityRule;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -54,7 +55,11 @@ class MergeGuestCartAction
         $existing = $this->carts->findItem($userCart, $guestItem->product_variant_id);
 
         if ($existing instanceof CartItem) {
-            $this->carts->setItemQuantity($existing, $existing->quantity + $guestItem->quantity);
+            // Two allowed quantities can add up to one between steps: up to the next.
+            $this->carts->setItemQuantity(
+                $existing,
+                QuantityRule::of($guestItem->variant)->roundUp($existing->quantity + $guestItem->quantity),
+            );
             $this->carts->setItemPrice($existing, $guestItem->variant?->price_paise ?? $existing->unit_price_paise);
 
             return;

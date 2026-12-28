@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Livewire\Storefront;
 
+use Florex\Catalog\Data\ProductFilters;
 use Florex\Catalog\Enums\ProductSort;
+use Florex\Customers\Support\PriceAccess;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
@@ -18,6 +20,9 @@ use Livewire\Component;
  * real, shareable URL, the listing stays one query in ShopController, and the
  * result count, sort and pagination can never disagree with the filters.
  * Without JS the same markup is a plain GET form with an Apply button.
+ *
+ * The price range is for customers who may see prices only. For anyone else it
+ * is not shown, not kept in the address, and ListProductsAction ignores it.
  */
 class ShopFilters extends Component
 {
@@ -48,6 +53,11 @@ class ShopFilters extends Component
 
     public bool $availableOnly = false;
 
+    /** Rupees as typed, whole or with paise. */
+    public string $minPrice = '';
+
+    public string $maxPrice = '';
+
     /**
      * @param  Collection<int, mixed>  $categories
      * @param  Collection<int, mixed>  $colours
@@ -68,10 +78,41 @@ class ShopFilters extends Component
         $this->categoryId = is_numeric(request()->query('category_id')) ? (int) request()->query('category_id') : null;
         $this->colourIds = array_values(array_map('intval', array_filter((array) request()->query('colour_ids', []), 'is_numeric')));
         $this->availableOnly = request()->boolean('available_only');
+
+        if ($this->pricesVisible()) {
+            $this->minPrice = $this->typedPrice(request()->query('min_price'));
+            $this->maxPrice = $this->typedPrice(request()->query('max_price'));
+        }
     }
 
-    public function updated(): void
+    /** The price boxes wait for their own button; everything else applies at once. */
+    public function updated(string $property): void
     {
+        if (! in_array($property, ['minPrice', 'maxPrice'], true)) {
+            $this->redirect($this->url());
+        }
+    }
+
+    public function applyPrices(): void
+    {
+        if (! $this->pricesVisible()) {
+            return;
+        }
+
+        $rupees = 'regex:/^\d{1,7}(\.\d{1,2})?$/';
+        $this->validate(['minPrice' => ['nullable', $rupees], 'maxPrice' => ['nullable', $rupees]], [
+            '*.regex' => 'Enter an amount in rupees, such as 500.',
+        ]);
+
+        $min = ProductFilters::rupees($this->minPrice);
+        $max = ProductFilters::rupees($this->maxPrice);
+
+        if ($min !== null && $max !== null && $max < $min) {
+            $this->addError('maxPrice', 'The highest price cannot be below the lowest.');
+
+            return;
+        }
+
         $this->redirect($this->url());
     }
 
@@ -82,7 +123,7 @@ class ShopFilters extends Component
 
     public function render(): View
     {
-        return view('storefront.livewire.shop-filters');
+        return view('storefront.livewire.shop-filters', ['pricesVisible' => $this->pricesVisible()]);
     }
 
     /**
@@ -96,8 +137,36 @@ class ShopFilters extends Component
             'category_id' => $this->categoryId,
             'colour_ids' => $this->colourIds === [] ? null : array_values($this->colourIds),
             'available_only' => $this->availableOnly ? 1 : null,
+            ...$this->priceQuery(),
         ], fn (mixed $value): bool => $value !== null);
 
         return $query === [] ? $this->action : $this->action.'?'.http_build_query($query);
+    }
+
+    /**
+     * @return array<string, string|null>
+     */
+    private function priceQuery(): array
+    {
+        if (! $this->pricesVisible()) {
+            return [];
+        }
+
+        return array_map(
+            fn (string $typed): ?string => $this->typedPrice($typed) ?: null,
+            ['min_price' => $this->minPrice, 'max_price' => $this->maxPrice],
+        );
+    }
+
+    /** The amount as typed, or blank when it is not one. */
+    private function typedPrice(mixed $value): string
+    {
+        return ProductFilters::rupees($value) === null ? '' : trim((string) $value);
+    }
+
+    /** Asked on every request: a sign-out or a withdrawn approval counts at once. */
+    private function pricesVisible(): bool
+    {
+        return app(PriceAccess::class)->visible();
     }
 }
