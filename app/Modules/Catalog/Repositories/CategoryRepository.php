@@ -169,6 +169,7 @@ class CategoryRepository implements TableSource
         $counts = [
             'product' => $category->products()->count(),
             'offer' => $this->jsonIdUses('offers', 'selection_config', 'category_ids', $category->id),
+            'coupon' => $this->jsonIdUses('coupons', 'scope_config', 'category_ids', $category->id),
             'homepage section' => $this->jsonIdUses('home_sections', 'config', 'category_ids', $category->id),
         ];
 

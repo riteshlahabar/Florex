@@ -74,7 +74,7 @@ class ProductAdminRepository implements TableSource
 
     /**
      * What stops a permanent delete, in words for the admin - empty when it is
-     * safe. Offers and homepage sections hold product ids in JSON, decoded here.
+     * safe. Offers, coupons and homepage sections hold product ids in JSON, decoded here.
      *
      * @return array<int, string>
      */
@@ -87,6 +87,7 @@ class ProductAdminRepository implements TableSource
             'review' => DB::table('reviews')->where('product_id', $product->id)->count(),
             'question' => DB::table('product_questions')->where('product_id', $product->id)->count(),
             'offer' => $this->jsonIdUses('offers', 'selection_config', (int) $product->id),
+            'coupon' => $this->jsonIdUses('coupons', 'scope_config', (int) $product->id),
             'homepage section' => $this->jsonIdUses('home_sections', 'config', (int) $product->id),
         ];
 

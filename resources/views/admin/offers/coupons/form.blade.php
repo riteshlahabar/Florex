@@ -42,9 +42,35 @@
             </div>
         </x-admin.card>
 
+        <x-admin.card title="Who and what it covers">
+            {{-- Discount applies to, Categories and Products: searchable pickers whose hidden inputs post with this form. --}}
+            <livewire:admin.offers.coupon-product-picker :coupon="$coupon" />
+
+            <div class="row g-3 mt-1">
+                <x-admin.field name="customer_type" label="Customer group">
+                    <select id="customer_type" class="form-select" name="customer_type" aria-describedby="customer_type-error"
+                            aria-invalid="{{ $errors->has('customer_type') ? 'true' : 'false' }}">
+                        <option value="">All customers</option>
+                        @foreach (\Florex\Customers\Enums\CustomerType::options() as $key => $label)
+                            <option value="{{ $key }}" @selected((string) old('customer_type', $coupon?->customer_type?->value) === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </x-admin.field>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input type="hidden" name="combines_with_offers" value="0">
+                        <input class="form-check-input" id="combines_with_offers" type="checkbox" role="switch" name="combines_with_offers" value="1"
+                               @checked(old('combines_with_offers', $coupon?->combines_with_offers ?? true))>
+                        <label class="form-check-label" for="combines_with_offers">Combine with offer prices</label>
+                    </div>
+                    <div class="form-text">Off: products already sold below their MRP get no coupon discount.</div>
+                </div>
+            </div>
+        </x-admin.card>
+
         <x-admin.card>
             <div class="row g-3">
-                <x-admin.field name="min_order" label="Minimum order (₹)">
+                <x-admin.field name="min_order" label="Minimum order (₹)" help="Counts only the products the coupon covers.">
                     <input id="min_order" class="form-control" name="min_order" value="{{ old('min_order', $coupon?->min_order_paise?->rupees()) }}"
                            inputmode="decimal" aria-invalid="{{ $errors->has('min_order') ? 'true' : 'false' }}" aria-describedby="min_order-error">
                 </x-admin.field>
@@ -75,6 +101,13 @@
                                @checked(old('is_active', $coupon?->is_active ?? true))>
                         <label class="form-check-label" for="is_active">Usable</label>
                     </div>
+                    <div class="form-check form-switch mt-2">
+                        <input type="hidden" name="is_draft" value="0">
+                        <input class="form-check-input" id="is_draft" type="checkbox" role="switch" name="is_draft" value="1"
+                               @checked(old('is_draft', $coupon?->is_draft ?? false))>
+                        <label class="form-check-label" for="is_draft">Draft</label>
+                    </div>
+                    <div class="form-text">A draft is saved but no customer can use it.</div>
                 </div>
             </div>
 

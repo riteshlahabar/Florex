@@ -9,6 +9,8 @@
         @else
             {{ \App\Support\Money::fromPaise($row->value)->format() }} off
         @endif
+        @if ($row->applies_to !== \Florex\Offers\Enums\CouponScope::All)<br><small class="f-light">{{ $row->applies_to->label() }}</small>@endif
+        @if ($row->customer_type !== null)<br><small class="f-light">{{ $row->customer_type->label() }} customers</small>@endif
     </td>
     <td class="text-end">{{ $row->min_order_paise?->format() ?? '—' }}</td>
     <td class="text-end">
@@ -19,7 +21,10 @@
         &ndash; {{ \App\Support\Dates::dateTime($row->ends_at) ?? 'no end' }}
     </td>
     <td>
-        <x-admin.row-toggle :action="route('admin.offers.coupons.toggle', $row)" id="coupon-active-{{ $row->id }}" :active="$row->is_active" :name="$row->code" />
+        <x-admin.row-toggle :action="route('admin.offers.coupons.toggle', $row)" id="coupon-active-{{ $row->id }}" :active="$row->isUsable()" :name="$row->code" />
+        @if ($row->is_draft)
+            <span class="badge badge-light-secondary">Draft</span>
+        @endif
         @if ($row->ends_at !== null && $row->ends_at->isPast())
             <span class="badge badge-light-danger">Expired</span>
         @endif

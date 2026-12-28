@@ -81,7 +81,7 @@
                     @endforeach
                     @foreach ($activeVariants as $variant)
                         <template data-sku-for="{{ $variant->id }}">{{ $variant->sku }}</template>
-                        @php($rule = QuantityRule::of($variant))
+                        @php $rule = QuantityRule::of($variant); @endphp
                         <template data-quantity-for="{{ $variant->id }}" data-min="{{ $rule->min }}" data-step="{{ $rule->step }}" data-max="{{ $rule->max() }}"><x-product.quantity-note :variant="$variant" /></template>
                     @endforeach
 

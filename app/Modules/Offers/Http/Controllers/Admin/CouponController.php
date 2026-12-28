@@ -50,11 +50,12 @@ final class CouponController extends Controller
 
     public function toggle(Coupon $coupon, SaveCouponAction $save): RedirectResponse
     {
-        $wasActive = (bool) $coupon->is_active;
+        // Switching a draft on is how it is published.
+        $wasUsable = $coupon->isUsable();
 
-        $save->handle($coupon, ['is_active' => ! $wasActive]);
+        $save->handle($coupon, ['is_active' => ! $wasUsable, 'is_draft' => false]);
 
-        return back()->with('status', $wasActive
+        return back()->with('status', $wasUsable
             ? "{$coupon->code} can no longer be used."
             : "{$coupon->code} can be used again.");
     }

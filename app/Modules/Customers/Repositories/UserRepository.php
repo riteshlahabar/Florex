@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Customers\Repositories;
 
+use Florex\Customers\Enums\CustomerType;
 use Florex\Customers\Models\User;
 use Illuminate\Support\Carbon;
 
@@ -17,6 +18,11 @@ class UserRepository
     public function findByPhone(string $phone): ?User
     {
         return User::query()->where('phone', $phone)->first();
+    }
+
+    public function typeOf(int $userId): ?CustomerType
+    {
+        return User::query()->find($userId, ['id', 'customer_type'])?->customer_type;
     }
 
     public function emailExists(string $email): bool

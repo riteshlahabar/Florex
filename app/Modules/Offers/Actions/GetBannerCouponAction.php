@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Florex\Offers\Actions;
 
+use Florex\Customers\Support\PriceAccess;
 use Florex\Offers\Models\Coupon;
 use Florex\Offers\Repositories\CouponRedemptionRepository;
 use Florex\Offers\Repositories\CouponRepository;
 
 /**
  * The coupon the owner promotes on the Offers page, or null. A code that is
- * switched off, outside its dates or fully claimed is not shown: the customer
- * would only be refused at checkout.
+ * switched off, a draft, outside its dates, for another type of customer or
+ * fully claimed is not shown: the customer would only be refused at checkout.
  */
 class GetBannerCouponAction
 {
@@ -20,6 +21,7 @@ class GetBannerCouponAction
     public function __construct(
         private readonly CouponRepository $coupons,
         private readonly CouponRedemptionRepository $redemptions,
+        private readonly PriceAccess $access,
     ) {}
 
     public function handle(): ?Coupon
@@ -28,6 +30,10 @@ class GetBannerCouponAction
         $coupon = $code === '' ? null : $this->coupons->findActiveByCode($code);
 
         if ($coupon === null || $coupon->starts_at?->isFuture() || $coupon->ends_at?->isPast()) {
+            return null;
+        }
+
+        if ($coupon->customer_type !== null && $this->access->customer()?->customer_type !== $coupon->customer_type) {
             return null;
         }
 

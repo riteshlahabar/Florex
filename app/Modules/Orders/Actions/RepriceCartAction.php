@@ -11,6 +11,7 @@ use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Exceptions\QuantityNotAllowedException;
 use Florex\Catalog\Repositories\ProductVariantRepository;
 use Florex\Catalog\Support\QuantityRule;
+use Florex\Offers\Data\CouponLine;
 use Florex\Orders\Data\PricedLine;
 
 /**
@@ -64,6 +65,7 @@ class RepriceCartAction
                 unitPrice: $variant->price_paise,
                 taxRateBp: (int) $variant->product->tax_rate_bp,
                 unit: VariantUnit::of($variant->unit),
+                couponLine: CouponLine::of($variant, $item->quantity),
             );
         }
 

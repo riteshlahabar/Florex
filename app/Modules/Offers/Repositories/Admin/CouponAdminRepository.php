@@ -91,11 +91,15 @@ class CouponAdminRepository implements TableSource
             })
             ->when($query->filter('type') !== null, fn (Builder $builder) => $builder
                 ->where('type', $query->filter('type')))
+            ->when($query->filter('status') === 'draft', fn (Builder $builder) => $builder
+                ->where('is_draft', true))
             ->when($query->filter('status') === 'active', fn (Builder $builder) => $builder
                 ->where('is_active', true)
+                ->where('is_draft', false)
                 ->where(fn (Builder $window) => $window->whereNull('ends_at')->orWhere('ends_at', '>=', $now)))
             ->when($query->filter('status') === 'inactive', fn (Builder $builder) => $builder
-                ->where('is_active', false))
+                ->where('is_active', false)
+                ->where('is_draft', false))
             ->when($query->filter('status') === 'expired', fn (Builder $builder) => $builder
                 ->whereNotNull('ends_at')->where('ends_at', '<', $now))
             ->when(

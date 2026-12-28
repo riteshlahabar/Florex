@@ -6,6 +6,7 @@ namespace Florex\Orders\Data;
 
 use App\Support\Money;
 use Florex\Catalog\Enums\VariantUnit;
+use Florex\Offers\Data\CouponLine;
 
 /**
  * One cart line re-priced from the live variant, with the product details
@@ -23,6 +24,8 @@ final readonly class PricedLine
         public int $taxRateBp = 0,
         public int $taxPaise = 0,
         public VariantUnit $unit = VariantUnit::Piece,
+        /** What a coupon needs to know about this line (RepriceCartAction). */
+        public ?CouponLine $couponLine = null,
     ) {}
 
     /**
@@ -32,7 +35,7 @@ final readonly class PricedLine
     {
         return new self(
             $this->variantId, $this->productName, $this->variantName, $this->sku,
-            $this->quantity, $this->unitPrice, $this->taxRateBp, $taxPaise, $this->unit,
+            $this->quantity, $this->unitPrice, $this->taxRateBp, $taxPaise, $this->unit, $this->couponLine,
         );
     }
 
