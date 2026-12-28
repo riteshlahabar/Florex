@@ -21,7 +21,7 @@
             help="It comes as a WhatsApp message from FLOREX." wrap="auth-field" />
 
         @if ($askDetails)
-            <x-auth.sign-up-fields :details="$details" />
+            <x-auth.sign-up-fields :details="$details" :wants-offers="$wantsOffers" />
         @endif
 
         <button type="submit" class="auth-submit">{{ $askDetails || $isSignup ? 'CREATE ACCOUNT' : 'VERIFY' }} &nbsp; &rarr;</button>
