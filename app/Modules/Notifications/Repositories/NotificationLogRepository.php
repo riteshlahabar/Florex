@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Notifications\Repositories;
 
+use Florex\Customers\Models\User;
 use Florex\Notifications\Data\NotificationContext;
 use Florex\Notifications\Enums\NotificationChannel;
 use Florex\Notifications\Enums\NotificationLogStatus;
@@ -67,5 +68,17 @@ class NotificationLogRepository
     public function find(int $logId): ?NotificationLog
     {
         return NotificationLog::query()->find($logId);
+    }
+
+    /**
+     * A mail server's or gateway's answer can quote the address or number. The
+     * log line itself stays: it says an event was sent, not to whom or what.
+     */
+    public function clearErrorsForUser(int $userId): void
+    {
+        NotificationLog::query()
+            ->where('notifiable_type', (new User)->getMorphClass())
+            ->where('notifiable_id', $userId)
+            ->update(['error' => null]);
     }
 }

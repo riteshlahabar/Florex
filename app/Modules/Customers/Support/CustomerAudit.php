@@ -25,6 +25,12 @@ final class CustomerAudit
         return self::entry($user, 'Account', self::state($wasActive), self::state($active));
     }
 
+    /** Deleted by the customer, never by staff. */
+    public static function deleted(User $user): AuditEntry
+    {
+        return self::entry($user, 'Account', self::state($user->is_active), 'Deleted by the customer');
+    }
+
     private static function entry(User $user, string $field, string $old, string $new): AuditEntry
     {
         return AuditEntry::change(AuditType::Customer, $user->id, "Customer {$user->id}", $field, $old, $new);

@@ -58,4 +58,9 @@ class WishlistRepository
             ->latest('id')
             ->paginate($perPage);
     }
+
+    public function deleteAllForUser(int $userId): void
+    {
+        Wishlist::query()->where('user_id', $userId)->delete();
+    }
 }

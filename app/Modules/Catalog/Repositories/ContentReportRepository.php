@@ -52,6 +52,14 @@ class ContentReportRepository
     }
 
     /**
+     * Takes out what a customer wrote in their own reports.
+     */
+    public function clearNotesBy(int $userId): void
+    {
+        ContentReport::query()->where('user_id', $userId)->update(['note' => null]);
+    }
+
+    /**
      * @return Builder<ContentReport>
      */
     private function about(ReportTarget $target, int $contentId): Builder

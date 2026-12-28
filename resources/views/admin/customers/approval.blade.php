@@ -1,5 +1,5 @@
 {{-- Staff's decision on a customer, and every decision made before it. --}}
-@if (auth('admin')->user()?->can('customers.manage'))
+@if (! $customer->isDeleted() && auth('admin')->user()?->can('customers.manage'))
     <form novalidate method="POST" action="{{ route('admin.customers.approval', $customer) }}">
         @csrf
         <div class="row g-3">

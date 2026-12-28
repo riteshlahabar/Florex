@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Content\Actions;
 
 use Florex\Content\Repositories\SettingsRepository;
+use Florex\Content\Support\IntroCopy;
 use Florex\Payments\Support\PaymentWording;
 
 /**
@@ -20,7 +21,7 @@ class GetSettingsAction
 {
     /** @var array<int, string> */
     private const PUBLIC_GROUPS = [
-        'brand', 'cart', 'checkout', 'contact', 'delivery', 'orders', 'questions', 'seo', 'shop', 'social', 'topstrip',
+        IntroCopy::GROUP, 'brand', 'cart', 'checkout', 'contact', 'delivery', 'orders', 'questions', 'seo', 'shop', 'social', 'topstrip',
     ];
 
     /** @var array<int, string> Inside a public group, but staff-only. */
@@ -29,7 +30,7 @@ class GetSettingsAction
     ];
 
     /** @var array<int, string> Image paths, served as absolute URLs: the app cannot resolve a relative one. */
-    private const IMAGE_KEYS = ['brand.logo', 'brand.favicon', 'seo.share_image'];
+    private const IMAGE_KEYS = ['brand.logo', 'brand.favicon', 'seo.share_image', ...IntroCopy::IMAGE_KEYS];
 
     public function __construct(
         private readonly SettingsRepository $settings,

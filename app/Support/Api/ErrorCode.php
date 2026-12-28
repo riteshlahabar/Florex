@@ -57,6 +57,9 @@ final class ErrorCode
     // Sign-up with an email that is on another account. The code stays live.
     public const string EMAIL_IN_USE = 'EMAIL_IN_USE';
 
+    // The account cannot be deleted while an order or a refund is open.
+    public const string ACCOUNT_HAS_OPEN_ORDERS = 'ACCOUNT_HAS_OPEN_ORDERS';
+
     // Prices, the cart and ordering need a customer FLOREX has approved.
     public const string APPROVAL_REQUIRED = 'APPROVAL_REQUIRED';
 

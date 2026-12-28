@@ -2070,8 +2070,13 @@ below is what was missing. Numbers in brackets are the document's sections.
   `2026_12_25_142000`, `142100`.
 
 **App, the rest** (17)
-- [ ] 26. Push (Firebase), deep links, update prompt, policy pages link, price filter, intro screens.
-- [ ] 27. Release: Android signing key, iOS team and entitlements, account deletion (store rule).
+- [~] 26. App extras, built 28-12-2026, **not tested** (branches `app-push-release` in the app, `app-api` here): links
+  that open in the app, update prompt, policy page links, price filter for approved customers, intro screens
+  (D-26a to D-26c). Migration `2026_12_25_150000`. **Push is not working yet:** it needs the owner's yes for two
+  packages and the Firebase files, see `docs/06-integrations/firebase.md`.
+- [~] 27. Release, built 28-12-2026, **not tested** (same branches): account deletion in the app and at
+  `/delete-account` (D-27a), Android release signing that stops without the key (D-27b), iOS team and entitlements
+  settings. Migration `2026_12_25_150100`. The keys, the Apple team id and the first iOS build are the owner's.
 
 **Server** (21)
 - [ ] 28. Backup script and restore steps, error monitoring.

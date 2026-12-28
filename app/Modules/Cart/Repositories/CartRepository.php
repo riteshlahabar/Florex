@@ -117,4 +117,10 @@ class CartRepository
     {
         $cart->delete();
     }
+
+    /** The items go with their cart (foreign key). */
+    public function deleteAllForUser(int $userId): void
+    {
+        Cart::query()->where('user_id', $userId)->delete();
+    }
 }

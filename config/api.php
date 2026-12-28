@@ -59,4 +59,22 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | App links
+    |--------------------------------------------------------------------------
+    |
+    | What Android and iOS check before opening a link to this website in the
+    | app, served under /.well-known (Content\Support\AppLinks). Public values,
+    | never the signing key itself. Several fingerprints are separated by
+    | commas: Google Play signs with its own key, not the upload key.
+    |
+    */
+
+    'links' => [
+        'app_id' => 'com.florex.customer',
+        'android_sha256' => env('APP_LINK_ANDROID_SHA256'),
+        'apple_team_id' => env('APP_LINK_APPLE_TEAM_ID'),
+    ],
+
 ];

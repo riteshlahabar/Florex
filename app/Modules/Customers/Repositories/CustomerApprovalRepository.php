@@ -47,4 +47,15 @@ class CustomerApprovalRepository
             ->where('approval_status', ApprovalStatus::Approved)
             ->exists();
     }
+
+    /**
+     * For an account being deleted. What was written goes, who decided what and
+     * when stays. Suspended, so it is neither waiting for staff nor approved.
+     */
+    public function closeForDeletion(User $user): void
+    {
+        CustomerApproval::query()->where('user_id', $user->getKey())->toBase()->update(['note' => null]);
+
+        $user->forceFill(['approval_status' => ApprovalStatus::Suspended, 'approval_note' => null])->save();
+    }
 }

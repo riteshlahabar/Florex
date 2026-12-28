@@ -45,6 +45,7 @@ rule 5.
 |---|---|---|---|
 | `pages/dashboard.html` | `/account` | `account.dashboard` | `storefront.account.dashboard` |
 | `pages/profile.html` | `/account/profile` | `account.profile` | `storefront.account.profile` |
+| new | `/delete-account` (public, for the store listing) | `delete-account` | `storefront.delete-account` |
 | `pages/addresses.html` | `/account/addresses` | `account.addresses` | `storefront.account.addresses` |
 | new | `/account/addresses/{address}/edit` | `account.addresses.edit` | `storefront.account.address-edit` |
 | `pages/wishlist.html` | `/account/wishlist` | `account.wishlist` | `storefront.account.wishlist` |
@@ -146,6 +147,8 @@ under `Http/Requests/Web/` with per-field messages.
 | `PATCH /account/profile` | `account.profile.update` | `UpdateProfileRequest` |
 | `PATCH /account/marketing` (offers yes / no) | `account.marketing.update` | `UpdatePreferencesRequest` |
 | `GET`, `POST /unsubscribe/{customer}`, signed link from a marketing email | `marketing.unsubscribe`, `.store` | — |
+| `POST /delete-account/code` | `delete-account.code` | — |
+| `POST /delete-account` | `delete-account.destroy` | `DeleteAccountRequest` |
 | `POST /account/addresses` | `account.addresses.store` | `AddressRequest` |
 | `GET /account/addresses/{address}/edit` | `account.addresses.edit` | — |
 | `PATCH /account/addresses/{address}` | `account.addresses.update` | `AddressRequest` |

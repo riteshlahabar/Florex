@@ -21,7 +21,7 @@ class PageRequest extends FormRequest
     /** Top-level paths the storefront already owns. */
     public const RESERVED = [
         'admin', 'api', 'shop', 'category', 'product', 'search', 'cart', 'checkout', 'account',
-        'login', 'logout', 'offers', 'faq', 'contact', 'profile', 'addresses', 'order', 'orders', 'wishlist', 'livewire', 'storage', 'uploads', 'images',
+        'login', 'logout', 'delete-account', 'offers', 'faq', 'contact', 'profile', 'addresses', 'order', 'orders', 'wishlist', 'livewire', 'storage', 'uploads', 'images',
     ];
 
     public function authorize(): bool
