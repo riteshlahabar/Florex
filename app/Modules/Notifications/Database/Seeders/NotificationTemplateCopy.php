@@ -13,9 +13,10 @@ use Florex\Notifications\Enums\NotificationEvent;
  * the copy can be read as copy. Every string here becomes an editable row - the
  * admin owns the words from the moment of install.
  *
- * `{{ variable }}` names come from OrderNotificationContext::variables(). An
- * unknown one renders empty rather than throwing, so a typo an admin leaves in
- * a template can never abort an order confirmation.
+ * `{{ variable }}` names come from OrderNotificationContext::variables() and the
+ * listener that sends the event. An unknown one renders empty rather than
+ * throwing, so a typo an admin leaves in a template can never abort an order
+ * confirmation.
  */
 final class NotificationTemplateCopy
 {
@@ -50,17 +51,30 @@ final class NotificationTemplateCopy
                 'subject' => 'Order {{ order_number }} has been cancelled',
                 'body' => "Order {{ order_number }} has been cancelled.\n\n{{ reason }}\n\nAny amount paid is refunded in full and will reach your account within 5 to 7 working days.",
             ],
+            NotificationEvent::OrderProcessing->value => [
+                'subject' => 'We are preparing order {{ order_number }}',
+                'body' => 'FLOREX has started preparing order {{ order_number }} for delivery on {{ delivery_date }}, {{ delivery_slot }}.',
+            ],
+            // A cancelled or refused order says this in its own message.
+            NotificationEvent::RefundRequested->value => [
+                'subject' => 'Refund started for order {{ order_number }}',
+                'body' => "FLOREX is returning your payment of {{ total }} for order {{ order_number }}.\n\n{{ reason }}\n\nWe will tell you when the refund is issued.",
+            ],
+            NotificationEvent::RefundFailed->value => [
+                'subject' => 'Refund delayed for order {{ order_number }}',
+                'body' => 'The refund of {{ total }} for order {{ order_number }} has not gone through yet. FLOREX knows and will send it again. You do not need to do anything.',
+            ],
             NotificationEvent::RefundProcessed->value => [
                 'subject' => 'Refund issued for order {{ order_number }}',
                 'body' => 'A refund of {{ total }} for order {{ order_number }} has been issued. It will reach your account within 5 to 7 working days.',
             ],
             NotificationEvent::PaymentSuccess->value => [
                 'subject' => 'Payment received for order {{ order_number }}',
-                'body' => 'We have received {{ total }} for order {{ order_number }}. FLOREX is confirming stock and will be in touch shortly.',
+                'body' => 'We have received {{ total }} for order {{ order_number }}. {{ message }}',
             ],
             NotificationEvent::PaymentFailed->value => [
-                'subject' => 'Payment could not be completed',
-                'body' => 'The payment for order {{ order_number }} did not complete, so the order has not been placed. Nothing has been charged. Please try again from your cart.',
+                'subject' => 'Payment for order {{ order_number }} did not go through',
+                'body' => 'The payment for order {{ order_number }} did not go through, so the order is not confirmed. Open the order under My Orders to try again before its payment time ends. If your bank shows a charge, please contact FLOREX with the order number.',
             ],
         ];
     }
@@ -89,6 +103,10 @@ final class NotificationTemplateCopy
                 'subject' => 'How were your flowers?',
                 'body' => 'Thank you for ordering from FLOREX. If you have a moment, tell us how order {{ order_number }} went - it helps other customers choose.',
             ],
+            NotificationEvent::QuestionAnswered->value => [
+                'subject' => 'FLOREX answered your question about {{ title }}',
+                'body' => "Your question: {{ question }}\n\nFLOREX: {{ answer }}",
+            ],
             // The only promotional event, and the only one a customer may
             // switch off. Its words come from the campaign, not from here.
             NotificationEvent::OfferCampaign->value => [
@@ -112,8 +130,20 @@ final class NotificationTemplateCopy
                 'body' => "Order {{ order_number }} is paid ({{ total }}) and waiting for confirmation.\n\nDelivery {{ delivery_date }}, {{ delivery_slot }}, PIN {{ pincode }}.\n\nThe customer has been charged and is waiting - confirm or cancel it under New orders on the admin dashboard.",
             ],
             NotificationEvent::AdminPaymentReceived->value => [
-                'subject' => 'Payment received: {{ total }}',
-                'body' => 'A payment of {{ total }} was received for order {{ order_number }}.',
+                'subject' => '{{ title }}: {{ order_number }}',
+                'body' => "A payment of {{ total }} was received for order {{ order_number }}, delivery {{ delivery_date }}, {{ delivery_slot }}.\n\n{{ message }}",
+            ],
+            NotificationEvent::AdminOrderCancelled->value => [
+                'subject' => 'Order {{ order_number }} cancelled by the customer',
+                'body' => "The customer cancelled order {{ order_number }}, which was for delivery on {{ delivery_date }}, {{ delivery_slot }}.\n\nReason: {{ reason }}\n\nIf it was paid, the refund has been started.",
+            ],
+            NotificationEvent::AdminCancellationRequested->value => [
+                'subject' => 'Cancellation asked for: order {{ order_number }}',
+                'body' => "The customer asks to cancel order {{ order_number }}, for delivery on {{ delivery_date }}, {{ delivery_slot }}.\n\nReason: {{ reason }}\n\nApprove or decline it on the order in the admin panel.",
+            ],
+            NotificationEvent::AdminRefundFailed->value => [
+                'subject' => 'Refund failed: order {{ order_number }}',
+                'body' => 'Razorpay could not complete the refund of {{ total }} for order {{ order_number }}. Open Orders > Payments in the admin panel to send it again.',
             ],
             NotificationEvent::AdminSlotNearCapacity->value => [
                 'subject' => 'Slot nearly full: {{ delivery_date }} {{ delivery_slot }}',
@@ -129,6 +159,14 @@ final class NotificationTemplateCopy
             ],
             NotificationEvent::AdminContactSubmitted->value => [
                 'subject' => 'Contact form: {{ title }}',
+                'body' => '{{ message }}',
+            ],
+            NotificationEvent::AdminQuestionPending->value => [
+                'subject' => 'Product question: {{ title }}',
+                'body' => '{{ message }}',
+            ],
+            NotificationEvent::AdminContentReported->value => [
+                'subject' => 'Reported content: {{ title }}',
                 'body' => '{{ message }}',
             ],
         ];

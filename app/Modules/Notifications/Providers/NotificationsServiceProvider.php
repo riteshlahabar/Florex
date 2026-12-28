@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Florex\Notifications\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
+use Florex\Catalog\Events\ContentReported;
+use Florex\Catalog\Events\QuestionAnswered;
+use Florex\Catalog\Events\QuestionAsked;
 use Florex\Catalog\Events\ReviewSubmitted;
 use Florex\Catalog\Events\VariantStockLow;
 use Florex\Content\Events\ContactFormSubmitted;
@@ -22,9 +25,14 @@ use Florex\Notifications\Contracts\PushSender;
 use Florex\Notifications\Contracts\SmsGateway;
 use Florex\Notifications\Contracts\WhatsAppLink;
 use Florex\Notifications\Contracts\WhatsAppSender;
+use Florex\Notifications\Http\Livewire\Admin\CampaignsTable;
 use Florex\Notifications\Listeners\MoveDeliveryReminder;
+use Florex\Notifications\Listeners\NotifyAdminCancellationRequested;
 use Florex\Notifications\Listeners\NotifyAdminContactSubmitted;
+use Florex\Notifications\Listeners\NotifyAdminContentReported;
+use Florex\Notifications\Listeners\NotifyAdminOrderCancelled;
 use Florex\Notifications\Listeners\NotifyAdminOrderPaid;
+use Florex\Notifications\Listeners\NotifyAdminQuestionPending;
 use Florex\Notifications\Listeners\NotifyAdminReviewPending;
 use Florex\Notifications\Listeners\NotifyAdminSlotNearCapacity;
 use Florex\Notifications\Listeners\NotifyAdminStockLow;
@@ -32,21 +40,32 @@ use Florex\Notifications\Listeners\NotifyCustomerApprovalChanged;
 use Florex\Notifications\Listeners\NotifyCustomerRegistered;
 use Florex\Notifications\Listeners\NotifyOrderCancelled;
 use Florex\Notifications\Listeners\NotifyOrderConfirmed;
+use Florex\Notifications\Listeners\NotifyOrderPaid;
+use Florex\Notifications\Listeners\NotifyOrderPaymentFailed;
 use Florex\Notifications\Listeners\NotifyOrderRejected;
 use Florex\Notifications\Listeners\NotifyOrderStatusAdvanced;
+use Florex\Notifications\Listeners\NotifyQuestionAnswered;
+use Florex\Notifications\Listeners\NotifyRefundRequested;
+use Florex\Notifications\Listeners\NotifyRefundSettled;
 use Florex\Notifications\Repositories\PushTokenRepository;
 use Florex\Notifications\Services\FirebasePushSender;
 use Florex\Notifications\Services\LogPushSender;
 use Florex\Notifications\Services\LogSmsGateway;
 use Florex\Notifications\Services\WhatsAppWebService;
+use Florex\Orders\Events\OrderCancellationRequested;
 use Florex\Orders\Events\OrderCancelled;
 use Florex\Orders\Events\OrderConfirmed;
+use Florex\Orders\Events\OrderPaid;
+use Florex\Orders\Events\OrderPaymentFailed;
 use Florex\Orders\Events\OrderRejected;
 use Florex\Orders\Events\OrderRescheduled;
 use Florex\Orders\Events\OrderStatusAdvanced;
+use Florex\Payments\Events\RefundRequested;
+use Florex\Payments\Events\RefundSettled;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Kreait\Firebase\Factory;
+use Livewire\Livewire;
 
 class NotificationsServiceProvider extends ModuleServiceProvider
 {
@@ -73,6 +92,8 @@ class NotificationsServiceProvider extends ModuleServiceProvider
 
         $this->registerListeners();
         $this->registerSchedule();
+
+        Livewire::component('admin.campaigns-table', CampaignsTable::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([DispatchDueNotificationsCommand::class]);
@@ -106,18 +127,42 @@ class NotificationsServiceProvider extends ModuleServiceProvider
      */
     private function registerListeners(): void
     {
-        Event::listen(CustomerRegistered::class, NotifyCustomerRegistered::class);
-        Event::listen(CustomerApprovalChanged::class, NotifyCustomerApprovalChanged::class);
-        Event::listen(ReviewSubmitted::class, NotifyAdminReviewPending::class);
-        Event::listen(ContactFormSubmitted::class, NotifyAdminContactSubmitted::class);
-        Event::listen(SlotNearCapacity::class, NotifyAdminSlotNearCapacity::class);
-        Event::listen(VariantStockLow::class, NotifyAdminStockLow::class);
-        Event::listen(OrderConfirmed::class, NotifyOrderConfirmed::class);
-        Event::listen(OrderConfirmed::class, NotifyAdminOrderPaid::class);
-        Event::listen(OrderRejected::class, NotifyOrderRejected::class);
-        Event::listen(OrderCancelled::class, NotifyOrderCancelled::class);
-        Event::listen(OrderStatusAdvanced::class, NotifyOrderStatusAdvanced::class);
-        Event::listen(OrderRescheduled::class, MoveDeliveryReminder::class);
+        $this->listen(CustomerRegistered::class, NotifyCustomerRegistered::class);
+        $this->listen(CustomerApprovalChanged::class, NotifyCustomerApprovalChanged::class);
+        $this->listen(ReviewSubmitted::class, NotifyAdminReviewPending::class);
+        $this->listen(ContactFormSubmitted::class, NotifyAdminContactSubmitted::class);
+        $this->listen(SlotNearCapacity::class, NotifyAdminSlotNearCapacity::class);
+        $this->listen(VariantStockLow::class, NotifyAdminStockLow::class);
+        $this->listen(OrderConfirmed::class, NotifyOrderConfirmed::class);
+        $this->listen(OrderPaid::class, NotifyOrderPaid::class);
+        $this->listen(OrderPaid::class, NotifyAdminOrderPaid::class);
+        $this->listen(OrderPaymentFailed::class, NotifyOrderPaymentFailed::class);
+        $this->listen(OrderRejected::class, NotifyOrderRejected::class);
+        $this->listen(OrderCancelled::class, NotifyOrderCancelled::class);
+        $this->listen(OrderCancelled::class, NotifyAdminOrderCancelled::class);
+        $this->listen(OrderCancellationRequested::class, NotifyAdminCancellationRequested::class);
+        $this->listen(RefundRequested::class, NotifyRefundRequested::class);
+        $this->listen(RefundSettled::class, NotifyRefundSettled::class);
+        $this->listen(OrderStatusAdvanced::class, NotifyOrderStatusAdvanced::class);
+        $this->listen(OrderRescheduled::class, MoveDeliveryReminder::class);
+        $this->listen(QuestionAsked::class, NotifyAdminQuestionPending::class);
+        $this->listen(QuestionAnswered::class, NotifyQuestionAnswered::class);
+        $this->listen(ContentReported::class, NotifyAdminContentReported::class);
+    }
+
+    /**
+     * A listener that can never break what raised its event: an order, a payment
+     * or a webhook has already been saved, so a message that cannot be made is
+     * reported to the log and the request goes on.
+     *
+     * @param  class-string  $event
+     * @param  class-string  $listener
+     */
+    private function listen(string $event, string $listener): void
+    {
+        Event::listen($event, function (object $payload) use ($listener): void {
+            rescue(fn () => $this->app->make($listener)->handle($payload));
+        });
     }
 
     /**
