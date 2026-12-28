@@ -82,6 +82,12 @@ Added next to `is_in_stock`, which is unchanged, on every product card, the prod
 unknown value means use `is_in_stock`. How many are left is not part of it. A product is `low_stock` only when
 none of its variants has plenty.
 
+## Quantities, labels and details (28-12-2026)
+
+See [endpoints](../../03-api/endpoints.md#products-booking-and-coupons-28-12-2026). `min_price` / `max_price`
+work on `/products` and `/search` for an approved customer only; for anyone else they are ignored, so prices
+cannot be guessed from the results.
+
 ## Variant unit (18-12-2026)
 
 A variant's price and stock count one unit of it (`Catalog\Enums\VariantUnit`). Each
@@ -91,7 +97,7 @@ A variant's price and stock count one unit of it (`Catalog\Enums\VariantUnit`). 
 
 | Field | Example |
 |---|---|
-| `unit` | `"kg"` - key: `piece`, `bundle`, `kg`, `dozen`, `pack`, `bunch` |
+| `unit` | `"kg"` - key: `piece`, `bundle`, `kg`, `dozen`, `pack`, `bunch`, `stem`, `box` |
 | `unit_label` | `"kg"` - show the price as `₹350 / kg` |
 | `unit_label_plural` | `"kg"` (`"bundles"` for bundle) - show a quantity as `3 kg`, `2 bundles` |
 

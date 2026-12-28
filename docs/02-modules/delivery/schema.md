@@ -30,6 +30,11 @@ needs no code change.
 
 `date` (**unique**), `reason`. Dates the admin has closed entirely.
 
+## `delivery_slot_closures`
+
+`date`, `delivery_slot_id` (FK, cascade), **unique together**. One slot closed on one date. Migration
+`2026_12_28_100300_create_delivery_slot_closures_table`.
+
 ## `slot_bookings`
 
 | Column | Notes |
@@ -69,6 +74,7 @@ Read from `settings`, admin-editable:
 |---|---|
 | `delivery.min_lead_days` | Earliest selectable date offset from today |
 | `delivery.max_advance_days` | Furthest selectable date |
+| `delivery.order_cutoff_time`, `delivery.min_notice_hours`, `delivery.day_*` | Cut-off, hours of notice, weekdays (`2026_12_28_100400_add_booking_settings`) |
 | `delivery.default_charge_paise` | Fallback when a PIN has no charge |
 
 ## Models

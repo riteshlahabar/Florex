@@ -34,7 +34,7 @@ customers are waiting on a decision. (The separate confirmation queue was remove
 |---|---|
 | Categories | [catalog](../02-modules/catalog/admin.md) |
 | Colours | catalog |
-| Products list and form | catalog |
+| Products list and form; duplicate, archive, restore | catalog |
 | Stock - levels, changes with a reason, history; export only | catalog |
 | Reviews moderation | catalog |
 | Questions (`/admin/questions`) - answer, publish, turn down; badge of waiting ones | [catalog](../02-modules/catalog/admin.md) |
@@ -48,7 +48,7 @@ customers are waiting on a decision. (The separate confirmation queue was remove
 | Delivery staff | delivery |
 | Serviceable PIN codes | [delivery](../02-modules/delivery/admin.md) |
 | Delivery slots | delivery |
-| **Delivery calendar** | delivery |
+| **Delivery calendar** - close a day, or one slot on one date | delivery |
 | Delivery settings | delivery |
 
 ## Offers

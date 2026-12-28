@@ -58,12 +58,29 @@ every cart line's `variant` and every order line carries:
 
 | Field | Example | Notes |
 |---|---|---|
-| `unit` | `"bundle"` | key: `piece` `bundle` `kg` `dozen` `pack` `bunch` |
+| `unit` | `"bundle"` | key: `piece` `bundle` `kg` `dozen` `pack` `bunch` `stem` `box` |
 | `unit_label` | `"bundle"` | singular - show `₹500 / bundle` |
 | `unit_label_plural` | `"bundles"` | for a quantity other than 1 - `2 bundles`, `3 kg` |
 
 Order lines (`/orders/{orderNumber}` `items[]`) give the unit **as placed** (`order_items.unit`),
 not the variant's current one.
+
+### Products, booking and coupons (28-12-2026)
+
+All additions; nothing was renamed or removed.
+
+| Where | Added |
+|---|---|
+| every card and variant | `min_quantity`, `quantity_step`, `max_quantity` (a card: of the quoted variant) |
+| variant, cart line | `stems_per_pack` (integer or null) |
+| card, product | `labels`: any of `seasonal`, `popular`, `best_selling` |
+| product | `flower_type`, `variety`, `grade` (or null); `lead_time_days`; `delivery_date_rule` (`any`, `only`, `except`) with `delivery_dates` (dd-mm-yyyy) |
+| cart line | the three quantity fields and `is_quantity_allowed` |
+| `/delivery/dates`, `/delivery/slots` | `?product=slug`; without it, a signed-in caller's cart decides |
+| variant unit | the keys `stem` and `box` |
+
+Start a quantity at `min_quantity` and move by `quantity_step`; anything else is `QUANTITY_NOT_ALLOWED` on
+`/cart/items`, `/orders/quote` and `/orders`. Coupon answers keep their shape; a refusal's message says why.
 
 ## Delivery - business rules 1, 2, 4
 

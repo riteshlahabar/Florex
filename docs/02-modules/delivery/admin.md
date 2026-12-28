@@ -73,7 +73,9 @@ Month view, the operational heart of the admin.
 Each day shows, per slot, booked against capacity, colour-coded as open, nearly full or
 full. Blackout dates are marked.
 
-Actions: set or clear a blackout date with a reason, and open a day to see its orders.
+Actions: set or clear a blackout date with a reason, and open a day to see its orders. **Close slot / Open slot**
+under each slot closes that slot for that date only (28-12-2026); it says how many orders are already in it. A
+weekday switched off in the settings reads "Not a delivery day".
 
 ## Delivery settings
 
@@ -81,6 +83,9 @@ Actions: set or clear a blackout date with a reason, and open a day to see its o
 |---|---|
 | `delivery.min_lead_days` | Earliest selectable date offset from today - enforces rule 1 |
 | `delivery.max_advance_days` | Furthest selectable date |
+| `delivery.order_cutoff_time` | HH:MM. An order after it counts as placed the next day. Empty = no cut-off |
+| `delivery.min_notice_hours` | Hours needed before a slot starts, on top of the days. 0 = none |
+| `delivery.day_monday` ... `delivery.day_sunday` | Whether FLOREX delivers on that weekday |
 | `delivery.default_charge_paise` | Fallback when a PIN has no charge |
 
 Changing `min_lead_days` affects only new orders. Existing bookings are untouched.

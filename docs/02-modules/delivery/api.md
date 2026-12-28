@@ -26,7 +26,10 @@ On failure, `serviceable` is `false` with an admin-managed message. The response
 
 ## `GET /delivery/dates`
 
-Returns dates already filtered by lead time, advance window, blackout dates and
+`?product=slug` (28-12-2026, optional): the dates for that product; 404 when it is not on sale. Without it, a
+signed-in caller gets the dates that suit **everything in their cart**, a guest the shop's own rules only.
+
+Returns dates already filtered by lead time, cut-off, advance window, weekdays, blackout dates and
 all-slots-full; a date no active slot runs on (slot date ranges) is left out. Each entry carries the date in `dd-mm-yyyy` plus an ISO value for the
 client date picker.
 
@@ -40,7 +43,8 @@ remaining   -> 4
 ```
 
 Only slots whose date range covers the date are listed (a slot with no range runs every
-day). Response shape unchanged.
+day), without those closed for the date or too soon for the notice in hours. Takes `?product=slug` as
+`/delivery/dates` does. Response shape unchanged.
 
 `remaining` is read live, never cached. A full slot returns `available: false` rather than
 being omitted, so the app can show it greyed out as the prototype does.
@@ -55,7 +59,7 @@ service area.
 | Code | Meaning |
 |---|---|
 | `PIN_NOT_SERVICEABLE` | PIN missing or inactive |
-| `DATE_NOT_ELIGIBLE` | Too soon, too far out, or a blackout date |
-| `SLOT_UNAVAILABLE` | Slot at capacity, inactive, unknown, or not running on that date (outside its date range) |
+| `DATE_NOT_ELIGIBLE` | Too soon, past the cut-off, too far out, a weekday off, a blackout date, or a product's lead time or dates |
+| `SLOT_UNAVAILABLE` | Slot at capacity, inactive, unknown, closed or not running on that date, or inside the notice in hours |
 
 These same codes surface from order placement, so the Flutter client maps them once.

@@ -2042,12 +2042,16 @@ below is what was missing. Numbers in brackets are the document's sections.
   total orders, average order value.
 
 **Catalogue and booking**
-- [ ] 19. Product (4): minimum quantity and increment, variety / grade / flower type, stem and box units,
-  stems per pack, seasonal / popular / best-selling labels, duplicate, archive, scheduling, SEO and
-  slug fields. Search by category and colour. Price filter on the website.
-- [ ] 20. Booking (6): order cut-off time, delivery weekdays, notice in hours, product lead time, products
-  available only on some dates, closing one slot for one date.
-- [ ] 21. Coupons (10): limit to products, categories or customer groups; Draft; combining with offers.
+- [~] 19. Product (4), built 28-12-2026, **not tested** (branch `products-booking-coupons`): minimum quantity and
+  step, variety, grade, flower type, stem and box units, stems per pack, three labels, duplicate, archive, sale
+  schedule, page address and SEO fields, all in the sheet too. Search by category and colour. Price filter on the
+  website for approved customers only (D-19a). Migrations `2026_12_28_100000`, `100100`, `100200`. Needs
+  `npm run build`. Left: the app does not use the new fields yet.
+- [~] 20. Booking (6), built 28-12-2026, **not tested** (same branch): cut-off time, delivery weekdays, notice in
+  hours, product lead time and dates, closing one slot on one date. One shared `BookingRules` for product page,
+  checkout, placement, API and reschedule (D-20a). Migrations `2026_12_28_100300`, `100400`.
+- [~] 21. Coupons (10), built 28-12-2026, **not tested** (same branch): limited to products, categories or a customer
+  group; Draft; combining with offer prices (D-21a). Migration `2026_12_28_100500`.
 
 **Website, messages and SEO**
 - [~] 22. Product questions, answers and reports (14), built 25-12-2026, **not tested** (branch `website-seo`):

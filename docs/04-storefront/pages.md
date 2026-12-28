@@ -4,6 +4,10 @@ All 23 prototype pages mapped to routes and views. Every page renders **dynamic*
 content - no hardcoded copy - inside **the prototype page's own markup and class names**
 ([D16](../00-overview/decisions.md)).
 
+**Since 28-12-2026:** `/shop` and `/category/{slug}` have a price filter for approved customers only (`min_price`,
+`max_price` in rupees; ignored for everyone else). The product page shows labels, flower type, variety, grade,
+quantity rule and the earliest delivery date; the quantity box and cart buttons follow the minimum and step.
+
 ### Deliberate deviations from the prototype
 
 | Page | Deviation | Why |

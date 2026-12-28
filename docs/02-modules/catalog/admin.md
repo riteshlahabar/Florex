@@ -57,7 +57,7 @@ Tabs mirroring the storefront detail page:
    MRP is refused on the selling-price field. (The old "Or set a discount" helper, which
    only filled the selling price and was never stored, was removed 18-12-2026.)
    **Unit** (18-12-2026): each variant box has a required **Unit** select (red asterisk;
-   piece, bundle, kg, dozen, pack, bunch; a new row opens on piece), beside MRP, with Selling
+   piece, bundle, kg, dozen, pack, bunch, stem, box; a new row opens on piece), beside MRP, with Selling
    price and the "% off" hint on the next line. Price and stock count one unit. Messages:
    "Please choose a unit - what one price buys, e.g. bundle or kg." / "Please choose a unit
    from the list." The products table price cell shows "₹500 / bundle".
@@ -73,6 +73,11 @@ Tabs mirroring the storefront detail page:
 3. **Gallery** - multi-upload with drag ordering and alt text
 4. **Details** - contains-list repeater, description, care instructions
 5. **Related** - manual product picker
+
+Since 28-12-2026 the form also has **Details and labels**, **Availability and booking** (on sale from / until,
+lead time, delivery dates) and **Search engines** (page address, title, description), each variant has minimum
+quantity, step and stems per pack, and an existing product has **Duplicate**, **Archive** and **Restore**. The
+list has a Label filter and Archived under Status. Changing a page address breaks old links to it.
 
 **Category** is one dropdown over `products.category_id`; a switched-off category is listed
 with "(off)" (`CategoryRepository::productFormOptions()`).
@@ -119,9 +124,13 @@ report. A failed batch writes nothing.
 
 The products sheet has a **Unit** column (after MRP): the unit of the variant the row's price
 describes (the default, else the cheapest active one). Unlike price and stock it **imports
-back**, onto that same variant (`SetDisplayVariantUnitAction`): the key or the label, any
+back**, onto that same variant (`SetDisplayVariantSellingAction`): the key or the label, any
 case ("KG", "Bundle", "bundles"); a blank cell means piece; anything else refuses the row. A
 sheet without the column leaves every unit alone.
+
+New columns since 28-12-2026 (`Imports\ProductSheet`): flower type, variety, grade, the three labels, min quantity,
+quantity step, stems per pack (quoted variant, like Unit), on sale from / until, lead time, delivery date rule and
+dates, page address, page title, page description. A sheet without a column leaves it alone.
 
 Variant photos are **not** imported or exported through sheets: they are uploaded in each
 variant's box on the product form.

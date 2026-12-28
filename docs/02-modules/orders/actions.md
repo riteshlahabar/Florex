@@ -27,7 +27,7 @@ customer already holding `orders.max_open_per_customer` unsettled orders (`Suppo
 inside one `DB::transaction()`:
 
 1. **Re-check PIN serviceability** (rule 2) via `Delivery`
-2. **Re-check the delivery date** against lead time, advance window and blackout dates (rule 1)
+2. **Re-check the delivery date and slot** with `Delivery\Data\BookingRules`, the products' own rules included (rule 1)
 3. **Lock the slot counter row and verify capacity** (rule 4) via `ReserveSlotAction`
 4. **Re-price every line from current variant prices** - never trust the cart snapshot
 5. **Re-validate the coupon** and recompute the discount

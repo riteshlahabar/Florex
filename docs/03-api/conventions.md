@@ -106,7 +106,8 @@ reused once shipped; a new failure gets a new code. Switch on these, never on `m
 | `SLOT_UNAVAILABLE` | 422 | Rule 4 — the slot is full, inactive, or not running on that date (outside its date range) |
 | `CART_EMPTY` | 422 | Nothing to place |
 | `VARIANT_UNAVAILABLE` | 422 | A line's variant went inactive or out of stock |
-| `COUPON_INVALID` | 422 | Not found, not started, expired, or a limit was reached |
+| `COUPON_INVALID` | 422 | Not found, not started, expired, a limit was reached, or not for these products or this customer |
+| `QUANTITY_NOT_ALLOWED` | 422 | Under the variant's minimum quantity or not on its step (field `quantity`) |
 | `REVIEW_ALREADY_SUBMITTED` | 422 | One review per customer per product |
 | `INVALID_REVIEW_RATING` | 422 | Rating outside 1-5 |
 | `ALREADY_REPORTED` | 422 | One report per customer for each review, question or answer |

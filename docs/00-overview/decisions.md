@@ -485,3 +485,35 @@ feed (it would count everybody, consent or not).
 - **Category SEO fields are back on the category form.** They were left off on 18-12-2026 to keep it short, but
   the document asks for SEO content on category pages, and the owner must be able to write it. All are optional.
 - **The coupon banner checks the coupon.** Showing a code the checkout would refuse is worse than no banner.
+
+## D-19a - Products: quantities, archive, labels, price filter (28-12-2026)
+
+- **Minimum quantity and step sit on the variant**, next to its unit, price and stock. Allowed: the minimum, then
+  whole steps. Both go up to 99, the shop's old limit for one line. Less free stock than the minimum is out of stock.
+- **Archive** is always possible and hides the product everywhere; restore brings it back off sale, so nothing goes
+  live by accident. A duplicate is off sale with stock 0.
+- **The schedule** is on sale from / until. Outside it the page is a 404 and nothing can be bought.
+- **Labels** are ticked by staff, not worked out from sales. "Featured" stays separate.
+- **A changed page address breaks old links.** No redirects are kept; the form says so.
+- **The price filter is for approved customers only.** For others the server ignores it, because results filtered
+  by price would give the hidden prices away.
+
+## D-20a - Booking rules in one place (28-12-2026)
+
+- `BookingRules` decides every date and slot; screens and the API only show its answer.
+- **After the cut-off, an order counts as placed the next day**, for the shop's notice and a product's lead time.
+- A product's lead time is not added to the shop's notice: the longer of the two applies.
+- **Hours of notice** are counted to the start of the slot, on top of the notice in days.
+- **Products for some dates**: any date, only the listed dates, or every date except them. Every product in the
+  cart must suit the date.
+- Rules apply to an admin reschedule too. Closing a slot or a weekday never touches orders already booked.
+
+## D-21a - Coupons: what they cover (28-12-2026)
+
+- **Customer groups are the two account types**, Individual and Business; FLOREX has no other groups.
+- **The discount and the minimum count only the products covered**, and only their tax goes down.
+- **"Combining with offers" means offer prices**: a product sold below its MRP. An offer collection gives no
+  discount itself. A coupon that does not combine skips those products and still works on the rest. Existing
+  coupons combine, as before.
+- **Draft** is separate from off: switching a draft on publishes it.
+- The maximum-discount cap stays out (owner, 18-12-2026), though the document lists it.

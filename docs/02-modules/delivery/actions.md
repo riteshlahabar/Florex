@@ -1,5 +1,25 @@
 # Delivery - Actions
 
+## `BookingRules` - the one place (28-12-2026)
+
+`Delivery\Data\BookingRules` decides whether a date, or a slot on a date, can be booked. `LoadBookingRulesAction`
+loads it for one date or the whole window (two queries). The product page, checkout, `/orders/quote`, placement,
+`/delivery/dates`, `/delivery/slots` and the admin reschedule all go through it. **Add a new date or slot rule
+here and nowhere else.**
+
+- `dateRefusal()`: notice in days and the cut-off time, booking window, delivery weekdays, blackout dates, then
+  every product's own lead time and dates (the message names the product).
+- `slotRefusal()`: the slot's date range, a closure of that slot on that date, and the notice in hours before it
+  starts.
+- Capacity is not here: it is counted under a lock (`ReserveSlotAction`).
+- An order after `delivery.order_cutoff_time` counts as placed the next day, for the shop's notice and for a
+  product's lead time.
+- `DeliveryLimits` carries the products' rules. `Catalog\Actions\GetDeliveryLimitsAction` builds it, so Delivery
+  does not depend on Catalog. `ValidateDeliveryScheduleAction` **requires** it. The API asks through the
+  `ResolvesDeliveryLimits` contract, which Orders answers.
+
+`CloseSlotAction` / `ReopenSlotAction`: one slot on one date (`delivery_slot_closures`). Orders already in it stay.
+
 ## `CheckServiceabilityAction`
 
 **Rule 2.** Input: a PIN code. Output: serviceable yes/no, area name, delivery charge.
@@ -14,11 +34,8 @@
 
 **Rule 1.** Output: the list of selectable delivery dates.
 
-- Starts at today plus `delivery.min_lead_days`
-- Ends at today plus `delivery.max_advance_days`
-- Excludes `delivery_blackout_dates`
-- Excludes dates where **every** slot that runs on the date is at capacity; a date no
-  active slot runs on (outside every slot's `available_from` - `available_until`) is not offered
+- Every date in the window that `BookingRules` allows for the products given
+- Excludes dates where **every** slot it allows is at capacity; a date with no slot to book is not offered
 - All date maths in `Asia/Kolkata` - a timezone slip here shifts a customer delivery by a
   day
 
@@ -27,8 +44,7 @@
 **Rule 4.** Input: a date. Output: each active slot with remaining capacity.
 
 - Reads `slot_bookings` live, never from cache
-- Lists only the slots that run on the date (`SlotRepository::activeOn()`, using
-  `Support\SlotDateRange::covers()`); a slot with no range runs every day
+- Lists only the slots `BookingRules` allows on the date; a slot with no range runs every day
 - Marks a slot unavailable when `booked_count >= capacity`
 - Re-validates that the date itself is still eligible
 
