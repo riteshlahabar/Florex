@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Florex\Notifications\Actions;
 
-use Florex\Content\Repositories\SettingsRepository;
 use Florex\Notifications\Data\NotificationContext;
 use Florex\Notifications\Data\NotificationRecipient;
 use Florex\Notifications\Enums\NotificationChannel;
 use Florex\Notifications\Enums\NotificationEvent;
+use Florex\Notifications\Support\StaffAlertRecipients;
 
 /**
  * Raises an operations alert.
@@ -24,11 +24,11 @@ use Florex\Notifications\Enums\NotificationEvent;
  */
 class SendAdminAlertAction
 {
-    public const RECIPIENTS_SETTING = 'notifications.admin_alert_emails';
+    public const RECIPIENTS_SETTING = StaffAlertRecipients::SETTING;
 
     public function __construct(
         private readonly SendNotificationAction $send,
-        private readonly SettingsRepository $settings,
+        private readonly StaffAlertRecipients $recipients,
     ) {}
 
     /**
@@ -40,7 +40,7 @@ class SendAdminAlertAction
     {
         $queued = 0;
 
-        foreach ($this->recipients() as $email) {
+        foreach ($this->recipients->emails() as $email) {
             $channels = $this->send->handle(new NotificationContext(
                 event: $event,
                 recipient: NotificationRecipient::operator($email),
@@ -55,23 +55,5 @@ class SendAdminAlertAction
         }
 
         return $queued;
-    }
-
-    /**
-     * No configured address means no alert, and that is a configuration gap
-     * rather than an error - the order itself is unaffected.
-     *
-     * @return array<int, string>
-     */
-    private function recipients(): array
-    {
-        $configured = (string) $this->settings->get(self::RECIPIENTS_SETTING, '');
-
-        $emails = array_filter(
-            array_map('trim', explode(',', $configured)),
-            fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) !== false,
-        );
-
-        return array_values(array_unique($emails));
     }
 }

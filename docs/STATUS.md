@@ -2079,7 +2079,13 @@ below is what was missing. Numbers in brackets are the document's sections.
   settings. Migration `2026_12_25_150100`. The keys, the Apple team id and the first iOS build are the owner's.
 
 **Server** (21)
-- [ ] 28. Backup script and restore steps, error monitoring.
+- [~] 28. Backup and error monitoring, built 28-12-2026, **not tested** (branch `backup-monitoring`): nightly backup of the
+  database and uploaded images, read back before it counts, old ones thinned out, emails when one fails or is missing;
+  restore and rehearsal steps ([backup-restore.md](07-operations/backup-restore.md)). Emails, grouped and without
+  customer data, for errors, failed jobs, a refund out of tries, a stopped scheduler or queue worker
+  ([monitoring.md](07-operations/monitoring.md); D-28a, D-28b). No migration, no package. Only the logic was tried in a
+  script with a stand-in for mysqldump; no real backup or restore was made. Left for the owner: `BACKUP_PATH`, the
+  weekly copy off the server, one rehearsed restore.
 
 **Optional in the document, not built:** review photos, recently viewed, share, repeat order, newsletter,
 quantity pricing, delivery zones, delivery-person login, photo / OTP proof, PDF reports.

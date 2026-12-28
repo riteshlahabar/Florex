@@ -160,6 +160,18 @@ that is a configuration gap rather than an error - the order itself is unaffecte
 Recipients are a setting rather than a role on a user table, so the alert keeps working
 however staff accounts end up modelled.
 
+## `SendSystemAlertAction`
+
+Emails about the system itself (errors, failed jobs, refunds not sent, backups, scheduler, worker) to the same addresses,
+read by `Support\StaffAlertRecipients`. Sent directly, not queued and not in `notification_logs`; never throws. Repeats are
+grouped by `Support\AlertThrottle`. See [monitoring.md](../../07-operations/monitoring.md).
+
+| Action | Called by |
+|---|---|
+| `ReportUnexpectedErrorAction` | every reported exception, `bootstrap/app.php` |
+| `CheckSystemHealthAction` | `florex:monitor:check`, every 5 minutes |
+| `WatchSchedulerAction` | the website after a page, at most every 5 minutes |
+
 ## Campaigns
 
 `SaveCampaignAction` · `DeleteCampaignAction` (both draft only) · `SendCampaignAction` · `SendCampaignChunkAction`.

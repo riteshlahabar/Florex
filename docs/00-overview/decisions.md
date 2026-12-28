@@ -570,3 +570,29 @@ orders with it or leave them without a customer).
 A release build without the owner's key stops with the reason. Before, it fell back to the debug key, which a
 store refuses and which cannot be updated later. Keys, passwords, the Apple team id and Firebase files are
 never in git; the app's ARCHITECTURE.md says where each goes.
+
+## D-28a - Backups (28-12-2026)
+
+**Decided:** one Artisan command from the existing scheduler, with mysqldump and PHP's own zip. No package, no shell script:
+it works on cPanel hosting, and a failure reaches the staff alert email.
+
+- Whole database and all uploaded images every night; images are kept for fewer nights because they are large and hardly change.
+- A file counts only after it was read back. Old ones are deleted only after a good new one, and by days and weeks that
+  have a backup, so a long failure never empties the folder.
+- Not encrypted by the program: the folder is private to the server's user, and a lost key would make every backup
+  useless. The weekly copy must stay in a private place.
+- A backup folder inside a website folder is refused, not warned about.
+
+**Rejected:** a backup package (needs the owner's yes) and a dump written in PHP (slow, and easy to get wrong).
+
+## D-28b - Error emails (28-12-2026)
+
+**Decided:** emails on the shop's own mailbox to the addresses of the other staff alerts, sent directly and not through the
+queue, with grouping kept in files because the database may be what broke.
+
+- An exception's message is never emailed: a failed query carries the customer's details in it.
+- A stopped scheduler is noticed by the website, because nothing else runs then.
+- A refund out of tries has its own email, daily until it is sent. The refund itself is not touched.
+
+**Not covered:** server, database or mailbox completely down. That needs a checker outside the server; Sentry or similar
+needs the owner's yes.

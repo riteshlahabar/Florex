@@ -26,7 +26,7 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 7. Products, booking, coupons (19 to 21): in progress, branch `products-booking-coupons`.
 8. ~~Website questions (22), SEO (24), small items (25)~~ built 25-12-2026, not tested. ~~Messages (23)~~ built 28-12-2026, not tested.
 9. Dashboard and reports (18, 15).
-10. ~~App links, release setup, account deletion (26, 27)~~ built 28-12-2026, not tested; push waits for the owner. Backups and monitoring (28).
+10. ~~App links, release setup, account deletion (26, 27)~~ built 28-12-2026, not tested; push waits for the owner. ~~Backups and monitoring (28)~~ built 28-12-2026, not tested.
 11. Then test everything: the list below, the full test suites, and every app and website page.
 
 Each: own branch and worktree, code review, notes updated, merge locally. **Push only after the owner has checked and said yes.**
@@ -220,6 +220,19 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
     Look at `EveryWriteRouteIsReachableTest` (storefront), `ShownSettingsTest`, `SettingsMenuTest` (new Mobile app group),
     `CustomersAdminTest`, `CustomerApprovalTest`; in the app `router_bottom_nav_test.dart` and any test that starts the whole
     app (intro and update gate). No new tests were written for points 26 and 27.
+- **28, backup and monitoring** (no migration; on a test database, with `MONITORING_ENABLED=true` and a test address):
+  - `florex:backup:run` with the real mysqldump (set `MYSQLDUMP_PATH` on this PC), then `florex:backup:check --all`; load the
+    file into an empty database and compare row counts; unpack the images. A password with `"`, `\`, `#` and a space.
+  - Failures: wrong password, wrong mysqldump path, `BACKUP_PATH` in `public/`, folder not writable, disk full. One email each,
+    earlier backups untouched, no half file or options file left, no password in the log.
+  - On the server: nobody can open the folder in a browser; `ps` during a backup shows no password.
+  - `florex:monitor:check --test-email` arrives. An error on a page: one email, page as fast as before; the same error again: none.
+  - Wrong mail password: the page error is unchanged, one log line, no loop.
+  - Stop the worker, then the scheduler: an email after about 20 minutes. `php artisan down` for 30 minutes and up: none.
+  - Refund with Razorpay unreachable until out of tries: one email with the order; `queue:retry all` sends it once, and the
+    daily email stops.
+  - Worker by cron with `--stop-when-empty`: counts as running.
+  - No new tests were written for point 28.
 
 ## Before going live
 
@@ -236,6 +249,8 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
 
 ## Owner to do
 
+- Backups: set `BACKUP_PATH`, download the two newest files every week, keep the live `.env` in a password manager, and
+  have one restore rehearsed (`docs/07-operations/backup-restore.md`). Say yes or no to an outside uptime checker.
 - Fill in Settings > Contact: area, city, landmark, district, state and PIN code.
 - Type the staff alert address in Settings > Alerts and reminders; until then no staff alerts are sent.
 - Enter stock before going live: every variant copied from the local database has 0.
