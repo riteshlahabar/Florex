@@ -10,6 +10,7 @@ use Florex\Orders\Repositories\OrderRepository;
 use Florex\Orders\Repositories\OrderStatusHistoryRepository;
 use Florex\Orders\Support\PaymentRefundRule;
 use Florex\Payments\Actions\CreateRefundAction;
+use Florex\Payments\Events\RefundRequested;
 use Florex\Payments\Models\Payment;
 use Florex\Payments\Models\Refund;
 use Florex\Payments\Repositories\PaymentRepository;
@@ -59,6 +60,8 @@ class RefundPaymentAction
 
             $this->orders->update($order, ['payment_status' => PaymentStatus::RefundPending]);
             $this->history->record($order, $order->status, $order->status, 'Refund requested: '.$reason, $adminId, OrderActorType::Admin);
+
+            event(new RefundRequested($refund));
 
             return $refund;
         });
