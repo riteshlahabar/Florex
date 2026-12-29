@@ -45,7 +45,8 @@ class DeleteAccountAction
             /*
              | Locked before the orders are looked at. An order being placed holds
              | a share of this row through its foreign key, so it is either
-             | visible to the check below or waits until the account is gone.
+             | visible to the check below or waits until the account is gone, and is
+             | then refused (OrderRepository::create).
              */
             $locked = $this->users->lockForUpdate($user->id);
 
