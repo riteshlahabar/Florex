@@ -34,7 +34,7 @@ password. You see only the menu items your role may use.
 
 - A new customer sees no prices and cannot buy until you approve them: **Customers > Customers**, open the person, then
   approve, reject or ask for more information. They get a message each time.
-- Suspend stops buying and hides prices again. Orders already placed go on.
+- Suspend signs the customer out everywhere, hides prices again and stops buying. Reactivate undoes it.
 - **Customers > Messages** are the contact form. **Catalogue > Questions** are about a product: write the answer and
   publish it.
 - **Catalogue > Reviews**: publish or turn down. **Reported content**: take it down or keep it.
