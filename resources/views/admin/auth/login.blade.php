@@ -32,7 +32,11 @@
                                     <div class="form-input position-relative">
                                         <input id="password" class="form-control" name="password" type="password" required placeholder="*********"
                                                aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" aria-describedby="password-error">
-                                        <div class="show-hide"><span class="show"></span></div>
+                                        {{-- Feather icons: Cuba draws this one with Font Awesome, which FLOREX does not load. --}}
+                                        <button type="button" class="show-hide f-light border-0 bg-transparent p-0" aria-label="Show password" aria-pressed="false">
+                                            <i data-feather="eye" width="16" height="16"></i>
+                                            <i data-feather="eye-off" width="16" height="16" class="d-none"></i>
+                                        </button>
                                     </div>
                                     @error('password')
                                         <div class="invalid-feedback d-block" id="password-error" role="alert">{{ $message }}</div>

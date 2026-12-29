@@ -24,6 +24,23 @@ class AdminAuthTest extends AdminTestCase
             ->assertSee('Password', false);
     }
 
+    /**
+     * The eye is a Feather icon and its script finds the field beside it: the
+     * theme's own version showed an empty box and looked for another field name.
+     */
+    public function test_the_password_can_be_shown_and_hidden(): void
+    {
+        $page = (string) $this->get('/admin/login')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<input id="password"[^>]*>\s*<button type="button" class="show-hide /', $page);
+        $this->assertStringContainsString('data-feather="eye"', $page);
+        $this->assertStringContainsString('data-feather="eye-off"', $page);
+
+        $js = (string) file_get_contents(public_path('admin/cuba/js/script.js'));
+        $this->assertStringContainsString('$(".show-hide").on("click"', $js);
+        $this->assertStringNotContainsString('login[password]', $js);
+    }
+
     public function test_an_admin_can_sign_in(): void
     {
         $admin = $this->admin();

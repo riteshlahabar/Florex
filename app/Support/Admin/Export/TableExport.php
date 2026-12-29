@@ -112,7 +112,8 @@ class TableExport
             $spreadsheet = new Spreadsheet;
             $sheet = $spreadsheet->getActiveSheet();
 
-            $sheet->fromArray([$headings, ...array_map(SafeCell::row(...), $rows)], null, 'A1');
+            // Strict: compared loosely, a 0 equals null and its cell is left empty.
+            $sheet->fromArray([$headings, ...array_map(SafeCell::row(...), $rows)], null, 'A1', true);
             $sheet->getStyle('A1:'.$sheet->getHighestColumn().'1')->getFont()->setBold(true);
 
             IOFactory::createWriter($spreadsheet, (string) $format->writer())->save('php://output');

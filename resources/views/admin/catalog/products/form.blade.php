@@ -170,7 +170,7 @@
             @enderror
             <p class="f-light">Permanent - the product, its variants and photos are removed. Only possible when it has never been ordered or reviewed and no offer or homepage section lists it; otherwise archive it.</p>
             <form novalidate method="POST" action="{{ route('admin.catalog.products.destroy', $product) }}"
-                  onsubmit="return confirm('Delete {{ e($product->name) }} permanently?');">
+                  onsubmit="return confirm({{ Illuminate\Support\Js::from("Delete {$product->name} permanently?") }});">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-outline-danger">Delete product</button>

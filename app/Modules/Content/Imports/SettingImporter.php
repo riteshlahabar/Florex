@@ -58,13 +58,17 @@ final class SettingImporter implements HasHeadingAliases, RowImporter
             throw ValidationException::withMessages(['file' => "{$row['key']} is not a setting you can change here."]);
         }
 
+        // As exported: the masked credentials, and a required setting nobody has filled in yet.
+        if (trim((string) $value) === trim($setting->displayValue())) {
+            return;
+        }
+
         // The key as well: it is how the admin finds the row in their sheet.
         $name = SettingLabels::label($setting->key)." ({$setting->key})";
 
         /*
-         | A credential is not importable. The export masks it, so a round-trip
-         | would otherwise overwrite the real SMTP password with the mask - and
-         | a spreadsheet is the last place a live password should sit anyway.
+         | A credential is not importable: a spreadsheet is the last place a live
+         | password should sit. The mask the export writes was let through above.
          */
         if ($setting->type->isSecret()) {
             throw ValidationException::withMessages([

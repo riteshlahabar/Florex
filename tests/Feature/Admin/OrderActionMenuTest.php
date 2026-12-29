@@ -226,6 +226,14 @@ class OrderActionMenuTest extends AdminTestCase
             ->assertDontSee('data-bs-target="#order-confirm-modal"', false);
     }
 
+    /** The popup reopens in the browser (order-actions.js), so this holds the order of its two lookups in place. */
+    public function test_a_reopened_popup_looks_for_the_wrong_field_before_the_first_one(): void
+    {
+        $script = (string) preg_replace('/\s+/', ' ', (string) file_get_contents(public_path('admin/js/order-actions.js')));
+
+        $this->assertStringContainsString("[data-invalid=\"true\"] select') || modal.querySelector('.modal-body textarea", $script);
+    }
+
     private function order(OrderStatus $status, PaymentStatus $payment, PaymentMethod $method = PaymentMethod::Razorpay): Order
     {
         return Order::factory()->create([

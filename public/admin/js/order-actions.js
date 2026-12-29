@@ -73,7 +73,9 @@
             return;
         }
 
-        const field = modal.querySelector('[data-invalid="true"] textarea, [data-invalid="true"] input, [data-invalid="true"] select, .modal-body textarea, .modal-body input:not([type="hidden"]), .modal-body select');
+        // Two lookups: one selector list would answer with the first field on the page, wrong or not.
+        const field = modal.querySelector('[data-invalid="true"] textarea, [data-invalid="true"] input, [data-invalid="true"] select')
+            || modal.querySelector('.modal-body textarea, .modal-body input:not([type="hidden"]), .modal-body select');
         (field || modal.querySelector('[type="submit"]')).focus();
     });
 

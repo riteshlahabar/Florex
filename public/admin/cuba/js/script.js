@@ -48,21 +48,17 @@
   /*----------------------------------------
      password show hide
      ----------------------------------------*/
-  $(".show-hide").show();
-  $(".show-hide span").addClass("show");
+  function showPassword(button, visible) {
+    button.attr("aria-pressed", String(visible)).siblings("input").attr("type", visible ? "text" : "password");
+    button.children(".feather-eye").toggleClass("d-none", visible);
+    button.children(".feather-eye-off").toggleClass("d-none", !visible);
+  }
 
-  $(".show-hide span").click(function () {
-    if ($(this).hasClass("show")) {
-      $('input[name="login[password]"]').attr("type", "text");
-      $(this).removeClass("show");
-    } else {
-      $('input[name="login[password]"]').attr("type", "password");
-      $(this).addClass("show");
-    }
+  $(".show-hide").on("click", function () {
+    showPassword($(this), $(this).siblings("input").attr("type") === "password");
   });
   $('form button[type="submit"]').on("click", function () {
-    $(".show-hide span").addClass("show");
-    $(".show-hide").parent().find('input[name="login[password]"]').attr("type", "password");
+    showPassword($(".show-hide"), false);
   });
 
   /*=====================
