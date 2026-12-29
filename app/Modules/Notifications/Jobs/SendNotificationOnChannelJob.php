@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Florex\Notifications\Jobs;
 
 use Florex\Notifications\Actions\RenderTemplateAction;
+use Florex\Notifications\Actions\ResolveChannelsAction;
 use Florex\Notifications\Channels\ChannelRegistry;
 use Florex\Notifications\Data\NotificationContext;
 use Florex\Notifications\Enums\NotificationChannel;
+use Florex\Notifications\Enums\NotificationLogStatus;
 use Florex\Notifications\Repositories\NotificationLogRepository;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -31,6 +33,9 @@ class SendNotificationOnChannelJob implements ShouldQueue
 {
     use Queueable;
 
+    /** Once: after a crash nobody can tell whether the message had left. */
+    public int $tries = 1;
+
     public function __construct(
         private readonly NotificationContext $context,
         private readonly NotificationChannel $channel,
@@ -41,10 +46,20 @@ class SendNotificationOnChannelJob implements ShouldQueue
         ChannelRegistry $channels,
         NotificationLogRepository $logs,
         RenderTemplateAction $renderTemplate,
+        ResolveChannelsAction $resolveChannels,
     ): void {
         $log = $logs->find($this->logId);
 
-        if ($log === null) {
+        // Already dealt with: the queue handed the same job out twice.
+        if ($log === null || $log->status !== NotificationLogStatus::Queued) {
+            return;
+        }
+
+        // Somebody who unsubscribed while this waited in the queue gets nothing.
+        if ($this->context->event->isPromotional()
+            && ! in_array($this->channel, $resolveChannels->handle($this->context), true)) {
+            $logs->markFailed($log, 'The customer no longer wants these messages.');
+
             return;
         }
 
@@ -65,5 +80,18 @@ class SendNotificationOnChannelJob implements ShouldQueue
         }
 
         $logs->markSent($log, $providerMessageId);
+    }
+
+    /**
+     * The job itself broke, so the row must not read as waiting for ever.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        $logs = app(NotificationLogRepository::class);
+        $log = $logs->find($this->logId);
+
+        if ($log?->status === NotificationLogStatus::Queued) {
+            $logs->markFailed($log, 'The message could not be sent.');
+        }
     }
 }

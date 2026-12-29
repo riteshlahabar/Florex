@@ -39,6 +39,8 @@
 
                 @include('admin.catalog.products.category-fields')
 
+                @include('admin.catalog.products.details')
+
                 <x-admin.field :form="$form" name="short_description" label="Short description" :required="true" help="One line, shown on cards and at the top of the product page.">
                     <input id="short_description" class="form-control" name="short_description" maxlength="500" required
                            value="{{ $form->old('short_description', $product?->short_description) }}"
@@ -115,6 +117,8 @@
 
 
         @include('admin.catalog.products.variants')
+        @include('admin.catalog.products.booking')
+        @include('admin.catalog.products.seo')
 
         <x-admin.card title="Product settings">
             <div class="row g-3">
@@ -137,6 +141,15 @@
                                @checked($form->old('is_featured', $product?->is_featured ?? false))>
                         <label class="form-check-label" for="is_featured">Featured on the homepage</label>
                     </div>
+                    @foreach (\Florex\Catalog\Enums\ProductLabel::cases() as $label)
+                        @php($column = $label->column())
+                        <div class="form-check form-switch">
+                            <input type="hidden" name="{{ $column }}" value="0">
+                            <input class="form-check-input" id="{{ $column }}" type="checkbox" role="switch" name="{{ $column }}" value="1"
+                                   @checked($form->old($column, $product?->{$column} ?? false))>
+                            <label class="form-check-label" for="{{ $column }}">{{ $label->label() }} label</label>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 
@@ -149,12 +162,13 @@
 
     @if ($editing)
         @include('admin.catalog.products.gallery', ['product' => $product])
+        @include('admin.catalog.products.keep')
 
         <x-admin.card title="Delete this product">
             @error('product')
                 <div class="alert alert-light-danger" role="alert">{{ $message }}</div>
             @enderror
-            <p class="f-light">Permanent - the product, its variants and photos are removed. Only possible when it has never been ordered or reviewed and no offer or homepage section lists it; otherwise make it inactive.</p>
+            <p class="f-light">Permanent - the product, its variants and photos are removed. Only possible when it has never been ordered or reviewed and no offer or homepage section lists it; otherwise archive it.</p>
             <form novalidate method="POST" action="{{ route('admin.catalog.products.destroy', $product) }}"
                   onsubmit="return confirm('Delete {{ e($product->name) }} permanently?');">
                 @csrf

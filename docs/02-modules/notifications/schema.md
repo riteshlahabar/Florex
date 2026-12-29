@@ -27,6 +27,7 @@ adds no model of its own for them.
 | `channel` | `fcm`, `mail`, `sms`, `database` |
 | `notifiable_type`, `notifiable_id` | recipient; **both null for an operations alert** |
 | `order_id` | FK, nullable |
+| `campaign_id` | FK, nullable; set on a campaign's messages, so its counts come from here |
 | `status` | `queued`, `sent`, `failed` |
 | `provider_message_id` | string, nullable |
 | `error` | text, nullable |
@@ -44,6 +45,18 @@ an `exists()` check; the loser of an insert race gets null and sends nothing.
 
 The log is also the audit trail for *did the customer actually get told*, which matters
 most when an order was rejected and refunded.
+
+## `campaigns`
+
+| Column | Notes |
+|---|---|
+| `title`, `message` | string 120, text; plain text |
+| `channels` | json, `fcm` and / or `mail` |
+| `status` | `draft`, `sending`, `sent`, `stopped` |
+| `sent_by` | FK `admin_users`, nullable |
+| `started_at` | timestamp, nullable |
+
+Holds no customer data: who got it is in `notification_logs`.
 
 ## `scheduled_notifications`
 
@@ -73,17 +86,18 @@ rule it implies ("never convert a datetime before storing it") are in
 | Column | Notes |
 |---|---|
 | `user_id` | FK, **unique** - one row per customer |
-| `promotional_push` | boolean, default true |
-| `promotional_email` | boolean, default true |
+| `promotional_push` | boolean, default false |
+| `promotional_email` | boolean, default false |
 
 Its own table rather than columns on `users`: `users` belongs to the Customers module, and
 marketing consent is this module's concern - columns there would make Phase 5
 un-removable.
 
-A customer with **no row is opted in**, so a missing row and a row holding the defaults
+A customer with **no row has not said yes**, so a missing row and a row holding the defaults
 mean the same thing and the app never has to treat "no preferences yet" as a separate
 state. `NotificationPreference::DEFAULTS` declares those defaults once, so the table
-default and what the API reports cannot drift.
+default and what the API reports cannot drift. Until 28-12-2026 both were on by default; the migration set
+every saved row to off, because a default is not a yes (D-23a).
 
 Only promotional channels appear here. Transactional notifications concern money the
 customer has already paid and are deliberately **not** representable, so there is no
@@ -117,4 +131,4 @@ queue would look attended when it is not.
 
 ## Models
 
-`NotificationLog`, `ScheduledNotification`, `NotificationPreference`.
+`NotificationLog`, `ScheduledNotification`, `NotificationPreference`, `Campaign`.

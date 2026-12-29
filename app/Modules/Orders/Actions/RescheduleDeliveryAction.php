@@ -7,6 +7,7 @@ namespace Florex\Orders\Actions;
 use App\Support\Dates;
 use App\Support\Exceptions\DomainRuleException;
 use Carbon\CarbonImmutable;
+use Florex\Catalog\Actions\GetDeliveryLimitsAction;
 use Florex\Delivery\Actions\MoveSlotBookingAction;
 use Florex\Delivery\Actions\ValidateDeliveryScheduleAction;
 use Florex\Orders\Enums\OrderActorType;
@@ -17,13 +18,14 @@ use Florex\Orders\Exceptions\IllegalStatusTransitionException;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\DeliveryRecordRepository;
 use Florex\Orders\Repositories\OrderRepository;
+use Florex\Orders\Support\OrderQuantities;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Moves a failed delivery to another date and slot. The new ones pass the same
- * checks as a new order - PIN code, date window, closed days, slot and its
- * capacity - and the slot place moves in the same transaction, so a full slot
- * leaves the order exactly as it was.
+ * checks as a new order - PIN code, every date and slot rule, the products' own
+ * rules, capacity - and the slot place moves in the same transaction, so a full
+ * slot leaves the order exactly as it was.
  *
  * The order returns to packed with nobody assigned: the person was planned for
  * the old day. Stock and the amount paid do not change.
@@ -34,6 +36,7 @@ class RescheduleDeliveryAction
         private readonly OrderRepository $orders,
         private readonly DeliveryRecordRepository $records,
         private readonly ValidateDeliveryScheduleAction $validateSchedule,
+        private readonly GetDeliveryLimitsAction $deliveryLimits,
         private readonly MoveSlotBookingAction $moveBooking,
         private readonly TransitionOrderStatusAction $transition,
     ) {}
@@ -51,7 +54,12 @@ class RescheduleDeliveryAction
                 throw IllegalStatusTransitionException::between($order->status, OrderStatus::Packed);
             }
 
-            $schedule = $this->validateSchedule->handle($order->pincode, $date, $slotId);
+            $schedule = $this->validateSchedule->handle(
+                $order->pincode,
+                $date,
+                $slotId,
+                $this->deliveryLimits->forVariants(array_keys(OrderQuantities::for($order))),
+            );
 
             $this->moveBooking->handle(
                 $order->delivery_date->toImmutable(),

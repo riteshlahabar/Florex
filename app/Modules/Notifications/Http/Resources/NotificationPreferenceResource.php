@@ -24,8 +24,8 @@ final class NotificationPreferenceResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'promotional_push' => (bool) ($this->resource['promotional_push'] ?? true),
-            'promotional_email' => (bool) ($this->resource['promotional_email'] ?? true),
+            'promotional_push' => (bool) ($this->resource['promotional_push'] ?? false),
+            'promotional_email' => (bool) ($this->resource['promotional_email'] ?? false),
         ];
     }
 }

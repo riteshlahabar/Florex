@@ -105,7 +105,7 @@ class InventoryReport extends ReportTable
             'sku' => $row->sku,
             'category_name' => $row->category_name,
             ...$figures,
-            'level' => app(StockLevels::class)->forAvailable((int) $row->stock - (int) $row->reserved_stock)->label(),
+            'level' => app(StockLevels::class)->forCounts((int) $row->stock - (int) $row->reserved_stock, (int) $row->min_quantity)->label(),
         ];
     }
 

@@ -53,6 +53,16 @@
                     @endforeach
                 </select>
             </x-admin.field>
+            @foreach ([
+                'min_quantity' => ['Minimum quantity', 'The fewest a customer can buy.', $variant?->min_quantity ?? 1],
+                'quantity_step' => ['Quantity step', 'Goes up by this many: 5 after a minimum of 10 gives 10, 15, 20.', $variant?->quantity_step ?? 1],
+                'stems_per_pack' => ['Stems per pack', 'Stems in one unit. Empty if it does not apply.', $variant?->stems_per_pack],
+            ] as $field => [$label, $help, $saved])
+                <x-admin.field :form="$form" :name="$row.'.'.$field" :id="$id($field)" :label="$label" :help="$help">
+                    <input id="{{ $id($field) }}" class="form-control" name="{{ $name($field) }}" inputmode="numeric" data-whole
+                           value="{{ $form->old($row.'.'.$field, $saved) }}" aria-invalid="{{ $invalid($field) }}" aria-describedby="{{ $id($field) }}-error">
+                </x-admin.field>
+            @endforeach
             <x-admin.field :form="$form" :name="$row.'.mrp'" :id="$id('mrp')" label="MRP ₹" :required="true" help="Original price, for one unit.">
                 <input id="{{ $id('mrp') }}" class="form-control" name="{{ $name('mrp') }}" inputmode="decimal" data-mrp @required($required)
                        value="{{ $form->old($row.'.mrp', $variant?->mrp_paise?->rupees()) }}" aria-invalid="{{ $invalid('mrp') }}" aria-describedby="{{ $id('mrp') }}-error">

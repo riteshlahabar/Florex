@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Florex\Admin\Providers;
 
 use App\Support\Modules\ModuleServiceProvider;
+use Florex\Admin\Console\CheckBackupCommand;
 use Florex\Admin\Console\CreateAdminUserCommand;
+use Florex\Admin\Console\RunBackupCommand;
 use Florex\Admin\Http\Livewire\Admin\AdminUsersTable;
 use Florex\Admin\Http\Livewire\Admin\AuditLogTable;
 use Florex\Admin\Http\Middleware\EnsureAdminCan;
 use Florex\Admin\Http\Middleware\EnsureAdminSessionIsCurrent;
 use Florex\Admin\Models\AdminUser;
 use Florex\Admin\Support\AdminNavigation;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 
@@ -38,8 +41,10 @@ class AdminServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateAdminUserCommand::class]);
+            $this->commands([CreateAdminUserCommand::class, RunBackupCommand::class, CheckBackupCommand::class]);
         }
+
+        $this->registerSchedule();
 
         /*
          * Livewire updates (sort, search, page, export) arrive at /livewire/update,
@@ -68,6 +73,21 @@ class AdminServiceProvider extends ModuleServiceProvider
             $view->with('navSections', app(AdminNavigation::class)->sections(
                 $admin instanceof AdminUser ? $admin : null
             ));
+        });
+    }
+
+    private function registerSchedule(): void
+    {
+        if (! config('backup.scheduled')) {
+            return;
+        }
+
+        // The lock outlives a killed run by three hours, not by a day, so the
+        // next night always gets its backup.
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command(RunBackupCommand::class)
+                ->dailyAt((string) config('backup.daily_at'))
+                ->withoutOverlapping(180);
         });
     }
 }

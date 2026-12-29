@@ -50,6 +50,7 @@ class InventoryReportRepository extends ReportSource
             ->select([
                 'product_variants.id as row_key', 'products.name as product_name', 'product_variants.name as variant_name',
                 'product_variants.sku', 'categories.name as category_name', 'product_variants.stock', 'product_variants.reserved_stock',
+                'product_variants.min_quantity',
             ]);
 
         foreach (['opening_stock', 'closing_stock', ...array_keys(self::changes())] as $figure) {

@@ -18,7 +18,7 @@
                 <span class="badge badge-light-success">open</span>
                 <span class="badge badge-light-warning">nearly full</span>
                 <span class="badge badge-light-danger">full</span>
-                <span class="badge badge-light-secondary">capacity 0</span>
+                <span class="badge badge-light-secondary">closed</span>
             </div>
         </div>
 
@@ -41,11 +41,17 @@
                                     @if ($cell['blackout'] !== null)
                                         <small class="f-light d-block">No deliveries{{ $cell['blackout'] !== '' ? ': '.$cell['blackout'] : '' }}</small>
                                     @endif
+                                    @if ($cell['weekday_off'] && $cell['blackout'] === null)
+                                        <small class="f-light d-block">Not a delivery day</small>
+                                    @endif
                                     @foreach ($cell['slots'] as $slot)
                                         @php($level = $slot->level($nearPercent))
                                         <span class="badge {{ $levelBadge[$level] }} d-block text-start mt-1" title="{{ $slot->label }} - {{ $levelLabel[$level] }}">
                                             {{ $slot->label }}: {{ $slot->bookedCount }}/{{ $slot->capacity }}
                                         </span>
+                                        @unless ($cell['past'] || $cell['blackout'] !== null)
+                                            @include('admin.delivery.partials.slot-closure', ['slot' => $slot])
+                                        @endunless
                                     @endforeach
                                     @if ($canSeeOrders)
                                         @php($day = \App\Support\Dates::date($cell['date']))

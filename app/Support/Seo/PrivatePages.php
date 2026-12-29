@@ -14,6 +14,7 @@ final class PrivatePages
     public const array ROUTES = [
         'account.*', 'cart', 'checkout', 'order.*', 'login', 'login.*', 'register',
         'product.review', 'product.question', 'product.report', 'search',
+        'marketing.*',
     ];
 
     public static function isPrivate(): bool

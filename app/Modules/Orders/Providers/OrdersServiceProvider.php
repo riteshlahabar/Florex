@@ -7,6 +7,7 @@ namespace Florex\Orders\Providers;
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Catalog\Contracts\VerifiesPurchase;
 use Florex\Delivery\Actions\ListAssignableStaffAction;
+use Florex\Delivery\Contracts\ResolvesDeliveryLimits;
 use Florex\Delivery\Repositories\SlotRepository;
 use Florex\Orders\Console\ExpireUnpaidOrdersCommand;
 use Florex\Orders\Console\SeparateOrderStatusesCommand;
@@ -17,6 +18,7 @@ use Florex\Orders\Http\Livewire\Admin\OrdersTable;
 use Florex\Orders\Http\Livewire\Admin\ProductsReport;
 use Florex\Orders\Http\Livewire\Admin\SalesReport;
 use Florex\Orders\Http\Livewire\Storefront\CheckoutForm;
+use Florex\Orders\Services\CatalogDeliveryLimits;
 use Florex\Orders\Services\OrderPurchaseVerifier;
 use Florex\Orders\Support\ReviewedProducts;
 use Illuminate\Console\Scheduling\Schedule;
@@ -36,6 +38,8 @@ class OrdersServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(VerifiesPurchase::class, OrderPurchaseVerifier::class);
+        // The same for Delivery's question about which products are booked.
+        $this->app->bind(ResolvesDeliveryLimits::class, CatalogDeliveryLimits::class);
 
         // One reviewed-products read per request for the API's order items.
         $this->app->scoped(ReviewedProducts::class);

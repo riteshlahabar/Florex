@@ -56,6 +56,7 @@ raises the low-stock alert on the change that takes it under
 | `service_pincodes` | `pincode` (unique), `area_name`, `delivery_charge_paise`, `is_active` |
 | `delivery_slots` | `label`, `start_time`, `end_time`, `capacity`, `sort_order`, `is_active` |
 | `delivery_blackout_dates` | `date` (unique), `reason` |
+| `delivery_slot_closures` | `date`, `delivery_slot_id`, unique on (`date`, `delivery_slot_id`) - one slot closed on one date |
 | `slot_bookings` | `date`, `delivery_slot_id`, `booked_count`, unique on (`date`, `delivery_slot_id`) |
 | `delivery_staff` | `employee_code` (unique), `name`, `phone`, `vehicle_details`, `assigned_area`, `is_available`, `is_active` |
 
@@ -102,7 +103,7 @@ address or product never rewrite order history.
 
 | Table | Key columns |
 |---|---|
-| `coupons` | `code` (unique), `type` (percent/fixed), `value`, `min_order_paise`, `usage_limit`, `per_user_limit`, `starts_at`, `ends_at`, `is_active` |
+| `coupons` | `code` (unique), `type` (percent/fixed), `value`, `min_order_paise`, `applies_to`, `scope_config` (json), `customer_type`, `combines_with_offers`, `usage_limit`, `per_user_limit`, `starts_at`, `ends_at`, `is_active`, `is_draft` |
 | `coupon_redemptions` | `coupon_id`, `user_id`, `order_id`, `discount_paise` |
 | `offers` | `title`, `slug`, `banner`, `description`, `selection_type`, `selection_config` (json), `starts_at`, `ends_at`, `is_active` |
 
@@ -129,6 +130,8 @@ CTA strip, testimonials. See [D7](../00-overview/decisions.md).
 |---|---|
 | `notification_templates` | `event`, `channel`, `subject`, `body`, `is_active`, unique on (`event`, `channel`) |
 | `notifications` | Laravel database-channel table, powers the in-app notification centre |
+| `notification_preferences` | `user_id` (unique), `promotional_push`, `promotional_email`; both off until the customer says yes |
+| `campaigns` | `title`, `message`, `channels`, `status`, `sent_by`, `started_at`; its messages are `notification_logs.campaign_id` |
 
 ## Admin
 

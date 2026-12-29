@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Florex\Cart\Exceptions\CartEmptyException;
 use Florex\Cart\Exceptions\VariantUnavailableException;
 use Florex\Cart\Models\Cart;
+use Florex\Catalog\Actions\GetDeliveryLimitsAction;
 use Florex\Catalog\Actions\ReserveVariantStockAction;
 use Florex\Catalog\Exceptions\OutOfStockException;
 use Florex\Customers\Actions\CompleteAddressPlaceAction;
@@ -54,6 +55,7 @@ class PlaceOrderAction
 {
     public function __construct(
         private readonly ValidateDeliveryScheduleAction $validateSchedule,
+        private readonly GetDeliveryLimitsAction $deliveryLimits,
         private readonly ReserveSlotAction $reserveSlot,
         private readonly PriceOrderAction $price,
         private readonly RedeemCouponAction $redeemCoupon,
@@ -94,6 +96,7 @@ class PlaceOrderAction
                 $data->pincode,
                 $data->deliveryDate,
                 $data->deliverySlotId,
+                $this->deliveryLimits->forVariants($cart->items->pluck('product_variant_id')->all()),
             );
 
             // 3. Capacity, decided under a row lock (rule 4).

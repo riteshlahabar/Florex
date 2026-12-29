@@ -25,7 +25,7 @@ class StockLevels
 
     public function of(ProductVariant $variant): StockLevel
     {
-        return $this->forAvailable($variant->availableStock());
+        return $this->forCounts($variant->availableStock(), (int) $variant->min_quantity);
     }
 
     /**
@@ -34,7 +34,9 @@ class StockLevels
      */
     public function ofProduct(Product $product): StockLevel
     {
-        $variants = $product->relationLoaded('variants') ? $product->variants->where('is_active', true) : collect();
+        $variants = $product->relationLoaded('variants')
+            ? $product->variants->filter(fn (ProductVariant $variant): bool => $variant->is_active && $variant->isInStock())
+            : collect();
 
         return $this->forAvailable((int) $variants->max(fn (ProductVariant $variant): int => $variant->availableStock()));
     }
@@ -48,7 +50,7 @@ class StockLevels
     }
 
     /**
-     * Only the variants at one level: forAvailable() in SQL. Added up, never taken
+     * Only the variants at one level: forCounts() in SQL. Added up, never taken
      * away: both columns are unsigned, and MySQL refuses a result below zero.
      *
      * @param  Builder<ProductVariant>  $variants
@@ -57,15 +59,27 @@ class StockLevels
     public function narrow(Builder $variants, StockLevel $level): Builder
     {
         return match ($level) {
-            StockLevel::OutOfStock => $variants->whereColumn('product_variants.stock', '<=', 'product_variants.reserved_stock'),
-            StockLevel::LowStock => $variants->whereColumn('product_variants.stock', '>', 'product_variants.reserved_stock')
+            StockLevel::OutOfStock => $variants
+                ->whereRaw('product_variants.stock < product_variants.reserved_stock + product_variants.min_quantity'),
+            StockLevel::LowStock => $variants
+                ->whereRaw('product_variants.stock >= product_variants.reserved_stock + product_variants.min_quantity')
                 ->whereRaw('product_variants.stock <= product_variants.reserved_stock + ?', [$this->threshold()]),
             StockLevel::InStock => $variants
+                ->whereRaw('product_variants.stock >= product_variants.reserved_stock + product_variants.min_quantity')
                 ->whereRaw('product_variants.stock > product_variants.reserved_stock + ?', [$this->threshold()]),
         };
     }
 
-    public function forAvailable(int $available): StockLevel
+    /**
+     * What is free to sell against the fewest a customer may buy: less than that
+     * is out of stock, as in ProductVariant::isInStock().
+     */
+    public function forCounts(int $available, int $minQuantity): StockLevel
+    {
+        return $available < $minQuantity ? StockLevel::OutOfStock : $this->forAvailable($available);
+    }
+
+    private function forAvailable(int $available): StockLevel
     {
         return match (true) {
             $available <= 0 => StockLevel::OutOfStock,

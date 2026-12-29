@@ -7,6 +7,8 @@ namespace Florex\Offers\Http\Requests\Admin;
 use App\Support\Dates;
 use App\Support\Money;
 use App\Support\Rules\IstDateTime;
+use Florex\Customers\Enums\CustomerType;
+use Florex\Offers\Enums\CouponScope;
 use Florex\Offers\Enums\CouponType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -48,6 +50,14 @@ class CouponRequest extends FormRequest
             'type' => ['required', Rule::enum(CouponType::class)],
             'value' => ['required', 'regex:'.self::RUPEES],
             'min_order' => ['nullable', 'regex:'.self::RUPEES],
+            'applies_to' => ['nullable', Rule::enum(CouponScope::class)],
+            'product_ids' => ['nullable', 'required_if:applies_to,manual', 'array', 'max:200'],
+            'product_ids.*' => ['integer', 'distinct', 'exists:products,id'],
+            'category_ids' => ['nullable', 'required_if:applies_to,category', 'array', 'max:200'],
+            'category_ids.*' => ['integer', 'distinct', 'exists:categories,id'],
+            'customer_type' => ['nullable', Rule::enum(CustomerType::class)],
+            'combines_with_offers' => ['nullable', 'boolean'],
+            'is_draft' => ['nullable', 'boolean'],
             'usage_limit' => ['nullable', 'integer', 'min:1'],
             'per_user_limit' => ['nullable', 'integer', 'min:1'],
             'starts_at' => ['nullable', new IstDateTime],
@@ -69,6 +79,14 @@ class CouponRequest extends FormRequest
             'value.required' => 'Please enter the discount.',
             'value.regex' => 'The discount is a number, e.g. 10 or 150.50.',
             'min_order.regex' => 'The minimum order is an amount in rupees, e.g. 999.',
+            'applies_to.enum' => 'Choose what the discount applies to.',
+            'product_ids.required_if' => 'Choose at least one product.',
+            'product_ids.max' => 'Choose at most 200 products.',
+            'product_ids.*' => 'One of those products no longer exists.',
+            'category_ids.required_if' => 'Choose at least one category.',
+            'category_ids.max' => 'Choose at most 200 categories.',
+            'category_ids.*' => 'One of those categories no longer exists.',
+            'customer_type.enum' => 'Choose a customer group from the list.',
             'usage_limit.integer' => 'The usage limit is a whole number.',
             'per_user_limit.integer' => 'The per-customer limit is a whole number.',
         ];
@@ -106,8 +124,17 @@ class CouponRequest extends FormRequest
     {
         $type = CouponType::from((string) $this->validated('type'));
         $value = (string) $this->validated('value');
+        $scope = CouponScope::tryFrom((string) $this->validated('applies_to')) ?? CouponScope::All;
 
         return [
+            'applies_to' => $scope,
+            'scope_config' => $scope->config(
+                (array) ($this->validated('product_ids') ?? []),
+                (array) ($this->validated('category_ids') ?? []),
+            ),
+            'customer_type' => $this->filled('customer_type') ? CustomerType::from((string) $this->validated('customer_type')) : null,
+            'combines_with_offers' => $this->boolean('combines_with_offers', true),
+            'is_draft' => $this->boolean('is_draft'),
             'code' => (string) $this->validated('code'),
             'description' => $this->validated('description'),
             'type' => $type,

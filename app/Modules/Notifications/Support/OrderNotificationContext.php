@@ -10,6 +10,7 @@ use Florex\Notifications\Data\NotificationContext;
 use Florex\Notifications\Data\NotificationRecipient;
 use Florex\Notifications\Enums\NotificationEvent;
 use Florex\Orders\Models\Order;
+use Florex\Payments\Models\Refund;
 
 /**
  * Builds the context for an order event: the merge variables a template may use
@@ -36,9 +37,30 @@ final class OrderNotificationContext
             event: $event,
             recipient: NotificationRecipient::customer($customer),
             variables: [...self::variables($order), ...$extra],
-            action: ['type' => 'order', 'order_number' => $order->order_number],
+            action: self::action($order),
             orderId: (int) $order->getKey(),
             reference: $attempt > 1 ? 'attempt:'.$attempt : null,
+        );
+    }
+
+    /**
+     * A message about one refund. `total` is what goes back, and the reference
+     * lets a second refund of the same order have its own message.
+     *
+     * @param  array<string, string>  $extra
+     */
+    public static function forRefund(NotificationEvent $event, Refund $refund, array $extra = []): NotificationContext
+    {
+        $order = $refund->payment->order;
+        $order->loadMissing(['user', 'slot']);
+
+        return new NotificationContext(
+            event: $event,
+            recipient: NotificationRecipient::customer($order->user),
+            variables: [...self::variables($order), 'total' => $refund->amount_paise->format(), ...$extra],
+            action: self::action($order),
+            orderId: (int) $order->getKey(),
+            reference: 'refund:'.$refund->getKey(),
         );
     }
 
@@ -62,5 +84,15 @@ final class OrderNotificationContext
             'full_address' => AddressFormat::line($order),
             'status' => $order->status->value,
         ];
+    }
+
+    /**
+     * What a tap opens in the app.
+     *
+     * @return array<string, string>
+     */
+    private static function action(Order $order): array
+    {
+        return ['type' => 'order', 'order_number' => (string) $order->order_number];
     }
 }

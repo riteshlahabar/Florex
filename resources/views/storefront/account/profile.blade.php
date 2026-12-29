@@ -79,4 +79,31 @@
         <p class="account-note">You sign in with a one-time code sent on WhatsApp, so there is no password to change.</p>
         <p class="account-note"><a href="{{ route('delete-account') }}">Delete my account</a></p>
     </section>
+
+    <section class="account-panel">
+        <div class="account-panel-head">
+            <h3>Offers and news</h3>
+        </div>
+
+        <form method="post" action="{{ route('account.marketing.update') }}">
+            @csrf
+            @method('PATCH')
+
+            {{-- The hidden 0 is what an unticked box sends. --}}
+            <div class="account-form-grid">
+                <div class="account-field full">
+                    <input type="hidden" name="promotional_email" value="0">
+                    <label class="check-label"><input type="checkbox" name="promotional_email" value="1" @checked($offers['promotional_email'])> Email me offers from FLOREX</label>
+                </div>
+                <div class="account-field full">
+                    <input type="hidden" name="promotional_push" value="0">
+                    <label class="check-label"><input type="checkbox" name="promotional_push" value="1" @checked($offers['promotional_push'])> Send offers to my phone through the FLOREX app</label>
+                </div>
+                <div class="account-field full">
+                    <button type="submit" class="account-btn">Save choices</button>
+                </div>
+            </div>
+            <p class="account-note">Messages about your orders always come, whatever you choose here.</p>
+        </form>
+    </section>
 </x-account.shell>

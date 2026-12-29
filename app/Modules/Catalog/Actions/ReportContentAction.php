@@ -6,6 +6,7 @@ namespace Florex\Catalog\Actions;
 
 use Florex\Catalog\Data\ReportableContent;
 use Florex\Catalog\Enums\ReportReason;
+use Florex\Catalog\Events\ContentReported;
 use Florex\Catalog\Exceptions\AlreadyReportedException;
 use Florex\Catalog\Models\ContentReport;
 use Florex\Catalog\Repositories\ContentReportRepository;
@@ -30,10 +31,14 @@ class ReportContentAction
         }
 
         try {
-            return $this->reports->create($user->id, $content, $reason, $note);
+            $report = $this->reports->create($user->id, $content, $reason, $note);
         } catch (UniqueConstraintViolationException) {
             // Two sent at once: the unique index lets one through.
             throw AlreadyReportedException::make();
         }
+
+        event(new ContentReported($report));
+
+        return $report;
     }
 }

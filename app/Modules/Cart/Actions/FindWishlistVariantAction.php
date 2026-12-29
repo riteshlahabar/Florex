@@ -18,7 +18,7 @@ class FindWishlistVariantAction
 
     public function handle(?Product $product): ?ProductVariant
     {
-        if ($product === null || ! $product->is_active) {
+        if ($product === null || ! $product->isOnSale()) {
             return null;
         }
 

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Florex\Catalog\Http\Resources;
 
+use App\Support\Dates;
 use Florex\Catalog\Enums\VariantUnit;
 use Florex\Catalog\Http\Resources\Concerns\PresentsProductPricing;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductImage;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Catalog\Support\StockLevels;
+use Florex\Delivery\Enums\DateRule;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -45,6 +47,16 @@ final class ProductResource extends JsonResource
             // Cast to array on the model; an empty list rather than null so the
             // client needs no null check before iterating.
             'contains' => $this->contains ?? [],
+            // Added 28-12-2026. The three texts are null when not filled in.
+            'flower_type' => $this->flower_type,
+            'variety' => $this->variety,
+            'grade' => $this->grade,
+            'labels' => array_column($this->resource->labels(), 'value'),
+            // Added 28-12-2026: its own booking rules. GET /delivery/dates
+            // ?product=slug applies them; these are for showing.
+            'lead_time_days' => (int) $this->lead_time_days,
+            'delivery_date_rule' => ($this->delivery_date_rule ?? DateRule::Any)->value,
+            'delivery_dates' => array_map(Dates::date(...), $this->delivery_dates ?? []),
             'category' => $this->whenLoaded(
                 'category',
                 fn () => $this->category === null ? null : (new CategoryResource($this->category))->resolve($request),

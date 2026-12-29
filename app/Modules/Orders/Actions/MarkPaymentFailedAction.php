@@ -7,6 +7,7 @@ namespace Florex\Orders\Actions;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
+use Florex\Orders\Events\OrderPaymentFailed;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\OrderRepository;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,11 @@ class MarkPaymentFailedAction
 
             $this->orders->update($locked, ['payment_status' => PaymentStatus::Failed]);
 
-            return $locked->refresh();
+            $locked->refresh();
+
+            event(new OrderPaymentFailed($locked));
+
+            return $locked;
         });
     }
 }

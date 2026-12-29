@@ -1,15 +1,55 @@
-# Start here - handover from 24-12-2026
+# Start here - handover, updated 29-12-2026
 
-Work resumed on 25-12-2026 (owner: go for the pending points). **Pushed to `main` on 25-12-2026 at the owner's request; not deployed.**
-The full pending list (points 4 to 28) is in [STATUS.md](STATUS.md), section "Scope document work (24-12-2026)".
+**Pushed to `main` on 25-12-2026; not deployed.** Everything built since then is only on this PC, in the local
+branch `scope-dec-2026`: 67 commits here and 15 in the app.
+Details of each point (4 to 28) are in [STATUS.md](STATUS.md), section "Scope document work (24-12-2026)".
+
+## Pending now (29-12-2026)
+
+The scope document and all notes were read again on 29-12-2026 and compared with the code.
+
+**A. Still to build**
+1. [~] **Reports (15) and dashboard (18).** Half built, **not committed**, in `D:\claude-work\florex\dashboard-reports`
+   (branch `dashboard-reports`): 8 reports (sales, orders, customers, products, inventory, payments, coupons, delivery)
+   and the new dashboard figures. Left: review against scope sections 16.1 and 18, bring in `scope-dec-2026` (6 files
+   changed on both sides), notes, commit, merge.
+2. [ ] **App: minimum quantity and step (19).** The app always starts at 1 and goes up by 1, so the server refuses a
+   flower with a minimum of 10. The API already sends `min_quantity`, `quantity_step` and `max_quantity`. Empty branch ready:
+   `D:\claude-work\florex\app-quantity`.
+3. [ ] **App: low stock label (14) and new product details (19):** `stock_status`, flower type, variety, grade,
+   labels, stems per pack. The API sends them; the app does not read them.
+4. [ ] **App: product questions, answers and report (22).** On the website and the API, not in the app.
+5. [ ] **App: push notifications (26).** Waits for the owner: yes for `firebase_core` and `firebase_messaging`, and the
+   Firebase files.
+
+**B. Then test everything:** points 11 to 28 are built but **not tested**. The list is "To test after point 28" below.
+Never tested at all: a real phone with the new login, a real WhatsApp code, a real Razorpay payment and refund, an
+iOS build, a real backup and restore.
+
+**C. Owner to decide, one yes or no each**
+- Admin screen to edit the message templates (scope 15). Not built.
+- Tax invoice (scope 28, with the finance advisor). Not built; only the packing slip prints.
+- Partial cancellation and partial refund (scope 12.3). Only full ones are built.
+- Optional in the scope, not built: review photos, recently viewed, share, repeat order, newsletter, quantity pricing,
+  delivery zones, delivery-person login, photo or OTP proof, PDF reports.
+- Final values: stock method, slots, cut-off, delivery days, cancellation rules, who may review, policy texts.
+
+**D. Owner to supply:** see "Owner to do" below (Razorpay keys, Firebase, Android key, Apple team id, Google ids, stock,
+company address, staff alert address, backup folder).
+
+**E. Go live:** see "Before going live" below, and [deployment.md](07-operations/deployment.md).
+Scope deliverable 14, a short admin guide for staff training, is not written.
 
 ## Where the code is
 
 | Project | Branch | State |
 |---|---|---|
-| `florexlaravel` | `scope-dec-2026`, pushed to `main` | WhatsApp login, customer approval, COD removed, Razorpay code with bypass, bugs 7 to 10 fixed. 1467 tests, 0 failed, 7 skipped |
-| `customer_florex_app` | `scope-dec-2026`, pushed to `main` | COD removed, payment flow, WhatsApp login and approval, Razorpay window. 541 tests passed. |
-| `.worktrees/laravel-bugs` | `test-all-pages` | Full page test of app and website, **paused** until points 11 to 28 are built; no results saved. Its `.env` uses `florex_qa` with bypass on. Its `vendor` was deleted to free space; copy it back from `florexlaravel` before testing |
+| `florexlaravel` | `scope-dec-2026`, 67 commits not pushed | Points 11 to 14, 16, 17, 19 to 28 merged here, not tested. Last full suite 25-12-2026, before them: 1467 tests, 0 failed, 7 skipped |
+| `customer_florex_app` | `scope-dec-2026`, 15 commits not pushed | Points 26 and 27 merged here, not tested. Last full suite before them: 541 passed |
+| `D:\claude-work\florex\dashboard-reports` | `dashboard-reports` | Points 15 and 18, not committed: do not delete |
+| `D:\claude-work\florex\app-quantity` | `app-quantity` | Empty, for A2 |
+| `D:\claude-work\florex\full-testing`, `full-testing-app` | `full-testing` | For the full test, not started. Bring in `scope-dec-2026` first |
+| `D:\claude-work\florex\keep` | - | Agent rules, scope document as text, test `.env`. Keep |
 
 ## Order of work (owner: "go for all points", **up to three agents at a time**, 25-12-2026)
 
@@ -23,10 +63,10 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 4. ~~Orders (12)~~ and ~~delivery staff (11)~~ built 25-12-2026, not tested.
 5. ~~Admin users and roles (16)~~ and ~~change log (17)~~ built 25-12-2026, not tested.
 6. ~~Payments screen (13)~~ and ~~stock history (14)~~ built 25-12-2026, not tested. What each role gets: `docs/05-admin/screens.md`, Roles.
-7. Products, booking, coupons (19 to 21): in progress, branch `products-booking-coupons`.
-8. ~~Website questions (22), SEO (24), small items (25)~~ built 25-12-2026, not tested. **Next:** messages (23).
-9. Dashboard and reports (18, 15).
-10. ~~App links, release setup, account deletion (26, 27)~~ built 28-12-2026, not tested; push waits for the owner. Backups and monitoring (28).
+7. ~~Products, booking, coupons (19 to 21)~~ built 28-12-2026, not tested, branch `products-booking-coupons`.
+8. ~~Website questions (22), SEO (24), small items (25)~~ built 25-12-2026, not tested. ~~Messages (23)~~ built 28-12-2026, not tested.
+9. Dashboard and reports (18, 15): half built 28-12-2026, see "Pending now", A1. Then the app points A2 to A4.
+10. ~~App links, release setup, account deletion (26, 27)~~ built 28-12-2026, not tested; push waits for the owner. ~~Backups and monitoring (28)~~ built 28-12-2026, not tested.
 11. Then test everything: the list below, the full test suites, and every app and website page.
 
 Each: own branch and worktree, code review, notes updated, merge locally. **Push only after the owner has checked and said yes.**
@@ -78,6 +118,26 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
     `::test_an_illegal_jump_is_refused_rather_than_crashing`, `AppOrderFlowTest` (walks to delivered),
     `OrderActionMenuTest::test_all_orders_rows_have_a_view_link_and_only_the_actions_their_state_allows`.
     No new tests were written for point 11.
+
+- **19 to 21, products, booking, coupons** (run `php artisan migrate`, `npm run build` and commit `public/build`):
+  - After migrating: existing products, prices, coupons, dates and slots behave exactly as before.
+  - Product form: every new field, bad values, old and new products; duplicate, archive, restore; sale schedule
+    before, during and after; page address changed; export then import unchanged, and an old sheet without the columns.
+  - Quantity (minimum 10, step 5): product page, option change, cart buttons, typed value, wishlist to cart, guest
+    cart at sign-in, checkout after the rule changed, API; stock below the minimum reads Out of Stock.
+  - Price filter: approved customer; as guest and as waiting customer it is hidden and `?min_price=` does nothing.
+  - Search by category and colour name; labels on cards and product page; the three new homepage carousels.
+  - Dates: cut-off before and after the time, weekday off, notice in hours, lead time, only / except dates, two
+    products that share no date, one slot closed and opened. Each on product page, checkout, placement with an
+    old page open, `/delivery/dates`, `/delivery/slots`, `/orders/quote` and admin reschedule.
+  - Coupons: by product, category and customer group, minimum on covered products, 5% + 12% tax products mixed,
+    not combined with offer prices, Draft on and off, banner coupon, sheet in and out. Cart, checkout and order
+    totals must be equal.
+  - Deleting a product or category that a coupon names is refused.
+  - Out-of-date tests to look at: `TableImportTest` (product headings), `PromotionsAdminTest` (coupon headings),
+    `ShownSettingsTest` (more delivery settings; a weekday switch not sent counts as off), any
+    test that lists the units, the delivery settings, the homepage carousel modes or the product filters. No new
+    tests were written for these points.
 
 - **16, admin users and roles**:
   - Add, edit, switch, delete, filter, sort and export; same email twice; short or different passwords; the
@@ -166,6 +226,32 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
     `AdminNavigationTest`, `SettingsMenuTest`, `HeadersAndDevicesTest`, `ContentEndpointsTest`, `WishlistScopingTest`.
     No new tests were written for points 22, 24 and 25.
 
+- **23, messages** (run the 3 migrations `2026_12_28_110000` to `110200` with a queue worker running; restart the worker
+  after deploying; use test addresses and a test phone only):
+  - Payment: success, failure (two failures give one message), late payment on an expired order; staff get one email for
+    each paid order. The client return and the webhook together give one message each.
+  - Mark Processing, quality check, packed: only the first tells the customer. Dispatched and delivered still do.
+  - Refund from Payments: asked, issued, failed, asked again; cancel a paid order: no separate "refund started".
+  - Cancel as customer (staff emailed) and as staff (not); ask to cancel, decline, ask again: two staff emails; two
+    clicks at once make one request.
+  - Question: publish without an answer (nothing), answer it later (one message), change the answer (nothing); staff email
+    for a new question and one per reported item.
+  - Break the mail settings, then pay, refund and cancel: everything is saved and only the message fails.
+  - Existing templates: wording somebody changed is kept, the shipped payment wording is replaced, new rows added.
+  - Consent: after migrating every switch is off, in the app too; Account Details saves each choice; sign-up box unticked,
+    kept through the code screen and through "no account found"; an unticked box does not undo an earlier yes.
+  - Unsubscribe: link from a real email on phone and desktop, signed out; changed number or signature gives 403; opening
+    it alone changes nothing; one-click button of Gmail; address right behind https; not indexed.
+  - Campaign: draft, edit, delete, send, two clicks at once; more than 50 customers; customer without email or app;
+    unapproved, disabled and not-opted-in customers get nothing; unsubscribe while it is sending; stop the worker half way
+    and "Send the rest": nobody twice. `<script>` in the text shows as text. Counts, filter, every sort, export, phone layout.
+  - Tapping a campaign push opens the shop in the app. Manager can open Campaigns, other roles get a 403; an admin who sent one
+    cannot be deleted.
+  - Out-of-date tests: `NotificationPreferencesTest` (both switches now start off),
+    `ChannelDeliveryTest::test_a_promotional_notification_reaches_a_customer_who_has_not_opted_out` (needs a yes),
+    `RouteSmokeTest` (add `marketing.unsubscribe`). Look at `AdminNavigationTest`, `OrderEventNotificationsTest`,
+    `ModuleAdminAlertsTest`, `NotificationTemplateSeeder` tests and tests that count mails or `notification_logs` rows
+    after a payment, refund, cancellation or question. No new tests were written for point 23.
 - **26, app extras** (run `php artisan migrate` first; app branch `app-push-release`):
   - Settings > Mobile app: 3 intro screens with and without pictures, switched off, empty titles; in the app shown
     once per phone, Skip, no connection on the first start.
@@ -194,6 +280,19 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
     Look at `EveryWriteRouteIsReachableTest` (storefront), `ShownSettingsTest`, `SettingsMenuTest` (new Mobile app group),
     `CustomersAdminTest`, `CustomerApprovalTest`; in the app `router_bottom_nav_test.dart` and any test that starts the whole
     app (intro and update gate). No new tests were written for points 26 and 27.
+- **28, backup and monitoring** (no migration; on a test database, with `MONITORING_ENABLED=true` and a test address):
+  - `florex:backup:run` with the real mysqldump (set `MYSQLDUMP_PATH` on this PC), then `florex:backup:check --all`; load the
+    file into an empty database and compare row counts; unpack the images. A password with `"`, `\`, `#` and a space.
+  - Failures: wrong password, wrong mysqldump path, `BACKUP_PATH` in `public/`, folder not writable, disk full. One email each,
+    earlier backups untouched, no half file or options file left, no password in the log.
+  - On the server: nobody can open the folder in a browser; `ps` during a backup shows no password.
+  - `florex:monitor:check --test-email` arrives. An error on a page: one email, page as fast as before; the same error again: none.
+  - Wrong mail password: the page error is unchanged, one log line, no loop.
+  - Stop the worker, then the scheduler: an email after about 20 minutes. `php artisan down` for 30 minutes and up: none.
+  - Refund with Razorpay unreachable until out of tries: one email with the order; `queue:retry all` sends it once, and the
+    daily email stops.
+  - Worker by cron with `--stop-when-empty`: counts as running.
+  - No new tests were written for point 28.
 
 ## Before going live
 
@@ -210,6 +309,8 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
 
 ## Owner to do
 
+- Backups: set `BACKUP_PATH`, download the two newest files every week, keep the live `.env` in a password manager, and
+  have one restore rehearsed (`docs/07-operations/backup-restore.md`). Say yes or no to an outside uptime checker.
 - Fill in Settings > Contact: area, city, landmark, district, state and PIN code.
 - Type the staff alert address in Settings > Alerts and reminders; until then no staff alerts are sent.
 - Enter stock before going live: every variant copied from the local database has 0.

@@ -6,6 +6,7 @@ namespace Florex\Orders\Actions;
 
 use Florex\Orders\Enums\OrderActorType;
 use Florex\Orders\Enums\OrderStatus;
+use Florex\Orders\Events\OrderCancellationRequested;
 use Florex\Orders\Exceptions\OrderNotCancellableException;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Repositories\OrderRepository;
@@ -40,6 +41,17 @@ class RequestCancellationAction
         }
 
         return DB::transaction(function () use ($order, $customerId, $reason): Order {
+            // Two clicks at once make one request.
+            $order = $this->orders->lockFresh($order);
+
+            if (! in_array($order->status, OrderStatus::cancellationRequestStatuses(), true)) {
+                throw OrderNotCancellableException::becauseOfStatus();
+            }
+
+            if ($order->cancellation_requested_at !== null) {
+                return $order;
+            }
+
             $this->orders->update($order, [
                 'cancellation_requested_at' => Carbon::now(),
                 'cancellation_request_reason' => $reason,
@@ -47,7 +59,11 @@ class RequestCancellationAction
 
             $this->history->record($order, $order->status, $order->status, 'Cancellation requested: '.$reason, $customerId, OrderActorType::Customer);
 
-            return $order->refresh();
+            $order->refresh();
+
+            event(new OrderCancellationRequested($order, $reason));
+
+            return $order;
         });
     }
 }

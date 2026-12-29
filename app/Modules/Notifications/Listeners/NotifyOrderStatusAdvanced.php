@@ -14,9 +14,9 @@ use Florex\Orders\Events\OrderStatusAdvanced;
 /**
  * Fulfilment progress.
  *
- * Only the two statuses a customer has a reason to hear about are notified.
- * The other steps, from `processing` to `completed`, deliberately are not: they
- * change nothing the customer can act on,
+ * The customer hears that work on the order started, that it is on its way and
+ * that it arrived. The steps in between (quality check, packed, delivery
+ * assigned) deliberately are not told: they change nothing the customer can act on,
  * and a message per internal step trains people to ignore the ones that matter.
  *
  * Delivery also asks for a review, as a second notification rather than a line
@@ -34,6 +34,7 @@ class NotifyOrderStatusAdvanced
     public function handle(OrderStatusAdvanced $event): void
     {
         $notifiable = match ($event->to) {
+            OrderStatus::Processing => NotificationEvent::OrderProcessing,
             OrderStatus::Dispatched => NotificationEvent::OrderOutForDelivery,
             OrderStatus::Delivered => NotificationEvent::OrderDelivered,
             default => null,

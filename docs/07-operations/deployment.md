@@ -16,7 +16,11 @@ APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://<domain>
 APP_TIMEZONE=Asia/Kolkata
+LOG_STACK=daily
+BACKUP_PATH=/home/<user>/florex-backups
 ```
+
+`LOG_STACK=daily` starts a new log every day and keeps 14; `single` grows until the disk is full.
 
 `APP_DEBUG=true` in production leaks stack traces, environment values and query contents.
 
@@ -42,6 +46,9 @@ php artisan storage:link
 
 Keep `QUEUE_CONNECTION=database`. With `sync`, a refund Razorpay refuses shows staff an error page
 although the order is cancelled, and nothing tries it again.
+
+On cPanel hosting, which has no supervisor, a cron entry starts the worker; see
+[queues-scheduler.md](queues-scheduler.md), Production.
 
 Never run the scheduler on more than one host without locking, or every reminder sends
 twice.
@@ -131,15 +138,20 @@ location ^~ /uploads/ {
 - [ ] Mail configured - `MAIL_MAILER=log` is the current default
 - [ ] Prototype demo copy reviewed and replaced where needed
 - [ ] `https://<domain>/robots.txt` shows the Sitemap line, and the sitemap is in Search Console ([google.md](../06-integrations/google.md))
+- [ ] `BACKUP_PATH` set outside the website folder, `florex:backup:run` and `florex:backup:check` good, one restore rehearsed ([backup-restore.md](backup-restore.md))
+- [ ] The owner has the first weekly copy, and the live `.env` in a password manager
+- [ ] `florex:monitor:check --test-email` arrived and `florex:monitor:check` shows no problem ([monitoring.md](monitoring.md))
 - [ ] [security-checklist.md](security-checklist.md) completed
 
 ## Backups
 
-Database daily, retained. Uploaded media backed up separately - the `media` table rows are
-worthless without the files.
+Database and uploaded images every night, checked: [backup-restore.md](backup-restore.md). Run
+`php artisan florex:backup:run` before every deploy that has a migration.
 
 ## Monitoring
 
-`failed_jobs` (a refund or Razorpay event out of tries lands there; `php artisan queue:retry all` runs
+Staff are emailed about errors, failed jobs, backups and stopped processes: [monitoring.md](monitoring.md).
+
+To look by hand: `failed_jobs` (a refund or Razorpay event out of tries lands there; `php artisan queue:retry all` runs
 it again safely), the admin scheduled-notifications screen as a scheduler heartbeat, and
 payments stuck in `created` as a gateway heartbeat.

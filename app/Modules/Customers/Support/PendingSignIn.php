@@ -22,12 +22,13 @@ final class PendingSignIn
 
     public function __construct(private readonly Session $session) {}
 
-    public function start(string $phone, SignInMode $mode, ?SignUpDetails $details = null): void
+    public function start(string $phone, SignInMode $mode, ?SignUpDetails $details = null, bool $wantsOffers = false): void
     {
         $this->session->put(self::KEY, [
             'phone' => $phone,
             'mode' => $mode->value,
             'details' => $details?->toArray(),
+            'wants_offers' => $wantsOffers,
             'ask_details' => false,
         ]);
     }
@@ -49,6 +50,15 @@ final class PendingSignIn
         $details = $this->session->get(self::KEY.'.details');
 
         return is_array($details) ? SignUpDetails::fromInput($details) : null;
+    }
+
+    /**
+     * The offers box was ticked on the sign-up form. Saved once the code is
+     * right: until then nobody knows whose number it is.
+     */
+    public function wantsOffers(): bool
+    {
+        return (bool) $this->session->get(self::KEY.'.wants_offers', false);
     }
 
     /**

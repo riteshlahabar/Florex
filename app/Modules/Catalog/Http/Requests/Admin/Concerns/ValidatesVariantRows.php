@@ -24,6 +24,7 @@ use Illuminate\Validation\Rule;
 trait ValidatesVariantRows
 {
     use ValidatesVariantPhotos;
+    use ValidatesVariantQuantities;
 
     private const string RUPEES = '/^\d+(\.\d{1,2})?$/';
 
@@ -73,6 +74,7 @@ trait ValidatesVariantRows
             'variants.*.is_active' => ['nullable', 'boolean'],
             'variants.*.sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'default_variant' => ['nullable', $this->existingRow()],
+            ...$this->variantQuantityRules(),
             ...$this->variantPhotoRules(),
         ];
     }
@@ -101,6 +103,7 @@ trait ValidatesVariantRows
             'variants.*.stock.max' => 'Stock can be up to 1000000.',
             'variants.*.sort_order.integer' => 'Order is a whole number.',
             'variants.*.sort_order.min' => 'Order cannot be negative.',
+            ...$this->variantQuantityMessages(),
             ...$this->variantPhotoMessages(),
         ];
     }
@@ -150,6 +153,7 @@ trait ValidatesVariantRows
             'unit' => (string) $row['unit'],
             'price_paise' => Money::fromRupees((string) $row['price'])->paise,
             'mrp_paise' => Money::fromRupees((string) $row['mrp'])->paise,
+            ...$this->variantQuantities($row),
         ];
 
         // Saved only when the admin changed it. Orders take stock down while

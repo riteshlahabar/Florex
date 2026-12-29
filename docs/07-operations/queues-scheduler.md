@@ -11,6 +11,9 @@ an SMS gateway or FCM round trip.
 Queued work: all notifications, large exports, image variant generation, webhook
 processing, payment reconciliation.
 
+A campaign queues itself 50 customers at a time, a minute apart, so it never holds up order messages
+([actions.md](../02-modules/notifications/actions.md)).
+
 ## Why the scheduler
 
 FLOREX is an **advance pre-booking** business. Customers book days or weeks ahead and
@@ -28,6 +31,9 @@ a log entry.
 | `DispatchDueNotificationsAction` | `florex:notifications:dispatch-due` | every 5 min | **live** |
 | `ExpireUnpaidOrdersAction` | `florex:orders:expire-unpaid` | every minute | **live**; asks Razorpay about each order first |
 | `ReconcilePaymentsAction` | `florex:payments:reconcile` | every 5 min; hourly with `--all` | **live**; does nothing without keys or in bypass |
+| scheduler heartbeat | `florex:monitor:beat` | every minute | **live** |
+| `CheckSystemHealthAction` | `florex:monitor:check` | every 5 min | **live**; emails staff ([monitoring.md](monitoring.md)) |
+| `RunBackupAction` | `florex:backup:run` | 02:30 | **live** ([backup-restore.md](backup-restore.md)) |
 | `PruneAbandonedCartsAction` | - | daily | pending |
 | `PruneStaleDeviceTokensAction` | - | weekly | superseded, see below |
 | `RecalculateProductRatingsAction` | - | daily | pending |
@@ -48,6 +54,8 @@ one would dispatch the same due rows twice.
 
 ## Monitoring
 
+A stopped scheduler or worker and every job out of tries are emailed to staff: [monitoring.md](monitoring.md).
+
 The admin **scheduled notifications** screen doubles as a scheduler health check - a
 growing pile of overdue rows with no `sent_at` means it has stopped.
 
@@ -58,7 +66,7 @@ call waiting to happen, because the customer was refunded without being told.
 
 | Job | Tries | Out of tries |
 |---|---|---|
-| `SendRefundJob` | 5 over about 1.5 hours | refund stays pending; `queue:retry` sends it, never twice |
+| `SendRefundJob` | 5 over about 1.5 hours | refund stays pending and staff are emailed, daily until it is sent; `queue:retry` sends it, never twice |
 | `ProcessWebhookEventJob` | 5 over about 20 minutes | event stays unprocessed; `queue:retry` runs it |
 
 ## Idempotency
@@ -93,6 +101,11 @@ php artisan florex:notifications:dispatch-due
 ## Production
 
 - Queue worker under **supervisor** or systemd, auto-restarting, more than one process
+- On cPanel hosting, without supervisor, two cron entries, both every minute. `flock` keeps a second worker from starting:
+  ```
+  cd /home/<user>/<app> && php artisan schedule:run >> /dev/null 2>&1
+  cd /home/<user>/<app> && flock -n storage/framework/worker.lock php artisan queue:work --stop-when-empty --max-time=300 >> /dev/null 2>&1
+  ```
 - Scheduler via a single **cron** entry running `schedule:run` every minute
 - Redis for queue and cache is a drop-in upgrade from the database driver
 - Never run the scheduler on more than one host without locking, or every reminder sends

@@ -166,6 +166,13 @@ return [
                 'ability' => AdminAbility::ManageOffers->value,
                 'active' => ['admin.offers.collections.*'],
             ],
+            [
+                'label' => 'Campaigns',
+                'icon' => 'email',
+                'route' => 'admin.campaigns.index',
+                'ability' => AdminAbility::ManageOffers->value,
+                'active' => ['admin.campaigns.*'],
+            ],
         ],
     ],
 

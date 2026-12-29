@@ -9,7 +9,9 @@ use Florex\Cart\Models\Cart;
 use Florex\Cart\Models\CartItem;
 use Florex\Cart\Repositories\CartRepository;
 use Florex\Catalog\Exceptions\OutOfStockException;
+use Florex\Catalog\Exceptions\QuantityNotAllowedException;
 use Florex\Catalog\Repositories\ProductVariantRepository;
+use Florex\Catalog\Support\QuantityRule;
 use Florex\Customers\Exceptions\ApprovalRequiredException;
 use Florex\Customers\Support\PriceAccess;
 
@@ -28,6 +30,7 @@ class AddToCartAction
     /**
      * @throws ApprovalRequiredException
      * @throws VariantUnavailableException
+     * @throws QuantityNotAllowedException
      * @throws OutOfStockException
      */
     public function handle(Cart $cart, int $variantId, int $quantity = 1): CartItem
@@ -42,8 +45,13 @@ class AddToCartAction
         }
 
         $existing = $this->carts->findItem($cart, $variantId);
-        $wanted = $quantity + ($existing instanceof CartItem ? $existing->quantity : 0);
-        $available = $variant->availableStock();
+        $inCart = $existing instanceof CartItem ? $existing->quantity : 0;
+        $wanted = $quantity + $inCart;
+        $available = $variant->isInStock() ? $variant->availableStock() : 0;
+
+        if ($available > 0) {
+            QuantityRule::of($variant)->assert($wanted, (string) $variant->product?->name, $inCart);
+        }
 
         // Checked again, under lock, when the order is placed. This stops an
         // out-of-stock product being added at all.

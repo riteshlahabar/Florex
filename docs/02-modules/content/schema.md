@@ -15,7 +15,7 @@ Key groups and examples:
 | `contact` (hidden in admin) | `contact.delivery_area`, `contact.topics`. `contact.map_embed` was removed 18-12-2026 |
 | `social` | `social.facebook`, `social.instagram`, `social.youtube`: full web addresses, shown as footer icons |
 | `offers` | `offers.banner_coupon_code`, `offers.banner_title`, `offers.banner_text`; not in the public API |
-| `delivery` | `delivery.min_lead_days`, `delivery.max_advance_days`, `delivery.default_charge_paise`, `delivery.free_delivery_threshold_paise` |
+| `delivery` | `delivery.min_lead_days`, `delivery.max_advance_days`, `delivery.order_cutoff_time`, `delivery.min_notice_hours`, `delivery.day_monday` ... `day_sunday`, `delivery.default_charge_paise`, `delivery.free_delivery_threshold_paise` |
 | `shop` | `shop.per_page`, `shop.sort_options` (`ProductSort` value => label), `shop.empty_state_text` |
 | `checkout` | `checkout.notice_text`, `checkout.payment_methods` |
 | `seo` | `seo.default_title`, `seo.default_description`, `seo.share_image` |
@@ -64,7 +64,7 @@ dropped `starts_at`, `ends_at` and `is_active` (nothing could set them any more)
 |---|---|
 | `hero_slider` | `seconds_per_slide` (2-30, default 5); the slides are its own `banners` rows |
 | `category_grid` | `category_ids` (ticked on the form; empty = every menu category), columns |
-| `product_carousel` | selection mode (manual, category, featured, newest, offer), ids, limit |
+| `product_carousel` | selection mode (manual, category, featured, newest, seasonal, popular, best_selling, offer), ids, limit |
 | `cta_strip` | heading, text, button label, link, background image |
 | `testimonials` | selected review ids, or auto by rating |
 | `rich_text` | free copy block |

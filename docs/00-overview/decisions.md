@@ -457,7 +457,7 @@ The document says customers can post questions, support answers and admin modera
 - A review, a question or an answer can be reported, once per customer, by any signed-in customer, with a reason.
 - **Reporting hides nothing.** Otherwise a few accounts could remove any review. Staff take it down or keep it.
 - Decided by whoever moderates reviews (`catalog.reviews`).
-- No message goes to the customer or to staff yet; that is point 23. The sidebar badges show what waits.
+- Staff get one email per reported item (point 23); the reporting customer gets no message.
 
 ## D-24a - Search engines never see a price (25-12-2026)
 
@@ -485,6 +485,66 @@ feed (it would count everybody, consent or not).
 - **Category SEO fields are back on the category form.** They were left off on 18-12-2026 to keep it short, but
   the document asks for SEO content on category pages, and the owner must be able to write it. All are optional.
 - **The coupon banner checks the coupon.** Showing a code the checkout would refuse is worse than no banner.
+
+## D-19a - Products: quantities, archive, labels, price filter (28-12-2026)
+
+- **Minimum quantity and step sit on the variant**, next to its unit, price and stock. Allowed: the minimum, then
+  whole steps. Both go up to 99, the shop's old limit for one line. Less free stock than the minimum is out of stock.
+- **Archive** is always possible and hides the product everywhere; restore brings it back off sale, so nothing goes
+  live by accident. A duplicate is off sale with stock 0.
+- **The schedule** is on sale from / until. Outside it the page is a 404 and nothing can be bought.
+- **Labels** are ticked by staff, not worked out from sales. "Featured" stays separate.
+- **A changed page address breaks old links.** No redirects are kept; the form says so.
+- **The price filter is for approved customers only.** For others the server ignores it, because results filtered
+  by price would give the hidden prices away.
+
+## D-20a - Booking rules in one place (28-12-2026)
+
+- `BookingRules` decides every date and slot; screens and the API only show its answer.
+- **After the cut-off, an order counts as placed the next day**, for the shop's notice and a product's lead time.
+- A product's lead time is not added to the shop's notice: the longer of the two applies.
+- **Hours of notice** are counted to the start of the slot, on top of the notice in days.
+- **Products for some dates**: any date, only the listed dates, or every date except them. Every product in the
+  cart must suit the date.
+- Rules apply to an admin reschedule too. Closing a slot or a weekday never touches orders already booked.
+
+## D-21a - Coupons: what they cover (28-12-2026)
+
+- **Customer groups are the two account types**, Individual and Business; FLOREX has no other groups.
+- **The discount and the minimum count only the products covered**, and only their tax goes down.
+- **"Combining with offers" means offer prices**: a product sold below its MRP. An offer collection gives no
+  discount itself. A coupon that does not combine skips those products and still works on the rest. Existing
+  coupons combine, as before.
+- **Draft** is separate from off: switching a draft on publishes it.
+- The maximum-discount cap stays out (owner, 18-12-2026), though the document lists it.
+
+## D-23a - Marketing only after a yes (28-12-2026)
+
+The app's two offer switches (push, email) were **on** by default. A default is not consent, so they are now off
+until the customer turns them on, and the saved ones were set to off: nobody can tell which were a real choice.
+The website uses the same two switches: Account Details, and an unticked box at sign-up (email only).
+
+- Every marketing email has an unsubscribe link that needs no sign-in, and mail programs' own one-click button.
+- Order, payment, refund and question messages are not marketing and cannot be switched off.
+
+## D-23b - Who is told what (28-12-2026)
+
+- **Payment failed: once per order**, however many attempts fail. A late payment says the order is not going ahead
+  and that FLOREX will contact the customer; it promises no refund, because staff decide that.
+- **Refund asked** is sent only when staff start a refund by themselves. A cancelled or rejected order already says it.
+- **Processing** is told to the customer; quality check, packed and delivery assigned are not.
+- **Staff are not told of a cancellation they made themselves**, only of the customer's, or of a customer asking for one.
+- **A question's answer is sent once**, when it is public. A question published without an answer sends nothing, and
+  one turned down sends nothing.
+
+## D-23c - Campaigns (28-12-2026)
+
+- **Push and email only**: the two ways a customer can say yes to. SMS needs DLT templates, and bulk WhatsApp could get
+  the number that sends the sign-in codes blocked.
+- **Approved, active customers only**: staff may write a price in the text, and an unapproved customer must not see one.
+- Everybody who said yes; no groups and no schedule, which the document does not ask for.
+- Same ability as coupons and offers (`offers.manage`: Super admin, Manager).
+- 50 customers a minute, so order messages keep going first.
 
 ## D-26a - Links that open in the mobile app (25-12-2026)
 
@@ -542,3 +602,29 @@ orders with it or leave them without a customer).
 A release build without the owner's key stops with the reason. Before, it fell back to the debug key, which a
 store refuses and which cannot be updated later. Keys, passwords, the Apple team id and Firebase files are
 never in git; the app's ARCHITECTURE.md says where each goes.
+
+## D-28a - Backups (28-12-2026)
+
+**Decided:** one Artisan command from the existing scheduler, with mysqldump and PHP's own zip. No package, no shell script:
+it works on cPanel hosting, and a failure reaches the staff alert email.
+
+- Whole database and all uploaded images every night; images are kept for fewer nights because they are large and hardly change.
+- A file counts only after it was read back. Old ones are deleted only after a good new one, and by days and weeks that
+  have a backup, so a long failure never empties the folder.
+- Not encrypted by the program: the folder is private to the server's user, and a lost key would make every backup
+  useless. The weekly copy must stay in a private place.
+- A backup folder inside a website folder is refused, not warned about.
+
+**Rejected:** a backup package (needs the owner's yes) and a dump written in PHP (slow, and easy to get wrong).
+
+## D-28b - Error emails (28-12-2026)
+
+**Decided:** emails on the shop's own mailbox to the addresses of the other staff alerts, sent directly and not through the
+queue, with grouping kept in files because the database may be what broke.
+
+- An exception's message is never emailed: a failed query carries the customer's details in it.
+- A stopped scheduler is noticed by the website, because nothing else runs then.
+- A refund out of tries has its own email, daily until it is sent. The refund itself is not touched.
+
+**Not covered:** server, database or mailbox completely down. That needs a checker outside the server; Sentry or similar
+needs the owner's yes.

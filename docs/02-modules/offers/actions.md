@@ -2,13 +2,19 @@
 
 ## `ValidateCouponAction`
 
-The single source of coupon truth. Input: code, cart subtotal, user. Checks:
+The single source of coupon truth. Input: code, cart subtotal, user, and the cart's lines (`CouponLine`). Checks:
 
-1. The code exists and `is_active`
+1. The code exists, `is_active` and not `is_draft`
 2. Now is within `starts_at` and `ends_at`
-3. Subtotal meets `min_order_paise`
-4. Total redemptions are below `usage_limit`
-5. This customer redemptions are below `per_user_limit`
+3. The customer is of the coupon's `customer_type`, when it has one
+4. It covers at least one line (`Support\CouponCoverage`)
+5. What it covers meets `min_order_paise`
+6. Total redemptions are below `usage_limit`
+7. This customer redemptions are below `per_user_limit`
+
+The discount is worked out on the covered lines only, and only those lines' tax goes down
+(`CouponEvaluation::covers()`, used by `CalculateCartTotalsAction` and `PriceOrderAction` alike). A limited
+coupon checked without lines covers nothing.
 
 Returns the discount in paise, or a specific failure reason so the storefront can show a
 field-level message rather than a generic rejection.

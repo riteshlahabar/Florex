@@ -13,6 +13,7 @@ class CouponRepository
         return Coupon::query()
             ->where('code', mb_strtoupper(trim($code)))
             ->where('is_active', true)
+            ->where('is_draft', false)
             ->first();
     }
 
@@ -21,6 +22,7 @@ class CouponRepository
         return Coupon::query()
             ->whereKey($couponId)
             ->where('is_active', true)
+            ->where('is_draft', false)
             ->first();
     }
 }

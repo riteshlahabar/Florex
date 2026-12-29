@@ -82,7 +82,8 @@ returned `status` to know which happened.
 | Code | HTTP | Meaning |
 |---|---|---|
 | `PIN_NOT_SERVICEABLE` | 422 | PIN deactivated since the customer checked |
-| `DATE_NOT_ELIGIBLE` | 422 | Lead time, advance window or blackout date |
+| `DATE_NOT_ELIGIBLE` | 422 | Notice, cut-off, advance window, weekday off, blackout date, or a product's lead time or dates |
+| `QUANTITY_NOT_ALLOWED` | 422 | A cart line is under its product's minimum or not on its step |
 | `SLOT_UNAVAILABLE` | 422 | Slot filled since the customer chose it |
 | `COUPON_INVALID` | 422 | Expired, limit reached or minimum not met |
 | `PRICE_CHANGED` | 409 | A variant price changed; the response carries new totals |

@@ -60,6 +60,11 @@ class CouponFactory extends Factory
         ]);
     }
 
+    public function draft(): static
+    {
+        return $this->state(['is_draft' => true]);
+    }
+
     public function inactive(): static
     {
         return $this->state(['is_active' => false]);

@@ -8,6 +8,7 @@ use Florex\Orders\Actions\MarkOrderRefundedAction;
 use Florex\Payments\Data\GatewayRefund;
 use Florex\Payments\Enums\PaymentStatus;
 use Florex\Payments\Enums\RefundStatus;
+use Florex\Payments\Events\RefundSettled;
 use Florex\Payments\Models\Refund;
 use Florex\Payments\Repositories\PaymentRepository;
 use Florex\Payments\Repositories\RefundRepository;
@@ -43,6 +44,8 @@ class RecordRefundOutcomeAction
 
             $status = RefundStatus::tryFrom($outcome->status) ?? RefundStatus::Pending;
 
+            $alreadyFailed = $locked->status === RefundStatus::Failed;
+
             $this->refunds->update($locked, [
                 'razorpay_refund_id' => $locked->razorpay_refund_id ?? ($outcome->id === '' ? null : $outcome->id),
                 // The webhook can overtake the answer to our own call, which
@@ -58,6 +61,10 @@ class RecordRefundOutcomeAction
             if ($status === RefundStatus::Processed) {
                 $this->payments->update($payment, ['status' => PaymentStatus::Refunded]);
                 $this->markOrderRefunded->handle($payment->order);
+            }
+
+            if ($status === RefundStatus::Processed || ($status === RefundStatus::Failed && ! $alreadyFailed)) {
+                event(new RefundSettled($locked));
             }
         });
     }

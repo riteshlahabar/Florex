@@ -6,6 +6,7 @@ namespace Florex\Cart\Http\Resources;
 
 use Florex\Cart\Data\CartTotals;
 use Florex\Cart\Models\Cart;
+use Florex\Cart\Models\CartItem;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -39,7 +40,7 @@ final class CartResource extends JsonResource
             // One flag the client can trust rather than re-deriving it by
             // scanning the lines.
             'has_unavailable_items' => $cart->items->contains(
-                fn ($item): bool => $item->variant === null || ! $item->variant->is_active,
+                fn (CartItem $item): bool => ! $item->isAvailable(),
             ),
         ];
     }

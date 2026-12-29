@@ -6,6 +6,7 @@ namespace Florex\Orders\Actions;
 
 use Carbon\CarbonImmutable;
 use Florex\Cart\Models\Cart;
+use Florex\Catalog\Actions\GetDeliveryLimitsAction;
 use Florex\Delivery\Actions\ValidateDeliveryScheduleAction;
 use Florex\Orders\Data\OrderQuote;
 
@@ -20,6 +21,7 @@ class QuoteOrderAction
 {
     public function __construct(
         private readonly ValidateDeliveryScheduleAction $validateSchedule,
+        private readonly GetDeliveryLimitsAction $deliveryLimits,
         private readonly PriceOrderAction $price,
     ) {}
 
@@ -30,7 +32,12 @@ class QuoteOrderAction
         int $deliverySlotId,
         ?string $couponCode = null,
     ): OrderQuote {
-        $schedule = $this->validateSchedule->handle($pincode, $deliveryDate, $deliverySlotId);
+        $schedule = $this->validateSchedule->handle(
+            $pincode,
+            $deliveryDate,
+            $deliverySlotId,
+            $this->deliveryLimits->forVariants($cart->items->pluck('product_variant_id')->all()),
+        );
 
         return $this->price->handle($cart, $schedule->serviceability->deliveryCharge, $couponCode, $cart->user_id);
     }

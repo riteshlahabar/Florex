@@ -1531,7 +1531,7 @@ admin alert for auto-confirmed online orders, `npm run build` (gallery.js change
 - Latest full runs: backend 1,087 tests, 0 failed, 7 skipped; app 234 passed.
 
 Defects found by the browser test:
-- [ ] High: web checkout loops on "The total has changed" when the chosen address has a
+- [x] (fixed later, see "delivery charge and total follow" below) High: web checkout loops on "The total has changed" when the chosen address has a
   different delivery charge from the default one.
 - [x] High: a failed variant save refills the product's own name, SKU and On sale fields, and
   Save product then stores them.
@@ -1539,9 +1539,9 @@ Defects found by the browser test:
 - [x] The product page does not show the short description, variant photos or mobile gallery.
 - [x] COD wording: "not available" beside a working option, "have already paid" on the queue,
   "refunded" when rejecting an unpaid order.
-- [ ] Checkout shows only the first error, in a banner rather than on the field.
+- [x] (fixed later, same change) Checkout shows only the first error, in a banner rather than on the field.
 - [x] A record can be renamed to a name already in use; a freed name is refused as taken.
-- [ ] The cart says to apply a coupon at checkout, but checkout has no coupon field.
+- [x] (fixed later, coupon box added) The cart says to apply a coupon at checkout, but checkout has no coupon field.
 - [x] Account pages scroll sideways at 390px.
 - [x] Console error where no sidebar item is active; queue badge overlaps its label.
 - [x] Free delivery threshold and minimum order are typed in paise, not rupees. Money settings
@@ -2028,8 +2028,9 @@ below is what was missing. Numbers in brackets are the document's sections.
   order (D27). "Low stock" label in admin and on the website; the API has a new `stock_status`, not used by the app
   yet. Super admin, Manager, Catalogue manager and Operations. Migration
   `2026_12_25_130000_create_stock_movements_table` (run in maintenance mode). Needs `npm run build`.
-- [ ] 15. Reports (18): sales, orders, customers, products, inventory, payments, coupons, delivery, with
-  dates and export. Only list exports exist.
+- [~] 15. Reports (18): sales, orders, customers, products, inventory, payments, coupons, delivery, with
+  dates and export. Half built 28-12-2026, not committed
+  (`D:\claude-work\florex\dashboard-reports`). See NEXT-SESSION.md, "Pending now".
 - [~] 16. Admin users and roles (2), built 25-12-2026, **not tested** (branch `admin-users-audit`): System > Admin
   users to add, edit, switch off and delete, export only; Catalogue manager, Customer support, Finance manager
   and Delivery manager roles; nobody changes their own role or removes the last super admin (D24). Someone
@@ -2038,16 +2039,20 @@ below is what was missing. Numbers in brackets are the document's sections.
   admin only, read and export: who, when, record, field, old and new value for price, stock, settings, admin
   users, and customer approval and block / unblock. Secrets without values, customers by number (D25). Order
   cancellations and refunds keep their own history. Migration `2026_12_25_120000_create_audit_logs_table`.
-- [ ] 18. Dashboard (16.1): pending approvals, stock alerts, pending refunds, awaiting packing / delivery,
-  total orders, average order value.
+- [~] 18. Dashboard (16.1): pending approvals, stock alerts, pending refunds, awaiting packing / delivery,
+  total orders, average order value. Half built with point 15, same folder.
 
 **Catalogue and booking**
-- [ ] 19. Product (4): minimum quantity and increment, variety / grade / flower type, stem and box units,
-  stems per pack, seasonal / popular / best-selling labels, duplicate, archive, scheduling, SEO and
-  slug fields. Search by category and colour. Price filter on the website.
-- [ ] 20. Booking (6): order cut-off time, delivery weekdays, notice in hours, product lead time, products
-  available only on some dates, closing one slot for one date.
-- [ ] 21. Coupons (10): limit to products, categories or customer groups; Draft; combining with offers.
+- [~] 19. Product (4), built 28-12-2026, **not tested** (branch `products-booking-coupons`): minimum quantity and
+  step, variety, grade, flower type, stem and box units, stems per pack, three labels, duplicate, archive, sale
+  schedule, page address and SEO fields, all in the sheet too. Search by category and colour. Price filter on the
+  website for approved customers only (D-19a). Migrations `2026_12_28_100000`, `100100`, `100200`. Needs
+  `npm run build`. Left: the app does not use the new fields yet, the minimum quantity and step included (NEXT-SESSION.md, A2, A3).
+- [~] 20. Booking (6), built 28-12-2026, **not tested** (same branch): cut-off time, delivery weekdays, notice in
+  hours, product lead time and dates, closing one slot on one date. One shared `BookingRules` for product page,
+  checkout, placement, API and reschedule (D-20a). Migrations `2026_12_28_100300`, `100400`.
+- [~] 21. Coupons (10), built 28-12-2026, **not tested** (same branch): limited to products, categories or a customer
+  group; Draft; combining with offer prices (D-21a). Migration `2026_12_28_100500`.
 
 **Website, messages and SEO**
 - [~] 22. Product questions, answers and reports (14), built 25-12-2026, **not tested** (branch `website-seo`):
@@ -2055,8 +2060,12 @@ below is what was missing. Numbers in brackets are the document's sections.
   admin, Manager, Customer support). Reviews, questions and answers can be reported once per customer; Catalogue >
   Reported content takes down or keeps (D-22a, D-22b). Website, API, export-only lists. Left: messages about them
   (point 23) and the app screens. Migrations `2026_12_25_140000`, `140100`, `140200`.
-- [ ] 23. Messages (15): payment success / failed, processing, refund, cancellation alert, new paid order alert,
-  campaigns, marketing consent on the website.
+- [~] 23. Messages (15), built 28-12-2026, **not tested** (branch `messages`): customer messages for payment success /
+  failed / late, processing, refund asked / issued / failed, and an answered question; staff emails for a new paid order,
+  a late payment, a cancellation or a request for one, a failed refund, a new question, reported content. Promotions >
+  Campaigns (push and email, drafts, counts). Offers only after a yes: app switches now start off, website Account
+  Details and sign-up box, unsubscribe link (D-23a, D-23b, D-23c). Left: the message templates still have no admin
+  screen. Migrations `2026_12_28_110000`, `110100`, `110200`.
 - [~] 24. SEO (19), built 25-12-2026, **not tested** (branch `website-seo`): sitemap, robots.txt, canonical, noindex
   on private pages, structured data without any price, social tags, GA4 that loads only after the visitor accepts
   (D-24a, D-24b). Left: the owner's measurement ID, Search Console and sharing picture
@@ -2075,7 +2084,13 @@ below is what was missing. Numbers in brackets are the document's sections.
   settings. Migration `2026_12_25_150100`. The keys, the Apple team id and the first iOS build are the owner's.
 
 **Server** (21)
-- [ ] 28. Backup script and restore steps, error monitoring.
+- [~] 28. Backup and error monitoring, built 28-12-2026, **not tested** (branch `backup-monitoring`): nightly backup of the
+  database and uploaded images, read back before it counts, old ones thinned out, emails when one fails or is missing;
+  restore and rehearsal steps ([backup-restore.md](07-operations/backup-restore.md)). Emails, grouped and without
+  customer data, for errors, failed jobs, a refund out of tries, a stopped scheduler or queue worker
+  ([monitoring.md](07-operations/monitoring.md); D-28a, D-28b). No migration, no package. Only the logic was tried in a
+  script with a stand-in for mysqldump; no real backup or restore was made. Left for the owner: `BACKUP_PATH`, the
+  weekly copy off the server, one rehearsed restore.
 
 **Optional in the document, not built:** review photos, recently viewed, share, repeat order, newsletter,
 quantity pricing, delivery zones, delivery-person login, photo / OTP proof, PDF reports.
@@ -2088,7 +2103,7 @@ Not gaps, owner's decisions: no passwords, one level of categories, no maximum-d
 Browser test of the `razorpay` branch, 24-12-2026 (`florex_qa`, bypass on, desktop and 390 px): checkout, COD
 refused on web and API, no keys, wrong key, admin, unapproved customer, console and CSP all pass. Five
 wording fixes done (migration `2026_12_24_190000`), not rechecked in a browser. Also found:
-- [ ] The Mark Processing popup says the customer is told, but no message is sent (part of point 23).
+- [~] The Mark Processing popup says the customer is told: the message is now sent (point 23), not tested.
 - [ ] This PC's PHP has no CA file (`curl.cainfo` in `C:\php83\php.ini`), so it cannot reach Razorpay. Set it
   before trying test keys here.
 - [ ] Not tested: real payment, webhook, refund, the 15-minute expiry, a real phone.
