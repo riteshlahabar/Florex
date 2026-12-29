@@ -29,7 +29,7 @@
                             <h4><a href="{{ route('product', $product->slug) }}">{{ $product->name }}</a></h4>
                             @php($unit = \Florex\Catalog\Enums\VariantUnit::of($item->variant->unit))
                             @php($rule = \Florex\Catalog\Support\QuantityRule::of($item->variant))
-                            <small>{{ $item->variant->name }} &middot; {{ $item->unit_price_paise->format() }} <span class="price-unit">/ {{ $unit->label() }}</span> &middot; <span class="cart-line-qty">{{ $unit->quantity($item->quantity) }}</span></small>
+                            <small>{{ $item->variant->name }} &middot; {{ $item->currentPrice()->format() }} <span class="price-unit">/ {{ $unit->label() }}</span> &middot; <span class="cart-line-qty">{{ $unit->quantity($item->quantity) }}</span></small>
 
                             {{--
                              | − and + are submit buttons carrying the new
@@ -71,14 +71,8 @@
                             </form>
                             @error('quantities.'.$item->id)<small class="field-error" role="alert">{{ $message }}</small>@enderror
                         </div>
-                        {{--
-                         | The line price is the snapshot taken when the item
-                         | was added, not today's price, so a price change
-                         | mid-session cannot silently reprice a cart.
-                         | RepriceCartAction handles that at checkout, where
-                         | the customer is told.
-                         --}}
-                        <b class="cart-price">{{ $item->unit_price_paise->times($item->quantity)->format() }}</b>
+                        {{-- Today's price, as in the totals beside it, so the lines add up. Placement asks again if it changes. --}}
+                        <b class="cart-price">{{ $item->currentPrice()->times($item->quantity)->format() }}</b>
                     </div>
                 @endforeach
 

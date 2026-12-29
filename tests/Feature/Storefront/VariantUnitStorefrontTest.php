@@ -44,7 +44,7 @@ class VariantUnitStorefrontTest extends CheckoutTestCase
     public function test_cart_and_checkout_lines_count_in_the_unit(): void
     {
         $cart = $this->signedInCartWith(quantity: 2, pricePaise: 50000);
-        $cart->items()->firstOrFail()->variant->update(['unit' => VariantUnit::Bundle]);
+        $cart->items()->firstOrFail()->variant->update(['unit' => VariantUnit::Bundle, 'price_paise' => 50000]);
 
         $this->get(route('cart'))
             ->assertOk()

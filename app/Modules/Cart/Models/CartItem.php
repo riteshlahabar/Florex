@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Florex\Cart\Models;
 
 use App\Support\Casts\MoneyCast;
+use App\Support\Money;
 use Florex\Cart\Database\Factories\CartItemFactory;
 use Florex\Catalog\Models\ProductVariant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -33,6 +34,12 @@ class CartItem extends Model
             'quantity' => 'integer',
             'unit_price_paise' => MoneyCast::class,
         ];
+    }
+
+    /** What one costs today, as the totals and placement count it. The snapshot only when the variant is gone. */
+    public function currentPrice(): Money
+    {
+        return $this->variant?->price_paise ?? $this->unit_price_paise;
     }
 
     /** Still for sale: the variant is on and so is its product. */

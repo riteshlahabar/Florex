@@ -48,6 +48,21 @@ class CheckoutTotalsAndErrorsTest extends CheckoutTestCase
         $this->assertSame(1, Order::query()->count());
     }
 
+    /** The lines follow the same price as the totals beside them, so they always add up. */
+    public function test_after_a_price_change_cart_and_checkout_lines_add_up_to_the_total(): void
+    {
+        $cart = $this->signedInCartWith(quantity: 2);
+        $cart->items()->sole()->variant->update(['price_paise' => 85000]);
+
+        foreach (['cart', 'checkout'] as $page) {
+            $this->get(route($page))->assertOk()
+                ->assertSee('₹850')
+                ->assertSee('₹1,700')
+                ->assertDontSee('₹795')
+                ->assertDontSee('₹1,590');
+        }
+    }
+
     public function test_every_missing_choice_is_shown_beside_its_own_field(): void
     {
         $this->twoAddresses();
