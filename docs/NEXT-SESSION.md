@@ -1,7 +1,7 @@
 # Start here - handover, updated 29-12-2026
 
-**Pushed to `main` on 25-12-2026; not deployed.** Everything built since then is only on this PC, in the local
-branch `scope-dec-2026`: 67 commits here and 15 in the app.
+**Both projects pushed to `main` on 29-12-2026 (points 11 to 28); not deployed.** Work goes on in the local branch
+`scope-dec-2026`. Still only on this PC: the app points A2 to A4 (branch `app-quantity`).
 Details of each point (4 to 28) are in [STATUS.md](STATUS.md), section "Scope document work (24-12-2026)".
 
 ## Pending now (29-12-2026)
@@ -10,12 +10,9 @@ The scope document and all notes were read again on 29-12-2026 and compared with
 
 **A. Still to build**
 1. [x] **Reports (15) and dashboard (18).** Finished and merged 29-12-2026.
-2. [ ] **App: minimum quantity and step (19).** The app always starts at 1 and goes up by 1, so the server refuses a
-   flower with a minimum of 10. The API already sends `min_quantity`, `quantity_step` and `max_quantity`. Empty branch ready:
-   `D:\claude-work\florex\app-quantity`.
-3. [ ] **App: low stock label (14) and new product details (19):** `stock_status`, flower type, variety, grade,
-   labels, stems per pack. The API sends them; the app does not read them.
-4. [ ] **App: product questions, answers and report (22).** On the website and the API, not in the app.
+2. [~] **App: minimum quantity and step (19).** Built 29-12-2026 in `D:\claude-work\florex\app-quantity`, being tested, not merged.
+3. [~] **App: low stock label (14) and new product details (19).** Built, same branch, being tested.
+4. [~] **App: product questions, answers and report (22).** Built, same branch, being tested.
 5. [ ] **App: push notifications (26).** Waits for the owner: yes for `firebase_core` and `firebase_messaging`, and the
    Firebase files.
 
@@ -68,11 +65,10 @@ The short admin guide for staff training (scope deliverable 14) is [staff-guide.
 
 | Project | Branch | State |
 |---|---|---|
-| `florexlaravel` | `scope-dec-2026`, 67 commits not pushed | Points 11 to 28 merged here. Full suite 29-12-2026: 1545 tests, 0 failed, 7 skipped |
-| `customer_florex_app` | `scope-dec-2026`, 15 commits not pushed | Points 26 and 27 merged here, not tested. Last full suite before them: 541 passed |
-| `D:\claude-work\florex\app-quantity` | `app-quantity` | Empty, for A2 |
-| `D:\claude-work\florex\` `app-server` | same names | Test copies, each with its own database on the private MySQL (port 3411) |
-| `D:\claude-work\florex\full-testing` | `full-testing` | Merged |
+| `florexlaravel` | `scope-dec-2026`, pushed to `main` 29-12-2026 | Points 11 to 28 merged here. Full suite 29-12-2026: 1545 tests, 0 failed, 7 skipped |
+| `customer_florex_app` | `scope-dec-2026`, pushed to `main` 29-12-2026 | Points 26 and 27 merged here, not tested. Last full suite before them: 541 passed |
+| `D:\claude-work\florex\app-quantity` | `app-quantity` | A2 to A4 built, being tested on the emulator |
+| `D:\claude-work\florex\app-server` | `app-server` | Test backend for the app; database on the private MySQL (port 3411, files in `tmp-full-testing\mysql`) |
 | `D:\claude-work\florex\keep` | - | Agent rules, scope document as text, test `.env`. Keep |
 
 ## Order of work (owner: "go for all points", **up to three agents at a time**, 25-12-2026)
