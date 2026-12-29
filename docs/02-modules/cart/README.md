@@ -21,7 +21,8 @@ Holds the pre-order basket for both guests and signed-in customers.
 ## Key rule
 
 A cart item stores `unit_price_paise` at the moment it was added, so a mid-session price
-change does not silently alter what the customer saw. **The snapshot is not authoritative
+change can be noticed (the API's `price_changed`). Cart and checkout lines show today's price, as
+the totals do (`CartItem::currentPrice()`, 29-12-2026). **The snapshot is not authoritative
 for billing** - `PlaceOrderAction` re-prices from current variant prices and tells the
 customer if anything changed.
 

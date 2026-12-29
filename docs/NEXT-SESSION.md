@@ -26,7 +26,13 @@ The scope document and all notes were read again on 29-12-2026 and compared with
   Wrong password, wrong mysqldump path and a folder inside `public/` are refused with a clear message.
 - [x] Things done at the same moment on MariaDB (orders, stock, slots, coupons, cancel, refund, reschedule, admin users).
   Found and fixed: a coupon's last use could be taken by several customers, and a database deadlock could fail an order.
-- [ ] Website in the browser. - [ ] Admin panel in the browser. - [ ] App on the phone. - [ ] Messages, campaigns, monitoring.
+- [x] Website in the browser, desktop and phone width (29-12-2026): points 19 to 25 and 27, a full order and every order status as the
+  customer sees it. Fixed: no message where a price is hidden on the product page; cart and checkout lines kept the old price
+  after a price change. Not covered: real Razorpay, real WhatsApp message, Google Analytics loading, a real phone.
+- Website, owner to decide: FAQ texts are out of date (prices "visible to everyone", email code, team confirms after payment);
+  the PIN check jumps to the top of the page; "(variant 7)" in a message; plain 403 and 429 pages; tell the customer when a
+  cart price changed; a pale band behind the breadcrumb on shop and category pages.
+- [ ] Admin panel in the browser. - [ ] App on the phone. - [ ] Messages, campaigns, monitoring.
 - Never tested: a real WhatsApp code, a real Razorpay payment and refund, an iOS build.
 
 **C. Owner to decide, one yes or no each**
@@ -50,7 +56,7 @@ The short admin guide for staff training (scope deliverable 14) is [staff-guide.
 | `florexlaravel` | `scope-dec-2026`, 67 commits not pushed | Points 11 to 28 merged here. Full suite 29-12-2026: 1505 tests, 0 failed, 7 skipped |
 | `customer_florex_app` | `scope-dec-2026`, 15 commits not pushed | Points 26 and 27 merged here, not tested. Last full suite before them: 541 passed |
 | `D:\claude-work\florex\app-quantity` | `app-quantity` | Empty, for A2 |
-| `D:\claude-work\florex\` `website-test`, `admin-test`, `messages-test`, `app-server` | same names | Test copies, each with its own database on the private MySQL (port 3411) |
+| `D:\claude-work\florex\` `admin-test`, `messages-test`, `app-server` | same names | Test copies, each with its own database on the private MySQL (port 3411) |
 | `D:\claude-work\florex\full-testing` | `full-testing` | Merged |
 | `D:\claude-work\florex\keep` | - | Agent rules, scope document as text, test `.env`. Keep |
 
