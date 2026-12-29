@@ -8,9 +8,8 @@ use Florex\Content\Models\Faq;
 use Illuminate\Database\Seeder;
 
 /**
- * The prototype FAQ copy, grouped by category and ordered. The answers that
- * referred to a customer-approval step are dropped - that workflow was removed
- * from shopping before handover (D12).
+ * The prototype FAQ copy, grouped by category and ordered. The answers on
+ * prices, accounts and confirmation follow decisions D20, D21 and D22.
  */
 class ContentFaqsSeeder extends Seeder
 {
@@ -38,12 +37,12 @@ class ContentFaqsSeeder extends Seeder
             [
                 'Shopping & account',
                 'Can I view product prices without signing in?',
-                'Yes. Product prices are visible to everyone, including visitors who are not signed in.',
+                'No. Sign in with your mobile number first. Prices are shown once FLOREX has approved your account.',
             ],
             [
                 'Shopping & account',
                 'How do I create an account?',
-                'Enter your email address and verify the one-time code we email to it. FLOREX has no passwords - your verified email address is your account.',
+                'Fill in your mobile number, name, email address and account type, then enter the one-time code we send you on WhatsApp. FLOREX has no passwords - your verified mobile number is your account. FLOREX then approves your account before you can see prices and order.',
             ],
             [
                 'Shopping & account',
@@ -78,7 +77,7 @@ class ContentFaqsSeeder extends Seeder
             [
                 'Orders',
                 'When is my order confirmed?',
-                'Payment places your order with FLOREX, and our team then confirms final stock and date availability before accepting it. You are told as soon as the order is confirmed.',
+                'Your order is confirmed as soon as your online payment is verified. You are told as soon as the order is confirmed.',
             ],
             [
                 'Orders',
