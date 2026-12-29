@@ -9,10 +9,7 @@ Details of each point (4 to 28) are in [STATUS.md](STATUS.md), section "Scope do
 The scope document and all notes were read again on 29-12-2026 and compared with the code.
 
 **A. Still to build**
-1. [~] **Reports (15) and dashboard (18).** Half built, **not committed**, in `D:\claude-work\florex\dashboard-reports`
-   (branch `dashboard-reports`): 8 reports (sales, orders, customers, products, inventory, payments, coupons, delivery)
-   and the new dashboard figures. Left: review against scope sections 16.1 and 18, bring in `scope-dec-2026` (6 files
-   changed on both sides), notes, commit, merge.
+1. [x] **Reports (15) and dashboard (18).** Finished and merged 29-12-2026.
 2. [ ] **App: minimum quantity and step (19).** The app always starts at 1 and goes up by 1, so the server refuses a
    flower with a minimum of 10. The API already sends `min_quantity`, `quantity_step` and `max_quantity`. Empty branch ready:
    `D:\claude-work\florex\app-quantity`.
@@ -22,9 +19,15 @@ The scope document and all notes were read again on 29-12-2026 and compared with
 5. [ ] **App: push notifications (26).** Waits for the owner: yes for `firebase_core` and `firebase_messaging`, and the
    Firebase files.
 
-**B. Then test everything:** points 11 to 28 are built but **not tested**. The list is "To test after point 28" below.
-Never tested at all: a real phone with the new login, a real WhatsApp code, a real Razorpay payment and refund, an
-iOS build, a real backup and restore.
+**B. Test everything** (going on since 29-12-2026; the list is "To test after point 28" below)
+- [x] Whole backend suite: 1505 tests, 0 failed. New tests for the scope points in `tests/Feature/Scope`.
+- [x] Upgrade of a copy of the owner's local database on MariaDB: all 58 waiting migrations ran, no row lost.
+- [x] Backup and restore on MariaDB: all 66 tables came back identical, also with a password holding `"`, `\` and `#`.
+  Wrong password, wrong mysqldump path and a folder inside `public/` are refused with a clear message.
+- [x] Things done at the same moment on MariaDB (orders, stock, slots, coupons, cancel, refund, reschedule, admin users).
+  Found and fixed: a coupon's last use could be taken by several customers, and a database deadlock could fail an order.
+- [ ] Website in the browser. - [ ] Admin panel in the browser. - [ ] App on the phone. - [ ] Messages, campaigns, monitoring.
+- Never tested: a real WhatsApp code, a real Razorpay payment and refund, an iOS build.
 
 **C. Owner to decide, one yes or no each**
 - Admin screen to edit the message templates (scope 15). Not built.
@@ -38,17 +41,17 @@ iOS build, a real backup and restore.
 company address, staff alert address, backup folder).
 
 **E. Go live:** see "Before going live" below, and [deployment.md](07-operations/deployment.md).
-Scope deliverable 14, a short admin guide for staff training, is not written.
+The short admin guide for staff training (scope deliverable 14) is [staff-guide.md](05-admin/staff-guide.md).
 
 ## Where the code is
 
 | Project | Branch | State |
 |---|---|---|
-| `florexlaravel` | `scope-dec-2026`, 67 commits not pushed | Points 11 to 14, 16, 17, 19 to 28 merged here, not tested. Last full suite 25-12-2026, before them: 1467 tests, 0 failed, 7 skipped |
+| `florexlaravel` | `scope-dec-2026`, 67 commits not pushed | Points 11 to 28 merged here. Full suite 29-12-2026: 1505 tests, 0 failed, 7 skipped |
 | `customer_florex_app` | `scope-dec-2026`, 15 commits not pushed | Points 26 and 27 merged here, not tested. Last full suite before them: 541 passed |
-| `D:\claude-work\florex\dashboard-reports` | `dashboard-reports` | Points 15 and 18, not committed: do not delete |
 | `D:\claude-work\florex\app-quantity` | `app-quantity` | Empty, for A2 |
-| `D:\claude-work\florex\full-testing`, `full-testing-app` | `full-testing` | For the full test, not started. Bring in `scope-dec-2026` first |
+| `D:\claude-work\florex\` `website-test`, `admin-test`, `messages-test`, `app-server` | same names | Test copies, each with its own database on the private MySQL (port 3411) |
+| `D:\claude-work\florex\full-testing` | `full-testing` | Merged |
 | `D:\claude-work\florex\keep` | - | Agent rules, scope document as text, test `.env`. Keep |
 
 ## Order of work (owner: "go for all points", **up to three agents at a time**, 25-12-2026)

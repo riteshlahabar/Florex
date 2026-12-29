@@ -69,6 +69,7 @@ Each module folder is documented **function-wise**:
 |---|---|
 | [cuba-integration.md](05-admin/cuba-integration.md) | What was taken from Cuba, the layout, Vite/SCSS wiring, sidebar |
 | [screens.md](05-admin/screens.md) | Every admin screen and its module |
+| [staff-guide.md](05-admin/staff-guide.md) | Short guide for shop staff: daily work in the admin panel |
 | [tables.md](05-admin/tables.md) | Livewire table standard, pagination, import/export |
 
 ## 06 — Integrations
