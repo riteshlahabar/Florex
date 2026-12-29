@@ -2,7 +2,7 @@
     Cuba's default dashboard: a welcome banner beside the quick actions, a row
     of `widget-1` stat cards, the New orders card (start or cancel, rule 5),
     then the next three delivery days as capacity
-    cards. Each block appears only when the signed-in role may act on it (the
+    cards. Sales are real sales by order date, as the sales report counts them. Each block appears only when the signed-in role may act on it (the
     controller leaves the others unset; the shortcuts check abilities).
 
     Cuba's widget ring ships four tones: primary, secondary, success, warning.
@@ -25,16 +25,23 @@
                     tone="primary" icon="c-invoice" href="#new-orders" action="Review" />
             </div>
             <div class="col">
-                <x-admin.widget label="Orders today" :value="$today['count']"
-                    :note="\App\Support\Money::fromPaise($today['total_paise'])->format()"
+                <x-admin.widget label="Paid orders today" :value="$salesToday"
+                    :note="isset($today) ? \App\Support\Money::fromPaise($today['total_paise'])->format() : null"
                     tone="secondary" icon="c-revenue" />
             </div>
+        @endisset
+        @isset($last30)
             <div class="col">
                 <x-admin.widget label="Sales, last 30 days" :value="\App\Support\Money::fromPaise($last30['total_paise'])->format()"
                     :note="$last30['count'].' '.\Illuminate\Support\Str::plural('order', $last30['count'])"
-                    tone="success" icon="c-profit" />
+                    tone="success" icon="c-profit" :href="route('admin.reports.sales')" action="Report" />
+            </div>
+            <div class="col">
+                <x-admin.widget label="Average order, last 30 days" :value="$averageOrder->format()"
+                    tone="warning" icon="c-revenue" :href="route('admin.reports.sales')" action="Report" />
             </div>
         @endisset
+        @include('admin.dashboard.waiting')
         @isset($pendingReviews)
             <div class="col">
                 <x-admin.widget label="Reviews waiting" :value="$pendingReviews"
@@ -48,6 +55,15 @@
             </div>
         @endisset
     </div>
+
+    @if (($testSales['count'] ?? 0) > 0)
+        <p class="f-light mb-4">
+            Test orders are not in these sales figures:
+            <a href="{{ route('admin.reports.sales', ['filters' => ['kind' => \Florex\Orders\Support\SaleRule::TEST]]) }}">{{ $testSales['count'] }}
+                test {{ \Illuminate\Support\Str::plural('order', $testSales['count']) }} in the last 30 days, {{ \App\Support\Money::fromPaise($testSales['total_paise'])->format() }}</a>,
+            no money taken.
+        </p>
+    @endif
 
     @isset($newOrders)
         <div class="mb-4">

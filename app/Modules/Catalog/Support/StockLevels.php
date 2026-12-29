@@ -9,6 +9,7 @@ use Florex\Catalog\Enums\StockLevel;
 use Florex\Catalog\Models\Product;
 use Florex\Catalog\Models\ProductVariant;
 use Florex\Content\Repositories\SettingsRepository;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Says whether a variant or product is in stock, low or out, by what is free to
@@ -46,7 +47,25 @@ class StockLevels
         ));
     }
 
-    private function forAvailable(int $available): StockLevel
+    /**
+     * Only the variants at one level: forAvailable() in SQL. Added up, never taken
+     * away: both columns are unsigned, and MySQL refuses a result below zero.
+     *
+     * @param  Builder<ProductVariant>  $variants
+     * @return Builder<ProductVariant>
+     */
+    public function narrow(Builder $variants, StockLevel $level): Builder
+    {
+        return match ($level) {
+            StockLevel::OutOfStock => $variants->whereColumn('product_variants.stock', '<=', 'product_variants.reserved_stock'),
+            StockLevel::LowStock => $variants->whereColumn('product_variants.stock', '>', 'product_variants.reserved_stock')
+                ->whereRaw('product_variants.stock <= product_variants.reserved_stock + ?', [$this->threshold()]),
+            StockLevel::InStock => $variants
+                ->whereRaw('product_variants.stock > product_variants.reserved_stock + ?', [$this->threshold()]),
+        };
+    }
+
+    public function forAvailable(int $available): StockLevel
     {
         return match (true) {
             $available <= 0 => StockLevel::OutOfStock,

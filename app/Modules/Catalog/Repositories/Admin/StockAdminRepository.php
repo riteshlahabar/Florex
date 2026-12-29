@@ -77,21 +77,9 @@ class StockAdminRepository extends SimpleTableSource
         }
 
         $level = $query->filter('level');
-        $this->filterByLevel($builder, is_string($level) ? StockLevel::tryFrom($level) : null);
-    }
-
-    /**
-     * StockLevels::of() in SQL. Added up, never taken away: both columns are
-     * unsigned, and MySQL refuses a result below zero.
-     */
-    private function filterByLevel(Builder $builder, ?StockLevel $level): void
-    {
-        match ($level) {
-            StockLevel::OutOfStock => $builder->whereColumn('stock', '<=', 'reserved_stock'),
-            StockLevel::LowStock => $builder->whereColumn('stock', '>', 'reserved_stock')
-                ->whereRaw('stock <= reserved_stock + ?', [$this->levels->threshold()]),
-            StockLevel::InStock => $builder->whereRaw('stock > reserved_stock + ?', [$this->levels->threshold()]),
-            null => null,
-        };
+        $level = is_string($level) ? StockLevel::tryFrom($level) : null;
+        if ($level !== null) {
+            $this->levels->narrow($builder, $level);
+        }
     }
 }

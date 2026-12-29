@@ -226,6 +226,23 @@ return [
     ],
 
     [
+        'label' => 'Reports', // each with the ability of the screens its figures come from
+        'items' => array_map(fn (array $report): array => [
+            'label' => $report[0], 'icon' => 'reports',
+            'route' => $report[1], 'active' => [$report[1]], 'ability' => $report[2]->value,
+        ], [
+            ['Sales report', 'admin.reports.sales', AdminAbility::ViewSales],
+            ['Orders report', 'admin.reports.orders', AdminAbility::ViewOrders],
+            ['Customers report', 'admin.reports.customers', AdminAbility::ViewCustomers],
+            ['Products report', 'admin.reports.products', AdminAbility::ManageCatalog],
+            ['Inventory report', 'admin.reports.inventory', AdminAbility::ManageStock],
+            ['Payments report', 'admin.reports.payments', AdminAbility::ViewPayments],
+            ['Coupons report', 'admin.reports.coupons', AdminAbility::ManageOffers],
+            ['Delivery report', 'admin.reports.delivery', AdminAbility::ManageDelivery],
+        ]),
+    ],
+
+    [
         'label' => 'Content',
         'items' => [
             [

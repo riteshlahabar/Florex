@@ -12,8 +12,9 @@ use Illuminate\View\View;
 
 /**
  * The admin landing screen: new paid orders to start (the number that
- * matters, rule 5), sales today and over 30 days, the next three delivery
- * days by slot, and what is waiting in reviews and messages.
+ * matters, rule 5), sales today and over 30 days, orders to pack and deliver, the
+ * next three delivery days by slot, and what is waiting in approvals, stock,
+ * refunds, reviews and messages.
  */
 final class DashboardController extends Controller
 {

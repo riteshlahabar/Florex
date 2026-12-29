@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Repositories;
 
+use App\Support\Admin\Reports\ReportPeriod;
 use DateTimeInterface;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
+use Florex\Orders\Support\SaleRule;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class OrderRepository
 {
@@ -234,18 +237,36 @@ class OrderRepository
     }
 
     /**
-     * Orders placed in a window that count as sales, and what they took.
+     * The sales among the orders placed in these days, and what they took
+     * (SaleRule): the same figures as the sales report.
      *
      * @return array{count: int, total_paise: int}
      */
-    public function salesBetween(DateTimeInterface $from, DateTimeInterface $to): array
+    public function salesIn(ReportPeriod $period, string $kind = SaleRule::REAL): array
     {
-        $row = Order::query()
-            ->whereIn('payment_status', PaymentStatus::revenueStatuses())
-            ->whereBetween('placed_at', [$from, $to])
-            ->selectRaw('count(*) as orders, coalesce(sum(total_paise), 0) as takings')
-            ->first();
+        $sales = DB::table('orders')
+            ->whereRaw(SaleRule::isSale())
+            ->selectRaw('count(*) as sales_count, coalesce(sum(orders.total_paise), 0) as sales_sum');
 
-        return ['count' => (int) $row?->orders, 'total_paise' => (int) $row?->takings];
+        $period->within($sales, 'orders.placed_at');
+        $row = SaleRule::only($sales, $kind)->first();
+
+        return ['count' => (int) $row?->sales_count, 'total_paise' => (int) $row?->sales_sum];
+    }
+
+    /**
+     * How many orders there are in each status now, whenever they were placed. A
+     * status without orders is left out.
+     *
+     * @return array<string, int> status => orders
+     */
+    public function countByStatus(): array
+    {
+        return DB::table('orders')
+            ->groupBy('status')
+            ->selectRaw('status, count(*) as orders_count')
+            ->pluck('orders_count', 'status')
+            ->map(fn (mixed $count): int => (int) $count)
+            ->all();
     }
 }

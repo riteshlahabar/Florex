@@ -75,6 +75,15 @@ abstract class SimpleTableSource implements TableSource
     }
 
     /**
+     * How many rows the list shows for these filters, so that a figure linking to
+     * the list always matches it.
+     */
+    public function countForTable(TableQuery $query): int
+    {
+        return $this->forTable($query)->toBase()->getCountForPagination();
+    }
+
+    /**
      * @return Builder<TModel>
      */
     protected function forTable(TableQuery $query): Builder

@@ -50,6 +50,7 @@ enum AdminRole: string
                 AdminAbility::ViewOrders,
                 AdminAbility::ConfirmOrders,
                 AdminAbility::FulfilOrders,
+                AdminAbility::ViewSales,
                 AdminAbility::ViewPayments,
                 AdminAbility::RefundPayments,
                 AdminAbility::ManageCatalog,
@@ -92,10 +93,10 @@ enum AdminRole: string
                 AdminAbility::ManageEnquiries,
             ],
 
-            // Reads orders; sees payments and refunds them. The reports screen
-            // brings its own ability (docs/05-admin/screens.md).
+            // Reads orders; sees sales and payments, and refunds them.
             self::FinanceManager => [
                 AdminAbility::ViewOrders,
+                AdminAbility::ViewSales,
                 AdminAbility::ViewPayments,
                 AdminAbility::RefundPayments,
             ],
