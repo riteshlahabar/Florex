@@ -74,7 +74,7 @@ class CalculateCartTotalsAction
      */
     private function lineTotal(CartItem $item): Money
     {
-        return ($item->variant?->price_paise ?? $item->unit_price_paise)->times($item->quantity);
+        return $item->currentPrice()->times($item->quantity);
     }
 
     private function coupon(Cart $cart, Money $subtotal): ?CouponEvaluation

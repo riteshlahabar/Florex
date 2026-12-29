@@ -129,9 +129,9 @@
                             <div>
                                 <b>{{ $product->name }}</b>
                                 @php($unit = \Florex\Catalog\Enums\VariantUnit::of($item->variant->unit))
-                                <small>{{ $item->variant->name }} &middot; {{ $unit->quantity($item->quantity) }} &times; {{ $item->unit_price_paise->format() }} <span class="price-unit">/ {{ $unit->label() }}</span></small>
+                                <small>{{ $item->variant->name }} &middot; {{ $unit->quantity($item->quantity) }} &times; {{ $item->currentPrice()->format() }} <span class="price-unit">/ {{ $unit->label() }}</span></small>
                             </div>
-                            <strong>{{ $item->unit_price_paise->times($item->quantity)->format() }}</strong>
+                            <strong>{{ $item->currentPrice()->times($item->quantity)->format() }}</strong>
                         </div>
                     @endforeach
 
