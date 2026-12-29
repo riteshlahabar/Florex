@@ -32,7 +32,16 @@ The scope document and all notes were read again on 29-12-2026 and compared with
 - Website, owner to decide: FAQ texts are out of date (prices "visible to everyone", email code, team confirms after payment);
   the PIN check jumps to the top of the page; "(variant 7)" in a message; plain 403 and 429 pages; tell the customer when a
   cart price changed; a pale band behind the breadcrumb on shop and category pages.
-- [ ] Admin panel in the browser. - [ ] App on the phone.
+- [x] Admin panel in the browser, desktop and phone width (29-12-2026): points 11 to 23 and 26, all 8 roles, all 8 reports against known
+  totals, every screen. Fixed: zeros were empty in XLSX and XLS exports; an exported settings sheet could not be imported back; the
+  cursor went to the wrong field when an order popup reopened; `&amp;` in the delete question; the "show password" button on the
+  sign-in page did nothing. Not covered: real Razorpay, email and WhatsApp; the print dialog; most popups at phone width.
+- Admin, owner to decide: changing the times of a slot also changes them on its existing orders, without a warning; the cancel popup
+  says stock is released, but from Processing on it is not; a product can be saved with price 0; closed days accept a past date;
+  "Save and publish" with an empty answer says "Answer saved"; ticks on Deliveries are lost when Assign is refused; no delete icon on
+  Pages and no Active switch in the menu links list; bare 429 page after 5 wrong sign-ins; small layout points at 1000 to 1500 px
+  (date filters, dashboard money figure, refund table); a reviews section accepts text as review numbers.
+- [ ] App on the phone.
 - [x] Messages, campaigns, queue worker, account deletion and monitoring on MariaDB (29-12-2026): points 23, 27 and 28. Fixed: an
   order placed while its account was being deleted went through; a worker killed during a campaign left customers without the
   message; errors in two pages counted as one; a health problem gave two emails. Not covered: real email, WhatsApp, push and
@@ -62,7 +71,7 @@ The short admin guide for staff training (scope deliverable 14) is [staff-guide.
 | `florexlaravel` | `scope-dec-2026`, 67 commits not pushed | Points 11 to 28 merged here. Full suite 29-12-2026: 1505 tests, 0 failed, 7 skipped |
 | `customer_florex_app` | `scope-dec-2026`, 15 commits not pushed | Points 26 and 27 merged here, not tested. Last full suite before them: 541 passed |
 | `D:\claude-work\florex\app-quantity` | `app-quantity` | Empty, for A2 |
-| `D:\claude-work\florex\` `admin-test`, `app-server` | same names | Test copies, each with its own database on the private MySQL (port 3411) |
+| `D:\claude-work\florex\` `app-server` | same names | Test copies, each with its own database on the private MySQL (port 3411) |
 | `D:\claude-work\florex\full-testing` | `full-testing` | Merged |
 | `D:\claude-work\florex\keep` | - | Agent rules, scope document as text, test `.env`. Keep |
 
