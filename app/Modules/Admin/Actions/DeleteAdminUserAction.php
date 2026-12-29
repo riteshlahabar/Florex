@@ -40,6 +40,6 @@ final class DeleteAdminUserAction
             };
 
             $this->record->handle($change->person, null, $change->actor->id);
-        });
+        }, attempts: 3); // two admins changing each other at once
     }
 }

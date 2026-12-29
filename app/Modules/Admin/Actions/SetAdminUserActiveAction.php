@@ -40,6 +40,6 @@ final class SetAdminUserActiveAction
 
             $this->admins->save($change->person, $change->person->role, $active);
             $this->record->handle($before, $change->person, $change->actor->id);
-        });
+        }, attempts: 3); // two admins changing each other at once
     }
 }

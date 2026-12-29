@@ -29,6 +29,11 @@ Called from `ApplyCouponAction` in `Cart` **and again** inside `PlaceOrderAction
 Integer maths throughout. Rounding is floor, so a percent discount is always a whole
 number of paise.
 
+## `HoldCouponAction`
+
+The first query of the order transaction. Locks a coupon that has a usage limit, so orders with
+it are counted one at a time and the last use cannot be taken twice.
+
 ## `RedeemCouponAction`
 
 Called inside the order transaction. Writes a `coupon_redemptions` row with the discount

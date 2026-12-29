@@ -6,8 +6,7 @@ namespace Florex\Delivery\Repositories;
 
 use DateTimeInterface;
 use Florex\Delivery\Models\SlotBooking;
-use Illuminate\Database\UniqueConstraintViolationException;
-use RuntimeException;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The capacity counter. Availability is always read live - never from cache -
@@ -48,35 +47,23 @@ class SlotBookingRepository
     /**
      * The counter row for this date and slot, locked for the rest of the
      * transaction. Created first if it does not exist yet; a concurrent creator
-     * loses the unique constraint race and then simply locks the winning row.
+     * then waits for the first one instead of failing.
      *
      * Must be called inside a transaction - the lock means nothing outside one.
      */
     public function lockForUpdate(DateTimeInterface $date, int $slotId): SlotBooking
     {
-        $locked = $this->selectForUpdate($date, $slotId);
-
-        if ($locked instanceof SlotBooking) {
-            return $locked;
+        // Looked for without a lock: locking a row that is not there yet locks
+        // the space around it, and two first orders of a day would block each other.
+        if (! $this->at($date, $slotId)->exists()) {
+            SlotBooking::query()->upsert(
+                [['date' => self::day($date), 'delivery_slot_id' => $slotId, 'booked_count' => 0]],
+                ['date', 'delivery_slot_id'],
+                ['delivery_slot_id'],
+            );
         }
 
-        try {
-            SlotBooking::query()->create([
-                'date' => $date->format('Y-m-d'),
-                'delivery_slot_id' => $slotId,
-                'booked_count' => 0,
-            ]);
-        } catch (UniqueConstraintViolationException) {
-            // Another checkout created the row first; fall through and lock theirs.
-        }
-
-        $locked = $this->selectForUpdate($date, $slotId);
-
-        if (! $locked instanceof SlotBooking) {
-            throw new RuntimeException('Slot counter row could not be locked.');
-        }
-
-        return $locked;
+        return $this->at($date, $slotId)->lockForUpdate()->firstOrFail();
     }
 
     public function increment(SlotBooking $booking): void
@@ -97,18 +84,22 @@ class SlotBookingRepository
 
     public function find(DateTimeInterface $date, int $slotId): ?SlotBooking
     {
-        return SlotBooking::query()
-            ->whereDate('date', $date->format('Y-m-d'))
-            ->where('delivery_slot_id', $slotId)
-            ->first();
+        return $this->at($date, $slotId)->first();
     }
 
-    private function selectForUpdate(DateTimeInterface $date, int $slotId): ?SlotBooking
+    /**
+     * Compared as stored, not with `whereDate`: that cannot use the unique index,
+     * so a lock would take the rows of other dates too.
+     *
+     * @return Builder<SlotBooking>
+     */
+    private function at(DateTimeInterface $date, int $slotId): Builder
     {
-        return SlotBooking::query()
-            ->whereDate('date', $date->format('Y-m-d'))
-            ->where('delivery_slot_id', $slotId)
-            ->lockForUpdate()
-            ->first();
+        return SlotBooking::query()->where('date', self::day($date))->where('delivery_slot_id', $slotId);
+    }
+
+    private static function day(DateTimeInterface $date): string
+    {
+        return $date->format('Y-m-d').' 00:00:00';
     }
 }
