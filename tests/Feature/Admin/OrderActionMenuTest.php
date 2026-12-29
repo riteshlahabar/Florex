@@ -74,14 +74,14 @@ class OrderActionMenuTest extends AdminTestCase
             ->assertSeeHtml('aria-label="View order '.$delivered->order_number.'"')
             ->assertSeeHtml('aria-label="Actions for order '.$confirmed->order_number.'"')
             ->assertSeeHtml('aria-label="Actions for order '.$dispatched->order_number.'"')
-            // Delivered and paid: nothing left to do, so no dots.
-            ->assertDontSeeHtml('aria-label="Actions for order '.$delivered->order_number.'"');
+            // Delivered and paid: it can still be closed.
+            ->assertSeeHtml('aria-label="Actions for order '.$delivered->order_number.'"');
 
         $menu = fn (Order $order): array => array_column(array_merge(...OrderAdminMenu::for($order, $this->admin())), 'label');
 
         $this->assertSame(['Mark Processing', 'Cancel this order'], $menu($confirmed));
-        $this->assertSame(['Mark Delivered'], $menu($dispatched));
-        $this->assertSame([], $menu($delivered));
+        $this->assertSame(['Assign delivery person', 'Mark Delivered', 'Delivery failed'], $menu($dispatched));
+        $this->assertSame(['Mark Completed'], $menu($delivered));
     }
 
     public function test_an_old_cod_order_opens_with_its_label_and_offers_no_cash_action(): void
@@ -91,7 +91,7 @@ class OrderActionMenuTest extends AdminTestCase
 
         // Still open when COD was removed: it can only be cancelled.
         $this->assertSame(['Cancel this order'], $menu($this->cod(OrderStatus::AwaitingConfirmation, PaymentStatus::Pending)));
-        $this->assertSame([], $menu($this->cod(OrderStatus::Delivered, PaymentStatus::Pending)));
+        $this->assertSame(['Mark Completed'], $menu($this->cod(OrderStatus::Delivered, PaymentStatus::Pending)));
         $this->assertSame([], $menu($this->cod(OrderStatus::Cancelled, PaymentStatus::RefundPending)));
 
         $collected = $this->cod(OrderStatus::Delivered, PaymentStatus::Paid);

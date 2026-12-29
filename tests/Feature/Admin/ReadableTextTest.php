@@ -84,7 +84,7 @@ class ReadableTextTest extends AdminTestCase
         Livewire::actingAs($this->admin(AdminRole::SuperAdmin), 'admin')->test(SettingsTable::class)
             ->set('search', 'Low stock alert level')
             ->assertSee('Low stock alert level')
-            ->assertSee('You are alerted when this many or fewer are left.')
+            ->assertSee('You are alerted when this many or fewer are left, and the shop shows')
             ->assertDontSee('Brand name')
             ->set('search', 'How emails are sent')
             ->assertSee('Log file (no email is sent)')

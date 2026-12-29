@@ -24,6 +24,10 @@ class AdminHomeTest extends AdminTestCase
             'manager' => [AdminRole::Manager, 'admin.dashboard'],
             'operations' => [AdminRole::Operations, 'admin.dashboard'],
             'content editor' => [AdminRole::ContentEditor, 'admin.content.home.index'],
+            'catalogue manager' => [AdminRole::CatalogueManager, 'admin.catalog.products.index'],
+            'customer support' => [AdminRole::CustomerSupport, 'admin.dashboard'],
+            'finance manager' => [AdminRole::FinanceManager, 'admin.dashboard'],
+            'delivery manager' => [AdminRole::DeliveryManager, 'admin.dashboard'],
         ];
     }
 

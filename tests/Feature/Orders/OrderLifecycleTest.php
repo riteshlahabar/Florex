@@ -11,7 +11,9 @@ use Florex\Orders\Actions\AdvanceOrderStatusAction;
 use Florex\Orders\Actions\ConfirmOrderAction;
 use Florex\Orders\Actions\MarkOrderPaidAction;
 use Florex\Orders\Actions\MarkPaymentFailedAction;
+use Florex\Orders\Actions\RecordDeliveryAction;
 use Florex\Orders\Actions\RejectOrderAction;
+use Florex\Orders\Data\DeliveryProof;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Exceptions\IllegalStatusTransitionException;
@@ -199,7 +201,7 @@ class OrderLifecycleTest extends DomainTestCase
         $order = $action->handle($order, OrderStatus::Processing, $this->admin->id);
         $order = $action->handle($order, OrderStatus::Packed, $this->admin->id);
         $order = $action->handle($order, OrderStatus::Dispatched, $this->admin->id);
-        $order = $action->handle($order, OrderStatus::Delivered, $this->admin->id);
+        $order = app(RecordDeliveryAction::class)->handle($order, new DeliveryProof('Asha', now()->toImmutable()), $this->admin->id);
 
         $this->assertSame(OrderStatus::Delivered, $order->status);
         $this->assertNotNull($order->delivered_at);

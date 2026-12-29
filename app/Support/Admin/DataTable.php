@@ -194,14 +194,18 @@ abstract class DataTable extends Component
      * Filter controls, as `key => ['label' => ..., 'options' => [value => label]]`
      * for a dropdown. A typed one has `'type' => 'date'` (dd-mm-yyyy) or
      * `'pincode'` instead of options; the repository ignores what it cannot read.
+     * `'required' => true` leaves "Any" out: one of the options is always on.
      *
-     * @return array<string, array{label: string, type?: string, options?: array<int|string, string>}>
+     * @return array<string, array{label: string, type?: string, required?: bool, options?: array<int|string, string>}>
      */
     protected function filterOptions(): array
     {
         return [];
     }
 
+    /**
+     * What the search box looks through; '' for a screen without one.
+     */
     protected function searchPlaceholder(): string
     {
         return 'Search';

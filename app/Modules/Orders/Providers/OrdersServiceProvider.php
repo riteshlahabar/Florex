@@ -11,8 +11,12 @@ use Florex\Delivery\Contracts\ResolvesDeliveryLimits;
 use Florex\Delivery\Repositories\SlotRepository;
 use Florex\Orders\Console\ExpireUnpaidOrdersCommand;
 use Florex\Orders\Console\SeparateOrderStatusesCommand;
+use Florex\Orders\Http\Livewire\Admin\DeliveriesReport;
 use Florex\Orders\Http\Livewire\Admin\DeliveriesTable;
+use Florex\Orders\Http\Livewire\Admin\OrdersReport;
 use Florex\Orders\Http\Livewire\Admin\OrdersTable;
+use Florex\Orders\Http\Livewire\Admin\ProductsReport;
+use Florex\Orders\Http\Livewire\Admin\SalesReport;
 use Florex\Orders\Http\Livewire\Storefront\CheckoutForm;
 use Florex\Orders\Services\CatalogDeliveryLimits;
 use Florex\Orders\Services\OrderPurchaseVerifier;
@@ -47,6 +51,10 @@ class OrdersServiceProvider extends ModuleServiceProvider
 
         Livewire::component('admin.orders.orders-table', OrdersTable::class);
         Livewire::component('admin.orders.deliveries-table', DeliveriesTable::class);
+        Livewire::component('admin.reports.sales', SalesReport::class);
+        Livewire::component('admin.reports.orders', OrdersReport::class);
+        Livewire::component('admin.reports.products', ProductsReport::class);
+        Livewire::component('admin.reports.delivery', DeliveriesReport::class);
         Livewire::component('storefront.checkout-form', CheckoutForm::class);
 
         $this->registerDeliveryChoices();

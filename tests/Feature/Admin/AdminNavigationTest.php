@@ -71,10 +71,12 @@ class AdminNavigationTest extends AdminTestCase
     {
         $labels = $this->sectionLabels(AdminRole::Operations);
 
-        // Operations: the queue, orders and delivery. Deliberately narrow.
+        // Operations: orders, stock and delivery, and the reports on them.
         $this->assertContains('Orders', $labels);
         $this->assertContains('Delivery', $labels);
-        $this->assertNotContains('Catalogue', $labels);
+        $this->assertContains('Catalogue', $labels);
+        $this->actingAs($this->admin(AdminRole::Operations), 'admin')->get(route('admin.catalog.products.index'))->assertForbidden();
+        $this->get(route('admin.catalog.stock.index'))->assertOk();
         $this->assertNotContains('Content', $labels);
 
         // A content editor has exactly one ability, so the Content section

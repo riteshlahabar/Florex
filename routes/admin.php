@@ -271,6 +271,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         require __DIR__.'/admin/campaigns.php';
         require __DIR__.'/admin/customers.php';
         require __DIR__.'/admin/questions.php';
+        require __DIR__.'/admin/reports.php';
         require __DIR__.'/admin/system.php';
     });
 });

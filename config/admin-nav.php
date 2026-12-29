@@ -16,18 +16,13 @@ use Florex\Content\Support\SettingsNavChildren;
 | needs, and Florex\Admin\Support\AdminNavigation is the only thing that reads
 | it.
 |
-| `ability` is the enum's value, not the enum: this file is config, and
-| `config:cache` serialises it. Enum *instances* survive that, but the constant
-| expression is evaluated at load either way, so ->value keeps the cached file
-| plain.
+| `ability` is the enum's value, so the cached config stays plain.
 |
 | `active` lists the route patterns that light the item up - a detail screen
 | should keep its list item highlighted, so `admin.orders.*` rather than one
 | route name.
 |
-| An item whose route is not registered yet is skipped rather than fatal, so
-| this file can name a screen the week before it lands. AdminNavigationTest
-| asserts every route named here exists, so the skip cannot hide a typo.
+| An item whose route is not registered is skipped; AdminNavigationTest catches a typo.
 |
 */
 
@@ -41,9 +36,7 @@ return [
                 'icon' => 'home',
                 'route' => 'admin.dashboard',
                 'ability' => AdminAbility::ViewOrders->value,
-                // Rule 5: new paid orders are started or cancelled on the
-                // dashboard's New orders card, so their count sits on this
-                // item.
+                // New paid orders are started or cancelled there (rule 5).
                 'badge' => 'orders.new',
                 'active' => ['admin.dashboard'],
             ],
@@ -230,6 +223,23 @@ return [
                 'active' => ['admin.delivery.slots'],
             ],
         ],
+    ],
+
+    [
+        'label' => 'Reports', // each with the ability of the screens its figures come from
+        'items' => array_map(fn (array $report): array => [
+            'label' => $report[0], 'icon' => 'reports',
+            'route' => $report[1], 'active' => [$report[1]], 'ability' => $report[2]->value,
+        ], [
+            ['Sales report', 'admin.reports.sales', AdminAbility::ViewSales],
+            ['Orders report', 'admin.reports.orders', AdminAbility::ViewOrders],
+            ['Customers report', 'admin.reports.customers', AdminAbility::ViewCustomers],
+            ['Products report', 'admin.reports.products', AdminAbility::ManageCatalog],
+            ['Inventory report', 'admin.reports.inventory', AdminAbility::ManageStock],
+            ['Payments report', 'admin.reports.payments', AdminAbility::ViewPayments],
+            ['Coupons report', 'admin.reports.coupons', AdminAbility::ManageOffers],
+            ['Delivery report', 'admin.reports.delivery', AdminAbility::ManageDelivery],
+        ]),
     ],
 
     [

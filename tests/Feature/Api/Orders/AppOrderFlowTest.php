@@ -9,6 +9,8 @@ use Florex\Catalog\Models\ProductVariant;
 use Florex\Orders\Actions\AdvanceOrderStatusAction;
 use Florex\Orders\Actions\ExpireUnpaidOrdersAction;
 use Florex\Orders\Actions\MarkOrderPaidAction;
+use Florex\Orders\Actions\RecordDeliveryAction;
+use Florex\Orders\Data\DeliveryProof;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
@@ -45,9 +47,10 @@ class AppOrderFlowTest extends OrderTestCase
         $this->assertStock($variant, stock: 8, reserved: 0);
         $this->assertSame(PaymentStatus::Paid, $order->refresh()->payment_status);
 
-        foreach ([OrderStatus::Processing, OrderStatus::Packed, OrderStatus::Dispatched, OrderStatus::Delivered] as $step) {
+        foreach ([OrderStatus::Processing, OrderStatus::Packed, OrderStatus::Dispatched] as $step) {
             app(AdvanceOrderStatusAction::class)->handle($order->refresh(), $step, $this->admin->id);
         }
+        app(RecordDeliveryAction::class)->handle($order->refresh(), new DeliveryProof('Asha', now()->toImmutable()), $this->admin->id);
 
         $this->asCustomer($token, 'GET', "orders/{$order->order_number}")
             ->assertOk()

@@ -191,7 +191,8 @@ class NewOrdersDashboardTest extends AdminTestCase
 
         $admin->forceFill(['is_active' => false])->save();
 
-        $this->post(route('admin.orders.confirm', $order->id))->assertForbidden();
+        $this->post(route('admin.orders.confirm', $order->id))->assertRedirect(route('admin.login'));
+        $this->assertGuest('admin');
         $this->assertSame(OrderStatus::AwaitingConfirmation, $order->fresh()?->status);
     }
 

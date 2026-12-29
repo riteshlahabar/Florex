@@ -68,8 +68,7 @@ Built as Delivery > Deliveries (25-12-2026), see the end of this page.
 
 ## Reports
 
-Orders by status, by date, by PIN code, by slot; revenue by period; rejection reasons;
-coupon usage. All money formatted from paise.
+Sales, Orders, Products and Delivery: [screens.md](../../05-admin/screens.md), Reports.
 
 ## Guardrails
 

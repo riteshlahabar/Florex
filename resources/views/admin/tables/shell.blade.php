@@ -14,6 +14,7 @@
 <div class="card">
     <div class="card-body">
         <div class="row g-3 align-items-end mb-4">
+            @if ($searchPlaceholder !== '')
             <div class="col-lg-4 col-md-6">
                 <label class="form-label" for="table-search">{{ $searchPlaceholder }}</label>
                 {{-- Debounced: a keystroke per request would issue one query per letter typed. --}}
@@ -26,9 +27,10 @@
                     autocomplete="off"
                 >
             </div>
+            @endif
 
             {{-- Up to two filters fit beside the search; more start a second row. --}}
-            @if (count($filterOptions) > 2)
+            @if ($searchPlaceholder !== '' && count($filterOptions) > 2)
                 <div class="w-100 m-0 p-0"></div>
             @endif
 
@@ -47,7 +49,9 @@
                         @default
                             <select id="filter-{{ $key }}" class="form-select" wire:model.live="filters.{{ $key }}">
                                 {{-- "Any" is the empty string, which TableQuery reads as no choice made. --}}
-                                <option value="">Any</option>
+                                @unless ($filter['required'] ?? false)
+                                    <option value="">Any</option>
+                                @endunless
                                 @foreach ($filter['options'] as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
                                 @endforeach

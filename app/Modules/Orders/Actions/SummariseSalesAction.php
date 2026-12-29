@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Actions;
 
-use DateTimeInterface;
+use App\Support\Admin\Reports\ReportPeriod;
 use Florex\Orders\Repositories\OrderRepository;
+use Florex\Orders\Support\SaleRule;
 
 /**
- * The orders placed in a window that count as sales, and what they took.
+ * The orders placed in some days that count as sales, and what they took. Real
+ * sales unless the test ones are asked for; never both together.
  */
 class SummariseSalesAction
 {
@@ -17,8 +19,8 @@ class SummariseSalesAction
     /**
      * @return array{count: int, total_paise: int}
      */
-    public function handle(DateTimeInterface $from, DateTimeInterface $to): array
+    public function handle(ReportPeriod $period, string $kind = SaleRule::REAL): array
     {
-        return $this->orders->salesBetween($from, $to);
+        return $this->orders->salesIn($period, $kind);
     }
 }

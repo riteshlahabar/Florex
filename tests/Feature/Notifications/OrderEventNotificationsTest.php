@@ -169,11 +169,11 @@ class OrderEventNotificationsTest extends NotificationTestCase
 
         Event::dispatch(new OrderStatusAdvanced(
             $order,
-            OrderStatus::Confirmed,
             OrderStatus::Processing,
+            OrderStatus::Packed,
         ));
 
-        // `processing` changes nothing the customer can act on, and a message
+        // `packed` changes nothing the customer can act on, and a message
         // per internal step trains people to ignore the ones that matter.
         $this->assertDatabaseCount('notification_logs', 0);
     }

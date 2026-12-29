@@ -36,14 +36,4 @@ enum PaymentStatus: string
             self::Refunded => 'Refunded',
         };
     }
-
-    /**
-     * Money that was taken and not given back - what counts as a sale.
-     *
-     * @return array<int, self>
-     */
-    public static function revenueStatuses(): array
-    {
-        return [self::Paid];
-    }
 }

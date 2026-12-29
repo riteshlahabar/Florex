@@ -17,7 +17,7 @@ Import is required where data arrives in bulk from the client - PIN codes, produ
 coupons. Export is required everywhere.
 
 **Export-only lists:** orders, payments, stock and its history, reviews, product questions, reported content,
-customers, contact messages, campaigns, admin users and the change log. The change log and the stock history are read-only,
+customers, contact messages, campaigns, admin users and the change log. Reports, the change log and the stock history are read-only,
 so they are also the lists with no Action column. Stock is changed with a reason, on its own page. Importing
 them would forge sales, reviews, identities or customers' words ([D15](../00-overview/decisions.md)).
 

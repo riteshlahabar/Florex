@@ -106,7 +106,8 @@ class DeliveryCalendarTest extends AdminTestCase
         $other->forceFill(['delivery_date' => $wanted->delivery_date->addDay()])->save();
 
         Livewire::actingAs($this->admin())->test(OrdersTable::class)
-            ->set('filters.delivery', $wanted->delivery_date->format('Y-m-d'))
+            ->set('filters.delivery_from', $wanted->delivery_date->format('d-m-Y'))
+            ->set('filters.delivery_to', $wanted->delivery_date->format('d-m-Y'))
             ->assertSee($wanted->order_number)
             ->assertDontSee($other->order_number);
 

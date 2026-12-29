@@ -12,6 +12,7 @@ use Florex\Content\Models\Setting;
 use Florex\Content\Repositories\SettingsRepository;
 use Florex\Delivery\Models\DeliverySlot;
 use Florex\Orders\Models\Order;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -31,6 +32,20 @@ abstract class AdminTestCase extends TestCase
             'delivery.max_advance_days' => '30',
             'orders.cancellation_cutoff_hours' => '24',
         ]);
+    }
+
+    /**
+     * A real sign-in stores the admin's password hash in the session; actingAs() does
+     * not. Without this a second admin in one test meets the first one's hash and is
+     * signed out by EnsureAdminSessionIsCurrent.
+     */
+    public function be(Authenticatable $user, $guard = null)
+    {
+        if ($guard === 'admin') {
+            session()->forget('password_hash_admin');
+        }
+
+        return parent::be($user, $guard);
     }
 
     protected function admin(AdminRole $role = AdminRole::Manager): AdminUser

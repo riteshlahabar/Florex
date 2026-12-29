@@ -51,6 +51,9 @@ class RouteSmokeTest extends StorefrontTestCase
         'account.wishlist', 'account.orders.index', 'account.orders.show',
         'order.success',
         'faq', 'contact', 'page',
+        // Exercised in PublicFilesAndLinksTest.
+        'sitemap', 'robots', 'app-links.android', 'app-links.ios', 'marketing.unsubscribe',
+        'product.question', 'product.report', 'delete-account', 'delete-account.start',
     ];
 
     protected function setUp(): void

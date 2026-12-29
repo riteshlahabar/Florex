@@ -18,6 +18,9 @@ enum AdminAbility: string
     case ConfirmOrders = 'orders.confirm';
     case FulfilOrders = 'orders.fulfil';
 
+    // What FLOREX took: the sales report, and the sales money on the dashboard
+    // and in the other reports.
+    case ViewSales = 'sales.view';
     case ViewPayments = 'payments.view';
     // Return a payment from its own page. Cancelling an order also refunds it,
     // and that stays with ConfirmOrders.

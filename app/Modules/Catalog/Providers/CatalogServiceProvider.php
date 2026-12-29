@@ -7,6 +7,7 @@ namespace Florex\Catalog\Providers;
 use App\Support\Modules\ModuleServiceProvider;
 use Florex\Catalog\Http\Livewire\Admin\CategoriesTable;
 use Florex\Catalog\Http\Livewire\Admin\ColoursTable;
+use Florex\Catalog\Http\Livewire\Admin\InventoryReport;
 use Florex\Catalog\Http\Livewire\Admin\ProductsTable;
 use Florex\Catalog\Http\Livewire\Admin\QuestionsTable;
 use Florex\Catalog\Http\Livewire\Admin\ReportsTable;
@@ -52,6 +53,7 @@ class CatalogServiceProvider extends ModuleServiceProvider
         Livewire::component('admin.catalog.reports-table', ReportsTable::class);
         Livewire::component('admin.catalog.reviews-table', ReviewsTable::class);
         Livewire::component('admin.catalog.stock-table', StockTable::class);
+        Livewire::component('admin.reports.inventory', InventoryReport::class);
         Livewire::component('admin.catalog.stock-movements-table', StockMovementsTable::class);
         Livewire::component('storefront.shop-filters', ShopFilters::class);
 

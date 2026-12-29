@@ -115,6 +115,26 @@ enum OrderStatus: string
     }
 
     /**
+     * Accepted and not packed yet.
+     *
+     * @return array<int, self>
+     */
+    public static function awaitingPackingStatuses(): array
+    {
+        return [self::Confirmed, self::Processing, self::QualityCheck];
+    }
+
+    /**
+     * Packed and not with the customer yet, a failed delivery included.
+     *
+     * @return array<int, self>
+     */
+    public static function awaitingDeliveryStatuses(): array
+    {
+        return [self::Packed, self::DeliveryAssigned, self::Dispatched, self::DeliveryFailed];
+    }
+
+    /**
      * States in which a customer may still cancel, subject to the cutoff setting.
      *
      * @return array<int, self>

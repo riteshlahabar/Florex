@@ -7,6 +7,7 @@
     $icon  an id in Cuba's icon sprite (c-revenue, c-customer, c-profit, c-invoice ...)
     $href  optional: the screen that acts on the figure
     $note  optional: context under the figure (e.g. a money total)
+    slot   optional: links to the parts of the figure, in place of $href
 --}}
 @props(['label', 'value', 'note' => null, 'tone' => 'primary', 'icon' => 'c-invoice', 'href' => null, 'action' => 'View'])
 
@@ -24,13 +25,15 @@
             <div class="min-w-0">
                 <h4 class="mb-1">{{ $value }}</h4>
                 <span class="f-light d-block">{{ $label }}</span>
+                @if ($note)
+                    <span class="f-w-500 d-block mt-1 txt-{{ $tone }}">{{ $note }}</span>
+                @endif
                 @if ($href)
                     <a href="{{ $href }}" class="f-w-500 stretched-link d-inline-flex align-items-center mt-1 txt-{{ $tone }}">
                         {{ $action }}<i data-feather="arrow-right" class="ms-1" style="width:14px;height:14px"></i>
                     </a>
-                @elseif ($note)
-                    <span class="f-w-500 d-inline-block mt-1 txt-{{ $tone }}">{{ $note }}</span>
                 @endif
+                {{ $slot }}
             </div>
         </div>
     </div>
