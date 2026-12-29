@@ -1952,7 +1952,10 @@ Before going live: the migrate line above, `npm run build`, deploy `public/build
 - [x] Tests: `HomeSectionBannerMobileTest` (6). Checked in the browser on local QA (uploaded, shown
   at phone width, removed again).
 
-## Scope document work (24-12-2026) - branch `scope-dec-2026`, pushed to `main` 25-12-2026, not deployed
+## Scope document work (24-12-2026) - branch `scope-dec-2026`, pushed to `main` 29-12-2026, not deployed
+
+**Points 11 to 28 were tested on 29-12-2026** (suite, website, admin, messages, app on the emulator). What was and was not covered:
+[NEXT-SESSION.md](NEXT-SESSION.md), part B. "Not tested" in a point below is from the day it was built.
 
 Building what `FLOREX_Detailed_Functional_Technical_Scope.docx` asks for and the project lacked.
 Owner's decisions: customer approval yes; prepaid Razorpay only, no COD; WhatsApp OTP login; one

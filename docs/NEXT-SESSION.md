@@ -1,7 +1,7 @@
 # Start here - handover, updated 29-12-2026
 
-**Both projects pushed to `main` on 29-12-2026 (points 11 to 28); not deployed.** Work goes on in the local branch
-`scope-dec-2026`. Still only on this PC: the app points A2 to A4 (branch `app-quantity`).
+**Both projects pushed to `main` on 29-12-2026 (points 11 to 28 and the app points A2 to A4); not deployed.** Work goes on
+in the local branch `scope-dec-2026`; nothing waits to be pushed.
 Details of each point (4 to 28) are in [STATUS.md](STATUS.md), section "Scope document work (24-12-2026)".
 
 ## Pending now (29-12-2026)
@@ -10,14 +10,14 @@ The scope document and all notes were read again on 29-12-2026 and compared with
 
 **A. Still to build**
 1. [x] **Reports (15) and dashboard (18).** Finished and merged 29-12-2026.
-2. [~] **App: minimum quantity and step (19).** Built 29-12-2026 in `D:\claude-work\florex\app-quantity`, being tested, not merged.
-3. [~] **App: low stock label (14) and new product details (19).** Built, same branch, being tested.
-4. [~] **App: product questions, answers and report (22).** Built, same branch, being tested.
+2. [x] **App: minimum quantity and step (19).** Built and tested 29-12-2026.
+3. [x] **App: low stock label (14) and new product details (19).** Built and tested 29-12-2026.
+4. [x] **App: product questions, answers and report (22).** Built and tested 29-12-2026.
 5. [ ] **App: push notifications (26).** Waits for the owner: yes for `firebase_core` and `firebase_messaging`, and the
    Firebase files.
 
 **B. Test everything** (going on since 29-12-2026; the list is "To test after point 28" below)
-- [x] Whole backend suite, again after the website, messages and admin fixes: 1545 tests, 0 failed, 7 skipped. New tests for the scope points in `tests/Feature/Scope`.
+- [x] Whole backend suite, again after the website, messages, admin, FAQ and app fixes: 1549 tests, 0 failed, 7 skipped. New tests for the scope points in `tests/Feature/Scope`.
 - [x] Upgrade of a copy of the owner's local database on MariaDB: all 58 waiting migrations ran, no row lost.
 - [x] Backup and restore on MariaDB: all 66 tables came back identical, also with a password holding `"`, `\` and `#`.
   Wrong password, wrong mysqldump path and a folder inside `public/` are refused with a clear message.
@@ -26,8 +26,10 @@ The scope document and all notes were read again on 29-12-2026 and compared with
 - [x] Website in the browser, desktop and phone width (29-12-2026): points 19 to 25 and 27, a full order and every order status as the
   customer sees it. Fixed: no message where a price is hidden on the product page; cart and checkout lines kept the old price
   after a price change. Not covered: real Razorpay, real WhatsApp message, Google Analytics loading, a real phone.
-- Website, owner to decide: FAQ texts are out of date (prices "visible to everyone", email code, team confirms after payment);
-  the PIN check jumps to the top of the page; "(variant 7)" in a message; plain 403 and 429 pages; tell the customer when a
+- [x] FAQ answers on prices, account and order confirmation corrected (29-12-2026, owner's choice). Existing sites get them with
+  `php artisan migrate`; an answer the owner edited is left alone.
+- Website, owner to decide: the notice "Final stock and date availability are confirmed by FLOREX before order acceptance." at
+  checkout, after an order and in the shop filters no longer fits D22; the PIN check jumps to the top of the page; "(variant 7)" in a message; plain 403 and 429 pages; tell the customer when a
   cart price changed; a pale band behind the breadcrumb on shop and category pages.
 - [x] Admin panel in the browser, desktop and phone width (29-12-2026): points 11 to 23 and 26, all 8 roles, all 8 reports against known
   totals, every screen. Fixed: zeros were empty in XLSX and XLS exports; an exported settings sheet could not be imported back; the
@@ -38,7 +40,16 @@ The scope document and all notes were read again on 29-12-2026 and compared with
   "Save and publish" with an empty answer says "Answer saved"; ticks on Deliveries are lost when Assign is refused; no delete icon on
   Pages and no Active switch in the menu links list; bare 429 page after 5 wrong sign-ins; small layout points at 1000 to 1500 px
   (date filters, dashboard money figure, refund table); a reviews section accepts text as review numbers.
-- [ ] App on the phone.
+- [x] App on the Android emulator against a local test server (29-12-2026), whole journey: intro, guest, sign-up, approval, shop,
+  cart, checkout, test payment, every order status, failed delivery, review, cancel and refund, questions, reports, addresses,
+  links, update prompt, sign out, account deletion. Fixed: the search box kept its text after Clear; "Sign out" sat under Android's
+  navigation bar; checkout said "pieces" for a flower sold per bunch; an error in Shop when the category list is refused.
+- [ ] App on a real phone, and iOS. The owner's phone holds a test build that works only with the test server: install a normal one.
+- App, open fault: "Trouble signing in?" on Create account sits partly under Android's 3-button bar (`sign_in_screen.dart`, bottom padding).
+- App, owner to decide: the WhatsApp message with the deletion code says "sign-in code"; "BUY NOW" shows the price of one unit whatever the
+  quantity; Seasonal / Popular / Best selling labels are on the website's cards but not the app's; "Report" also shows on the customer's
+  own words; a new sign-up from "Sign in to ask a question" lands on Account status; the keyboard reopens on return to Shop;
+  the wording "Please enter your recipient name."
 - [x] Messages, campaigns, queue worker, account deletion and monitoring on MariaDB (29-12-2026): points 23, 27 and 28. Fixed: an
   order placed while its account was being deleted went through; a worker killed during a campaign left customers without the
   message; errors in two pages counted as one; a health problem gave two emails. Not covered: real email, WhatsApp, push and
@@ -65,10 +76,9 @@ The short admin guide for staff training (scope deliverable 14) is [staff-guide.
 
 | Project | Branch | State |
 |---|---|---|
-| `florexlaravel` | `scope-dec-2026`, pushed to `main` 29-12-2026 | Points 11 to 28 merged here. Full suite 29-12-2026: 1545 tests, 0 failed, 7 skipped |
-| `customer_florex_app` | `scope-dec-2026`, pushed to `main` 29-12-2026 | Points 26 and 27 merged here, not tested. Last full suite before them: 541 passed |
-| `D:\claude-work\florex\app-quantity` | `app-quantity` | A2 to A4 built, being tested on the emulator |
-| `D:\claude-work\florex\app-server` | `app-server` | Test backend for the app; database on the private MySQL (port 3411, files in `tmp-full-testing\mysql`) |
+| `florexlaravel` | `scope-dec-2026`, pushed to `main` 29-12-2026 | Points 11 to 28 merged here. Full suite 29-12-2026: 1549 tests, 0 failed, 7 skipped |
+| `customer_florex_app` | `scope-dec-2026`, pushed to `main` 29-12-2026 | Points 26, 27 and A2 to A4 merged and tested. Full suite 29-12-2026: 604 passed |
+| `D:\claude-work\florex\app-server` | `app-server` | Merged. Kept as test backend for the app; database on the private MySQL (port 3411, files in `tmp-full-testing\mysql`) |
 | `D:\claude-work\florex\keep` | - | Agent rules, scope document as text, test `.env`. Keep |
 
 ## Order of work (owner: "go for all points", **up to three agents at a time**, 25-12-2026)
@@ -358,5 +368,5 @@ Owner decided 25-12-2026: guests see the delivery charge in the PIN check.
 
 ## Still open from 17-12-2026
 
-- Phone test of the whole app (needs the new login first).
+- Test of the whole app on a real phone (done on the emulator 29-12-2026).
 - The product page once ignored taps until reopened; no cause found in the code. Watch for it on the phone.
