@@ -10,7 +10,7 @@ use Florex\Catalog\Models\ProductVariant;
 
 /**
  * The API contract for the variant unit: `unit` (key), `unit_label` and
- * `unit_label_plural` on product variants, cards, cart lines and order lines.
+ * `unit_label_plural` on product variants, cards, cart lines, quote items and order lines.
  * An order line keeps the unit it was placed with.
  */
 class VariantUnitApiTest extends OrderTestCase
@@ -48,6 +48,19 @@ class VariantUnitApiTest extends OrderTestCase
             ->assertJsonPath('data.items.0.variant.unit', 'dozen')
             ->assertJsonPath('data.items.0.variant.unit_label', 'dozen')
             ->assertJsonPath('data.items.0.variant.unit_label_plural', 'dozens');
+    }
+
+    public function test_quote_items_carry_the_unit_of_their_variant(): void
+    {
+        [, $token, $variant] = $this->customerWithCart(quantity: 2);
+        $variant->update(['unit' => 'bunch']);
+
+        $this->asCustomer($token, 'POST', 'orders/quote', $this->quotePayload())
+            ->assertOk()
+            ->assertJsonPath('data.items.0.quantity', 2)
+            ->assertJsonPath('data.items.0.unit', 'bunch')
+            ->assertJsonPath('data.items.0.unit_label', 'bunch')
+            ->assertJsonPath('data.items.0.unit_label_plural', 'bunches');
     }
 
     public function test_an_order_line_keeps_the_unit_it_was_placed_with(): void
