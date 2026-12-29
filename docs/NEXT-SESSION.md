@@ -20,7 +20,7 @@ The scope document and all notes were read again on 29-12-2026 and compared with
    Firebase files.
 
 **B. Test everything** (going on since 29-12-2026; the list is "To test after point 28" below)
-- [x] Whole backend suite: 1505 tests, 0 failed. New tests for the scope points in `tests/Feature/Scope`.
+- [x] Whole backend suite, again after the website, messages and admin fixes: 1545 tests, 0 failed, 7 skipped. New tests for the scope points in `tests/Feature/Scope`.
 - [x] Upgrade of a copy of the owner's local database on MariaDB: all 58 waiting migrations ran, no row lost.
 - [x] Backup and restore on MariaDB: all 66 tables came back identical, also with a password holding `"`, `\` and `#`.
   Wrong password, wrong mysqldump path and a folder inside `public/` are refused with a clear message.
@@ -68,7 +68,7 @@ The short admin guide for staff training (scope deliverable 14) is [staff-guide.
 
 | Project | Branch | State |
 |---|---|---|
-| `florexlaravel` | `scope-dec-2026`, 67 commits not pushed | Points 11 to 28 merged here. Full suite 29-12-2026: 1505 tests, 0 failed, 7 skipped |
+| `florexlaravel` | `scope-dec-2026`, 67 commits not pushed | Points 11 to 28 merged here. Full suite 29-12-2026: 1545 tests, 0 failed, 7 skipped |
 | `customer_florex_app` | `scope-dec-2026`, 15 commits not pushed | Points 26 and 27 merged here, not tested. Last full suite before them: 541 passed |
 | `D:\claude-work\florex\app-quantity` | `app-quantity` | Empty, for A2 |
 | `D:\claude-work\florex\` `app-server` | same names | Test copies, each with its own database on the private MySQL (port 3411) |
