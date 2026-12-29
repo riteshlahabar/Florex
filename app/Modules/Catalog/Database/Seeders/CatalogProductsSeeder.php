@@ -36,7 +36,7 @@ class CatalogProductsSeeder extends Seeder
                     'category_id' => $categories[$data['category']],
                     'name' => $data['name'],
                     'sku' => $data['sku'],
-                    'short_description' => Str::limit(Str::before($data['description'], '. ').'.', 200),
+                    'short_description' => Str::limit(Str::finish(Str::before($data['description'], '. '), '.'), 200),
                     'description' => $data['description'],
                     'care_instructions' => $data['care'] ?? null,
                     'contains' => $data['contains'] ?? null,

@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use Database\Seeders\DatabaseSeeder;
 use Florex\Catalog\Data\CategorySelection;
+use Florex\Catalog\Models\Product;
 use Florex\Content\Actions\ResolveHomeSectionsAction;
 use Florex\Content\Enums\HomeSectionType;
 use Florex\Offers\Actions\GetOfferAction;
@@ -112,5 +113,16 @@ class SeededContentResolvesTest extends TestCase
 
         // These carry their own copy, so they must survive the skip-empty pass.
         $this->assertContains(HomeSectionType::CtaStrip->value, $types);
+    }
+
+    /** The one-line summary is the first sentence: it ends in one full stop, not two. */
+    public function test_no_seeded_product_summary_ends_in_two_full_stops(): void
+    {
+        $summaries = Product::query()->pluck('short_description');
+
+        $this->assertNotEmpty($summaries);
+        foreach ($summaries as $summary) {
+            $this->assertMatchesRegularExpression('/[^.]\.$/', (string) $summary);
+        }
     }
 }
