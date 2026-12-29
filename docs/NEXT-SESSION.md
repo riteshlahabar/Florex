@@ -78,8 +78,7 @@ The short admin guide for staff training (scope deliverable 14) is [staff-guide.
 |---|---|---|
 | `florexlaravel` | `scope-dec-2026`, pushed to `main` 29-12-2026 | Points 11 to 28 merged here. Full suite 29-12-2026: 1549 tests, 0 failed, 7 skipped |
 | `customer_florex_app` | `scope-dec-2026`, pushed to `main` 29-12-2026 | Points 26, 27 and A2 to A4 merged and tested. Full suite 29-12-2026: 604 passed |
-| `D:\claude-work\florex\app-server` | `app-server` | Merged. Kept as test backend for the app; database on the private MySQL (port 3411, files in `tmp-full-testing\mysql`) |
-| `D:\claude-work\florex\keep` | - | Agent rules, scope document as text, test `.env`. Keep |
+| `D:\claude-work\florex\keep` | - | Agent rules, scope document as text, test `.env` and set-up scripts, copy of the owner's local database of 29-12-2026. Keep. Test copies and the private MySQL (3411) are deleted |
 
 ## Order of work (owner: "go for all points", **up to three agents at a time**, 25-12-2026)
 
