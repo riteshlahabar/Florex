@@ -15,6 +15,7 @@ use Florex\Orders\Models\Order;
 use Florex\Orders\Models\OrderItem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Js;
 
 /**
  * Product photos by kind (main desktop required, main mobile optional, desktop
@@ -148,6 +149,19 @@ class ProductImagesAndDeletionTest extends AdminTestCase
 
         $this->assertNull(Category::query()->find($category->id));
         Storage::disk(ImageStore::DISK)->assertMissing(substr((string) $category->image, strlen(ImageStore::PUBLIC_PREFIX)));
+    }
+
+    public function test_the_delete_question_shows_the_name_as_it_is_written(): void
+    {
+        $category = Category::factory()->create(['name' => "Mother's & More"]);
+        $product = Product::factory()->create(['name' => "Mother's & More"]);
+
+        foreach ([route('admin.catalog.categories.edit', $category), route('admin.catalog.products.edit', $product)] as $page) {
+            $html = (string) $this->asManager()->get($page)->assertOk()->getContent();
+
+            $this->assertStringContainsString('confirm('.Js::from("Delete Mother's & More permanently?").')', $html);
+            $this->assertStringNotContainsString('&amp;#039;', $html);
+        }
     }
 
     public function test_a_variant_needs_an_mrp_and_can_carry_its_own_image(): void

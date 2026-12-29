@@ -33,7 +33,7 @@
             @enderror
             <p class="f-light">Permanent. Only possible when no products, offers or homepage sections use it - otherwise switch it off instead.</p>
             <form novalidate method="POST" action="{{ route('admin.catalog.categories.destroy', $category) }}"
-                  onsubmit="return confirm('Delete {{ e($category->name) }} permanently?');">
+                  onsubmit="return confirm({{ Illuminate\Support\Js::from("Delete {$category->name} permanently?") }});">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-outline-danger">Delete category</button>
