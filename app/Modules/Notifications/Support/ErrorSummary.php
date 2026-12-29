@@ -54,7 +54,7 @@ final readonly class ErrorSummary
         $frames = [['file' => $error->getFile(), 'line' => $error->getLine()], ...$error->getTrace()];
 
         foreach ($frames as $frame) {
-            $path = self::relative($frame['file'] ?? '');
+            $path = self::relative(self::sourceOf($frame['file'] ?? ''));
 
             if (preg_match('#^(app|routes|database|config|resources|bootstrap)/#', $path) === 1) {
                 return $path.':'.($frame['line'] ?? 0);
@@ -62,6 +62,20 @@ final readonly class ErrorSummary
         }
 
         return self::relative($error->getFile()).':'.$error->getLine();
+    }
+
+    /**
+     * A page runs from a compiled copy that ends with the path of its Blade view.
+     * Without this, errors in all pages would look like the same one. The line
+     * is that of the copy, which is the same or close to it.
+     */
+    private static function sourceOf(string $file): string
+    {
+        if (preg_match('#[/\\\\]framework[/\\\\]views[/\\\\][^/\\\\]+\.php$#', $file) !== 1 || ! is_file($file)) {
+            return $file;
+        }
+
+        return preg_match('#/\*\*PATH (.+?) ENDPATH\*\*/#', (string) file_get_contents($file), $found) === 1 ? $found[1] : $file;
     }
 
     private static function relative(string $file): string

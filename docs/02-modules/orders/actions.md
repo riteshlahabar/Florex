@@ -46,6 +46,9 @@ change and a coupon can expire.
 Throws `PinNotServiceableException`, `DateNotEligibleException`, `SlotUnavailableException`
 or `CouponInvalidException` - each mapping to a stable API error code.
 
+An account deleted at the same moment: whichever comes first wins. Either the deletion is refused because of
+the new order, or the order is refused with "please sign in" (`OrderRepository::create`).
+
 ## `FinalizeCheckoutAction`
 
 Checkout's last step for web and app alike: `PlaceOrderAction`, `Cart\ClearCartAction`, then

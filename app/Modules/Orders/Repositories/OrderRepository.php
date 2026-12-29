@@ -11,17 +11,32 @@ use Florex\Orders\Enums\PaymentMethod;
 use Florex\Orders\Enums\PaymentStatus;
 use Florex\Orders\Models\Order;
 use Florex\Orders\Support\SaleRule;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class OrderRepository
 {
     /**
+     * Must be called inside the placement transaction. The insert waits for a
+     * deletion of the account that is under way, and the account's row stays
+     * after it (D-27a), so it is looked at once more here: a deleted account must
+     * not get a new name, number and address. The answer is the one that any
+     * later request of that account gets.
+     *
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws AuthenticationException
      */
     public function create(array $attributes): Order
     {
-        return Order::query()->create($attributes);
+        $order = Order::query()->create($attributes);
+
+        if ($order->user()->sharedLock()->value('deleted_at') !== null) {
+            throw new AuthenticationException;
+        }
+
+        return $order;
     }
 
     /**
