@@ -38,6 +38,8 @@ final readonly class OrderQuote
                 'product_name' => $line->productName,
                 'variant_name' => $line->variantName,
                 'quantity' => $line->quantity,
+                // unit, unit_label, unit_label_plural: "10 bunches", as on a cart line.
+                ...$line->unit->toApi(),
                 'unit_price' => $line->unitPrice->toArray(),
                 'line_total' => $line->lineTotal()->toArray(),
                 'tax_rate_percent' => round($line->taxRateBp / 100, 2),

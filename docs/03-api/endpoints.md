@@ -56,7 +56,7 @@ Each variant in `/products/{slug}` has `image` (first photo URL or null, unchang
 **Variant unit (18-12-2026).** A variant's price and stock count one *unit* of it. Every
 variant in `/products/{slug}` (`product.variants[]`), every card (`/products`, `/search`,
 related, home carousels, wishlist; the unit of the quoted variant), `product` itself (for `price_from`),
-every cart line's `variant` and every order line carries:
+every cart line's `variant`, every item of `/orders/quote` (29-12-2026) and every order line carries:
 
 | Field | Example | Notes |
 |---|---|---|

@@ -60,7 +60,9 @@ It waits for its payment (`is_awaiting_payment`), which the client opens with `d
 ([payments/api.md](../payments/api.md)). With `RAZORPAY_BYPASS` on it comes back confirmed instead,
 with `payment.required` false and `payment.test_mode` true.
 
-`POST /orders/quote` also returns `payment_test_mode` (bool).
+`POST /orders/quote` also returns `payment_test_mode` (bool). Each of its `items` has `product_name`,
+`variant_name`, `quantity`, `unit`, `unit_label`, `unit_label_plural` (added 29-12-2026, as on a cart line),
+`unit_price`, `line_total`, `tax_rate_percent` and `tax`.
 
 Orders carry `payment_method`, `payment_method_label`, `payment_status` and
 `payment_status_label`. Show the labels. Orders placed as COD before 24-12-2026 are still returned,
