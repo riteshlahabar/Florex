@@ -1531,7 +1531,7 @@ admin alert for auto-confirmed online orders, `npm run build` (gallery.js change
 - Latest full runs: backend 1,087 tests, 0 failed, 7 skipped; app 234 passed.
 
 Defects found by the browser test:
-- [ ] High: web checkout loops on "The total has changed" when the chosen address has a
+- [x] (fixed later, see "delivery charge and total follow" below) High: web checkout loops on "The total has changed" when the chosen address has a
   different delivery charge from the default one.
 - [x] High: a failed variant save refills the product's own name, SKU and On sale fields, and
   Save product then stores them.
@@ -1539,9 +1539,9 @@ Defects found by the browser test:
 - [x] The product page does not show the short description, variant photos or mobile gallery.
 - [x] COD wording: "not available" beside a working option, "have already paid" on the queue,
   "refunded" when rejecting an unpaid order.
-- [ ] Checkout shows only the first error, in a banner rather than on the field.
+- [x] (fixed later, same change) Checkout shows only the first error, in a banner rather than on the field.
 - [x] A record can be renamed to a name already in use; a freed name is refused as taken.
-- [ ] The cart says to apply a coupon at checkout, but checkout has no coupon field.
+- [x] (fixed later, coupon box added) The cart says to apply a coupon at checkout, but checkout has no coupon field.
 - [x] Account pages scroll sideways at 390px.
 - [x] Console error where no sidebar item is active; queue badge overlaps its label.
 - [x] Free delivery threshold and minimum order are typed in paise, not rupees. Money settings
@@ -2028,8 +2028,9 @@ below is what was missing. Numbers in brackets are the document's sections.
   order (D27). "Low stock" label in admin and on the website; the API has a new `stock_status`, not used by the app
   yet. Super admin, Manager, Catalogue manager and Operations. Migration
   `2026_12_25_130000_create_stock_movements_table` (run in maintenance mode). Needs `npm run build`.
-- [ ] 15. Reports (18): sales, orders, customers, products, inventory, payments, coupons, delivery, with
-  dates and export. Only list exports exist.
+- [~] 15. Reports (18): sales, orders, customers, products, inventory, payments, coupons, delivery, with
+  dates and export. Half built 28-12-2026, not committed
+  (`D:\claude-work\florex\dashboard-reports`). See NEXT-SESSION.md, "Pending now".
 - [~] 16. Admin users and roles (2), built 25-12-2026, **not tested** (branch `admin-users-audit`): System > Admin
   users to add, edit, switch off and delete, export only; Catalogue manager, Customer support, Finance manager
   and Delivery manager roles; nobody changes their own role or removes the last super admin (D24). Someone
@@ -2038,15 +2039,15 @@ below is what was missing. Numbers in brackets are the document's sections.
   admin only, read and export: who, when, record, field, old and new value for price, stock, settings, admin
   users, and customer approval and block / unblock. Secrets without values, customers by number (D25). Order
   cancellations and refunds keep their own history. Migration `2026_12_25_120000_create_audit_logs_table`.
-- [ ] 18. Dashboard (16.1): pending approvals, stock alerts, pending refunds, awaiting packing / delivery,
-  total orders, average order value.
+- [~] 18. Dashboard (16.1): pending approvals, stock alerts, pending refunds, awaiting packing / delivery,
+  total orders, average order value. Half built with point 15, same folder.
 
 **Catalogue and booking**
 - [~] 19. Product (4), built 28-12-2026, **not tested** (branch `products-booking-coupons`): minimum quantity and
   step, variety, grade, flower type, stem and box units, stems per pack, three labels, duplicate, archive, sale
   schedule, page address and SEO fields, all in the sheet too. Search by category and colour. Price filter on the
   website for approved customers only (D-19a). Migrations `2026_12_28_100000`, `100100`, `100200`. Needs
-  `npm run build`. Left: the app does not use the new fields yet.
+  `npm run build`. Left: the app does not use the new fields yet, the minimum quantity and step included (NEXT-SESSION.md, A2, A3).
 - [~] 20. Booking (6), built 28-12-2026, **not tested** (same branch): cut-off time, delivery weekdays, notice in
   hours, product lead time and dates, closing one slot on one date. One shared `BookingRules` for product page,
   checkout, placement, API and reschedule (D-20a). Migrations `2026_12_28_100300`, `100400`.

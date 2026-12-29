@@ -1,15 +1,55 @@
-# Start here - handover from 24-12-2026
+# Start here - handover, updated 29-12-2026
 
-Work resumed on 25-12-2026 (owner: go for the pending points). **Pushed to `main` on 25-12-2026 at the owner's request; not deployed.**
-The full pending list (points 4 to 28) is in [STATUS.md](STATUS.md), section "Scope document work (24-12-2026)".
+**Pushed to `main` on 25-12-2026; not deployed.** Everything built since then is only on this PC, in the local
+branch `scope-dec-2026`: 67 commits here and 15 in the app.
+Details of each point (4 to 28) are in [STATUS.md](STATUS.md), section "Scope document work (24-12-2026)".
+
+## Pending now (29-12-2026)
+
+The scope document and all notes were read again on 29-12-2026 and compared with the code.
+
+**A. Still to build**
+1. [~] **Reports (15) and dashboard (18).** Half built, **not committed**, in `D:\claude-work\florex\dashboard-reports`
+   (branch `dashboard-reports`): 8 reports (sales, orders, customers, products, inventory, payments, coupons, delivery)
+   and the new dashboard figures. Left: review against scope sections 16.1 and 18, bring in `scope-dec-2026` (6 files
+   changed on both sides), notes, commit, merge.
+2. [ ] **App: minimum quantity and step (19).** The app always starts at 1 and goes up by 1, so the server refuses a
+   flower with a minimum of 10. The API already sends `min_quantity`, `quantity_step` and `max_quantity`. Empty branch ready:
+   `D:\claude-work\florex\app-quantity`.
+3. [ ] **App: low stock label (14) and new product details (19):** `stock_status`, flower type, variety, grade,
+   labels, stems per pack. The API sends them; the app does not read them.
+4. [ ] **App: product questions, answers and report (22).** On the website and the API, not in the app.
+5. [ ] **App: push notifications (26).** Waits for the owner: yes for `firebase_core` and `firebase_messaging`, and the
+   Firebase files.
+
+**B. Then test everything:** points 11 to 28 are built but **not tested**. The list is "To test after point 28" below.
+Never tested at all: a real phone with the new login, a real WhatsApp code, a real Razorpay payment and refund, an
+iOS build, a real backup and restore.
+
+**C. Owner to decide, one yes or no each**
+- Admin screen to edit the message templates (scope 15). Not built.
+- Tax invoice (scope 28, with the finance advisor). Not built; only the packing slip prints.
+- Partial cancellation and partial refund (scope 12.3). Only full ones are built.
+- Optional in the scope, not built: review photos, recently viewed, share, repeat order, newsletter, quantity pricing,
+  delivery zones, delivery-person login, photo or OTP proof, PDF reports.
+- Final values: stock method, slots, cut-off, delivery days, cancellation rules, who may review, policy texts.
+
+**D. Owner to supply:** see "Owner to do" below (Razorpay keys, Firebase, Android key, Apple team id, Google ids, stock,
+company address, staff alert address, backup folder).
+
+**E. Go live:** see "Before going live" below, and [deployment.md](07-operations/deployment.md).
+Scope deliverable 14, a short admin guide for staff training, is not written.
 
 ## Where the code is
 
 | Project | Branch | State |
 |---|---|---|
-| `florexlaravel` | `scope-dec-2026`, pushed to `main` | WhatsApp login, customer approval, COD removed, Razorpay code with bypass, bugs 7 to 10 fixed. 1467 tests, 0 failed, 7 skipped |
-| `customer_florex_app` | `scope-dec-2026`, pushed to `main` | COD removed, payment flow, WhatsApp login and approval, Razorpay window. 541 tests passed. |
-| `.worktrees/laravel-bugs` | `test-all-pages` | Full page test of app and website, **paused** until points 11 to 28 are built; no results saved. Its `.env` uses `florex_qa` with bypass on. Its `vendor` was deleted to free space; copy it back from `florexlaravel` before testing |
+| `florexlaravel` | `scope-dec-2026`, 67 commits not pushed | Points 11 to 14, 16, 17, 19 to 28 merged here, not tested. Last full suite 25-12-2026, before them: 1467 tests, 0 failed, 7 skipped |
+| `customer_florex_app` | `scope-dec-2026`, 15 commits not pushed | Points 26 and 27 merged here, not tested. Last full suite before them: 541 passed |
+| `D:\claude-work\florex\dashboard-reports` | `dashboard-reports` | Points 15 and 18, not committed: do not delete |
+| `D:\claude-work\florex\app-quantity` | `app-quantity` | Empty, for A2 |
+| `D:\claude-work\florex\full-testing`, `full-testing-app` | `full-testing` | For the full test, not started. Bring in `scope-dec-2026` first |
+| `D:\claude-work\florex\keep` | - | Agent rules, scope document as text, test `.env`. Keep |
 
 ## Order of work (owner: "go for all points", **up to three agents at a time**, 25-12-2026)
 
@@ -25,7 +65,7 @@ and add what must be checked to "To test after point 28" below. A point becomes 
 6. ~~Payments screen (13)~~ and ~~stock history (14)~~ built 25-12-2026, not tested. What each role gets: `docs/05-admin/screens.md`, Roles.
 7. ~~Products, booking, coupons (19 to 21)~~ built 28-12-2026, not tested, branch `products-booking-coupons`.
 8. ~~Website questions (22), SEO (24), small items (25)~~ built 25-12-2026, not tested. ~~Messages (23)~~ built 28-12-2026, not tested.
-9. Dashboard and reports (18, 15).
+9. Dashboard and reports (18, 15): half built 28-12-2026, see "Pending now", A1. Then the app points A2 to A4.
 10. ~~App links, release setup, account deletion (26, 27)~~ built 28-12-2026, not tested; push waits for the owner. ~~Backups and monitoring (28)~~ built 28-12-2026, not tested.
 11. Then test everything: the list below, the full test suites, and every app and website page.
 
