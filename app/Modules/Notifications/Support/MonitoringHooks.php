@@ -10,6 +10,9 @@ use Florex\Notifications\Console\CheckSystemHealthCommand;
 use Florex\Notifications\Listeners\AlertFailedJob;
 use Florex\Notifications\Listeners\AlertRefundNotSent;
 use Florex\Payments\Events\RefundNotSent;
+use Illuminate\Console\Command;
+use Illuminate\Console\Events\ScheduledTaskFailed;
+use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
@@ -40,6 +43,7 @@ class MonitoringHooks
         $this->quietly(JobFailed::class, fn (JobFailed $event) => $this->app->make(AlertFailedJob::class)->handle($event));
         $this->quietly(RefundNotSent::class, fn (RefundNotSent $event) => $this->app->make(AlertRefundNotSent::class)->handle($event));
         $this->quietly(Looping::class, fn () => $this->beatWorker());
+        $this->quietly(ScheduledTaskFailed::class, fn (ScheduledTaskFailed $event) => $this->leaveToTheCommand($event));
 
         if (! $this->app->runningInConsole()) {
             $this->app->terminating(function (): void {
@@ -55,6 +59,17 @@ class MonitoringHooks
         })->name('florex:monitor:beat')->everyMinute();
 
         $schedule->command(CheckSystemHealthCommand::class)->everyFiveMinutes()->withoutOverlapping(30);
+    }
+
+    /**
+     * Code 1 is a command that ended by itself. Any other is one that was cut
+     * off, and of that only the scheduler can tell.
+     */
+    private function leaveToTheCommand(ScheduledTaskFailed $event): void
+    {
+        if (! $event->task instanceof CallbackEvent && $event->task->exitCode === Command::FAILURE) {
+            $this->app->make(ReportUnexpectedErrorAction::class)->leaveToTheCommand($event->exception);
+        }
     }
 
     /**

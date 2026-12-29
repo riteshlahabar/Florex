@@ -19,6 +19,7 @@ address means no email. On when `APP_ENV` is anything but `local` or `testing`; 
 - **Sent directly, not through the queue,** because the queue may be what stopped. On the website it goes after the page.
 - **An email that cannot be sent** is written to the log and nothing else; all alerts then wait 15 minutes. It never
   raises another alert.
+- A scheduled command that ends badly is emailed once, by the command itself; the scheduler emails only one that was cut off.
 - A job's failed attempt is not emailed, only the last one. Refused business rules, 404s and form errors never are.
 
 ## How a stopped process is noticed

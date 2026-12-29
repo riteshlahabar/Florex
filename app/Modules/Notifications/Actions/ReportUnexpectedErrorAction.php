@@ -19,14 +19,14 @@ use WeakMap;
  */
 class ReportUnexpectedErrorAction
 {
-    /** @var WeakMap<Throwable, bool> */
-    private WeakMap $fromQueue;
+    /** @var WeakMap<Throwable, bool> errors somebody else tells staff about */
+    private WeakMap $toldElsewhere;
 
     public function __construct(
         private readonly Application $app,
         private readonly SendSystemAlertAction $send,
     ) {
-        $this->fromQueue = new WeakMap;
+        $this->toldElsewhere = new WeakMap;
     }
 
     /**
@@ -35,7 +35,16 @@ class ReportUnexpectedErrorAction
      */
     public function leaveToTheQueue(Throwable $error): void
     {
-        $this->fromQueue[$error] = true;
+        $this->toldElsewhere[$error] = true;
+    }
+
+    /**
+     * A scheduled command runs in a process of its own and has told staff there
+     * what is wrong; the scheduler only repeats that it ended badly.
+     */
+    public function leaveToTheCommand(Throwable $error): void
+    {
+        $this->toldElsewhere[$error] = true;
     }
 
     public function handle(Throwable $error): void
@@ -43,7 +52,7 @@ class ReportUnexpectedErrorAction
         // A refused business rule or a mistyped command is not a fault.
         if ($error instanceof DomainRuleException
             || $error instanceof ConsoleInputException
-            || isset($this->fromQueue[$error])) {
+            || isset($this->toldElsewhere[$error])) {
             return;
         }
 
