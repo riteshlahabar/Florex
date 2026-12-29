@@ -26,18 +26,16 @@ class CategoryAdminTest extends AdminTestCase
         Storage::fake(ImageStore::DISK);
     }
 
-    public function test_the_form_asks_only_for_name_sort_order_image_and_live(): void
+    public function test_the_form_asks_for_name_order_image_live_and_search_engine_texts(): void
     {
         $this->actingAs($this->admin(AdminRole::Manager), 'admin');
 
         $page = $this->get(route('admin.catalog.categories.create'))->assertOk();
 
-        foreach (['name', 'sort_order', 'image_file', 'is_active'] as $field) {
+        foreach (['name', 'sort_order', 'image_file', 'is_active', 'seo_text', 'meta_title', 'meta_description'] as $field) {
             $page->assertSee('name="'.$field.'"', false);
         }
-        foreach (['description', 'meta_title', 'meta_description', 'show_in_menu'] as $field) {
-            $page->assertDontSee('name="'.$field.'"', false);
-        }
+        $page->assertDontSee('name="show_in_menu"', false);
 
         $this->post(route('admin.catalog.categories.store'), ['name' => '', 'sort_order' => ''])
             ->assertSessionHasErrors(['name', 'sort_order', 'image_file']);

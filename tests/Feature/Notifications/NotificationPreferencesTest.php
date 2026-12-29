@@ -17,15 +17,15 @@ use Florex\Notifications\Models\NotificationPreference;
  */
 class NotificationPreferencesTest extends NotificationTestCase
 {
-    public function test_a_customer_with_no_saved_preferences_is_opted_in(): void
+    public function test_a_customer_with_no_saved_preferences_gets_no_offers(): void
     {
         [$user, $token] = $this->customerWithToken();
 
         $this->asCustomer($token, 'GET', 'notifications/preferences')
             ->assertOk()
             ->assertExactJson(['data' => [
-                'promotional_push' => true,
-                'promotional_email' => true,
+                'promotional_push' => false,
+                'promotional_email' => false,
             ]]);
 
         // Reporting the defaults does not write a row - the app never has to
@@ -34,21 +34,21 @@ class NotificationPreferencesTest extends NotificationTestCase
         $this->assertDatabaseMissing('notification_preferences', ['user_id' => $user->id]);
     }
 
-    public function test_opting_out_is_saved_and_reported_back(): void
+    public function test_opting_in_is_saved_and_reported_back(): void
     {
         [$user, $token] = $this->customerWithToken();
 
         $this->asCustomer($token, 'PATCH', 'notifications/preferences', [
-            'promotional_email' => false,
+            'promotional_email' => true,
         ])
             ->assertOk()
-            ->assertJsonPath('data.promotional_email', false)
-            ->assertJsonPath('data.promotional_push', true);
+            ->assertJsonPath('data.promotional_email', true)
+            ->assertJsonPath('data.promotional_push', false);
 
         $this->assertDatabaseHas('notification_preferences', [
             'user_id' => $user->id,
-            'promotional_email' => false,
-            'promotional_push' => true,
+            'promotional_email' => true,
+            'promotional_push' => false,
         ]);
     }
 
@@ -76,14 +76,14 @@ class NotificationPreferencesTest extends NotificationTestCase
         [$user, $token] = $this->customerWithToken();
 
         $this->asCustomer($token, 'PATCH', 'notifications/preferences', [
-            'promotional_push' => false,
+            'promotional_push' => true,
             'order_confirmed_sms' => false,
             'transactional_email' => false,
         ])
             ->assertOk()
             ->assertExactJson(['data' => [
-                'promotional_push' => false,
-                'promotional_email' => true,
+                'promotional_push' => true,
+                'promotional_email' => false,
             ]]);
 
         // The off-list keys are not columns and not rules, so they are dropped
@@ -91,8 +91,8 @@ class NotificationPreferencesTest extends NotificationTestCase
         // what actually applied.
         $stored = NotificationPreference::query()->where('user_id', $user->id)->sole();
 
-        $this->assertFalse($stored->promotional_push);
-        $this->assertTrue($stored->promotional_email);
+        $this->assertTrue($stored->promotional_push);
+        $this->assertFalse($stored->promotional_email);
         $this->assertSame(
             ['promotional_push', 'promotional_email'],
             array_values(array_intersect(
@@ -120,11 +120,11 @@ class NotificationPreferencesTest extends NotificationTestCase
         [, $otherToken] = $this->customerWithToken();
 
         $this->asCustomer($token, 'PATCH', 'notifications/preferences', [
-            'promotional_push' => false,
+            'promotional_push' => true,
         ])->assertOk();
 
         $this->asCustomer($otherToken, 'GET', 'notifications/preferences')
             ->assertOk()
-            ->assertJsonPath('data.promotional_push', true);
+            ->assertJsonPath('data.promotional_push', false);
     }
 }

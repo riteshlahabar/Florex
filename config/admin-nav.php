@@ -16,18 +16,13 @@ use Florex\Content\Support\SettingsNavChildren;
 | needs, and Florex\Admin\Support\AdminNavigation is the only thing that reads
 | it.
 |
-| `ability` is the enum's value, not the enum: this file is config, and
-| `config:cache` serialises it. Enum *instances* survive that, but the constant
-| expression is evaluated at load either way, so ->value keeps the cached file
-| plain.
+| `ability` is the enum's value, so the cached config stays plain.
 |
 | `active` lists the route patterns that light the item up - a detail screen
 | should keep its list item highlighted, so `admin.orders.*` rather than one
 | route name.
 |
-| An item whose route is not registered yet is skipped rather than fatal, so
-| this file can name a screen the week before it lands. AdminNavigationTest
-| asserts every route named here exists, so the skip cannot hide a typo.
+| An item whose route is not registered is skipped; AdminNavigationTest catches a typo.
 |
 */
 
@@ -41,9 +36,7 @@ return [
                 'icon' => 'home',
                 'route' => 'admin.dashboard',
                 'ability' => AdminAbility::ViewOrders->value,
-                // Rule 5: new paid orders are started or cancelled on the
-                // dashboard's New orders card, so their count sits on this
-                // item.
+                // New paid orders are started or cancelled there (rule 5).
                 'badge' => 'orders.new',
                 'active' => ['admin.dashboard'],
             ],

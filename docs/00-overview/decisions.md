@@ -628,3 +628,13 @@ queue, with grouping kept in files because the database may be what broke.
 
 **Not covered:** server, database or mailbox completely down. That needs a checker outside the server; Sentry or similar
 needs the owner's yes.
+
+## D-15a - What counts as a sale (28-12-2026)
+
+**Decided:** a sale is an order that was paid and not given back, at its full total, on the day it was ordered. One rule,
+`Orders\Support\SaleRule`, for the dashboard and every report.
+
+- A cancelled or refunded order leaves the sales as soon as it is cancelled, and is shown beside them as given back.
+- Test orders (D23) are never added to real ones; each report can show them alone.
+- What FLOREX took is for Super admin, Manager and Finance manager (`sales.view`). Other roles see counts without money.
+- PDF reports are not built (optional in the scope document).

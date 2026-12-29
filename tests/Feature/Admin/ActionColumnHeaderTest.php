@@ -6,8 +6,11 @@ namespace Tests\Feature\Admin;
 
 use App\Support\Admin\Column;
 use App\Support\Admin\DataTable;
+use App\Support\Admin\Reports\ReportTable;
 use Florex\Admin\Enums\AdminRole;
+use Florex\Admin\Http\Livewire\Admin\AuditLogTable;
 use Florex\Catalog\Http\Livewire\Admin\ColoursTable;
+use Florex\Catalog\Http\Livewire\Admin\StockMovementsTable;
 use Florex\Catalog\Models\Colour;
 use Florex\Customers\Http\Livewire\Admin\CustomersTable;
 use Florex\Customers\Models\User;
@@ -25,12 +28,19 @@ use ReflectionMethod;
  */
 class ActionColumnHeaderTest extends AdminTestCase
 {
+    /** Read-only lists: nothing on a row can be acted on. */
+    private const array WITHOUT_ACTIONS = [AuditLogTable::class, StockMovementsTable::class];
+
     public function test_every_table_ends_in_an_unexported_action_column(): void
     {
         $tables = $this->tableClasses();
         $this->assertNotEmpty($tables);
 
         foreach ($tables as $class) {
+            if (in_array($class, self::WITHOUT_ACTIONS, true) || is_subclass_of($class, ReportTable::class)) {
+                continue;
+            }
+
             $table = app($class);
             $columns = $this->invokeProtected($table, 'columns');
             $last = end($columns);

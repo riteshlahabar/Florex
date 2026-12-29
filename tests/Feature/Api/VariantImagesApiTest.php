@@ -50,6 +50,9 @@ class VariantImagesApiTest extends ApiTestCase
             return $queries;
         };
 
+        // Reads what a request keeps for the next one, such as the settings.
+        $count(2);
+        $this->app['events']->forget('Illuminate\Database\Events\QueryExecuted');
         $one = $count(1);
         $this->app['events']->forget('Illuminate\Database\Events\QueryExecuted');
         $five = $count(5);

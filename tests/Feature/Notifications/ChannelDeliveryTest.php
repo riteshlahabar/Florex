@@ -184,11 +184,15 @@ class ChannelDeliveryTest extends NotificationTestCase
         $this->assertDatabaseCount('notification_logs', 0);
     }
 
-    public function test_a_promotional_notification_reaches_a_customer_who_has_not_opted_out(): void
+    public function test_a_promotional_notification_reaches_only_a_customer_who_said_yes(): void
     {
         $this->seedTemplates();
         $customer = $this->reachableCustomer();
 
+        $this->sendCampaign($customer, 'Mothers Day', 'Pre-book now for 9 May.');
+        $this->assertDatabaseMissing('notification_logs', ['event' => NotificationEvent::OfferCampaign->value, 'status' => NotificationLogStatus::Sent->value]);
+
+        NotificationPreference::query()->updateOrCreate(['user_id' => $customer->id], ['promotional_email' => true, 'promotional_push' => true]);
         $this->sendCampaign($customer, 'Mothers Day', 'Pre-book now for 9 May.');
 
         $this->assertDatabaseHas('notification_logs', [

@@ -57,7 +57,12 @@ class EveryAdminWriteRouteIsReachableTest extends TestCase
      *
      * @var array<string, string>
      */
-    private const EXEMPT = [];
+    private const EXEMPT = [
+        // One form, whose address is chosen by whether the product is archived
+        // (catalog/products/keep.blade.php); ProductLifecycleTest posts it.
+        'admin.catalog.products.archive' => 'chosen in the view',
+        'admin.catalog.products.restore' => 'chosen in the view',
+    ];
 
     public function test_every_admin_write_route_has_a_form_pointing_at_it(): void
     {

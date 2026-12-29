@@ -203,7 +203,7 @@ class OrderListTest extends AdminTestCase
         $order = Order::factory()->confirmed()->create();
         $admin = $this->admin();
 
-        foreach ([OrderStatus::Processing, OrderStatus::Packed, OrderStatus::Dispatched, OrderStatus::Delivered] as $step) {
+        foreach ([OrderStatus::Processing, OrderStatus::QualityCheck, OrderStatus::Packed, OrderStatus::Dispatched] as $step) {
             $this->actingAs($admin, 'admin')
                 ->post("/admin/orders/{$order->order_number}/advance", ['to' => $step->value])
                 ->assertRedirect();
@@ -211,6 +211,13 @@ class OrderListTest extends AdminTestCase
             $this->assertSame($step, $order->fresh()?->status);
         }
 
+        // Delivered needs its proof, so the plain step is refused.
+        $this->post("/admin/orders/{$order->order_number}/advance", ['to' => OrderStatus::Delivered->value]);
+        $this->assertSame(OrderStatus::Dispatched, $order->fresh()?->status);
+
+        $this->post(route('admin.orders.delivered', $order->order_number), ['received_by' => 'Asha', 'delivered_at' => now()->format('d-m-Y H:i')])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(OrderStatus::Delivered, $order->fresh()?->status);
         $this->assertNotNull($order->fresh()?->delivered_at);
     }
 
@@ -232,15 +239,14 @@ class OrderListTest extends AdminTestCase
 
     public function test_an_illegal_jump_is_refused_rather_than_crashing(): void
     {
-        // Confirmed cannot go straight to delivered - it has to be processed,
-        // packed and dispatched first.
+        // Confirmed cannot go straight out - it has to be processed and packed first.
         $order = Order::factory()->confirmed()->create();
 
         $this->actingAs($this->admin(), 'admin')
             ->from("/admin/orders/{$order->order_number}")
             ->followingRedirects()
             ->post("/admin/orders/{$order->order_number}/advance", [
-                'to' => OrderStatus::Delivered->value,
+                'to' => OrderStatus::Dispatched->value,
             ])
             ->assertOk()
             ->assertSee('cannot be changed to');

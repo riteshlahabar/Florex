@@ -39,14 +39,16 @@ class EveryWriteRouteIsReachableTest extends StorefrontTestCase
     /**
      * Write routes with no form, and why that is correct.
      *
-     * Empty, and that is the point: `login.confirm` used to live here because
+     * Nearly empty, and that is the point: `login.confirm` used to live here because
      * the Firebase script posted it rather than a Blade form. FLOREX issues
      * its own codes now, so both sign-in steps are ordinary forms a customer
      * submits - and nothing on the storefront writes without a view behind it.
      *
      * @var array<string, string>
      */
-    private const DELIBERATELY_UNREACHABLE = [];
+    private const DELIBERATELY_UNREACHABLE = [
+        'marketing.unsubscribe.store' => 'storefront/unsubscribe.blade.php posts back to its own signed address',
+    ];
 
     public function test_every_storefront_write_route_is_posted_to_by_a_view(): void
     {

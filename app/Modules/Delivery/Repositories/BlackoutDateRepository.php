@@ -17,7 +17,8 @@ class BlackoutDateRepository
     public function betweenKeyed(DateTimeInterface $from, DateTimeInterface $to): array
     {
         return DeliveryBlackoutDate::query()
-            ->whereBetween('date', [$from->format('Y-m-d'), $to->format('Y-m-d')])
+            ->whereDate('date', '>=', $from->format('Y-m-d'))
+            ->whereDate('date', '<=', $to->format('Y-m-d'))
             ->pluck('date')
             ->mapWithKeys(fn ($date): array => [$date->format('Y-m-d') => true])
             ->all();

@@ -178,7 +178,10 @@ class PayOnWebsiteTest extends CheckoutTestCase
             $this->assertMatchesRegularExpression('#'.$directive.' [^;]*'.preg_quote($host, '#').'( |;|$)#', $policy);
         }
 
-        $this->assertStringNotContainsString('*', $policy);
+        // Google Analytics names its hosts with a wildcard; nothing else may.
+        preg_match_all('#\S*\*\S*#', str_replace(';', ' ', $policy), $wildcards);
+        $google = ['https://*.googletagmanager.com', 'https://*.google-analytics.com', 'https://*.analytics.google.com'];
+        $this->assertSame([], array_values(array_diff($wildcards[0], $google)));
     }
 
     /**

@@ -58,9 +58,12 @@ class ShownSettingsTest extends AdminTestCase
     {
         foreach (SettingVisibility::PARTLY_SHOWN as $group => $shown) {
             $html = (string) $this->get(route('admin.content.settings.edit', $group))->assertOk()->getContent();
+            // A picture is a file field, under its own name.
+            $shown = array_values(array_diff($shown, ['seo.share_image']));
             preg_match_all('/name="settings\[([^\]]+)\]"/', $html, $fields);
 
-            $this->assertSame($shown, array_map(fn (string $field): string => str_replace('__', '.', $field), $fields[1]), $group);
+            // A switch has two fields: a hidden "off" and the box itself.
+            $this->assertSame($shown, array_map(fn (string $field): string => str_replace('__', '.', $field), array_values(array_unique($fields[1]))), $group);
         }
     }
 

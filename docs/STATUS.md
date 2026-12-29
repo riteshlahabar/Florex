@@ -2028,9 +2028,9 @@ below is what was missing. Numbers in brackets are the document's sections.
   order (D27). "Low stock" label in admin and on the website; the API has a new `stock_status`, not used by the app
   yet. Super admin, Manager, Catalogue manager and Operations. Migration
   `2026_12_25_130000_create_stock_movements_table` (run in maintenance mode). Needs `npm run build`.
-- [~] 15. Reports (18): sales, orders, customers, products, inventory, payments, coupons, delivery, with
-  dates and export. Half built 28-12-2026, not committed
-  (`D:\claude-work\florex\dashboard-reports`). See NEXT-SESSION.md, "Pending now".
+- [~] 15. Reports (18), built and tested by the test suite 29-12-2026 (branch `dashboard-reports`): sales, orders, customers,
+  products, inventory, payments, coupons, delivery; dates, groupings, totals, export in CSV, XLSX and XLS (D-15a). New
+  ability `sales.view`. No migration. Tests: `ReportsTest` (14). Left: browser check.
 - [~] 16. Admin users and roles (2), built 25-12-2026, **not tested** (branch `admin-users-audit`): System > Admin
   users to add, edit, switch off and delete, export only; Catalogue manager, Customer support, Finance manager
   and Delivery manager roles; nobody changes their own role or removes the last super admin (D24). Someone
@@ -2039,8 +2039,8 @@ below is what was missing. Numbers in brackets are the document's sections.
   admin only, read and export: who, when, record, field, old and new value for price, stock, settings, admin
   users, and customer approval and block / unblock. Secrets without values, customers by number (D25). Order
   cancellations and refunds keep their own history. Migration `2026_12_25_120000_create_audit_logs_table`.
-- [~] 18. Dashboard (16.1): pending approvals, stock alerts, pending refunds, awaiting packing / delivery,
-  total orders, average order value. Half built with point 15, same folder.
+- [~] 18. Dashboard (16.1), built and tested with point 15: pending approvals, stock alerts, refunds, awaiting packing and
+  delivery, total orders, average order. Sales money only for roles with `sales.view`. Left: browser check.
 
 **Catalogue and booking**
 - [~] 19. Product (4), built 28-12-2026, **not tested** (branch `products-booking-coupons`): minimum quantity and
