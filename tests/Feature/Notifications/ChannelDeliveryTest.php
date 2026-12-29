@@ -13,8 +13,11 @@ use Florex\Notifications\Mail\TemplatedMail;
 use Florex\Notifications\Models\NotificationLog;
 use Florex\Notifications\Models\NotificationPreference;
 use Florex\Orders\Models\Order;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\InteractsWithWhatsAppOtp;
 
 /**
@@ -200,6 +203,32 @@ class ChannelDeliveryTest extends NotificationTestCase
             'channel' => NotificationChannel::Mail->value,
             'status' => NotificationLogStatus::Sent->value,
         ]);
+    }
+
+    /**
+     * A worker killed in the middle of a campaign had left customers that
+     * "Send the rest" skipped, because their key was taken without a job.
+     */
+    public function test_a_message_that_could_not_be_queued_is_not_taken_for_sent(): void
+    {
+        $this->seedTemplates();
+        $order = Order::factory()->for($this->reachableCustomer(), 'user')->create();
+        config(['queue.default' => 'database']);
+        Schema::rename('jobs', 'jobs_away');
+
+        try {
+            $this->sendFor(NotificationEvent::OrderConfirmed, $order);
+            $this->fail('The queue took a job it could not store.');
+        } catch (QueryException) {
+            $this->assertSame(0, NotificationLog::query()->count());
+        }
+
+        Schema::rename('jobs_away', 'jobs');
+        $this->sendFor(NotificationEvent::OrderConfirmed, $order);
+
+        $channels = count(NotificationEvent::OrderConfirmed->defaultChannels());
+        $this->assertSame($channels, NotificationLog::query()->count());
+        $this->assertSame($channels, DB::table('jobs')->count());
     }
 
     public function test_opting_out_of_one_promotional_channel_leaves_the_other(): void

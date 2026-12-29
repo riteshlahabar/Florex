@@ -8,6 +8,7 @@ use Florex\Notifications\Data\NotificationContext;
 use Florex\Notifications\Enums\NotificationChannel;
 use Florex\Notifications\Jobs\SendNotificationOnChannelJob;
 use Florex\Notifications\Repositories\NotificationLogRepository;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The single entry point for sending anything.
@@ -45,17 +46,32 @@ class SendNotificationAction
                 continue;
             }
 
+            if ($this->queue($context, $channel)) {
+                $queued[] = $channel;
+            }
+        }
+
+        return $queued;
+    }
+
+    /**
+     * The key and the job together or not at all: a process stopped between the
+     * two would leave a message that waits for ever and that nobody can send again.
+     *
+     * @return bool false when this exact send is already logged
+     */
+    private function queue(NotificationContext $context, NotificationChannel $channel): bool
+    {
+        return DB::transaction(function () use ($context, $channel): bool {
             $log = $this->logs->claim($context, $channel);
 
             if ($log === null) {
-                continue;
+                return false;
             }
 
             SendNotificationOnChannelJob::dispatch($context, $channel, (int) $log->getKey());
 
-            $queued[] = $channel;
-        }
-
-        return $queued;
+            return true;
+        });
     }
 }

@@ -80,7 +80,8 @@ The single entry point. Every listener, the scheduler and the admin arrive here.
 1. Resolve the channels for the event and recipient (`ResolveChannelsAction`)
 2. Claim an `idempotency_key` per channel - an already-logged send is skipped, which is
    what makes a queue retry safe
-3. Queue **one job per channel**
+3. Queue **one job per channel**, in one transaction with its key: a process stopped between the two leaves
+   no message that waits for ever
 
 **One job per channel, not one job for all of them.** A bounced email must not stop the
 SMS, and a single job that threw halfway would, on retry, re-send the channels that had
