@@ -21,7 +21,8 @@ class SlotClosureRepository
     public function betweenKeyed(DateTimeInterface $from, DateTimeInterface $to): array
     {
         return DeliverySlotClosure::query()
-            ->whereBetween('date', [$from->format('Y-m-d'), $to->format('Y-m-d')])
+            ->whereDate('date', '>=', $from->format('Y-m-d'))
+            ->whereDate('date', '<=', $to->format('Y-m-d'))
             ->get()
             ->mapWithKeys(fn (DeliverySlotClosure $closure): array => [
                 $closure->date->format('Y-m-d').':'.$closure->delivery_slot_id => $closure->id,
