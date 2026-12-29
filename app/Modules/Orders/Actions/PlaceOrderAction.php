@@ -19,6 +19,7 @@ use Florex\Delivery\Actions\ValidateDeliveryScheduleAction;
 use Florex\Delivery\Exceptions\DateNotEligibleException;
 use Florex\Delivery\Exceptions\PinNotServiceableException;
 use Florex\Delivery\Exceptions\SlotUnavailableException;
+use Florex\Offers\Actions\HoldCouponAction;
 use Florex\Offers\Actions\RedeemCouponAction;
 use Florex\Offers\Exceptions\CouponInvalidException;
 use Florex\Orders\Data\OrderQuote;
@@ -58,6 +59,7 @@ class PlaceOrderAction
         private readonly GetDeliveryLimitsAction $deliveryLimits,
         private readonly ReserveSlotAction $reserveSlot,
         private readonly PriceOrderAction $price,
+        private readonly HoldCouponAction $holdCoupon,
         private readonly RedeemCouponAction $redeemCoupon,
         private readonly ReserveVariantStockAction $reserveStock,
         private readonly PaymentMethods $paymentMethods,
@@ -91,6 +93,10 @@ class PlaceOrderAction
         $this->openOrderLimit->assertCanPlace($data->userId);
 
         return DB::transaction(function () use ($cart, $data): Order {
+            // First, before anything is read: a limited coupon is counted by one
+            // order at a time.
+            $this->holdCoupon->handle($data->couponCode);
+
             // 1-2. PIN serviceability, delivery date eligibility (rules 2 and 1).
             $schedule = $this->validateSchedule->handle(
                 $data->pincode,
@@ -113,13 +119,15 @@ class PlaceOrderAction
             // 7-9. Allocate the number, write the order and its snapshots.
             $order = $this->createOrder($data, $schedule->date, $quote);
 
+            // Under row locks: two customers can never be sold the last bunch.
+            // Before the items: saving those puts a shared lock on each variant,
+            // and two orders holding one would then block each other.
+            $this->reserveStock->handle(OrderQuantities::ofLines($quote->lines), $order->order_number);
+
             $this->orders->createItems(
                 $order,
                 array_map(fn (PricedLine $line): array => $line->toOrderItemAttributes(), $quote->lines),
             );
-
-            // Under row locks: two customers can never be sold the last bunch.
-            $this->reserveStock->handle(OrderQuantities::for($order), $order->order_number);
 
             if ($quote->coupon !== null) {
                 $this->redeemCoupon->handle(

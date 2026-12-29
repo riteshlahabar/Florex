@@ -56,6 +56,6 @@ final class UpdateAdminUserAction
             $this->record->handle($before, $person, $change->actor->id);
 
             return $person;
-        });
+        }, attempts: 3); // two admins changing each other at once
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Florex\Orders\Support;
 
+use Florex\Orders\Data\PricedLine;
 use Florex\Orders\Enums\OrderStatus;
 use Florex\Orders\Models\Order;
 
@@ -27,6 +28,23 @@ final class OrderQuantities
             if ($variantId !== 0) {
                 $quantities[$variantId] = ($quantities[$variantId] ?? 0) + (int) $item->quantity;
             }
+        }
+
+        return $quantities;
+    }
+
+    /**
+     * The same for an order whose items are not saved yet.
+     *
+     * @param  array<int, PricedLine>  $lines
+     * @return array<int, int> variant id => quantity
+     */
+    public static function ofLines(array $lines): array
+    {
+        $quantities = [];
+
+        foreach ($lines as $line) {
+            $quantities[$line->variantId] = ($quantities[$line->variantId] ?? 0) + $line->quantity;
         }
 
         return $quantities;
